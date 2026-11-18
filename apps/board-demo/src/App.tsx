@@ -217,7 +217,8 @@ export function App() {
           <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />
           {it.labels}
         </label>
-        <button onClick={downloadSvg}>{it.downloadSvg}</button>
+        {/* Hidden where downloads are blocked (the published preview page). */}
+        {!import.meta.env.VITE_NO_DOWNLOAD && <button onClick={downloadSvg}>{it.downloadSvg}</button>}
       </section>
     </div>
   );
