@@ -1,0 +1,167 @@
+import { FORMATION_KEYS, type FormationKey } from "@mind/board-core";
+import type { Folder } from "@mind/board-store";
+import { useEffect, useRef, useState } from "react";
+import { it } from "./it";
+import { fromTemplate, type Template } from "./templates";
+import { store } from "./store";
+
+type Kind = Template["kind"];
+
+/** «Nuova lavagna»: title, starting point (§7.3: two formations in one step), folder. */
+export function NewBoardDialog({
+  open,
+  folders,
+  folderId,
+  onClose,
+  onCreated,
+}: {
+  open: boolean;
+  folders: Folder[];
+  folderId: string | null;
+  onClose: () => void;
+  onCreated: (id: string) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [title, setTitle] = useState("");
+  const [kind, setKind] = useState<Kind>("formations");
+  const [a, setA] = useState<FormationKey>("4-3-3");
+  const [b, setB] = useState<FormationKey>("4-4-2");
+  const [size, setSize] = useState({ w: 40, h: 30 });
+  const [json, setJson] = useState("");
+  const [folder, setFolder] = useState<string>(folderId ?? "");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const d = ref.current!;
+    if (open && !d.open) {
+      setError("");
+      setFolder(folderId ?? "");
+      d.showModal();
+    }
+    if (!open && d.open) d.close();
+  }, [open, folderId]);
+
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const template: Template =
+        kind === "formations"
+          ? { kind, a, b }
+          : kind === "rect"
+            ? { kind, ...size }
+            : kind === "import"
+              ? { kind, json }
+              : { kind };
+      const doc = fromTemplate(template, title.trim() || (kind === "import" ? "" : it.untitled));
+      const summary = await store.createBoard(doc, folder || null);
+      setTitle("");
+      onCreated(summary.id);
+    } catch (err) {
+      setError(kind === "import" ? it.importError : (err as Error).message);
+    }
+  };
+
+  const formation = (value: FormationKey, set: (k: FormationKey) => void, label: string) => (
+    <label className="field">
+      <span>{label}</span>
+      <select value={value} onChange={(e) => set(e.target.value as FormationKey)}>
+        {FORMATION_KEYS.map((k) => (
+          <option key={k}>{k}</option>
+        ))}
+      </select>
+    </label>
+  );
+
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby="new-title">
+      <form onSubmit={create} className="stack">
+        <h2 id="new-title">{it.newBoard}</h2>
+        <label className="field">
+          <span>{it.title}</span>
+          <input
+            id="new-board-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={it.untitled}
+            autoFocus
+          />
+        </label>
+        <fieldset>
+          <legend>{it.template}</legend>
+          {(Object.keys(it.templates) as Kind[]).map((k) => (
+            <label key={k} className="radio">
+              <input type="radio" name="template" checked={kind === k} onChange={() => setKind(k)} />
+              {it.templates[k]}
+            </label>
+          ))}
+        </fieldset>
+        {kind === "formations" && (
+          <div className="row">
+            {formation(a, setA, it.teamA)}
+            {formation(b, setB, it.teamB)}
+          </div>
+        )}
+        {kind === "rect" && (
+          <div className="row">
+            <label className="field">
+              <span>{it.width}</span>
+              <input
+                type="number"
+                min={5}
+                max={110}
+                value={size.w}
+                onChange={(e) => setSize({ ...size, w: Number(e.target.value) })}
+              />
+            </label>
+            <label className="field">
+              <span>{it.height}</span>
+              <input
+                type="number"
+                min={4}
+                max={75}
+                value={size.h}
+                onChange={(e) => setSize({ ...size, h: Number(e.target.value) })}
+              />
+            </label>
+          </div>
+        )}
+        {kind === "import" && (
+          <label className="field">
+            <span>{it.file}</span>
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={async (e) => setJson((await e.target.files?.[0]?.text()) ?? "")}
+            />
+          </label>
+        )}
+        {folders.length > 0 && (
+          <label className="field">
+            <span>{it.folder}</span>
+            <select value={folder} onChange={(e) => setFolder(e.target.value)}>
+              <option value="">{it.noFolder}</option>
+              {folders.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="row end">
+          <button type="button" onClick={onClose}>
+            {it.cancel}
+          </button>
+          <button type="submit" className="primary">
+            {it.create}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

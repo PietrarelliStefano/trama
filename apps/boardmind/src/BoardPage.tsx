@@ -1,0 +1,195 @@
+import type { BoardDoc } from "@mind/board-core";
+import type { BoardEditorElement } from "@mind/board-editor";
+import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName } from "@mind/board-export";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { goHome } from "./App";
+import { formatTime } from "./format";
+import { EditorHost, PlayerHost } from "./hosts";
+import { it } from "./it";
+import { store } from "./store";
+
+type SaveState =
+  { kind: "saved"; at: Date } | { kind: "pending" } | { kind: "saving" } | { kind: "error"; message: string };
+
+const SAVE_DELAY_MS = 700;
+
+function download(blob: Blob, name: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+export function BoardPage({ id }: { id: string }) {
+  const [doc, setDoc] = useState<BoardDoc | null | undefined>(undefined);
+  const [mode, setMode] = useState<"edit" | "play">("edit");
+  const [save, setSave] = useState<SaveState>({ kind: "saved", at: new Date() });
+  const [progress, setProgress] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
+  const editor = useRef<BoardEditorElement | null>(null);
+  const pending = useRef<BoardDoc | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const abort = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    store.getBoard(id).then(setDoc, () => setDoc(null));
+  }, [id]);
+
+  /** Writes the latest edit, if any (debounced autosave, and on leaving). */
+  const flush = useCallback(async () => {
+    window.clearTimeout(timer.current);
+    const next = pending.current;
+    if (!next) return;
+    pending.current = null;
+    setSave({ kind: "saving" });
+    try {
+      await store.saveBoard(next);
+      setSave(pending.current ? { kind: "pending" } : { kind: "saved", at: new Date() });
+    } catch (e) {
+      pending.current ??= next;
+      setSave({ kind: "error", message: (e as Error).message });
+    }
+  }, []);
+
+  const onChange = useCallback(
+    (next: BoardDoc) => {
+      setDoc(next);
+      pending.current = next;
+      setSave({ kind: "pending" });
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(flush, SAVE_DELAY_MS);
+    },
+    [flush],
+  );
+
+  useEffect(() => {
+    const hide = () => document.visibilityState === "hidden" && void flush();
+    document.addEventListener("visibilitychange", hide);
+    addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      removeEventListener("pagehide", flush);
+      void flush();
+    };
+  }, [flush]);
+
+  if (doc === undefined) return <p className="muted pad">{it.loading}</p>;
+  if (doc === null)
+    return (
+      <div className="pad stack">
+        <p>{it.notFound}</p>
+        <button onClick={goHome}>{it.back}</button>
+      </div>
+    );
+
+  const phase = editor.current?.controller.phase ?? 0;
+  const status =
+    save.kind === "saved"
+      ? it.saved(formatTime(save.at))
+      : save.kind === "saving"
+        ? it.saving
+        : save.kind === "pending"
+          ? it.unsaved
+          : it.saveError(save.message);
+
+  const video = async () => {
+    abort.current = new AbortController();
+    setProgress(0);
+    setMessage("");
+    try {
+      const r = await exportVideo(doc, {
+        signal: abort.current.signal,
+        onProgress: setProgress,
+        watermark: exportStrings.watermark,
+        title: true,
+      });
+      download(r.blob, fileName(doc, r.extension));
+    } catch (e) {
+      setMessage(
+        e instanceof DOMException && e.name === "AbortError" ? exportStrings.errors.aborted : (e as Error).message,
+      );
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  return (
+    <div className="board-page">
+      <header className="bar">
+        <button
+          className="ghost"
+          onClick={async () => {
+            await flush();
+            goHome();
+          }}
+        >
+          ← {it.back}
+        </button>
+        <input
+          className="title"
+          aria-label={it.title}
+          value={doc.title}
+          onChange={(e) => editor.current?.controller.setTitle(e.target.value)}
+          disabled={mode !== "edit"}
+        />
+        <span className={`status ${save.kind}`} role="status">
+          {status}
+        </span>
+        <div className="modes" role="tablist">
+          <button
+            role="tab"
+            aria-selected={mode === "edit"}
+            className={mode === "edit" ? "on" : ""}
+            onClick={() => setMode("edit")}
+          >
+            {it.edit}
+          </button>
+          <button
+            role="tab"
+            aria-selected={mode === "play"}
+            className={mode === "play" ? "on" : ""}
+            onClick={() => setMode("play")}
+          >
+            {it.play}
+          </button>
+        </div>
+        <details className="export">
+          <summary>{it.export}</summary>
+          <div className="menu">
+            <button onClick={video} disabled={progress !== null}>
+              {it.exportVideo}
+            </button>
+            <button
+              onClick={async () => download(await exportPng(doc, phase, { title: true }), fileName(doc, "png", phase))}
+            >
+              {it.exportPng}
+            </button>
+            <button onClick={() => download(exportSvg(doc, phase), fileName(doc, "svg", phase))}>{it.exportSvg}</button>
+            <button onClick={() => download(exportJson(doc), fileName(doc, "json"))}>{it.exportJson}</button>
+          </div>
+        </details>
+      </header>
+      {progress !== null && (
+        <div className="progress" role="status">
+          <span>{it.exporting}</span>
+          <progress value={progress} max={1} />
+          <button onClick={() => abort.current?.abort()}>{it.cancel}</button>
+        </div>
+      )}
+      {message && (
+        <p className="error pad" role="alert">
+          {message}
+        </p>
+      )}
+      <div className="workspace" hidden={mode !== "edit"}>
+        <EditorHost ref={editor} doc={doc} onChange={onChange} />
+      </div>
+      {mode === "play" && (
+        <div className="pad">
+          <PlayerHost doc={doc} />
+        </div>
+      )}
+    </div>
+  );
+}

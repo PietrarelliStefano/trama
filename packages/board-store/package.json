@@ -1,0 +1,21 @@
+{
+  "name": "@mind/board-store",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Salvataggio delle lavagne BoardMind: interfaccia comune, archivio locale (IndexedDB) e in memoria",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mind/board-core": "workspace:*",
+    "@mind/board-render": "workspace:*"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8"
+  }
+}
