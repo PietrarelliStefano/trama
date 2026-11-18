@@ -49,7 +49,7 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | BoardMind 3a | `board-export`: MP4/WebM, PNG, SVG, JSON; criteri 5 e 6 verificati in Chromium | ✅ |
 | BoardMind 3b | Schema Supabase con RLS (testato su Postgres locale), `board-store` (archivio locale IndexedDB), `<mind-board-player>`, app `apps/boardmind` (lavagne, cartelle, modelli, editor, riproduzione, export, salvataggio automatico) | ✅ (PR #9) |
 | BoardMind 3c | Account e salvataggio in cloud: `SupabaseBoardStore`, accesso via email, migrazione delle lavagne locali | ⏳ serve l'account Supabase di Stefano |
-| BoardMind 3–4 | export, app con account, link, PDF, piani | da fare |
+| BoardMind 4 | link condiviso (`web-player`), PDF, piani e pagamenti | da fare |
 
 ## Prossimi passi
 
