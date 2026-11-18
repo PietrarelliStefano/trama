@@ -1,0 +1,209 @@
+/**
+ * Zod schema of the BoardDoc format `board/1` (docs/BOARDMIND_PROGETTAZIONE.md §4).
+ * The TypeScript types in `types.ts` are inferred from here: the schema is the single source of truth.
+ * Objects are strict: an unknown field is an error, so typos do not slip through silently.
+ * Cross-field rules (unique ids, references, total duration…) live in `validate.ts`.
+ */
+import { z } from "zod";
+import { it } from "./it";
+import { LIMITS } from "./limits";
+
+const id = z.string().min(1);
+const finite = z.number();
+const unit = z.number().min(0).max(1);
+const seconds = z.number().min(0);
+const color = z.string().regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, { error: it.schema.invalidColor });
+const point = z.strictObject({ x: finite, y: finite });
+
+// ── Document parts (§4.1) ──────────────────────────────────────────────────
+
+export const pitchSchema = z.strictObject({
+  kind: z.enum(["full", "half", "box", "rect"]),
+  w: z.number().positive(),
+  h: z.number().positive(),
+  surface: z.enum(["grass", "stripes", "plain", "print"]),
+  marks: z.enum(["standard", "none"]),
+  view: z.enum(["top", "tilted"]),
+});
+
+export const teamIdSchema = z.enum(["A", "B", "N"]);
+
+export const teamSchema = z.strictObject({
+  id: teamIdSchema,
+  name: z.string(),
+  primary: color,
+  secondary: color,
+  text: color,
+});
+
+export const entityKindSchema = z.enum([
+  "player",
+  "goalkeeper",
+  "ball",
+  "cone",
+  "marker",
+  "pole",
+  "mannequin",
+  "ladder",
+  "hurdle",
+  "goal",
+  "minigoal",
+]);
+
+export const entitySchema = z.strictObject({
+  id,
+  kind: entityKindSchema,
+  team: teamIdSchema.exactOptional(),
+  label: z.string().exactOptional(),
+  rosterRef: z.string().exactOptional(),
+  rotation: finite.exactOptional(),
+});
+
+// ── Phases (§4.2) ──────────────────────────────────────────────────────────
+
+export const posSchema = z.strictObject({ x: finite, y: finite, r: finite.exactOptional() });
+
+export const motionSchema = z.strictObject({
+  start: unit.exactOptional(),
+  end: unit.exactOptional(),
+  via: point.exactOptional(),
+  easing: z.enum(["linear", "inOut", "out"]).exactOptional(),
+});
+
+const carrySchema = z.strictObject({ type: z.literal("carry"), owner: id });
+const passSchema = z.strictObject({
+  type: z.literal("pass"),
+  from: id,
+  to: id,
+  lofted: z.boolean().exactOptional(),
+  start: unit.exactOptional(),
+  end: unit.exactOptional(),
+});
+const freeSchema = z.strictObject({ type: z.literal("free") });
+
+/**
+ * A ball rule mixing carry and pass fields (§12: "Pallone con due regole") gets its own
+ * explicit error instead of a generic "unknown field".
+ */
+function hasCarryAndPass(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  const carry = v.type === "carry" || "owner" in v;
+  const pass = v.type === "pass" || "from" in v || "to" in v;
+  return carry && pass;
+}
+
+export const ballMotionSchema = z
+  .unknown()
+  .superRefine((value, ctx) => {
+    if (hasCarryAndPass(value)) ctx.addIssue({ code: "custom", message: it.schema.ballCarryAndPass });
+  })
+  .pipe(z.discriminatedUnion("type", [carrySchema, passSchema, freeSchema]));
+
+// ── Annotations (§4.3) ─────────────────────────────────────────────────────
+
+export const anchorSchema = z.union(
+  [point, z.strictObject({ entity: id, dx: finite.exactOptional(), dy: finite.exactOptional() })],
+  {
+    error: "ancora non valida: atteso un punto { x, y } oppure un'entità { entity, dx?, dy? }",
+  },
+);
+
+export const revealSchema = z.strictObject({ at: unit, fade: seconds });
+
+export const annotationSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    id,
+    type: z.literal("arrow"),
+    style: z.enum(["pass", "run", "dribble", "press", "long"]),
+    from: anchorSchema,
+    to: anchorSchema,
+    via: point.exactOptional(),
+    color: color.exactOptional(),
+    reveal: revealSchema.exactOptional(),
+  }),
+  z.strictObject({
+    id,
+    type: z.literal("zone"),
+    shape: z.enum(["rect", "ellipse", "polygon"]),
+    points: z.array(anchorSchema),
+    fill: color,
+    opacity: unit,
+    reveal: revealSchema.exactOptional(),
+  }),
+  z.strictObject({
+    id,
+    type: z.literal("line"),
+    points: z.array(anchorSchema),
+    style: z.enum(["solid", "dashed"]),
+    reveal: revealSchema.exactOptional(),
+  }),
+  z.strictObject({
+    id,
+    type: z.literal("text"),
+    at: anchorSchema,
+    text: z.string(),
+    size: z.enum(["s", "m", "l"]),
+    reveal: revealSchema.exactOptional(),
+  }),
+  z.strictObject({
+    id,
+    type: z.literal("spotlight"),
+    target: id,
+    reveal: revealSchema.exactOptional(),
+  }),
+]);
+
+export const phaseSchema = z.strictObject({
+  id,
+  duration: seconds,
+  hold: seconds,
+  positions: z.record(z.string(), posSchema),
+  enter: z.array(id).exactOptional(),
+  exit: z.array(id).exactOptional(),
+  motion: z.record(z.string(), motionSchema).exactOptional(),
+  ball: ballMotionSchema.exactOptional(),
+  annotations: z.array(annotationSchema).max(LIMITS.maxAnnotationsPerPhase, {
+    error: it.schema.tooManyAnnotations(LIMITS.maxAnnotationsPerPhase),
+  }),
+  caption: z.string().exactOptional(),
+  // `camera?: Camera` is announced for v0.2 but not specified yet (§4.2): it is not part of board/1.
+});
+
+// ── Settings (§4.4) ────────────────────────────────────────────────────────
+
+export const boardSettingsSchema = z.strictObject({
+  playerSize: z.enum(["s", "m", "l"]),
+  showLabels: z.boolean(),
+  showTrails: z.boolean(),
+  brand: z
+    .strictObject({
+      logo: z.string().exactOptional(),
+      color: color.exactOptional(),
+      watermark: z.boolean(),
+    })
+    .exactOptional(),
+  aspect: z.enum(["16:9", "9:16", "1:1", "4:5"]),
+});
+
+// ── Document ───────────────────────────────────────────────────────────────
+
+export const boardDocSchema = z.strictObject({
+  schema: z.literal("board/1"),
+  id,
+  title: z.string(),
+  pitch: pitchSchema,
+  teams: z.array(teamSchema),
+  entities: z.array(entitySchema).max(LIMITS.maxEntities, { error: it.schema.tooManyEntities(LIMITS.maxEntities) }),
+  phases: z
+    .array(phaseSchema)
+    .min(1, { error: it.schema.noPhases })
+    .max(LIMITS.maxPhases, { error: it.schema.tooManyPhases(LIMITS.maxPhases) }),
+  settings: boardSettingsSchema,
+  meta: z.strictObject({
+    createdAt: z.iso.datetime({ offset: true, error: it.schema.invalidDate }),
+    updatedAt: z.iso.datetime({ offset: true, error: it.schema.invalidDate }),
+    tags: z.array(z.string()),
+    locale: z.literal("it"),
+  }),
+});
