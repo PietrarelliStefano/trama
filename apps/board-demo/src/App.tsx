@@ -10,10 +10,11 @@ import {
   type TrainMindSchema,
 } from "@mind/board-core";
 import library from "@mind/board-core/fixtures/trainmind-base-drills.json";
-import { renderCanvas, renderSvg } from "@mind/board-render";
+import { renderCanvas } from "@mind/board-render";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { demoBoard } from "./demoBoard";
 import { Editor } from "./Editor";
+import { ExportPanel } from "./ExportPanel";
 import { it } from "./it";
 
 const drills = library.drills as Array<{ id: string; nome: string; schema: TrainMindSchema }>;
@@ -94,15 +95,6 @@ export function App() {
     if (el.height !== height) el.height = height;
     renderCanvas(el.getContext("2d")!, scene, { width, height });
   }, [scene, box]);
-
-  const downloadSvg = () => {
-    const svg = renderSvg(stillScene(doc, scene.phaseIndex), { label: doc.title });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-    a.download = `${doc.id}-fase-${scene.phaseIndex + 1}.svg`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
 
   return (
     <div className="app">
@@ -250,7 +242,7 @@ export function App() {
               {it.labels}
             </label>
             {/* Hidden where downloads are blocked (the published preview page). */}
-            {!import.meta.env.VITE_NO_DOWNLOAD && <button onClick={downloadSvg}>{it.downloadSvg}</button>}
+            {!import.meta.env.VITE_NO_DOWNLOAD && <ExportPanel doc={doc} phase={scene.phaseIndex} />}
           </section>
         </>
       )}

@@ -29,6 +29,8 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | 18/11/2026 | `board-editor`: logica in `EditorController` (senza DOM, testata in Node), interfaccia in `<mind-board-editor>` (Web Component con shadow DOM, stringhe in `it.ts`). Variabili CSS interne con prefisso `--_`; l'ospite le personalizza con `--mbe-*` e l'attributo `theme="light|dark"` |
 | 18/11/2026 | Editor: si modifica la fase a movimento concluso, con la fase precedente in trasparenza e le scie. «Passaggio» da giocatore a giocatore crea `ball: pass` e la freccia nella fase **successiva** (creata se manca) e ci si sposta lì. «Muovi lungo la freccia» porta il giocatore alla fine della freccia nella fase successiva (con `carry` se è una conduzione) |
 | 18/11/2026 | Tocco (iPad): tocco = clic, trascinamento con un dito, due dita = zoom e spostamento (mai modifiche), tocco lungo 550 ms = menu Duplica/Elimina (e «Muovi lungo la freccia») |
+| 18/11/2026 | Export (§8) in `board-export`: H.264 in MP4 se il browser lo codifica, altrimenti VP9 in WebM, altrimenti errore in italiano; fotogrammi con timestamp esatti, `floor(durata × fps) + 1` fotogrammi (durata = lavagna + al massimo 1 fotogramma). Fotogramma composto da titolo (facoltativo), lavagna e sottotitolo (§12: due righe, poi si riduce, poi «…») centrati in verticale; marchio in basso a destra |
+| 18/11/2026 | In 9:16 il campo **non** è ruotato: sta orizzontale fra titolo e sottotitolo (vedi decisioni aperte) |
 | 18/11/2026 | Regole aggiunte oltre a §4: squadre A e B obbligatorie (N facoltativa); giocatori e portieri devono avere `team`; il passaggio a un ricevitore che esce nella stessa fase è un errore (§12); zona `rect`/`ellipse` = 2 punti, `polygon` ≥ 3, linea ≥ 2; più di 11 giocatori per squadra = avviso; durata della fase 0 ignorata con avviso |
 
 ## Stato
@@ -41,14 +43,16 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | BoardMind 0c | `fromTrainMind` / `toTrainMind`, andata e ritorno su tutta `BASE_DRILLS` | ✅ (PR #4 in revisione, sopra la #3) |
 | BoardMind 1 | `board-render` (SVG + Canvas2D), confronto visivo con `svgBoard`, `apps/board-demo` | ✅ (PR in revisione, sopra la #4) |
 | BoardMind 2a | `board-core`: operazioni di modifica, annulla/ripeti, moduli | ✅ (PR #6 in revisione, sopra la #5) |
-| BoardMind 2b | `board-editor` (Web Component: strumenti, fasi, play, annulla, tocco) + scheda «Modifica» nella demo | ✅ (PR in revisione, sopra la #6) |
-| BoardMind 3 | `board-export` (MP4, PNG, SVG, PDF) | ⏳ prossimo |
+| BoardMind 2b | `board-editor` (Web Component: strumenti, fasi, play, annulla, tocco) + scheda «Modifica» nella demo | ✅ (PR #7 in revisione, sopra la #6) |
+| BoardMind 3a | `board-export`: MP4/WebM, PNG, SVG, JSON; criteri 5 e 6 verificati in Chromium | ✅ (PR in revisione, sopra la #7) |
+| BoardMind 3b | App BoardMind con account e cartelle (Supabase) | ⏳ prossimo: serve Stefano (progetto Supabase) |
 | BoardMind 3–4 | export, app con account, link, PDF, piani | da fare |
 
 ## Prossimi passi
 
-1. `board-export` (§8): MP4 con WebCodecs + mp4-muxer, PNG, SVG, PDF; test di durata (criterio 5) e confronto pixel anteprima/export (criterio 6) in un browser vero.
-2. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
+1. App BoardMind (§9, fase 3 di §14): account, cartelle, salvataggio su Supabase (Frankfurt). Serve un progetto Supabase e le sue chiavi.
+2. PDF A4 (svg2pdf.js + jsPDF, v0.2) ed export in un worker (oggi gira nel thread principale, ~3 s per 12 s di video a 1080p30 in Chromium headless).
+3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
 3. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
 3. Sottotitolo dentro il fotogramma (§12: due righe, poi si riduce) quando arriva l'export: oggi la didascalia la mostra l'app sotto la tela.
 
@@ -95,6 +99,18 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 Nella demo: scheda «Modifica» (`apps/board-demo/src/Editor.tsx` è il piccolo wrapper React).
 Verificato con Chromium: mouse (aggiunta, trascinamento, passaggio, annulla/ripeti, riproduzione) e iPad emulato solo col tocco (criterio 9: tocco, trascinamento, tocco lungo, pizzico).
 
+## Com'è fatto `board-export` (blocco 3a)
+
+| File | Contenuto |
+|---|---|
+| `layout.ts` | `frameSize(aspect, 1080/2160)`, `frameLayout` (titolo, lavagna, sottotitolo) |
+| `caption.ts` | `fitText`: a capo su 2 righe, poi carattere più piccolo (fino al 60%), poi «…» |
+| `frame.ts` | `drawFrame(ctx, doc, scene, layout)`: un fotogramma completo |
+| `video.ts` | `videoPlan`, `chooseCodec`, `exportVideo(doc, { aspect, fps, resolution, signal, onProgress, watermark })` |
+| `still.ts` | `exportPng`, `exportSvg`, `exportJson`, `fileName` |
+
+Verifica nel browser: `pnpm --filter board-demo build && pnpm --filter board-demo e2e` (Playwright, non ancora in CI). Controlla durata (criterio 5), 5 fotogrammi decodificati contro l'anteprima (criterio 6, ~0,1–0,2% di pixel diversi contro ~1,5% a 0,4 s di distanza), ripiego WebM e annullamento.
+
 Convenzione delle porte: `rotation` 0 = bocca verso +x, rete dietro verso −x.
 Demo: `pnpm --filter board-demo dev` (la lavagna «Uscita dal basso» in 4 fasi e tutta la libreria TrainMind convertita).
 | `it.ts` | tutti i messaggi in italiano |
@@ -107,6 +123,8 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 
 - BoardMind §15: nome pubblico, Merchant of Record, libreria pubblica.
 - `Phase.camera` (v0.2): §4.2 lo cita ma non definisce `Camera`; per ora non fa parte di `board/1` (un documento con `camera` è rifiutato). Entrerà con `board/2` e una migrazione.
+- Video verticale 9:16: oggi il campo resta orizzontale (circa 40% dell'altezza). Ruotarlo in verticale lo renderebbe molto più grande sui social, ma richiede di ruotare campo e scena in `board-render` mantenendo i testi dritti. Da decidere con Stefano.
+- Marchio nel video gratuito: oggi il testo «Fatto con BoardMind»; quando ci saranno logo e piani (§9.3), immagine del logo e niente marchio per i piani a pagamento.
 - «Frecce prima del movimento» (§5.4) è per ora un'opzione di `sceneAt`, non un campo del documento: §4.4 non la prevede. Se deve valere per lavagna (e quindi anche per link ed export), va in `BoardSettings` con `board/2`.
 - Dimensioni del campo: §4.1 indica 105×68, 52,5×68, 36×44 per `full`/`half`/`box`, ma la validazione non le impone (campi giovanili). Decidere se servono un avviso o un vincolo.
 - Scorporo §11: esercizi nelle sedute (riferimento + copia consigliato), accesso giocatori/genitori, nome del modulo squadra.
@@ -114,6 +132,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 ## Errori da non ripetere
 
 - `expectTypeOf(...).toEqualTypeOf` di Vitest (e il classico `Equal<X, Y>`) **non distinguono** `key?: T` da `key?: T | undefined`: con `exactOptionalPropertyTypes` servono righe `@ts-expect-error` che assegnano `undefined` (vedi `types.test.ts`).
+- Per confrontare fotogrammi video con l'anteprima la differenza media è inutile (i giocatori sono pochi pixel e la media resta bassa anche con un istante sbagliato): serve la quota di pixel nettamente diversi.
 - In `@resvg/resvg-js`, `RenderedImage.pixels` è un getter che **copia l'intero buffer a ogni accesso**: leggerlo dentro un ciclo esaurisce la memoria in pochi secondi. Salvarlo prima in una variabile.
 - resvg non ruota i marker con `orient="auto-start-reverse"` (i browser sì): per confrontare SVG di TrainMind va normalizzato in `orient="auto"`.
 - Una percentuale di pixel diversi sull'intera immagine non vede elementi sottili (una freccia su un campo intero è lo 0,02% dei pixel): serve anche il confronto a blocchi.

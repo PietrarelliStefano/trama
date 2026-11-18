@@ -15,4 +15,9 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     },
   },
+  {
+    // Browser checks: the code inside page.evaluate runs in the page.
+    files: ["apps/*/e2e/**"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 );
