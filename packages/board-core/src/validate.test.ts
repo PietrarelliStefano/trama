@@ -3,14 +3,8 @@ import { createBoard } from "./create";
 import { richBoard } from "./fixtures";
 import { LIMITS } from "./limits";
 import type { BoardDoc, Phase } from "./types";
-import {
-  assertBoard,
-  BoardValidationError,
-  documentBytes,
-  formatIssue,
-  totalDuration,
-  validateBoard,
-} from "./validate";
+import { assertBoard, BoardValidationError, documentBytes, formatIssue, validateBoard } from "./validate";
+import { totalDuration } from "./timeline";
 
 /** Deep copy as loose JSON, to build invalid documents the types would not allow. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

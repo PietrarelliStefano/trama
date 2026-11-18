@@ -1,6 +1,5 @@
 /**
  * BoardMind engine: pure TypeScript, no DOM (docs/BOARDMIND_PROGETTAZIONE.md §4–5).
- * Interpolation and `sceneAt` arrive in the next block of phase 0.
  */
 
 /** Current version of the BoardDoc format. */
@@ -12,14 +11,7 @@ export const FULL_PITCH = { w: 105, h: 68 } as const;
 export type * from "./types";
 export * from "./schema";
 export { LIMITS } from "./limits";
-export {
-  assertBoard,
-  BoardValidationError,
-  documentBytes,
-  formatIssue,
-  totalDuration,
-  validateBoard,
-} from "./validate";
+export { assertBoard, BoardValidationError, documentBytes, formatIssue, validateBoard } from "./validate";
 export type { BoardIssue, ValidationResult } from "./validate";
 export {
   applyMigrations,
@@ -36,3 +28,10 @@ export {
 export type { Migration, RawBoard } from "./migrate";
 export { createBoard, DEFAULT_HOLD } from "./create";
 export type { CreateBoardOptions } from "./create";
+export { locate, moveDuration, phaseStart, totalDuration } from "./timeline";
+export type { TimelinePoint } from "./timeline";
+export { DEFAULT_EASING, ease } from "./easing";
+export type { Easing } from "./easing";
+export type { Vec } from "./geometry";
+export { BALL_OFFSET, DEFAULT_REVEAL, sceneAt } from "./scene";
+export type { Scene, SceneAnnotation, SceneEntity, SceneOptions, SceneTrail } from "./scene";
