@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBoard } from "./create";
 import { ease } from "./easing";
 import { richBoard } from "./fixtures";
-import { BALL_OFFSET, sceneAt, type Scene, type SceneEntity } from "./scene";
+import { BALL_OFFSET, sceneAt, stillScene, type Scene, type SceneEntity } from "./scene";
 import { phaseStart, totalDuration } from "./timeline";
 import type { Annotation, BoardDoc, Entity, Phase } from "./types";
 import { assertBoard } from "./validate";
@@ -370,14 +370,18 @@ describe("annotations (§4.3, §5.4)", () => {
     expect(sceneAt(doc, holdStart + 0.5).annotations).toEqual([]);
     const before = sceneAt(doc, holdStart + 0.5, { arrowsBeforeMove: true });
     expect(before.phaseIndex).toBe(0);
-    expect(before.annotations.map((a) => a.id)).toEqual(["z", "t", "late"]);
+    expect(before.annotations.map((a) => a.id)).toEqual(["z", "late", "t"]);
   });
 
-  it("draws zones below the entities and the rest above", () => {
+  it("draws zones, then arrows below the entities, and texts above", () => {
     const d = clone(doc);
     d.phases[1]!.annotations.reverse();
-    const layers = sceneAt(d, at(d, 1, 1)).annotations.map((a) => a.layer);
-    expect(layers).toEqual(["under", "over", "over"]);
+    const items = sceneAt(d, at(d, 1, 1)).annotations.map((a) => [a.type, a.layer]);
+    expect(items).toEqual([
+      ["zone", "under"],
+      ["arrow", "under"],
+      ["text", "over"],
+    ]);
   });
 });
 
@@ -468,5 +472,39 @@ describe("criterion 2: smooth movement across phases", () => {
       prev = s;
     }
     expect(worst).toBeLessThan(0.25);
+  });
+});
+
+describe("stillScene", () => {
+  const doc = richBoard();
+
+  it("shows a phase with the movement completed and every annotation fully visible", () => {
+    const s = stillScene(doc, 1);
+    expect(s.phaseIndex).toBe(1);
+    expect(s.progress).toBe(1);
+    expect(entity(s, "a4")).toMatchObject({ x: 18, y: 20 });
+    expect(s.annotations.map((a) => [a.id, a.opacity])).toEqual([
+      ["p1", 1],
+      ["r1", 1],
+    ]);
+  });
+
+  it("works for phase 0 and for a one-phase board, where sceneAt(0) is still fading in", () => {
+    const one = board(
+      [P("a")],
+      [
+        {
+          positions: { a: { x: 5, y: 5 } },
+          annotations: [{ id: "t", type: "text", at: { x: 1, y: 1 }, text: "x", size: "s" }],
+        },
+      ],
+    );
+    expect(sceneAt(one, 0).annotations).toEqual([]);
+    expect(stillScene(one, 0).annotations).toHaveLength(1);
+  });
+
+  it("clamps the phase index", () => {
+    expect(stillScene(doc, 99).phaseIndex).toBe(doc.phases.length - 1);
+    expect(stillScene(doc, -1).phaseIndex).toBe(0);
   });
 });

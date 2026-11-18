@@ -20,6 +20,9 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | 18/11/2026 | Visibilità: un'entità citata in un `enter` resta nascosta fino a quella fase; altrimenti compare (dissolvenza) nella prima fase che le dà una posizione; dopo `exit` resta nascosta fino a un nuovo `enter`. Le ancore su entità nascoste continuano a seguirne la posizione |
 | 18/11/2026 | `fromTrainMind` (§10): P → portiere della squadra nella cui metà si trova (TrainMind non dà squadra ai portieri); porte con `rotation` 0 sulla linea sinistra (bocca verso +x) e 180 su quella destra, convenzione che `board-render` deve rispettare; colori delle squadre presi da TrainMind; squadra N solo se ci sono jolly; spazio delimitato (`rett`) senza linee regolamentari; frecce come annotazioni a punti fissi |
 | 18/11/2026 | `toTrainMind(doc, fase)` esiste per l'andata e ritorno e per le miniature, ma perde ciò che TrainMind non disegna (zone, linee, testi, paletti, scale, ostacoli, sagome; `marker` → cono; frecce `press`/`long` → corsa/passaggio) |
+| 18/11/2026 | `board-render`: la scena diventa una **lista di forme in metri** (`buildDrawList`); SVG e Canvas2D traducono solo quella, così non possono divergere (criterio 6 garantito per costruzione; il test pixel arriva con l'export). Colori e proporzioni ripresi da `svgBoard` di TrainMind |
+| 18/11/2026 | Frecce e linee si disegnano **sotto** le entità (come in TrainMind), testi e spotlight sopra. Portiere: disco scuro con anello nel colore di bordo della squadra (`secondary`) ed etichetta «P» di default. Tratteggi arrotondati a 0,1 m come in TrainMind |
+| 18/11/2026 | `stillScene(doc, fase)` in `board-core`: la fase a movimento concluso con tutte le annotazioni visibili, per miniature, PDF ed esercizi di TrainMind (`sceneAt(doc, 0)` mostra le annotazioni ancora in dissolvenza) |
 | 18/11/2026 | Regole aggiunte oltre a §4: squadre A e B obbligatorie (N facoltativa); giocatori e portieri devono avere `team`; il passaggio a un ricevitore che esce nella stessa fase è un errore (§12); zona `rect`/`ellipse` = 2 punti, `polygon` ≥ 3, linea ≥ 2; più di 11 giocatori per squadra = avviso; durata della fase 0 ignorata con avviso |
 
 ## Stato
@@ -29,14 +32,16 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | Base | Monorepo, TypeScript strict, Vitest, ESLint, Prettier, CI | ✅ |
 | BoardMind 0a | `board-core`: modello, validazione, limiti, migrazioni, `createBoard` | ✅ (PR #2 in revisione) |
 | BoardMind 0b | `board-core`: linea del tempo, interpolazione, pallone, annotazioni, `sceneAt` | ✅ (PR #3 in revisione, sopra la #2) |
-| BoardMind 0c | `fromTrainMind` / `toTrainMind`, andata e ritorno su tutta `BASE_DRILLS` | ✅ (PR in revisione, sopra la #3) |
-| BoardMind 1 | `board-render` (Canvas2D, SVG), conversione da TrainMind, demo | da fare |
-| BoardMind 2–4 | editor, export, app con account, link, PDF, piani | da fare |
+| BoardMind 0c | `fromTrainMind` / `toTrainMind`, andata e ritorno su tutta `BASE_DRILLS` | ✅ (PR #4 in revisione, sopra la #3) |
+| BoardMind 1 | `board-render` (SVG + Canvas2D), confronto visivo con `svgBoard`, `apps/board-demo` | ✅ (PR in revisione, sopra la #4) |
+| BoardMind 2 | `board-editor` (strumenti, fasi, play, annulla) | ⏳ prossimo |
+| BoardMind 3–4 | export, app con account, link, PDF, piani | da fare |
 
 ## Prossimi passi
 
-1. `board-render` (Canvas2D + SVG) + `apps/board-demo` che anima un `BoardDoc` di 4 fasi: la `Scene` è già pronta da disegnare.
-2. Criterio di accettazione 7: confronto visivo tra l'SVG di `board-render` e `svgBoard` di TrainMind sulla fixture `BASE_DRILLS`.
+1. `board-editor` come Web Component (§7): strumenti, fasi, play, annulla/ripeti. Il disegno c'è già (`renderCanvas`, `toMetres` per il puntatore, `selected` per l'evidenziazione).
+2. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
+3. Sottotitolo dentro il fotogramma (§12: due righe, poi si riduce) quando arriva l'export: oggi la didascalia la mostra l'app sotto la tela.
 
 ## Com'è fatto `board-core` (blocco 0a)
 
@@ -52,7 +57,22 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | `easing.ts`, `geometry.ts` | curve di easing, Bézier quadratica, angoli |
 | `trainmind.ts` | `fromTrainMind`, `toTrainMind`, `normalizeTrainMindSchema` (port di `normalizeSchema` di TrainMind) |
 | `fixtures/trainmind-base-drills.json` | i 41 schemi di `BASE_DRILLS` (+ attivazione e partita finale), generati con `pnpm fixtures:trainmind <cartella di TrainMind>`: non modificarla a mano |
-| `scene.ts` | `sceneAt(doc, t, { arrowsBeforeMove? })` e i tipi `Scene`, `SceneEntity`, `SceneAnnotation` |
+| `scene.ts` | `sceneAt(doc, t, { arrowsBeforeMove? })`, `stillScene(doc, fase)` e i tipi `Scene`, `SceneEntity`, `SceneAnnotation` |
+
+## Com'è fatto `board-render` (blocco 1)
+
+| File | Contenuto |
+|---|---|
+| `primitives.ts` | tipi della lista di forme (`rect`, `circle`, `ellipse`, `path` con archi in forma centro, `text`) |
+| `style.ts` | colori, superfici, `metrics()` (raggio giocatore, spessori, margine come `boardMetrics` di TrainMind) |
+| `pitch.ts`, `draw.ts` | campo e scena → lista di forme |
+| `svg.ts` | `renderSvg(scene)`, senza DOM |
+| `canvas.ts` | `renderCanvas(ctx, scene, { width, height })` → `Viewport`; `fitView`, `toMetres`. Il testo si disegna in pixel del dispositivo |
+| `trainmind.visual.test.ts` | criterio 7: ogni esercizio di `BASE_DRILLS` rasterizzato con resvg e confrontato con `svgBoard` (immagine < 1%, blocco 16×16 < 30%; peggiori misurati 0,57% e 22%) |
+| `fixtures/trainmind-svg.json` | SVG attuali di TrainMind, generati da `pnpm fixtures:trainmind` |
+
+Convenzione delle porte: `rotation` 0 = bocca verso +x, rete dietro verso −x.
+Demo: `pnpm --filter board-demo dev` (la lavagna «Uscita dal basso» in 4 fasi e tutta la libreria TrainMind convertita).
 | `it.ts` | tutti i messaggi in italiano |
 
 Ordine dei controlli: dimensione → schema → coerenza. Se lo schema fallisce, i controlli di coerenza non girano (servono dati tipati).
@@ -70,4 +90,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 ## Errori da non ripetere
 
 - `expectTypeOf(...).toEqualTypeOf` di Vitest (e il classico `Equal<X, Y>`) **non distinguono** `key?: T` da `key?: T | undefined`: con `exactOptionalPropertyTypes` servono righe `@ts-expect-error` che assegnano `undefined` (vedi `types.test.ts`).
+- In `@resvg/resvg-js`, `RenderedImage.pixels` è un getter che **copia l'intero buffer a ogni accesso**: leggerlo dentro un ciclo esaurisce la memoria in pochi secondi. Salvarlo prima in una variabile.
+- resvg non ruota i marker con `orient="auto-start-reverse"` (i browser sì): per confrontare SVG di TrainMind va normalizzato in `orient="auto"`.
+- Una percentuale di pixel diversi sull'intera immagine non vede elementi sottili (una freccia su un campo intero è lo 0,02% dei pixel): serve anche il confronto a blocchi.
 - Zod 4 riordina le chiavi secondo lo schema: un confronto di stringhe JSON tra input e output fallisce se l'input ha un altro ordine.

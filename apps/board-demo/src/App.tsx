@@ -1,0 +1,224 @@
+import {
+  fromTrainMind,
+  phaseStart,
+  sceneAt,
+  stillScene,
+  totalDuration,
+  type BoardDoc,
+  type BoardSettings,
+  type Pitch,
+  type TrainMindSchema,
+} from "@mind/board-core";
+import library from "@mind/board-core/fixtures/trainmind-base-drills.json";
+import { renderCanvas, renderSvg } from "@mind/board-render";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { demoBoard } from "./demoBoard";
+import { it } from "./it";
+
+const drills = library.drills as Array<{ id: string; nome: string; schema: TrainMindSchema }>;
+const SPEEDS = [0.5, 1, 2] as const;
+
+function loadBoard(key: string): BoardDoc {
+  if (key === "demo") return demoBoard();
+  const d = drills.find((x) => x.id === key)!;
+  return fromTrainMind(d.schema, { id: d.id, title: d.nome });
+}
+
+export function App() {
+  const [key, setKey] = useState("demo");
+  const [t, setT] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
+  const [arrowsBefore, setArrowsBefore] = useState(false);
+  const [trails, setTrails] = useState(true);
+  const [labels, setLabels] = useState(true);
+  const [size, setSize] = useState<BoardSettings["playerSize"]>("m");
+  const [surface, setSurface] = useState<Pitch["surface"] | null>(null);
+
+  const base = useMemo(() => loadBoard(key), [key]);
+  const doc = useMemo<BoardDoc>(
+    () => ({
+      ...base,
+      pitch: { ...base.pitch, surface: surface ?? base.pitch.surface },
+      settings: { ...base.settings, showTrails: trails, showLabels: labels, playerSize: size },
+    }),
+    [base, surface, trails, labels, size],
+  );
+  const total = totalDuration(doc);
+  const animated = doc.phases.length > 1;
+  const scene = useMemo(
+    () => (animated ? sceneAt(doc, t, { arrowsBeforeMove: arrowsBefore }) : stillScene(doc, 0)),
+    [doc, t, arrowsBefore, animated],
+  );
+
+  // Playback clock.
+  useEffect(() => {
+    if (!playing || !animated) return;
+    let last = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      const dt = ((now - last) / 1000) * speed;
+      last = now;
+      setT((prev) => (prev + dt >= total ? 0 : prev + dt));
+      raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [playing, animated, speed, total]);
+
+  useEffect(() => setT(0), [key]);
+
+  // Canvas drawing, sized to its box in device pixels.
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = canvasRef.current!;
+    const ro = new ResizeObserver(([entry]) => {
+      const r = entry!.contentRect;
+      setBox({ w: r.width, h: r.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el || !box.w) return;
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.round(box.w * dpr);
+    const height = Math.round(box.h * dpr);
+    if (el.width !== width) el.width = width;
+    if (el.height !== height) el.height = height;
+    renderCanvas(el.getContext("2d")!, scene, { width, height });
+  }, [scene, box]);
+
+  const downloadSvg = () => {
+    const svg = renderSvg(stillScene(doc, scene.phaseIndex), { label: doc.title });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    a.download = `${doc.id}-fase-${scene.phaseIndex + 1}.svg`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  return (
+    <div className="app">
+      <header>
+        <h1>
+          {it.title} <span>{it.subtitle}</span>
+        </h1>
+        <label className="field">
+          <span>{it.board}</span>
+          <select value={key} onChange={(e) => setKey(e.target.value)}>
+            <option value="demo">{it.demoBoard}</option>
+            <optgroup label={it.library}>
+              {drills.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.nome}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+      </header>
+
+      <div className="stage">
+        <canvas ref={canvasRef} role="img" aria-label={`${it.canvasLabel}: ${doc.title}`} />
+      </div>
+      <p className="caption" aria-live="polite">
+        {animated ? (scene.caption ?? "") : it.staticNote}
+      </p>
+
+      {animated && (
+        <section className="transport" aria-label={it.timeline}>
+          <button className="primary" onClick={() => setPlaying((p) => !p)}>
+            {playing ? it.pause : it.play}
+          </button>
+          <button onClick={() => setT(0)}>{it.restart}</button>
+          <input
+            type="range"
+            min={0}
+            max={total}
+            step={0.01}
+            value={t}
+            aria-label={it.timeline}
+            onChange={(e) => {
+              setPlaying(false);
+              setT(Number(e.target.value));
+            }}
+          />
+          <span className="time">{it.time(scene.t, total)}</span>
+        </section>
+      )}
+
+      {animated && (
+        <nav className="phases">
+          {doc.phases.map((ph, i) => (
+            <button
+              key={ph.id}
+              className={i === scene.phaseIndex ? "on" : ""}
+              onClick={() => {
+                setPlaying(false);
+                setT(phaseStart(doc, i));
+              }}
+            >
+              {it.phase(i)}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      <section className="options">
+        {animated && (
+          <label className="field">
+            <span>{it.speed}</span>
+            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value) as (typeof SPEEDS)[number])}>
+              {SPEEDS.map((s) => (
+                <option key={s} value={s}>
+                  {String(s).replace(".", ",")}×
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="field">
+          <span>{it.playerSize}</span>
+          <select value={size} onChange={(e) => setSize(e.target.value as BoardSettings["playerSize"])}>
+            {(["s", "m", "l"] as const).map((s) => (
+              <option key={s} value={s}>
+                {it.sizes[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>{it.surface}</span>
+          <select
+            value={surface ?? base.pitch.surface}
+            onChange={(e) => setSurface(e.target.value as Pitch["surface"])}
+          >
+            {(["grass", "stripes", "plain", "print"] as const).map((s) => (
+              <option key={s} value={s}>
+                {it.surfaces[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {animated && (
+          <label className="check">
+            <input type="checkbox" checked={arrowsBefore} onChange={(e) => setArrowsBefore(e.target.checked)} />
+            {it.arrowsBefore}
+          </label>
+        )}
+        {animated && (
+          <label className="check">
+            <input type="checkbox" checked={trails} onChange={(e) => setTrails(e.target.checked)} />
+            {it.trails}
+          </label>
+        )}
+        <label className="check">
+          <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />
+          {it.labels}
+        </label>
+        <button onClick={downloadSvg}>{it.downloadSvg}</button>
+      </section>
+    </div>
+  );
+}

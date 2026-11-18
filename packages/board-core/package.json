@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Motore della lavagna BoardMind: modello, validazione, migrazioni, interpolazione, scena",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./fixtures/trainmind-base-drills.json": "./src/fixtures/trainmind-base-drills.json"
   },
   "scripts": {
     "test": "vitest run",
