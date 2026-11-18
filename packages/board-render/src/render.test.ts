@@ -251,6 +251,22 @@ describe("Canvas2D backend", () => {
     expect(toMetres(vp, vp.ox + 105 * 10, vp.oy)).toEqual({ x: 105, y: 0 });
   });
 
+  it("zooms around a point with a camera", () => {
+    const view = { x: -5, y: -5, w: 115, h: 78 };
+    const vp = fitView(view, 1150, 780, { zoom: 2, cx: 50, cy: 30 });
+    expect(vp.scale).toBe(20);
+    expect(toMetres(vp, 575, 390)).toEqual({ x: 50, y: 30 });
+  });
+
+  it("draws ghosts of the previous phase faded and without labels", () => {
+    const scene = stillScene(simple, 0);
+    const ghost = scene.entities.filter((e) => e.id === "a1").map((e) => ({ ...e, x: 40 }));
+    const ps = buildDrawList(scene, { ghost }).primitives;
+    const g = ps.find((p) => p.t === "circle" && p.cx === 40);
+    expect(g?.opacity).toBeCloseTo(0.3);
+    expect(ps.filter((p) => p.t === "text" && p.text === "10")).toHaveLength(1);
+  });
+
   it("paints the background, then the primitives in metres", () => {
     const { ctx, calls, sets } = fakeCtx();
     const vp = renderCanvas(ctx, stillScene(simple, 0), { width: 1200, height: 800 });

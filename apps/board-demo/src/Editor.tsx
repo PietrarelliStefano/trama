@@ -1,0 +1,44 @@
+import type { BoardDoc } from "@mind/board-core";
+import { defineBoardEditor, type BoardChangeDetail, type BoardEditorElement } from "@mind/board-editor";
+import { useEffect, useRef } from "react";
+
+defineBoardEditor();
+
+/** Thin React wrapper around <mind-board-editor> (the pattern MatchMind will use too). */
+export function Editor({ doc, onChange }: { doc: BoardDoc; onChange: (doc: BoardDoc) => void }) {
+  const ref = useRef<BoardEditorElement>(null);
+  const last = useRef<BoardDoc | null>(null);
+
+  useEffect(() => {
+    const el = ref.current!;
+    // Only load documents coming from outside: the editor's own changes keep its history.
+    if (doc !== last.current) {
+      el.doc = doc;
+      last.current = doc;
+    }
+  }, [doc]);
+
+  useEffect(() => {
+    const el = ref.current!;
+    const handler = (e: Event) => {
+      const next = (e as CustomEvent<BoardChangeDetail>).detail.doc;
+      last.current = next;
+      onChange(next);
+    };
+    el.addEventListener("change", handler);
+    return () => el.removeEventListener("change", handler);
+  }, [onChange]);
+
+  return <mind-board-editor ref={ref} class="editor-host" />;
+}
+
+declare module "react" {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace JSX {
+    interface IntrinsicElements {
+      "mind-board-editor": React.DetailedHTMLProps<React.HTMLAttributes<BoardEditorElement>, BoardEditorElement> & {
+        class?: string;
+      };
+    }
+  }
+}

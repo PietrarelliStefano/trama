@@ -7,4 +7,4 @@ export type { Metrics } from "./style";
 export { drawListToSvg, fmt, pathData, renderSvg } from "./svg";
 export type { SvgOptions } from "./svg";
 export { drawListToCanvas, fitView, renderCanvas, toMetres } from "./canvas";
-export type { CanvasOptions, Ctx2D, Viewport } from "./canvas";
+export type { Camera, CanvasOptions, Ctx2D, Viewport } from "./canvas";

@@ -26,6 +26,9 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | 18/11/2026 | Operazioni di modifica in `board-core/ops.ts`, tutte pure (nuovo documento, input mai modificato). «+ Fase» crea una fase vuota che eredita le posizioni (equivale a duplicarle). Eliminare una fase ne toglie i movimenti (semantica dei fotogrammi chiave); eliminare la fase 0 sposta le sue posizioni nella nuova prima fase. Riordinare le fasi scrive prima le posizioni complete di ogni fase, così ognuna resta com'era |
 | 18/11/2026 | Annulla/ripeti con `History`: istantanee dei documenti immutabili, una voce per azione, un trascinamento = una voce (`begin`/`update`/`end`), massimo 200 voci |
 | 18/11/2026 | Moduli (§7.3) in `formations.ts`: squadra A nella propria metà verso +x, B ruotata di 180°; cambiare modulo sposta gli stessi giocatori (stesso numero di maglia = stesso id), così l'animazione non si perde |
+| 18/11/2026 | `board-editor`: logica in `EditorController` (senza DOM, testata in Node), interfaccia in `<mind-board-editor>` (Web Component con shadow DOM, stringhe in `it.ts`). Variabili CSS interne con prefisso `--_`; l'ospite le personalizza con `--mbe-*` e l'attributo `theme="light|dark"` |
+| 18/11/2026 | Editor: si modifica la fase a movimento concluso, con la fase precedente in trasparenza e le scie. «Passaggio» da giocatore a giocatore crea `ball: pass` e la freccia nella fase **successiva** (creata se manca) e ci si sposta lì. «Muovi lungo la freccia» porta il giocatore alla fine della freccia nella fase successiva (con `carry` se è una conduzione) |
+| 18/11/2026 | Tocco (iPad): tocco = clic, trascinamento con un dito, due dita = zoom e spostamento (mai modifiche), tocco lungo 550 ms = menu Duplica/Elimina (e «Muovi lungo la freccia») |
 | 18/11/2026 | Regole aggiunte oltre a §4: squadre A e B obbligatorie (N facoltativa); giocatori e portieri devono avere `team`; il passaggio a un ricevitore che esce nella stessa fase è un errore (§12); zona `rect`/`ellipse` = 2 punti, `polygon` ≥ 3, linea ≥ 2; più di 11 giocatori per squadra = avviso; durata della fase 0 ignorata con avviso |
 
 ## Stato
@@ -37,14 +40,16 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | BoardMind 0b | `board-core`: linea del tempo, interpolazione, pallone, annotazioni, `sceneAt` | ✅ (PR #3 in revisione, sopra la #2) |
 | BoardMind 0c | `fromTrainMind` / `toTrainMind`, andata e ritorno su tutta `BASE_DRILLS` | ✅ (PR #4 in revisione, sopra la #3) |
 | BoardMind 1 | `board-render` (SVG + Canvas2D), confronto visivo con `svgBoard`, `apps/board-demo` | ✅ (PR in revisione, sopra la #4) |
-| BoardMind 2a | `board-core`: operazioni di modifica, annulla/ripeti, moduli | ✅ (PR in revisione, sopra la #5) |
-| BoardMind 2b | `board-editor` (Web Component: strumenti, fasi, play, annulla) | ⏳ prossimo |
+| BoardMind 2a | `board-core`: operazioni di modifica, annulla/ripeti, moduli | ✅ (PR #6 in revisione, sopra la #5) |
+| BoardMind 2b | `board-editor` (Web Component: strumenti, fasi, play, annulla, tocco) + scheda «Modifica» nella demo | ✅ (PR in revisione, sopra la #6) |
+| BoardMind 3 | `board-export` (MP4, PNG, SVG, PDF) | ⏳ prossimo |
 | BoardMind 3–4 | export, app con account, link, PDF, piani | da fare |
 
 ## Prossimi passi
 
-1. `board-editor` come Web Component (§7): strumenti, fasi, play, annulla/ripeti. Il disegno c'è già (`renderCanvas`, `toMetres` per il puntatore, `selected` per l'evidenziazione).
-2. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
+1. `board-export` (§8): MP4 con WebCodecs + mp4-muxer, PNG, SVG, PDF; test di durata (criterio 5) e confronto pixel anteprima/export (criterio 6) in un browser vero.
+2. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
+3. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
 3. Sottotitolo dentro il fotogramma (§12: due righe, poi si riduce) quando arriva l'export: oggi la didascalia la mostra l'app sotto la tela.
 
 ## Com'è fatto `board-core` (blocco 0a)
@@ -78,6 +83,18 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | `trainmind.visual.test.ts` | criterio 7: ogni esercizio di `BASE_DRILLS` rasterizzato con resvg e confrontato con `svgBoard` (immagine < 1%, blocco 16×16 < 30%; peggiori misurati 0,57% e 22%) |
 | `fixtures/trainmind-svg.json` | SVG attuali di TrainMind, generati da `pnpm fixtures:trainmind` |
 
+## Com'è fatto `board-editor` (blocco 2b)
+
+| File | Contenuto |
+|---|---|
+| `controller.ts` | `EditorController`: strumenti, selezione (anche a riquadro e con Maiusc), trascinamenti come voce unica di annulla, frecce/linee/zone ancorate ai giocatori, poligoni, passaggi, scorciatoie (§7.2) e comandi di ispettore e striscia |
+| `hit.ts` | hit test in metri su una `Scene` |
+| `tools.ts`, `icons.ts` | i 26 strumenti, scorciatoie 1–9, icone SVG |
+| `element.ts`, `styles.ts` | `<mind-board-editor>`: barra strumenti, tela con zoom (Ctrl+rotella, pizzico), ispettore, striscia delle fasi con miniature, riproduzione, menu col tocco lungo. Evento `change` con `detail.doc` |
+
+Nella demo: scheda «Modifica» (`apps/board-demo/src/Editor.tsx` è il piccolo wrapper React).
+Verificato con Chromium: mouse (aggiunta, trascinamento, passaggio, annulla/ripeti, riproduzione) e iPad emulato solo col tocco (criterio 9: tocco, trascinamento, tocco lungo, pizzico).
+
 Convenzione delle porte: `rotation` 0 = bocca verso +x, rete dietro verso −x.
 Demo: `pnpm --filter board-demo dev` (la lavagna «Uscita dal basso» in 4 fasi e tutta la libreria TrainMind convertita).
 | `it.ts` | tutti i messaggi in italiano |
@@ -100,4 +117,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 - In `@resvg/resvg-js`, `RenderedImage.pixels` è un getter che **copia l'intero buffer a ogni accesso**: leggerlo dentro un ciclo esaurisce la memoria in pochi secondi. Salvarlo prima in una variabile.
 - resvg non ruota i marker con `orient="auto-start-reverse"` (i browser sì): per confrontare SVG di TrainMind va normalizzato in `orient="auto"`.
 - Una percentuale di pixel diversi sull'intera immagine non vede elementi sottili (una freccia su un campo intero è lo 0,02% dei pixel): serve anche il confronto a blocchi.
+- Variabili CSS di un Web Component: se l'ospite scrive `--mbe-panel: var(--panel)` e dentro lo shadow DOM `--panel` è definita come `var(--mbe-panel)`, il ciclo rende **trasparenti** tutti i colori. Le variabili interne vanno chiamate in modo diverso da quelle che l'ospite potrebbe usare (`--_panel`).
+- `display: flex` in un CSS sovrascrive l'attributo `hidden`: serve sempre `[hidden] { display: none }` per gli elementi che si nascondono così.
+- In una colonna flex con `overflow: auto`, gli elementi si comprimono e il testo si sovrappone: `flex-shrink: 0` sui figli.
 - Zod 4 riordina le chiavi secondo lo schema: un confronto di stringhe JSON tra input e output fallisce se l'input ha un altro ordine.

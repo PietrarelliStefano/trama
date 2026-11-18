@@ -1,0 +1,21 @@
+{
+  "name": "@mind/board-editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Editor della lavagna BoardMind come Web Component <mind-board-editor>, senza framework",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mind/board-core": "workspace:*",
+    "@mind/board-render": "workspace:*"
+  },
+  "devDependencies": {
+    "happy-dom": "^18.0.1"
+  }
+}

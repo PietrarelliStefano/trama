@@ -149,3 +149,33 @@ header .field select {
   align-items: center;
   gap: 6px;
 }
+.modes {
+  display: flex;
+  gap: 4px;
+}
+.modes button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.editor-wrap {
+  height: min(820px, calc(100vh - 120px));
+  min-height: 520px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.editor-host {
+  display: block;
+  height: 100%;
+  --mbe-bg: var(--bg);
+  --mbe-panel: var(--panel);
+  --mbe-ink: var(--ink);
+  --mbe-muted: var(--muted);
+  --mbe-line: var(--line);
+  --mbe-accent: var(--accent);
+  --mbe-accent-ink: var(--accent-ink);
+}
+.stage[hidden] {
+  display: none;
+}

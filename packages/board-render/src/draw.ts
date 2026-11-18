@@ -11,6 +11,8 @@ import { COLORS, FONT_FAMILY, metrics, SURFACES, type Metrics } from "./style";
 export interface DrawOptions {
   /** Highlight these entities (editor selection). */
   selected?: readonly string[];
+  /** Entities drawn faded under the scene: where they stood in the previous phase (editor). */
+  ghost?: readonly SceneEntity[];
 }
 
 export function buildDrawList(scene: Scene, options: DrawOptions = {}): DrawList {
@@ -25,6 +27,7 @@ export function buildDrawList(scene: Scene, options: DrawOptions = {}): DrawList
     else over.push(a);
   }
   for (const e of scene.entities) if (e.trail) trail(out, e, teams, m);
+  for (const g of options.ghost ?? []) entity(out, { ...g, opacity: g.opacity * 0.3 }, teams, m, false);
   const selected = new Set(options.selected);
   for (const e of scene.entities) {
     entity(out, e, teams, m, scene.settings.showLabels);

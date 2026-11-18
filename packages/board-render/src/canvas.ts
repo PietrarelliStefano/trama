@@ -16,14 +16,25 @@ export interface Viewport {
   oy: number;
 }
 
-/** Fits the view inside a canvas of `width × height` device pixels, centred. */
-export function fitView(view: DrawList["view"], width: number, height: number): Viewport {
-  const scale = Math.min(width / view.w, height / view.h);
-  return {
-    scale,
-    ox: (width - view.w * scale) / 2 - view.x * scale,
-    oy: (height - view.h * scale) / 2 - view.y * scale,
-  };
+/** Editor zoom: `zoom` × the fitted scale, centred on (`cx`, `cy`) metres. */
+export interface Camera {
+  zoom: number;
+  cx: number;
+  cy: number;
+}
+
+/** Fits the view inside a canvas of `width × height` device pixels, centred (then zoomed). */
+export function fitView(view: DrawList["view"], width: number, height: number, camera?: Camera): Viewport {
+  const fit = Math.min(width / view.w, height / view.h);
+  if (!camera || camera.zoom === 1) {
+    return {
+      scale: fit,
+      ox: (width - view.w * fit) / 2 - view.x * fit,
+      oy: (height - view.h * fit) / 2 - view.y * fit,
+    };
+  }
+  const scale = fit * camera.zoom;
+  return { scale, ox: width / 2 - camera.cx * scale, oy: height / 2 - camera.cy * scale };
 }
 
 /** Device pixels → metres, for pointer input. */
@@ -97,8 +108,8 @@ function draw(ctx: Ctx2D, p: Primitive, vp: Viewport): void {
 }
 
 /** Draws a draw list filling the whole canvas (letterbox in the background colour). */
-export function drawListToCanvas(ctx: Ctx2D, list: DrawList, width: number, height: number): Viewport {
-  const vp = fitView(list.view, width, height);
+export function drawListToCanvas(ctx: Ctx2D, list: DrawList, width: number, height: number, camera?: Camera): Viewport {
+  const vp = fitView(list.view, width, height, camera);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -114,9 +125,10 @@ export interface CanvasOptions extends DrawOptions {
   /** Canvas size in device pixels. */
   width: number;
   height: number;
+  camera?: Camera;
 }
 
 /** Draws the scene; returns the viewport, for hit testing. */
 export function renderCanvas(ctx: Ctx2D, scene: Scene, options: CanvasOptions): Viewport {
-  return drawListToCanvas(ctx, buildDrawList(scene, options), options.width, options.height);
+  return drawListToCanvas(ctx, buildDrawList(scene, options), options.width, options.height, options.camera);
 }
