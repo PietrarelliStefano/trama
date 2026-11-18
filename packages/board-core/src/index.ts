@@ -35,3 +35,11 @@ export type { Easing } from "./easing";
 export type { Vec } from "./geometry";
 export { BALL_OFFSET, DEFAULT_REVEAL, sceneAt } from "./scene";
 export type { Scene, SceneAnnotation, SceneEntity, SceneOptions, SceneTrail } from "./scene";
+export { fromTrainMind, normalizeTrainMindSchema, toTrainMind, TRAINMIND_COLORS } from "./trainmind";
+export type {
+  FromTrainMindOptions,
+  TrainMindElement,
+  TrainMindField,
+  TrainMindKind,
+  TrainMindSchema,
+} from "./trainmind";
