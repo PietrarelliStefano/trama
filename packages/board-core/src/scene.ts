@@ -5,7 +5,7 @@
  */
 import { DEFAULT_EASING, ease } from "./easing";
 import { clamp01, lerpAngle, lerpDegrees, lerpVec, quadPoint, quadTangent, unit, type Vec } from "./geometry";
-import { locate, moveDuration, phaseStart, totalDuration } from "./timeline";
+import { locate, moveDuration, phaseStart, totalDuration, type TimelinePoint } from "./timeline";
 import type {
   Anchor,
   Annotation,
@@ -51,7 +51,10 @@ interface SceneAnnotationBase {
   id: string;
   /** 0–1, from `reveal`. */
   opacity: number;
-  /** `under` is drawn below the entities (zones), `over` above them. */
+  /**
+   * `under` is drawn below the entities (zones, lines, arrows: an arrow leaves from under the
+   * player, as in TrainMind), `over` above them (texts, spotlight).
+   */
   layer: "under" | "over";
 }
 
@@ -89,7 +92,7 @@ export interface Scene {
   settings: BoardSettings;
   /** In drawing order: equipment, then players, then the ball. */
   entities: SceneEntity[];
-  /** In drawing order: `under` first. */
+  /** In drawing order: zones, lines, arrows (`under`), then texts and spotlights (`over`). */
   annotations: SceneAnnotation[];
   caption?: string;
 }
@@ -308,6 +311,14 @@ const ORDER: Record<EntityKind, number> = {
   ball: 2,
 };
 
+const ANNOTATION_ORDER: Record<SceneAnnotation["type"], number> = {
+  zone: 0,
+  line: 1,
+  arrow: 1,
+  text: 2,
+  spotlight: 3,
+};
+
 function resolve(anchor: Anchor, where: Map<string, Vec>): Vec | undefined {
   if (!("entity" in anchor)) return { x: anchor.x, y: anchor.y };
   const at = where.get(anchor.entity);
@@ -339,7 +350,7 @@ function sceneAnnotation(a: Annotation, opacity: number, where: Map<string, Vec>
         ...(a.via ? { via: { x: a.via.x, y: a.via.y } } : {}),
         ...(a.color ? { color: a.color } : {}),
         opacity,
-        layer: "over",
+        layer: "under",
       };
     }
     case "zone": {
@@ -359,7 +370,7 @@ function sceneAnnotation(a: Annotation, opacity: number, where: Map<string, Vec>
     case "line": {
       const points = resolveAll(a.points, where);
       if (!points) return undefined;
-      return { id: a.id, type: "line", points, style: a.style, opacity, layer: "over" };
+      return { id: a.id, type: "line", points, style: a.style, opacity, layer: "under" };
     }
     case "text": {
       const at = resolve(a.at, where);
@@ -392,7 +403,21 @@ function fadeIn(t: number, from: number, fade: number): number {
 // ── sceneAt ────────────────────────────────────────────────────────────────
 
 export function sceneAt(doc: BoardDoc, t: number, options: SceneOptions = {}): Scene {
-  const { t: time, index: i, p } = locate(doc, t);
+  return buildScene(doc, locate(doc, t), options, false);
+}
+
+/**
+ * Phase `i` as a still image (thumbnails, PDF pages, TrainMind exercises): movement completed and
+ * every annotation of the phase fully visible, whatever its `reveal`.
+ */
+export function stillScene(doc: BoardDoc, i: number): Scene {
+  const index = Math.min(Math.max(Math.trunc(i), 0), doc.phases.length - 1);
+  const start = phaseStart(doc, index);
+  return buildScene(doc, { t: start + moveDuration(doc, index), index, p: 1, start }, {}, true);
+}
+
+function buildScene(doc: BoardDoc, point: TimelinePoint, options: SceneOptions, still: boolean): Scene {
+  const { t: time, index: i, p } = point;
   const phase = doc.phases[i]!;
   const ballId = doc.entities.find((e) => e.kind === "ball")?.id;
   const vis = visibility(doc, i, ballId);
@@ -423,13 +448,13 @@ export function sceneAt(doc: BoardDoc, t: number, options: SceneOptions = {}): S
     for (const a of doc.phases[k]!.annotations) {
       const reveal = a.reveal ?? DEFAULT_REVEAL;
       const from = revealTime(doc, k, reveal.at, before);
-      const opacity = fadeIn(time, from, reveal.fade);
+      const opacity = still ? 1 : fadeIn(time, from, reveal.fade);
       if (opacity <= 0) continue;
       const item = sceneAnnotation(a, opacity, where);
       if (item) annotations.push(item);
     }
   }
-  annotations.sort((a, b) => (a.layer === b.layer ? 0 : a.layer === "under" ? -1 : 1));
+  annotations.sort((a, b) => ANNOTATION_ORDER[a.type] - ANNOTATION_ORDER[b.type]);
 
   return {
     t: time,

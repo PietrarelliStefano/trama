@@ -1,0 +1,432 @@
+/**
+ * Scene → draw list. Everything is computed here, in metres; the SVG and Canvas2D backends
+ * only translate the primitives (docs/BOARDMIND_PROGETTAZIONE.md §3.2, §6).
+ */
+import type { Scene, SceneAnnotation, SceneEntity, Team, Vec } from "@mind/board-core";
+import { it } from "./it";
+import { pitchPrimitives } from "./pitch";
+import type { DrawList, Paint, PathCmd, Primitive } from "./primitives";
+import { COLORS, FONT_FAMILY, metrics, SURFACES, type Metrics } from "./style";
+
+export interface DrawOptions {
+  /** Highlight these entities (editor selection). */
+  selected?: readonly string[];
+}
+
+export function buildDrawList(scene: Scene, options: DrawOptions = {}): DrawList {
+  const m = metrics(scene.pitch, scene.settings.playerSize);
+  const view = { x: -m.margin, y: -m.margin, w: scene.pitch.w + 2 * m.margin, h: scene.pitch.h + 2 * m.margin };
+  const teams = new Map(scene.teams.map((t) => [t.id, t]));
+  const out: Primitive[] = pitchPrimitives(scene.pitch, m);
+
+  const over: SceneAnnotation[] = [];
+  for (const a of scene.annotations) {
+    if (a.layer === "under") annotation(out, a, m, view);
+    else over.push(a);
+  }
+  for (const e of scene.entities) if (e.trail) trail(out, e, teams, m);
+  const selected = new Set(options.selected);
+  for (const e of scene.entities) {
+    entity(out, e, teams, m, scene.settings.showLabels);
+    if (selected.has(e.id)) {
+      out.push({
+        t: "circle",
+        cx: e.x,
+        cy: e.y,
+        r: m.pr * 1.6,
+        fill: "none",
+        stroke: "#FFE15A",
+        lw: m.lw * 1.4,
+        dash: [m.pr * 0.4, m.pr * 0.3],
+      });
+    }
+  }
+  for (const a of over) annotation(out, a, m, view);
+
+  return { view, background: SURFACES[scene.pitch.surface].base, primitives: out };
+}
+
+// ── helpers ────────────────────────────────────────────────────────────────
+
+/** Rounds to 0.1 m, never below 0.1 (a zero dash would draw a solid line). */
+const dm = (v: number) => Math.max(0.1, Math.round(v * 10) / 10);
+
+const withOpacity = <P extends Primitive>(p: P, opacity: number): P =>
+  opacity < 1 ? { ...p, opacity: (p.opacity ?? 1) * opacity } : p;
+
+function rotate(points: Array<[number, number]>, cx: number, cy: number, deg: number): PathCmd[] {
+  const a = (deg * Math.PI) / 180;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const d: PathCmd[] = points.map(([x, y], i) => ({ c: i ? "L" : "M", x: cx + x * c - y * s, y: cy + x * s + y * c }));
+  d.push({ c: "Z" });
+  return d;
+}
+
+function segments(lines: Array<[number, number, number, number]>, cx: number, cy: number, deg: number): PathCmd[] {
+  const a = (deg * Math.PI) / 180;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const d: PathCmd[] = [];
+  for (const [x1, y1, x2, y2] of lines) {
+    d.push(
+      { c: "M", x: cx + x1 * c - y1 * s, y: cy + x1 * s + y1 * c },
+      { c: "L", x: cx + x2 * c - y2 * s, y: cy + x2 * s + y2 * c },
+    );
+  }
+  return d;
+}
+
+// ── entities ───────────────────────────────────────────────────────────────
+
+function entity(out: Primitive[], e: SceneEntity, teams: Map<string, Team>, m: Metrics, showLabels: boolean): void {
+  const { pr, lw } = m;
+  const { x, y } = e;
+  const push = (p: Primitive) => out.push(withOpacity(p, e.opacity));
+  const team = e.team ? teams.get(e.team) : undefined;
+
+  switch (e.kind) {
+    case "player": {
+      push({
+        t: "circle",
+        cx: x,
+        cy: y,
+        r: pr,
+        fill: team?.primary ?? COLORS.white,
+        stroke: team?.secondary ?? COLORS.white,
+        lw: lw * 1.2,
+      });
+      if (showLabels && e.label) push(label(x, y, e.label, pr, team?.text ?? COLORS.goalkeeper));
+      break;
+    }
+    case "goalkeeper": {
+      push({
+        t: "circle",
+        cx: x,
+        cy: y,
+        r: pr,
+        fill: COLORS.goalkeeper,
+        stroke: team?.secondary ?? COLORS.white,
+        lw: lw * 1.2,
+      });
+      if (showLabels) push(label(x, y, e.label ?? it.goalkeeper, pr, COLORS.white));
+      break;
+    }
+    case "ball": {
+      const r = pr * 0.5 * (1 + 0.6 * e.lift);
+      if (e.lift > 0) push({ t: "ellipse", cx: x, cy: y, rx: pr * 0.5, ry: pr * 0.35, fill: COLORS.shadow });
+      push({
+        t: "circle",
+        cx: x,
+        cy: y - e.lift * pr * 2,
+        r,
+        fill: COLORS.white,
+        stroke: COLORS.ballBorder,
+        lw: lw * 0.9,
+      });
+      break;
+    }
+    case "cone": {
+      const s = pr * 0.75;
+      push({
+        t: "path",
+        d: [
+          { c: "M", x, y: y - s },
+          { c: "L", x: x - s * 0.8, y: y + s * 0.6 },
+          { c: "L", x: x + s * 0.8, y: y + s * 0.6 },
+          { c: "Z" },
+        ],
+        fill: COLORS.cone,
+        stroke: COLORS.coneBorder,
+        lw: lw * 0.6,
+      });
+      break;
+    }
+    case "marker":
+      push({ t: "circle", cx: x, cy: y, r: pr * 0.45, fill: COLORS.marker, stroke: COLORS.coneBorder, lw: lw * 0.5 });
+      break;
+    case "pole":
+      push({ t: "circle", cx: x, cy: y, r: pr * 0.25, fill: COLORS.pole, stroke: COLORS.white, lw: lw * 0.6 });
+      break;
+    case "mannequin": {
+      push({
+        t: "path",
+        d: rotate(
+          [
+            [-0.35 * pr, -0.8 * pr],
+            [0.35 * pr, -0.8 * pr],
+            [0.35 * pr, 0.8 * pr],
+            [-0.35 * pr, 0.8 * pr],
+          ],
+          x,
+          y,
+          e.rotation,
+        ),
+        fill: COLORS.mannequin,
+        stroke: COLORS.white,
+        lw: lw * 0.6,
+        join: "round",
+      });
+      push({ t: "circle", cx: x, cy: y, r: pr * 0.35, fill: COLORS.mannequin, stroke: COLORS.white, lw: lw * 0.6 });
+      break;
+    }
+    case "ladder": {
+      const L = 4;
+      const W = 0.5;
+      const lines: Array<[number, number, number, number]> = [
+        [-L / 2, -W / 2, L / 2, -W / 2],
+        [-L / 2, W / 2, L / 2, W / 2],
+      ];
+      for (let k = 0; k <= 8; k++) lines.push([-L / 2 + (k * L) / 8, -W / 2, -L / 2 + (k * L) / 8, W / 2]);
+      push({
+        t: "path",
+        d: segments(lines, x, y, e.rotation),
+        fill: "none",
+        stroke: COLORS.equipment,
+        lw: lw * 0.8,
+        cap: "round",
+      });
+      break;
+    }
+    case "hurdle": {
+      const half = Math.max(0.5, pr * 0.6);
+      push({
+        t: "path",
+        d: segments([[0, -half, 0, half]], x, y, e.rotation),
+        fill: "none",
+        stroke: COLORS.equipment,
+        lw: lw * 2,
+        cap: "round",
+      });
+      break;
+    }
+    case "goal":
+    case "minigoal": {
+      // Local frame: the mouth looks towards +x (rotation 0), the net is behind, towards −x.
+      const gh = e.kind === "goal" ? 7.32 : Math.max(2, pr * 2.2);
+      const gd = e.kind === "goal" ? Math.max(1.2, pr * 0.9) : pr * 0.7;
+      push({
+        t: "path",
+        d: rotate(
+          [
+            [-gd, -gh / 2],
+            [0, -gh / 2],
+            [0, gh / 2],
+            [-gd, gh / 2],
+          ],
+          x,
+          y,
+          e.rotation,
+        ),
+        fill: COLORS.goalFill,
+        stroke: COLORS.white,
+        lw: lw * 1.3,
+      });
+      break;
+    }
+  }
+}
+
+function label(x: number, y: number, text: string, pr: number, fill: string): Primitive {
+  const size = text.length > 2 ? pr * 0.95 : pr * 1.2;
+  return { t: "text", x, y, text, size, weight: 700, family: FONT_FAMILY, anchor: "middle", fill };
+}
+
+function trail(out: Primitive[], e: SceneEntity, teams: Map<string, Team>, m: Metrics): void {
+  const tr = e.trail!;
+  const color = (e.team && teams.get(e.team)?.primary) || COLORS.white;
+  const d: PathCmd[] = [
+    { c: "M", x: tr.from.x, y: tr.from.y },
+    tr.via ? { c: "Q", cx: tr.via.x, cy: tr.via.y, x: tr.to.x, y: tr.to.y } : { c: "L", x: tr.to.x, y: tr.to.y },
+  ];
+  out.push({
+    t: "path",
+    d,
+    fill: "none",
+    stroke: color,
+    lw: m.lw,
+    dash: [m.pr * 0.3, m.pr * 0.3],
+    cap: "round",
+    opacity: 0.7 * e.opacity,
+  });
+}
+
+// ── annotations ────────────────────────────────────────────────────────────
+
+/** Point at arc length `dist` along a straight or quadratic path (sampled). */
+function curve(from: Vec, to: Vec, via?: Vec) {
+  const N = via ? 48 : 1;
+  const pts: Vec[] = [];
+  for (let k = 0; k <= N; k++) {
+    const s = k / N;
+    const u = 1 - s;
+    pts.push(
+      via
+        ? { x: u * u * from.x + 2 * u * s * via.x + s * s * to.x, y: u * u * from.y + 2 * u * s * via.y + s * s * to.y }
+        : { x: from.x + (to.x - from.x) * s, y: from.y + (to.y - from.y) * s },
+    );
+  }
+  const cum = [0];
+  for (let k = 1; k < pts.length; k++)
+    cum.push(cum[k - 1]! + Math.hypot(pts[k]!.x - pts[k - 1]!.x, pts[k]!.y - pts[k - 1]!.y));
+  const length = cum[cum.length - 1]!;
+  const at = (dist: number): { p: Vec; dir: Vec } => {
+    let k = 1;
+    while (k < cum.length - 1 && cum[k]! < dist) k++;
+    const a = pts[k - 1]!;
+    const b = pts[k]!;
+    const seg = cum[k]! - cum[k - 1]!;
+    const s = seg > 0 ? (dist - cum[k - 1]!) / seg : 0;
+    const dir = seg > 0 ? { x: (b.x - a.x) / seg, y: (b.y - a.y) / seg } : { x: 1, y: 0 };
+    return { p: { x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s }, dir };
+  };
+  return { length, at };
+}
+
+/** The dribble line: a sine wave along the path, straight for the last stretch (TrainMind's `wavy`). */
+function wavy(from: Vec, to: Vec, via: Vec | undefined, pr: number): PathCmd[] {
+  const c = curve(from, to, via);
+  const amp = pr * 0.32;
+  const wl = pr * 1.3;
+  const end = Math.max(0, c.length - pr * 1.1);
+  const d: PathCmd[] = [{ c: "M", x: from.x, y: from.y }];
+  for (let t = wl / 4; t < end; t += wl / 4) {
+    const { p, dir } = c.at(t);
+    const s = Math.sin((t / wl) * 2 * Math.PI) * amp;
+    d.push({ c: "L", x: p.x - dir.y * s, y: p.y + dir.x * s });
+  }
+  d.push({ c: "L", x: to.x, y: to.y });
+  return d;
+}
+
+function arrowHead(to: Vec, dir: Vec, sw: number, paint: Paint): Primitive {
+  // Like TrainMind's SVG marker: 4 stroke widths long and wide, tip slightly past the end point.
+  const L = 4 * sw;
+  const tip = { x: to.x + dir.x * 0.6 * sw, y: to.y + dir.y * 0.6 * sw };
+  const base = { x: tip.x - dir.x * L, y: tip.y - dir.y * L };
+  const n = { x: -dir.y * (L / 2), y: dir.x * (L / 2) };
+  return {
+    t: "path",
+    d: [
+      { c: "M", x: tip.x, y: tip.y },
+      { c: "L", x: base.x + n.x, y: base.y + n.y },
+      { c: "L", x: base.x - n.x, y: base.y - n.y },
+      { c: "Z" },
+    ],
+    ...paint,
+  };
+}
+
+function annotation(out: Primitive[], a: SceneAnnotation, m: Metrics, view: DrawList["view"]): void {
+  const { pr, lw } = m;
+  const push = (p: Primitive) => out.push(withOpacity(p, a.opacity));
+  switch (a.type) {
+    case "arrow": {
+      const color = a.color ?? (a.style === "press" ? COLORS.press : COLORS.white);
+      const sw = a.style === "press" ? lw * 2 : lw * 1.6;
+      if (Math.hypot(a.to.x - a.from.x, a.to.y - a.from.y) < 0.01) return;
+      const d: PathCmd[] =
+        a.style === "dribble"
+          ? wavy(a.from, a.to, a.via, pr)
+          : [
+              { c: "M", x: a.from.x, y: a.from.y },
+              a.via ? { c: "Q", cx: a.via.x, cy: a.via.y, x: a.to.x, y: a.to.y } : { c: "L", x: a.to.x, y: a.to.y },
+            ];
+      // Dashes rounded to 0.1 m, as TrainMind does.
+      const dash =
+        a.style === "run"
+          ? [dm(pr * 0.55), dm(pr * 0.38)]
+          : a.style === "long"
+            ? [dm(pr * 1.1), dm(pr * 0.5)]
+            : undefined;
+      push({ t: "path", d, fill: "none", stroke: color, lw: sw, join: "round", ...(dash ? { dash } : {}) });
+      const tail = a.via ?? a.from;
+      const len = Math.hypot(a.to.x - tail.x, a.to.y - tail.y) || 1;
+      push(arrowHead(a.to, { x: (a.to.x - tail.x) / len, y: (a.to.y - tail.y) / len }, sw, { fill: color }));
+      break;
+    }
+    case "zone": {
+      const fill = { fill: a.fill, opacity: a.fillOpacity };
+      const stroke = { fill: "none", stroke: a.fill, lw, opacity: 0.9 };
+      if (a.shape === "polygon") {
+        const d: PathCmd[] = a.points.map((p, k) => ({ c: k ? "L" : "M", x: p.x, y: p.y }));
+        d.push({ c: "Z" });
+        push({ t: "path", d, ...fill });
+        push({ t: "path", d, ...stroke, join: "round" });
+        break;
+      }
+      const [p, q] = a.points as [Vec, Vec];
+      const x = Math.min(p.x, q.x);
+      const y = Math.min(p.y, q.y);
+      const w = Math.abs(p.x - q.x);
+      const h = Math.abs(p.y - q.y);
+      if (a.shape === "rect") {
+        push({ t: "rect", x, y, w, h, ...fill });
+        push({ t: "rect", x, y, w, h, ...stroke });
+      } else {
+        push({ t: "ellipse", cx: x + w / 2, cy: y + h / 2, rx: w / 2, ry: h / 2, ...fill });
+        push({ t: "ellipse", cx: x + w / 2, cy: y + h / 2, rx: w / 2, ry: h / 2, ...stroke });
+      }
+      break;
+    }
+    case "line": {
+      const d: PathCmd[] = a.points.map((p, k) => ({ c: k ? "L" : "M", x: p.x, y: p.y }));
+      push({
+        t: "path",
+        d,
+        fill: "none",
+        stroke: COLORS.white,
+        lw: lw * 1.4,
+        cap: "round",
+        join: "round",
+        ...(a.style === "dashed" ? { dash: [pr * 0.5, pr * 0.35] } : {}),
+      });
+      break;
+    }
+    case "text": {
+      const size = { s: pr * 1.1, m: pr * 1.6, l: pr * 2.4 }[a.size];
+      push({
+        t: "text",
+        x: a.at.x,
+        y: a.at.y,
+        text: a.text,
+        size,
+        weight: 700,
+        family: FONT_FAMILY,
+        anchor: "middle",
+        fill: COLORS.white,
+        stroke: COLORS.textOutline,
+        lw: size * 0.18,
+        join: "round",
+      });
+      break;
+    }
+    case "spotlight": {
+      const r = pr * 2.2;
+      // The dark veil reaches far beyond the view, so it also covers a canvas letterbox.
+      const pad = Math.max(view.w, view.h) * 10;
+      const x = view.x - pad;
+      const y = view.y - pad;
+      const w = view.w + 2 * pad;
+      const h = view.h + 2 * pad;
+      push({
+        t: "path",
+        d: [
+          { c: "M", x, y },
+          { c: "L", x: x + w, y },
+          { c: "L", x: x + w, y: y + h },
+          { c: "L", x, y: y + h },
+          { c: "Z" },
+          { c: "M", x: a.x + r, y: a.y },
+          { c: "A", cx: a.x, cy: a.y, r, a0: 0, a1: Math.PI },
+          { c: "A", cx: a.x, cy: a.y, r, a0: Math.PI, a1: 2 * Math.PI },
+          { c: "Z" },
+        ],
+        fill: COLORS.spotlight,
+        fillRule: "evenodd",
+      });
+      push({ t: "circle", cx: a.x, cy: a.y, r, fill: "none", stroke: COLORS.white, lw, dash: [pr * 0.4, pr * 0.3] });
+      break;
+    }
+  }
+}
