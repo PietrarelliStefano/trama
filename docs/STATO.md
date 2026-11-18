@@ -23,6 +23,9 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | 18/11/2026 | `board-render`: la scena diventa una **lista di forme in metri** (`buildDrawList`); SVG e Canvas2D traducono solo quella, così non possono divergere (criterio 6 garantito per costruzione; il test pixel arriva con l'export). Colori e proporzioni ripresi da `svgBoard` di TrainMind |
 | 18/11/2026 | Frecce e linee si disegnano **sotto** le entità (come in TrainMind), testi e spotlight sopra. Portiere: disco scuro con anello nel colore di bordo della squadra (`secondary`) ed etichetta «P» di default. Tratteggi arrotondati a 0,1 m come in TrainMind |
 | 18/11/2026 | `stillScene(doc, fase)` in `board-core`: la fase a movimento concluso con tutte le annotazioni visibili, per miniature, PDF ed esercizi di TrainMind (`sceneAt(doc, 0)` mostra le annotazioni ancora in dissolvenza) |
+| 18/11/2026 | Operazioni di modifica in `board-core/ops.ts`, tutte pure (nuovo documento, input mai modificato). «+ Fase» crea una fase vuota che eredita le posizioni (equivale a duplicarle). Eliminare una fase ne toglie i movimenti (semantica dei fotogrammi chiave); eliminare la fase 0 sposta le sue posizioni nella nuova prima fase. Riordinare le fasi scrive prima le posizioni complete di ogni fase, così ognuna resta com'era |
+| 18/11/2026 | Annulla/ripeti con `History`: istantanee dei documenti immutabili, una voce per azione, un trascinamento = una voce (`begin`/`update`/`end`), massimo 200 voci |
+| 18/11/2026 | Moduli (§7.3) in `formations.ts`: squadra A nella propria metà verso +x, B ruotata di 180°; cambiare modulo sposta gli stessi giocatori (stesso numero di maglia = stesso id), così l'animazione non si perde |
 | 18/11/2026 | Regole aggiunte oltre a §4: squadre A e B obbligatorie (N facoltativa); giocatori e portieri devono avere `team`; il passaggio a un ricevitore che esce nella stessa fase è un errore (§12); zona `rect`/`ellipse` = 2 punti, `polygon` ≥ 3, linea ≥ 2; più di 11 giocatori per squadra = avviso; durata della fase 0 ignorata con avviso |
 
 ## Stato
@@ -34,7 +37,8 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | BoardMind 0b | `board-core`: linea del tempo, interpolazione, pallone, annotazioni, `sceneAt` | ✅ (PR #3 in revisione, sopra la #2) |
 | BoardMind 0c | `fromTrainMind` / `toTrainMind`, andata e ritorno su tutta `BASE_DRILLS` | ✅ (PR #4 in revisione, sopra la #3) |
 | BoardMind 1 | `board-render` (SVG + Canvas2D), confronto visivo con `svgBoard`, `apps/board-demo` | ✅ (PR in revisione, sopra la #4) |
-| BoardMind 2 | `board-editor` (strumenti, fasi, play, annulla) | ⏳ prossimo |
+| BoardMind 2a | `board-core`: operazioni di modifica, annulla/ripeti, moduli | ✅ (PR in revisione, sopra la #5) |
+| BoardMind 2b | `board-editor` (Web Component: strumenti, fasi, play, annulla) | ⏳ prossimo |
 | BoardMind 3–4 | export, app con account, link, PDF, piani | da fare |
 
 ## Prossimi passi
@@ -58,6 +62,9 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | `trainmind.ts` | `fromTrainMind`, `toTrainMind`, `normalizeTrainMindSchema` (port di `normalizeSchema` di TrainMind) |
 | `fixtures/trainmind-base-drills.json` | i 41 schemi di `BASE_DRILLS` (+ attivazione e partita finale), generati con `pnpm fixtures:trainmind <cartella di TrainMind>`: non modificarla a mano |
 | `scene.ts` | `sceneAt(doc, t, { arrowsBeforeMove? })`, `stillScene(doc, fase)` e i tipi `Scene`, `SceneEntity`, `SceneAnnotation` |
+| `ops.ts` | operazioni di modifica (entità, fasi, movimenti, pallone, entrate/uscite, annotazioni, impostazioni), `nextId`, `snap`, `clampToPitch`, `positionAt` |
+| `history.ts` | `History`: annulla/ripeti con gesti (trascinamenti) come voce unica |
+| `formations.ts` | i 10 moduli, `applyFormation`, `boardWithFormations` (criterio 1) |
 
 ## Com'è fatto `board-render` (blocco 1)
 

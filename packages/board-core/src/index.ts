@@ -43,3 +43,8 @@ export type {
   TrainMindKind,
   TrainMindSchema,
 } from "./trainmind";
+export * from "./ops";
+export { History, HISTORY_LIMIT } from "./history";
+export type { HistoryEntry } from "./history";
+export { applyFormation, boardWithFormations, FORMATION_KEYS, FORMATIONS, formationPositions } from "./formations";
+export type { FormationKey } from "./formations";
