@@ -7,6 +7,7 @@ import type { z } from "zod";
 import { it } from "./it";
 import { LIMITS } from "./limits";
 import { boardDocSchema } from "./schema";
+import { totalDuration } from "./timeline";
 import type { Anchor, BoardDoc, Phase } from "./types";
 
 export interface BoardIssue {
@@ -165,11 +166,6 @@ function toIssue(iss: z.core.$ZodIssue): BoardIssue {
 // ── Coherence ──────────────────────────────────────────────────────────────
 
 const CARRIERS = new Set(["player", "goalkeeper"]);
-
-/** Total animation length in seconds (§5.1): phase 0 counts only its hold. */
-export function totalDuration(doc: Pick<BoardDoc, "phases">): number {
-  return doc.phases.reduce((sum, ph, i) => sum + (i === 0 ? 0 : ph.duration) + ph.hold, 0);
-}
 
 function checkCoherence(doc: BoardDoc): { errors: BoardIssue[]; warnings: BoardIssue[] } {
   const errors: BoardIssue[] = [];
