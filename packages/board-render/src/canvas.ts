@@ -108,13 +108,26 @@ function draw(ctx: Ctx2D, p: Primitive, vp: Viewport): void {
 }
 
 /** Draws a draw list filling the whole canvas (letterbox in the background colour). */
-export function drawListToCanvas(ctx: Ctx2D, list: DrawList, width: number, height: number, camera?: Camera): Viewport {
-  const vp = fitView(list.view, width, height, camera);
+export function drawListToCanvas(
+  ctx: Ctx2D,
+  list: DrawList,
+  width: number,
+  height: number,
+  camera?: Camera,
+  /** Top-left corner of the area to draw in, in device pixels (an export frame's board box). */
+  offset: { x: number; y: number } = { x: 0, y: 0 },
+): Viewport {
+  const fit = fitView(list.view, width, height, camera);
+  const vp = { scale: fit.scale, ox: fit.ox + offset.x, oy: fit.oy + offset.y };
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.fillStyle = list.background;
-  ctx.fillRect(0, 0, width, height);
+  ctx.fillRect(offset.x, offset.y, width, height);
+  // Nothing (e.g. the spotlight veil) spills out of the area.
+  ctx.beginPath();
+  ctx.rect(offset.x, offset.y, width, height);
+  ctx.clip();
   ctx.setTransform(vp.scale, 0, 0, vp.scale, vp.ox, vp.oy);
   for (const p of list.primitives) draw(ctx, p, vp);
   ctx.restore();

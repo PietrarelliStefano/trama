@@ -1,0 +1,20 @@
+{
+  "name": "@mind/board-export",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Export della lavagna BoardMind: MP4 (WebCodecs), WebM, PNG, SVG, JSON",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mind/board-core": "workspace:*",
+    "@mind/board-render": "workspace:*",
+    "mp4-muxer": "^5.2.2",
+    "webm-muxer": "^5.1.4"
+  }
+}

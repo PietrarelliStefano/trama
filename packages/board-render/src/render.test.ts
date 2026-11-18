@@ -270,7 +270,8 @@ describe("Canvas2D backend", () => {
   it("paints the background, then the primitives in metres", () => {
     const { ctx, calls, sets } = fakeCtx();
     const vp = renderCanvas(ctx, stillScene(simple, 0), { width: 1200, height: 800 });
-    expect(calls[2]).toEqual(["fillRect", 0, 0, 1200, 800]);
+    expect(calls).toContainEqual(["fillRect", 0, 0, 1200, 800]);
+    expect(calls).toContainEqual(["clip"]);
     expect(calls).toContainEqual(["setTransform", vp.scale, 0, 0, vp.scale, vp.ox, vp.oy]);
     expect(calls).toContainEqual(["arc", 50, 30, metrics(simple.pitch).pr, 0, Math.PI * 2]);
     expect(sets.fillStyle?.[0]).toBe("#3D8A4B");

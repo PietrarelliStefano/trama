@@ -179,3 +179,16 @@ header .field select {
 .stage[hidden] {
   display: none;
 }
+.export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.export progress {
+  width: 160px;
+  accent-color: var(--accent);
+}
+.export-msg {
+  color: var(--muted);
+}
