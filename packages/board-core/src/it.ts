@@ -108,6 +108,11 @@ export const it = {
     missingMigration: (from: number) => `manca la migrazione da board/${from} a board/${from + 1}`,
   },
 
+  trainmind: {
+    notASchema: "lo schema di TrainMind non è un oggetto",
+    defaultTitle: "Esercizio",
+  },
+
   validation: {
     summary: (n: number) => (n === 1 ? "la lavagna non è valida: 1 errore" : `la lavagna non è valida: ${n} errori`),
   },
