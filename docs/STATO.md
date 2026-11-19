@@ -79,7 +79,7 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 
 **Blocchi in coda:**
 
-**A. `@mind/tokens` e allineamento di BoardMind al design system: fatto** (PR «Token del design system»), tranne la **pubblicazione su GitHub Packages** per MatchMind, che resta da decidere con Stefano (serve un token con permesso sui pacchetti). L'icona di BoardMind (`packages/tokens/icons/boardmind-icon.svg`: disco, freccia curva, pallone ambra) è una proposta da approvare. Testo originale del blocco:
+**A. `@mind/tokens` e allineamento di BoardMind al design system: fatto** (PR «Token del design system»), tranne la **pubblicazione su GitHub Packages** per MatchMind, che resta da decidere con Stefano (serve un token con permesso sui pacchetti). Icona di BoardMind scelta da Stefano il 19/11: lavagnetta da bordocampo con pinza, metà campo accennata e freccia curva che parte dal pallone ambra (`packages/tokens/icons/boardmind-icon.svg`, versione `-mono` con `currentColor`). Testo originale del blocco:
 
 **A. `@mind/tokens` e allineamento di BoardMind al design system** (`docs/BRAND.md`):
 - anche `apps/boardmind` (blocco 3b) usa ancora il blu come colore delle azioni e i caratteri di sistema: va portata ad ambra con testo scuro, verde campo per selezione e «salvata», Inter;
