@@ -16,7 +16,16 @@ export function pitchPrimitives(pitch: Pitch, m: Metrics): Primitive[] {
 
   if (surface.stripe) {
     const n = Math.max(4, Math.round(w / 7));
-    for (let i = 1; i < n; i += 2) out.push({ t: "rect", x: (i * w) / n, y: 0, w: w / n, h, fill: surface.stripe });
+    if (surface.checker) {
+      // Squares of about the stripe width, alternating in both directions.
+      const rows = Math.max(3, Math.round(h / (w / n)));
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < rows; j++)
+          if ((i + j) % 2)
+            out.push({ t: "rect", x: (i * w) / n, y: (j * h) / rows, w: w / n, h: h / rows, fill: surface.stripe });
+    } else {
+      for (let i = 1; i < n; i += 2) out.push({ t: "rect", x: (i * w) / n, y: 0, w: w / n, h, fill: surface.stripe });
+    }
   }
   const stroke = { stroke: line, lw };
   out.push({ t: "rect", x: 0, y: 0, w, h, fill: "none", ...stroke });

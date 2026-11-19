@@ -85,7 +85,7 @@ export const it = {
     pitch: "Campo",
     pitchKinds: { full: "intero", half: "metà campo", box: "zona area", rect: "spazio delimitato" },
     surface: "Superficie",
-    surfaces: { grass: "erba", stripes: "righe", plain: "scuro", print: "stampa" },
+    surfaces: { grass: "erba", stripes: "righe", checker: "scacchi", plain: "scuro", print: "stampa" },
     playerSize: "Giocatori",
     sizes: { s: "piccoli", m: "medi", l: "grandi" },
     showLabels: "Mostra i numeri",

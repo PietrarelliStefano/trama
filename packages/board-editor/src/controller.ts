@@ -512,6 +512,8 @@ export class EditorController {
       case "text":
         return updateAnnotation(doc, this.phase, a.id, { at: move(a.at) });
       case "spotlight":
+      case "connect":
+        // Both follow their players: nothing of their own to move.
         return doc;
     }
   }

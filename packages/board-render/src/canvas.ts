@@ -76,8 +76,9 @@ function draw(ctx: Ctx2D, p: Primitive, vp: Viewport): void {
     ctx.font = `${p.weight} ${p.size * vp.scale}px ${p.family}`;
     ctx.textAlign = p.anchor === "middle" ? "center" : p.anchor === "start" ? "left" : "right";
     ctx.textBaseline = "middle";
-    const x = vp.ox + p.x * vp.scale;
-    const y = vp.oy + p.y * vp.scale;
+    // Criterion 14: text anchored on whole device pixels stays crisp at every zoom.
+    const x = Math.round(vp.ox + p.x * vp.scale);
+    const y = Math.round(vp.oy + p.y * vp.scale);
     if (p.stroke) {
       ctx.strokeStyle = p.stroke;
       ctx.lineWidth = (p.lw ?? 0.1) * vp.scale;

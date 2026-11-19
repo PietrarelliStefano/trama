@@ -7,9 +7,11 @@ import type { BoardSettings, Pitch } from "@mind/board-core";
 
 export const FONT_FAMILY = "'Barlow Condensed', 'Source Sans 3', Arial, sans-serif";
 
-export const SURFACES: Record<Pitch["surface"], { base: string; stripe?: string; line: string }> = {
+/** `checker`: the grass mown in both directions (§16.2), squares in two tones. */
+export const SURFACES: Record<Pitch["surface"], { base: string; stripe?: string; checker?: boolean; line: string }> = {
   grass: { base: "#3D8A4B", line: "rgba(255,255,255,.88)" },
   stripes: { base: "#3D8A4B", stripe: "#44934F", line: "rgba(255,255,255,.88)" },
+  checker: { base: "#3D8A4B", stripe: "#46964F", checker: true, line: "rgba(255,255,255,.88)" },
   plain: { base: "#26332B", line: "rgba(255,255,255,.8)" },
   print: { base: "#FFFFFF", line: "#1E1E1E" },
 };

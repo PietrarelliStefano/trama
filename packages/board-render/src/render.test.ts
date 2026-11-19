@@ -151,12 +151,17 @@ describe("draw list", () => {
     expect(head?.t === "path" && head.d[0]).toMatchObject({ c: "M", x: 30 });
   });
 
-  it("darkens everything but the spotlight target, and highlights the selection", () => {
+  it("light shaft darkens everything but its target; focus rings it; the selection is green", () => {
     const doc = board((d) => Object.assign(d, structuredClone(simple)));
-    doc.phases[0]!.annotations.push({ id: "s", type: "spotlight", target: "a1" });
+    doc.phases[0]!.annotations.push({ id: "s", type: "spotlight", target: "a1", style: "lightShaft" });
     const ps = buildDrawList(stillScene(doc, 0), { selected: ["g"] }).primitives;
     expect(ps).toContainEqual(expect.objectContaining({ t: "path", fillRule: "evenodd", fill: "rgba(0,0,0,.45)" }));
-    expect(ps).toContainEqual(expect.objectContaining({ t: "circle", cx: 100, stroke: "#FFE15A" }));
+    expect(ps).toContainEqual(expect.objectContaining({ t: "circle", cx: 100, stroke: "#4DB582" }));
+
+    doc.phases[0]!.annotations[3] = { id: "s", type: "spotlight", target: "a1" };
+    const focus = buildDrawList(stillScene(doc, 0)).primitives;
+    expect(focus.some((p) => p.t === "path" && p.fillRule === "evenodd")).toBe(false);
+    expect(focus).toContainEqual(expect.objectContaining({ t: "circle", cx: 50, stroke: doc.teams[0]!.primary }));
   });
 
   it("draws every kind of equipment", () => {
@@ -284,7 +289,8 @@ describe("Canvas2D backend", () => {
     const fill = calls.findIndex((c) => c[0] === "fillText" && c[1] === "Attacca <lo spazio>");
     expect(stroke).toBeGreaterThan(-1);
     expect(stroke).toBeLessThan(fill);
-    expect(calls[fill]!.slice(2)).toEqual([vp.ox + 52 * vp.scale, vp.oy + 5 * vp.scale]);
+    // Criterion 14: anchored on whole device pixels.
+    expect(calls[fill]!.slice(2)).toEqual([Math.round(vp.ox + 52 * vp.scale), Math.round(vp.oy + 5 * vp.scale)]);
     expect(
       sets.font?.some(
         (f) => typeof f === "string" && f.startsWith(`700 ${metrics(simple.pitch).pr * 1.6 * vp.scale}px`),
@@ -294,7 +300,7 @@ describe("Canvas2D backend", () => {
 
   it("uses even-odd fills and dashes, never ctx.filter or ctx.letterSpacing", () => {
     const doc = board((d) => Object.assign(d, structuredClone(simple)));
-    doc.phases[0]!.annotations.push({ id: "s", type: "spotlight", target: "a1" });
+    doc.phases[0]!.annotations.push({ id: "s", type: "spotlight", target: "a1", style: "lightShaft" });
     const { ctx, calls, sets } = fakeCtx();
     drawListToCanvas(ctx, buildDrawList(stillScene(doc, 0)), 600, 400);
     expect(calls).toContainEqual(["fill", "evenodd"]);
