@@ -30,6 +30,12 @@ try {
   await page.goto(`http://localhost:${PORT}/`);
 
   check(await page.getByText("Nessuna lavagna qui").isVisible(), "all'inizio l'elenco è vuoto");
+  if (await page.getByRole("button", { name: "Accedi" }).isVisible()) {
+    // Accounts configured: the sign-in dialog opens and closes (no email is sent here).
+    await page.getByRole("button", { name: "Accedi" }).click();
+    check(await page.getByText("niente password").isVisible(), "finestra di accesso con email e codice");
+    await page.getByRole("button", { name: "Annulla" }).click();
+  }
   await page.getByRole("button", { name: "Nuova lavagna" }).click();
   await page.getByLabel("Titolo").fill("Uscita dal basso");
   await page.getByRole("button", { name: "Crea" }).click();

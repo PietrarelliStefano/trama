@@ -4,11 +4,19 @@ import { openBoard } from "./App";
 import { formatWhen } from "./format";
 import { it } from "./it";
 import { NewBoardDialog } from "./NewBoardDialog";
-import { store } from "./store";
+import { copyArchive } from "@mind/board-store";
+import { useSession } from "./session";
+import { SignInDialog } from "./SignIn";
+import { localStore } from "./store";
 
 type Filter = { kind: "all" } | { kind: "none" } | { kind: "folder"; id: string };
 
 export function Home() {
+  const session = useSession();
+  const { store } = session;
+  const [signingIn, setSigningIn] = useState(false);
+  const [localCount, setLocalCount] = useState(0);
+  const [info, setInfo] = useState("");
   const [boards, setBoards] = useState<BoardSummary[] | null>(null);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
@@ -20,10 +28,14 @@ export function Home() {
     const [b, f] = await Promise.all([store.listBoards(), store.listFolders()]);
     setBoards(b);
     setFolders(f);
-  }, []);
+    // Signed in: offer to copy the boards kept only in this browser.
+    setLocalCount(store.kind === "cloud" ? (await localStore.listBoards()).length : 0);
+  }, [store]);
   useEffect(() => {
+    if (session.loading) return;
+    setFilter({ kind: "all" });
     reload().catch((e: Error) => setError(e.message));
-  }, [reload]);
+  }, [reload, session.loading]);
 
   const act = (fn: () => Promise<unknown>) => () => {
     setError("");
@@ -55,11 +67,43 @@ export function Home() {
     <div className="home">
       <header className="top">
         <h1>{it.app}</h1>
-        <button className="primary" onClick={() => setCreating(true)}>
-          {it.newBoard}
-        </button>
+        <div className="row">
+          {session.accounts &&
+            (session.user ? (
+              <button className="ghost" onClick={() => void session.signOut()}>
+                {it.signOut}
+              </button>
+            ) : (
+              <button onClick={() => setSigningIn(true)}>{it.signIn}</button>
+            ))}
+          <button className="primary" onClick={() => setCreating(true)}>
+            {it.newBoard}
+          </button>
+        </div>
       </header>
-      <p className="notice">{it.localNotice}</p>
+      <p className="notice">{session.user ? it.cloudNotice(session.user.email ?? "") : it.localNotice}</p>
+      {localCount > 0 && (
+        <p className="notice row">
+          <span>{it.importLocal(localCount)}</span>
+          <button
+            className="primary"
+            onClick={act(async () => {
+              // Copy first; only when everything is in the account, empty this browser.
+              const n = await copyArchive(localStore, store);
+              for (const b of await localStore.listBoards()) await localStore.deleteBoard(b.id);
+              for (const f of await localStore.listFolders()) await localStore.deleteFolder(f.id);
+              setInfo(it.imported(n));
+            })}
+          >
+            {it.importAction}
+          </button>
+        </p>
+      )}
+      {info && (
+        <p className="notice" role="status">
+          {info}
+        </p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -156,6 +200,7 @@ export function Home() {
           )}
         </main>
       </div>
+      <SignInDialog open={signingIn} onClose={() => setSigningIn(false)} />
       <NewBoardDialog
         open={creating}
         folders={folders}

@@ -17,6 +17,23 @@ export const it = {
   moveTo: "Sposta in",
   newBoard: "Nuova lavagna",
   empty: "Nessuna lavagna qui. Creane una con «Nuova lavagna».",
+  cloudNotice: (email: string) => `Lavagne salvate nel tuo account (${email}): le ritrovi su ogni dispositivo.`,
+  signIn: "Accedi",
+  signOut: "Esci",
+  signInIntro: "Ti mandiamo un'email con un link e un codice di 6 cifre: niente password.",
+  email: "Email",
+  code: "Codice dall'email",
+  sendCode: "Mandami l'email",
+  confirmCode: "Accedi",
+  changeEmail: "Cambia email",
+  codeSent: (email: string) => `Email inviata a ${email}. Apri il link, oppure scrivi qui il codice di 6 cifre.`,
+  signInError: (msg: string) => `Accesso non riuscito: ${msg}`,
+  importLocal: (n: number) =>
+    n === 1
+      ? "C'è 1 lavagna salvata solo su questo dispositivo."
+      : `Ci sono ${n} lavagne salvate solo su questo dispositivo.`,
+  importAction: "Spostale nel tuo account",
+  imported: (n: number) => (n === 1 ? "1 lavagna spostata nel tuo account." : `${n} lavagne spostate nel tuo account.`),
   localNotice:
     "Le lavagne sono salvate in questo browser, su questo dispositivo. Con l'account (in arrivo) le ritroverai ovunque: nel frattempo scarica il JSON delle lavagne importanti.",
   phases: (n: number) => (n === 1 ? "1 fase" : `${n} fasi`),

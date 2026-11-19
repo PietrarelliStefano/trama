@@ -6,7 +6,7 @@ import { goHome } from "./App";
 import { formatTime } from "./format";
 import { EditorHost, PlayerHost } from "./hosts";
 import { it } from "./it";
-import { store } from "./store";
+import { useSession } from "./session";
 
 type SaveState =
   { kind: "saved"; at: Date } | { kind: "pending" } | { kind: "saving" } | { kind: "error"; message: string };
@@ -22,6 +22,7 @@ function download(blob: Blob, name: string) {
 }
 
 export function BoardPage({ id }: { id: string }) {
+  const { store, loading } = useSession();
   const [doc, setDoc] = useState<BoardDoc | null | undefined>(undefined);
   const [mode, setMode] = useState<"edit" | "play">("edit");
   const [save, setSave] = useState<SaveState>({ kind: "saved", at: new Date() });
@@ -31,10 +32,12 @@ export function BoardPage({ id }: { id: string }) {
   const pending = useRef<BoardDoc | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const abort = useRef<AbortController | null>(null);
+  const storeRef = useRef(store);
+  storeRef.current = store;
 
   useEffect(() => {
-    store.getBoard(id).then(setDoc, () => setDoc(null));
-  }, [id]);
+    if (!loading) store.getBoard(id).then(setDoc, () => setDoc(null));
+  }, [id, store, loading]);
 
   /** Writes the latest edit, if any (debounced autosave, and on leaving). */
   const flush = useCallback(async () => {
@@ -44,7 +47,7 @@ export function BoardPage({ id }: { id: string }) {
     pending.current = null;
     setSave({ kind: "saving" });
     try {
-      await store.saveBoard(next);
+      await storeRef.current.saveBoard(next);
       setSave(pending.current ? { kind: "pending" } : { kind: "saved", at: new Date() });
     } catch (e) {
       pending.current ??= next;

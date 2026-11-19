@@ -1,4 +1,18 @@
-/** The app's archive: this browser for now; Supabase when accounts exist (§9). */
-import { browserStore, type BoardStore } from "@mind/board-store";
+/**
+ * Where boards live (§9): in the account when signed in to Supabase, otherwise in this browser.
+ * Without VITE_SUPABASE_URL / VITE_SUPABASE_KEY the app is local only.
+ */
+import { browserStore, SupabaseBoardStore, type BoardStore } from "@mind/board-store";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-export const store: BoardStore = browserStore();
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const key = import.meta.env.VITE_SUPABASE_KEY as string | undefined;
+
+/** The Supabase client, or null when the app runs without an account backend. */
+export const supabase: SupabaseClient | null =
+  url && key ? createClient(url, key, { auth: { persistSession: true, detectSessionInUrl: true } }) : null;
+
+/** The archive of this browser (always available, also to import into the account). */
+export const localStore: BoardStore = browserStore();
+
+export const cloudStore = (client: SupabaseClient): BoardStore => new SupabaseBoardStore(client);

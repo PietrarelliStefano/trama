@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@mind/board-core": "workspace:*",
-    "@mind/board-render": "workspace:*"
+    "@mind/board-render": "workspace:*",
+    "@supabase/supabase-js": "^2.119.2"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.8"

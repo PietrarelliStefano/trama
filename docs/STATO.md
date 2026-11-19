@@ -33,6 +33,9 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | 18/11/2026 | ~~In 9:16 il campo non è ruotato~~: superata dalla decisione del 19/11 (campo ruotato) |
 | 18/11/2026 | Persistenza: un solo contratto `BoardStore`; oggi l'archivio locale in IndexedDB (l'app funziona senza account), poi `SupabaseBoardStore` con la stessa interfaccia. L'id della riga è l'id del `BoardDoc`. Il documento si valida e si migra sia in lettura sia in scrittura |
 | 18/11/2026 | Schema Supabase: solo il proprietario legge e scrive (RLS); l'utente scrive solo le colonne che l'app modifica (permessi per colonna): condivisione solo con `share_board`/`unshare_board`, `org_id` bloccato finché non esiste il nucleo comune. Vincoli: documento ≤ 512 KB, `doc.schema` = colonna `schema`, cartella dello stesso proprietario. Limiti dei piani (§9.3) rimandati agli `entitlements` |
+| 19/11/2026 | Supabase: progetto `mind` (rif. `ixlkssjompsffngpelxg`, `eu-central-1`, Postgres 17). Migrazioni applicate con `pnpm db:push` (API di gestione, registrate in `supabase_migrations.schema_migrations` come la CLI). L'app usa la chiave **pubblicabile** da `.env.local` (fuori da git); la chiave segreta non si usa da nessuna parte |
+| 19/11/2026 | Avvisi di sicurezza di Supabase accettati: `get_shared_board` eseguibile da anonimi e utenti, `share_board`/`unshare_board` dagli utenti (sono le API previste; controllano da sé proprietario e visibilità). Gli altri avvisi sono stati corretti (migrazione `20261119090000_harden_functions.sql`) |
+| 19/11/2026 | Accesso senza password: email con link e codice di 6 cifre (`signInWithOtp` / `verifyOtp`). Con l'accesso l'archivio è l'account; senza, il browser. Dopo l'accesso le lavagne del browser si **spostano** nell'account (copia, poi cancellazione locale solo se la copia è riuscita) |
 | 18/11/2026 | Regole aggiunte oltre a §4: squadre A e B obbligatorie (N facoltativa); giocatori e portieri devono avere `team`; il passaggio a un ricevitore che esce nella stessa fase è un errore (§12); zona `rect`/`ellipse` = 2 punti, `polygon` ≥ 3, linea ≥ 2; più di 11 giocatori per squadra = avviso; durata della fase 0 ignorata con avviso |
 | 19/11/2026 | Benchmark iTaktiki: ridisegno grafico dell'editor e struttura del sito in §16 della progettazione (disposizione presa da loro, identità Mind: niente rosso, accento ambra) |
 | 19/11/2026 | Funzioni nuove nel modello con `board/2` (§16): etichette sopra/sotto, foto, dimensione e colore del giocatore, `connect` (linea aperta / zona chiusa), zone a strisce, tratteggio regolabile, ombra delle frecce, stili del prato e cornice stadio, Focus/Faro, disegno progressivo |
@@ -62,7 +65,7 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | BoardMind 3a | `board-export`: MP4/WebM, PNG, SVG, JSON; criteri 5 e 6 verificati in Chromium | ✅ |
 | BoardMind 2c | `board/2`, disegno dei nuovi elementi, 9:16 verticale, cornice stadio, ridisegno dell'editor (§16), criteri 12–15 | ✅ |
 | BoardMind 3b | Schema Supabase con RLS (testato su Postgres locale), `board-store` (archivio locale IndexedDB), `<mind-board-player>`, app `apps/boardmind` (lavagne, cartelle, modelli, editor, riproduzione, export, salvataggio automatico) | ✅ (PR #9) |
-| BoardMind 3c | Account e salvataggio in cloud: `SupabaseBoardStore`, accesso via email, migrazione delle lavagne locali | ⏳ in corso (progetto Supabase creato da Stefano il 19/11) |
+| BoardMind 3c | Account e cloud: progetto Supabase `mind` (Francoforte) con le migrazioni applicate, `SupabaseBoardStore`, accesso con email (link o codice), spostamento delle lavagne del dispositivo nell'account | ✅ codice; ⏳ da provare con login vero: servono app online e account di prova (vedi Prossimi passi) |
 | BoardMind 4 | link condiviso (`web-player`), PDF, piani e pagamenti | da fare |
 
 ## Prossimi passi
@@ -89,7 +92,12 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 - **Test:** su tutte le lavagne della demo e sulla libreria TrainMind convertita, nessuna etichetta interseca un disco o un'altra etichetta, e ogni punta di freccia verso un giocatore è fuori dal suo disco. Il criterio 7 (confronto con `svgBoard`) deve continuare a passare.
 
 0. Blocco 2c **fatto** (vedi Stato). Restano: disegno della **foto** del giocatore (il campo `photo` c'è, serve lo spazio per i file: arriva con l'app e Supabase, 3b), **ritrazione** delle frecce «disegnate» all'uscita della fase (oggi si disegnano all'ingresso e spariscono), animazione pulsante del Focus.
-1. Account e cloud (§9): Stefano crea l'account Supabase (progetto a Francoforte); poi `SupabaseBoardStore` (stessi test di contratto di `board-store`), accesso via email, importazione delle lavagne locali, miniature in Storage, pagina `web-player` per i link (`get_shared_board`).
+1. Account e cloud, cosa manca (serve Stefano):
+   - **App online**: oggi gira solo in locale. Pubblicarla (Vercel, §3) con `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY`, poi aggiungere quell'indirizzo agli URL di ritorno di Supabase (Authentication → URL Configuration) per il link dell'email.
+   - **Email**: senza SMTP proprio Supabase manda al massimo 2 email all'ora e solo agli indirizzi del team del progetto; per altri utenti serve un SMTP (es. Resend) in Authentication → SMTP.
+   - **Codice nell'email**: il modello «Magic Link» predefinito contiene solo il link; per accedere col codice (utile dove il link non torna all'app) aggiungere `{{ .Token }}` al modello.
+   - **Test con login vero** (`supabase.integration.test.ts`): due account di prova creati a mano (Authentication → Users → Add user, conferma automatica) e passati come `SUPABASE_TEST_USER_A/B`. La parte anonima è già verificata sul progetto.
+   - Dopo: miniature in Storage invece che dal documento, pagina `web-player` per i link (`get_shared_board`).
 2. PDF A4 (svg2pdf.js + jsPDF, v0.2) ed export in un worker (oggi gira nel thread principale, ~3 s per 12 s di video a 1080p30 in Chromium headless).
 3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
 3. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
@@ -156,6 +164,9 @@ Verifica nel browser: `pnpm --filter board-demo build && pnpm --filter board-dem
 |---|---|
 | `supabase/migrations/` | `20261118120000_boards.sql`: cartelle, lavagne, RLS, `get_shared_board`, `share_board`, `unshare_board` |
 | `supabase/tests/` | `stub_auth.sql` (finto schema `auth` di Supabase) e `boards_rls.sql` (22 controlli, criterio 10) |
+| `scripts/db-push.mjs` | `SUPABASE_PROJECT_REF=… pnpm db:push [--dry-run]`: applica le migrazioni mancanti al progetto Supabase |
+| `packages/board-store/src/supabase.ts` | `SupabaseBoardStore` (stesso contratto dell'archivio locale), `copyArchive` |
+| `apps/boardmind/src/session.tsx`, `SignIn.tsx` | sessione, scelta dell'archivio, accesso con email |
 | `scripts/test-db.sh` | `pnpm test:db`: Postgres usa e getta, migrazioni, test. In CI e in locale, senza Supabase né Docker |
 | `packages/board-store` | `BoardStore`, `LocalBoardStore` (IndexedDB o memoria), test di contratto |
 | `packages/board-player` | `<mind-board-player>`: riproduzione in sola lettura (attributi `autoplay`, `loop`, `arrows-before`, `controls="none"`) |
@@ -190,4 +201,8 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 - In una colonna flex con `overflow: auto`, gli elementi si comprimono e il testo si sovrappone: `flex-shrink: 0` sui figli.
 - `initdb` e `postgres` non partono come root: nei container lo script li lancia con l'utente `postgres` (`runuser`).
 - Una PR da un ramo senza PR aperta non avvia la CI (`on: pull_request`): aprire la PR in bozza per vedere la CI presto.
+- Supabase concede di default a `anon` e `authenticated` **tutti** i permessi sui nuovi oggetti di `public` (tabelle, funzioni, sequenze): ogni migrazione deve revocare ciò che non serve. `stub_auth.sql` ora imita questi permessi, così i test locali lo verificano.
+- Su Supabase `pgcrypto` sta nello schema `extensions`: nelle funzioni con `search_path` fisso scrivere `extensions.gen_random_bytes`.
+- Il `fetch` di Node ignora `HTTPS_PROXY`: nelle sessioni cloud serve `NODE_USE_ENV_PROXY=1` (già nello script `db:push` e nel comando del test d'integrazione).
+- Creare utenti di prova con la chiave segreta del progetto è bloccato (giustamente): i test usano solo la chiave pubblicabile e account di prova creati da Stefano.
 - Zod 4 riordina le chiavi secondo lo schema: un confronto di stringhe JSON tra input e output fallisce se l'input ha un altro ordine.
