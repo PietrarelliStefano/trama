@@ -30,11 +30,12 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | 18/11/2026 | Editor: si modifica la fase a movimento concluso, con la fase precedente in trasparenza e le scie. «Passaggio» da giocatore a giocatore crea `ball: pass` e la freccia nella fase **successiva** (creata se manca) e ci si sposta lì. «Muovi lungo la freccia» porta il giocatore alla fine della freccia nella fase successiva (con `carry` se è una conduzione) |
 | 18/11/2026 | Tocco (iPad): tocco = clic, trascinamento con un dito, due dita = zoom e spostamento (mai modifiche), tocco lungo 550 ms = menu Duplica/Elimina (e «Muovi lungo la freccia») |
 | 18/11/2026 | Export (§8) in `board-export`: H.264 in MP4 se il browser lo codifica, altrimenti VP9 in WebM, altrimenti errore in italiano; fotogrammi con timestamp esatti, `floor(durata × fps) + 1` fotogrammi (durata = lavagna + al massimo 1 fotogramma). Fotogramma composto da titolo (facoltativo), lavagna e sottotitolo (§12: due righe, poi si riduce, poi «…») centrati in verticale; marchio in basso a destra |
-| 18/11/2026 | In 9:16 il campo **non** è ruotato: sta orizzontale fra titolo e sottotitolo (vedi decisioni aperte) |
+| 18/11/2026 | ~~In 9:16 il campo non è ruotato~~: superata dalla decisione del 19/11 (campo ruotato) |
 | 18/11/2026 | Regole aggiunte oltre a §4: squadre A e B obbligatorie (N facoltativa); giocatori e portieri devono avere `team`; il passaggio a un ricevitore che esce nella stessa fase è un errore (§12); zona `rect`/`ellipse` = 2 punti, `polygon` ≥ 3, linea ≥ 2; più di 11 giocatori per squadra = avviso; durata della fase 0 ignorata con avviso |
 | 19/11/2026 | Benchmark iTaktiki: ridisegno grafico dell'editor e struttura del sito in §16 della progettazione (disposizione presa da loro, identità Mind: niente rosso, accento ambra) |
 | 19/11/2026 | Funzioni nuove nel modello con `board/2` (§16): etichette sopra/sotto, foto, dimensione e colore del giocatore, `connect` (linea aperta / zona chiusa), zone a strisce, tratteggio regolabile, ombra delle frecce, stili del prato e cornice stadio, Focus/Faro, disegno progressivo |
 | 19/11/2026 | Piani rivisti (§9.3): gratuito con lavagne e fasi illimitate e video 1080p con marchio piccolo; il valore a pagamento è in Pro (4K, senza marchio, PDF/SVG, effetti, presentazione) e nei pacchetti |
+| 19/11/2026 | Video 9:16 con il campo ruotato in verticale; accento del sito ambra `#E6AD46`; cornice «stadio» solo come opzione dell'export video, mai nell'editor né nel documento |
 
 ## Stato
 
@@ -127,7 +128,6 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 
 - BoardMind §15: nome pubblico, Merchant of Record, libreria pubblica.
 - `Phase.camera` (v0.2): §4.2 lo cita ma non definisce `Camera`; per ora non fa parte di `board/1` (un documento con `camera` è rifiutato). Entrerà con `board/2` e una migrazione.
-- Video verticale 9:16 (§16.3 propone di ruotarlo): oggi il campo resta orizzontale (circa 40% dell'altezza). Ruotarlo in verticale lo renderebbe molto più grande sui social, ma richiede di ruotare campo e scena in `board-render` mantenendo i testi dritti. Da decidere con Stefano.
 - Marchio nel video gratuito: oggi il testo «Fatto con BoardMind»; quando ci saranno logo e piani (§9.3), immagine del logo e niente marchio per i piani a pagamento.
 - «Frecce prima del movimento» (§5.4) è per ora un'opzione di `sceneAt`, non un campo del documento: §4.4 non la prevede. Se deve valere per lavagna (e quindi anche per link ed export), va in `BoardSettings` con `board/2`.
 - Dimensioni del campo: §4.1 indica 105×68, 52,5×68, 36×44 per `full`/`half`/`box`, ma la validazione non le impone (campi giovanili). Decidere se servono un avviso o un vincolo.

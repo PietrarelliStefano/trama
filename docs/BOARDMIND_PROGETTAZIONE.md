@@ -35,7 +35,7 @@ BoardMind è sia un **prodotto a sé** (venduto da solo, con un piano gratuito) 
 
 ### v0.1 (MVP)
 - Campi: intero 105×68, metà campo, zona area, spazio rettangolare a misura (da 5×4 a 110×75 m).
-- Stili del campo: prato a strisce o a scacchi (taglio dell'erba in due direzioni), cornice «stadio» stilizzata attorno al campo o nessuna cornice (§16.2).
+- Stili del campo: prato uniforme, a strisce o a scacchi (taglio dell'erba in due direzioni). La cornice «stadio» è solo un'opzione dell'export video (§16.3), non della lavagna.
 - Elementi: giocatori di 2 squadre + jolly, portieri, pallone, coni, porte, porticine, sagome.
 - Giocatori: numero o iniziali, **etichetta sopra** (ruolo, es. «TERZINO SX») ed **etichetta sotto** (nome), foto con ritaglio, contrasto automatico del testo sulle maglie chiare.
 - Fasi: aggiungi, duplica, elimina, riordina; durata per fase; animazione lineare con ritardi per giocatore.
@@ -137,8 +137,7 @@ interface BoardDoc {
 interface Pitch {
   kind: "full" | "half" | "box" | "rect";
   w: number; h: number;            // metri; full = 105×68, half = 52.5×68, box = 36×44
-  surface: "stripes" | "checker" | "plain" | "print";  // checker = taglio a scacchi; print = per PDF su carta bianca
-  frame: "none" | "stadium" | "minimal";               // cornice attorno al campo (solo grafica, fuori dalle coordinate)
+  surface: "grass" | "stripes" | "checker" | "plain" | "print";  // checker = taglio a scacchi; print = per PDF su carta bianca
   marks: "standard" | "none";      // linee del campo regolamentari o nessuna (spazi delimitati)
   view: "top" | "tilted";          // tilted dalla v0.3
 }
@@ -218,7 +217,7 @@ type Annotation =
   | { id: string; type: "connect"; members: string[]; mode: "open" | "closed";   // giocatori collegati
       color: string; width: number; fill?: string; reveal?: Reveal }
   | { id: string; type: "text"; at: Anchor; text: string; size: "s" | "m" | "l"; reveal?: Reveal }
-  | { id: string; type: "spotlight"; target: string; style: "focus" | "lightShaft"; reveal?: Reveal };
+  | { id: string; type: "spotlight"; target: string; style?: "focus" | "lightShaft"; reveal?: Reveal };
 
 type Anchor = { x: number; y: number } | { entity: string; dx?: number; dy?: number };
 
@@ -481,8 +480,9 @@ Le stime presuppongono sviluppo con Claude Code a ritmo serale/weekend.
 2. **Merchant of Record:** Lemon Squeezy o Paddle (IVA OSS, fatture); dipende dall'inquadramento fiscale.
 3. ~~Lingue~~: **deciso solo italiano** (18 novembre 2026). Le stringhe dell'interfaccia stanno comunque in un file unico (`it.ts`), così un'altra lingua in futuro non richiede di toccare i componenti.
 4. **Libreria pubblica:** pubblicare lavagne di esempio indicizzabili (SEO, come la libreria tattica di TFS)?
-5. **Colore d'accento del sito di BoardMind** (§16.4): ambra della suite (consigliato) o un colore proprio di BoardMind.
-6. **Cornice «stadio»:** solo per il video e i social o anche nell'editor (pesa sulla leggibilità su iPad).
+5. ~~Colore d'accento del sito~~: **deciso ambra della suite `#E6AD46`** (19/11/2026).
+6. ~~Cornice «stadio»~~: **decisa solo nei video, facoltativa** (19/11/2026).
+7. ~~Video 9:16~~: **deciso campo ruotato in verticale** (19/11/2026).
 
 ---
 
@@ -490,7 +490,7 @@ Le stime presuppongono sviluppo con Claude Code a ritmo serale/weekend.
 
 Riferimento di struttura: iTaktiki (visto il 19/11/2026). È un **ridisegno** dell'editor `<mind-board-editor>` già esistente (blocco 2b) e la base del sito.
 
-**Formato:** i campi nuovi del modello (§4: `frame`, `checker`, `labelTop`, `labelBottom`, `photo`, `size`, `color`, `connect`, `pattern`, `stripeGap`, `dashGap`, `shadow`, `width`, `spotlight.style`, `reveal.mode`) entrano con **`board/2`** e una migrazione da `board/1` (copia senza modifiche: tutti i campi nuovi sono facoltativi; `spotlight` senza `style` diventa `focus`, `surface: "grass"` diventa `"stripes"`), come prevede la regola del repo. Si prende la **disposizione** e il **ritmo** delle pagine, non il marchio: niente rosso come colore principale, niente diagonali agli angoli, niente testi o immagini simili ai loro. Colori, caratteri e icone restano quelli della suite Mind (`brand/BRAND.md` di TrainMind, poi pacchetto `tokens`).
+**Formato:** i campi nuovi del modello (§4: `checker`, `labelTop`, `labelBottom`, `photo`, `size`, `color`, `connect`, `pattern`, `stripeGap`, `border`, `dashGap`, `shadow`, `width`, `spotlight.style`, `reveal.mode`) entrano con **`board/2`** e una migrazione da `board/1` che cambia solo la versione: tutti i campi nuovi sono facoltativi (`spotlight` senza `style` vale `focus`), come prevede la regola del repo. Si prende la **disposizione** e il **ritmo** delle pagine, non il marchio: niente rosso come colore principale, niente diagonali agli angoli, niente testi o immagini simili ai loro. Colori, caratteri e icone restano quelli della suite Mind (`brand/BRAND.md` di TrainMind, poi pacchetto `tokens`).
 
 ### 16.1 Editor
 
@@ -531,7 +531,7 @@ Riferimento di struttura: iTaktiki (visto il 19/11/2026). È un **ridisegno** de
 |---|---|
 | Prato | verde naturale con taglio a strisce o a scacchi (due toni a ±4% di luminosità); colori in `tokens` (`--pitch`, `--pitch-2`) |
 | Linee del campo | bianco gesso al 90%, spessore in metri (0,12 m), quindi nitide a ogni zoom |
-| Cornice «stadio» | anello stilizzato attorno al campo (gradoni in due toni del colore della squadra di casa o neutri grigio Lavagna), **disegnato vettoriale**, niente foto; spegnibile |
+| Cornice «stadio» | **solo nei video esportati, facoltativa** (decisione del 19/11/2026): anello stilizzato attorno al campo (gradoni in due toni neutri grigio Lavagna), disegnato vettoriale, niente foto. Nell'editor mai |
 | Giocatori | disco pieno nel colore della squadra con bordo chiaro, numero centrato; con foto, la foto è ritagliata nel disco con anello del colore della squadra; etichetta sopra in una pastiglia (fondo giallo `#F2C230` o colore della squadra), etichetta sotto in testo con ombra |
 | Frecce | curve morbide, punta piena, ombra leggera sotto (2 px, 25%); corsa tratteggiata, conduzione ondulata |
 | Zone | riempimento al 25–35% o tratteggio a strisce diagonali nel colore del bordo |
@@ -541,9 +541,9 @@ Riferimento di struttura: iTaktiki (visto il 19/11/2026). È un **ridisegno** de
 | Faro | cono di luce dall'alto sul giocatore, il resto del campo scurito del 35% |
 
 ### 16.3 Video esportati
-- Inquadratura: campo con cornice, margine uniforme; marchio Mind piccolo in basso a destra nel piano gratuito, logo del club nel Pro.
+- Inquadratura: campo con margine uniforme, cornice «stadio» se scelta nell'export; marchio piccolo in basso a destra nel piano gratuito, logo del club nel Pro.
 - Sottotitolo della fase in basso, in pastiglia scura, Source Sans 3 semibold.
-- Verticale 9:16: **proposta** di ruotare il campo in verticale (porta in alto), titolo in alto, sottotitolo in basso, così il campo occupa circa l'80% dell'altezza invece del 40% attuale (decisione aperta in `docs/STATO.md`). Richiede la rotazione di campo e scena in `board-render` con i testi sempre dritti.
+- Verticale 9:16: **campo ruotato in verticale** (decisione del 19/11/2026): la squadra A attacca verso l'alto, titolo in alto, sottotitolo in basso; il campo occupa gran parte dell'altezza invece del 40%. La rotazione la fa `board-render` sulla lista di forme; i testi restano dritti e le etichette sopra/sotto restano sopra e sotto il giocatore.
 
 ### 16.4 Sito di presentazione (boardmind.app)
 
@@ -559,11 +559,11 @@ Struttura delle sezioni, dall'alto:
 
 Identità:
 - Fondo chiaro Gesso `#ECEFE9` (modo scuro: Notte `#0F1612`); testo quasi nero.
-- **Colore d'accento: ambra della suite `#E6AD46`** (decisione aperta §15.5), con testo scuro sopra per il contrasto; verde campo per stati e conferme.
+- **Colore d'accento: ambra della suite `#E6AD46`** (deciso il 19/11/2026), con testo scuro sopra per il contrasto; verde campo per stati e conferme.
 - Titoli in Barlow Condensed 800 maiuscolo **oppure** grotesk molto bold in minuscolo come riferimento: si sceglie con una prova visiva; il testo in Source Sans 3.
 - Video brevi (6–10 s), senza audio, MP4 + WebM, caricati solo quando entrano nello schermo.
 
 ### 16.5 Fasi
 - La struttura dell'editor (§16.1) e il linguaggio visivo (§16.2) fanno parte della fase 2 (editor).
-- Cornice stadio, Focus, Faro e disegno progressivo sono in v0.2.
+- Cornice stadio (solo export), Focus, Faro e disegno progressivo sono in v0.2.
 - Il sito (§16.4) si fa quando c'è un'anteprima dell'editor da mostrare nei video (fine fase 3).
