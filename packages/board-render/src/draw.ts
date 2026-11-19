@@ -21,6 +21,27 @@ export interface DrawOptions {
    * stay above/below their player. The editor always draws landscape.
    */
   rotate?: boolean;
+  /** Stylised stands around the pitch: export videos only, never the editor (19/11/2026, §16.2). */
+  stadium?: boolean;
+}
+
+/** Colours of the stands: neutral grey Lavagna tones (§16.2). */
+export const STADIUM = { outer: "#161A1F", stand: "#2A3038", row: "#3A424C", track: "#1E2329" } as const;
+
+/** Stands around a `w × h` pitch, in the margin band of width `band` (metres). */
+function stadium(w: number, h: number, inner: number, band: number): Primitive[] {
+  const out: Primitive[] = [];
+  const box = (d: number) => ({ x: -d, y: -d, w: w + 2 * d, h: h + 2 * d, rx: d * 0.9 });
+  out.push({ t: "rect", ...box(inner + band), fill: STADIUM.outer });
+  out.push({ t: "rect", ...box(inner + band * 0.92), fill: STADIUM.stand });
+  // Rows of seats: thin concentric outlines.
+  const rows = 7;
+  for (let k = 1; k <= rows; k++) {
+    const d = inner + band * 0.12 + (band * 0.8 * k) / (rows + 1);
+    out.push({ t: "rect", ...box(d), fill: "none", stroke: STADIUM.row, lw: band * 0.025 });
+  }
+  out.push({ t: "rect", ...box(inner + band * 0.1), fill: STADIUM.track });
+  return out;
 }
 
 /** Colour of the selection ring (§16.1: verde campo). */
@@ -29,17 +50,24 @@ export const SELECTION_COLOR = "#4DB582";
 export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList {
   const scene = options.rotate ? rotateScene(input) : input;
   const m = metrics(scene.pitch, scene.settings.playerSize);
-  const view = { x: -m.margin, y: -m.margin, w: scene.pitch.w + 2 * m.margin, h: scene.pitch.h + 2 * m.margin };
+  const band = options.stadium ? Math.max(scene.pitch.w, scene.pitch.h) * 0.09 : 0;
+  const edge = m.margin + band;
+  const view = { x: -edge, y: -edge, w: scene.pitch.w + 2 * edge, h: scene.pitch.h + 2 * edge };
   const teams = new Map(scene.teams.map((t) => [t.id, t]));
-  const out: Primitive[] = options.rotate
-    ? rotatePrimitives(pitchPrimitives(input.pitch, m), input.pitch.w)
-    : pitchPrimitives(scene.pitch, m);
+  const out: Primitive[] = options.stadium ? stadium(scene.pitch.w, scene.pitch.h, m.margin * 0.55, band) : [];
+  out.push(
+    ...(options.rotate
+      ? rotatePrimitives(pitchPrimitives(input.pitch, m), input.pitch.w)
+      : pitchPrimitives(scene.pitch, m)),
+  );
   const byId = new Map(scene.entities.map((e) => [e.id, e]));
   const ctx: AnnotationContext = { m, view, teams, byId };
 
   const over: SceneAnnotation[] = [];
   for (const a of scene.annotations) {
-    if (a.layer === "under") annotation(out, a, ctx);
+    // Focus rings sit under the players, so labels and numbers stay readable (§16.2).
+    const focus = a.type === "spotlight" && a.style === "focus";
+    if (a.layer === "under" || focus) annotation(out, a, ctx);
     else over.push(a);
   }
   for (const e of scene.entities) if (e.trail) trail(out, e, teams, m);
@@ -59,7 +87,7 @@ export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList
   }
   for (const a of over) annotation(out, a, ctx);
 
-  return { view, background: SURFACES[scene.pitch.surface].base, primitives: out };
+  return { view, background: options.stadium ? STADIUM.outer : SURFACES[scene.pitch.surface].base, primitives: out };
 }
 
 // ── helpers ────────────────────────────────────────────────────────────────
