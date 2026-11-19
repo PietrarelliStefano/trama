@@ -1,0 +1,21 @@
+{
+  "name": "@mind/board-player",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Player in sola lettura <mind-board-player> per riprodurre una lavagna BoardMind (app, link condivisi, siti)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mind/board-core": "workspace:*",
+    "@mind/board-render": "workspace:*"
+  },
+  "devDependencies": {
+    "happy-dom": "^18.0.1"
+  }
+}

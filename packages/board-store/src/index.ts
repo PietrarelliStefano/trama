@@ -1,0 +1,6 @@
+/** BoardMind storage: one contract, a local archive now, Supabase when accounts exist (§9). */
+export type { BoardStore, BoardSummary, Folder } from "./types";
+export { browserStore, LocalBoardStore, memoryStore, thumbnailOf } from "./local";
+export type { LocalStoreOptions } from "./local";
+export { IndexedDbBackend, MemoryBackend } from "./backend";
+export type { Collection, KeyValueBackend } from "./backend";

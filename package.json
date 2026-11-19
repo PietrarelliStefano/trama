@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "fixtures:trainmind": "node scripts/extract-trainmind-drills.mjs"
+    "fixtures:trainmind": "node scripts/extract-trainmind-drills.mjs",
+    "test:db": "bash scripts/test-db.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
