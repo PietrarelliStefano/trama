@@ -123,7 +123,7 @@ Coordinate in **metri**, origine in alto a sinistra, `x` lungo la lunghezza (0 �
 
 ```ts
 interface BoardDoc {
-  schema: "board/1";               // versione del formato, per le migrazioni
+  schema: "board/2";               // versione del formato, per le migrazioni (board/1 → board/2: §16)
   id: string;
   title: string;
   pitch: Pitch;

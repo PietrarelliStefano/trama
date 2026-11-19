@@ -7,11 +7,13 @@
  *   el.doc = board;                                   // BoardDoc
  *   el.addEventListener("change", (e) => save(e.detail.doc));
  *
- * Layout (§7.1): tools on the left, pitch in the middle (previous phase faded, trails), inspector
- * on the right, phase strip with play underneath. Works with mouse, pen and touch (§7.2).
+ * Layout (§16.1): the pitch fills the editor; above it float the title and speed (top), a thin
+ * tool bar whose groups open in flyouts (left), the contextual panel next to it, and the phase
+ * strip with the caption (bottom). Works with mouse, pen and touch (§7.2).
  */
 import {
   createBoard,
+  formationPositions,
   FORMATION_KEYS,
   locate,
   phaseStart,
@@ -46,6 +48,21 @@ export interface BoardChangeDetail {
 }
 
 const LONG_PRESS_MS = 550;
+/** Playback speeds of the speed pill (§16.1), cycled on click. */
+export const SPEEDS = [0.5, 0.75, 1, 1.5, 2] as const;
+/** The 8 colours of the panel (§16.1), plus a free colour. */
+export const SWATCHES = [
+  "#E4572E",
+  "#2F6FDB",
+  "#F2C230",
+  "#4DB582",
+  "#E6AD46",
+  "#FFFFFF",
+  "#1E1E1E",
+  "#9B5DE5",
+] as const;
+type Group = keyof typeof it.groups;
+type ToolDefList = Array<(typeof TOOLS)[number]>;
 const MAX_ZOOM = 6;
 
 /** Minimal DOM builder: `h("button", { class: "x", onclick }, child, …)`. */
@@ -78,6 +95,16 @@ export class BoardEditorElement extends HTMLElement {
   private topbar!: HTMLElement;
   private caption!: HTMLElement;
   private menu!: HTMLElement;
+  private flyout!: HTMLElement;
+  private flyoutGroup: Group | "formations" | null = null;
+  /** Last tool used in each group: the group's button shows it (§16.1). */
+  private groupTool = new Map<Group, string>();
+  private inspectorOpen = true;
+  /** On narrow screens the panel is a sheet shown with a selection, or when opened by hand. */
+  private sheetPinned = false;
+  /** «Applica a tutte le fasi» (§16.1): style changes of annotations and links go to every phase. */
+  private applyAll = false;
+  private speed = 1;
   private viewport: Viewport | null = null;
   private camera: Camera = { zoom: 1, cx: 0, cy: 0 };
   private frame = 0;
@@ -148,7 +175,10 @@ export class BoardEditorElement extends HTMLElement {
 
   connectedCallback(): void {
     if (!this.hasAttribute("tabindex")) this.tabIndex = 0;
-    this.resize = new ResizeObserver(() => this.schedule());
+    this.resize = new ResizeObserver(() => {
+      this.updatePanelVisibility();
+      this.schedule();
+    });
     this.resize.observe(this.canvas);
     this.onChange();
   }
@@ -169,21 +199,27 @@ export class BoardEditorElement extends HTMLElement {
       "aria-label": it.editorLabel,
       "aria-orientation": "vertical",
     });
+    this.toolbar.classList.add("glass");
     this.topbar = h("div", { class: "topbar" });
     this.canvas = h("canvas", { "aria-label": it.canvasLabel, role: "img" });
-    this.menu = h("div", { class: "menu", role: "menu", "aria-label": it.contextMenu, hidden: true });
-    this.caption = h("div", { class: "caption", "aria-live": "polite" });
-    this.inspector = h("aside", { class: "inspector" });
-    this.strip = h("div", { class: "strip" });
-    const stage = h("div", { class: "stage" }, this.canvas, this.menu);
+    this.menu = h("div", { class: "menu glass", role: "menu", "aria-label": it.contextMenu, hidden: true });
+    this.flyout = h("div", { class: "flyout glass", role: "menu", hidden: true });
+    this.caption = h("div", { class: "caption glass", "aria-live": "polite" });
+    this.inspector = h("aside", { class: "inspector glass", "aria-label": it.panel });
+    this.strip = h("div", { class: "strip glass" });
+    const stage = h("div", { class: "stage" }, this.canvas);
     this.root.append(
       h(
         "div",
         { class: "editor" },
+        stage,
+        this.topbar,
         this.toolbar,
-        h("div", { class: "main" }, this.topbar, stage, this.caption),
+        this.flyout,
         this.inspector,
+        this.caption,
         this.strip,
+        this.menu,
       ),
     );
 
@@ -195,34 +231,179 @@ export class BoardEditorElement extends HTMLElement {
     this.canvas.addEventListener("dblclick", () => this.ctrl.closePolygon());
     this.canvas.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
     this.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    this.canvas.addEventListener("pointerdown", () => this.closeFlyout());
     this.addEventListener("keydown", (e) => this.onKey(e));
   }
 
   private buildToolbar(): void {
-    const groups = new Map<string, HTMLElement>();
-    for (const def of TOOLS) {
-      let g = groups.get(def.group);
-      if (!g) {
-        g = h("div", { class: "group", role: "group", "aria-label": it.groups[def.group] });
-        groups.set(def.group, g);
-        this.toolbar.append(g);
-      }
+    const groups = new Map<Group, ToolDefList>();
+    for (const def of TOOLS) groups.set(def.group, [...(groups.get(def.group) ?? []), def]);
+    const button = (def: (typeof TOOLS)[number]) => {
       const title = def.key ? `${def.label} (${def.key})` : def.label;
-      g.append(
+      return h("button", {
+        class: "tool",
+        "data-tool": def.id,
+        title,
+        "aria-label": title,
+        "aria-pressed": "false",
+        html: ICONS[def.id] ?? "",
+        onclick: () => {
+          this.pause();
+          this.groupTool.set(def.group, def.id);
+          this.ctrl.setTool(def.id);
+          this.closeFlyout();
+        },
+      });
+    };
+    const action = (icon: string, label: string, onclick: () => void, act: string) =>
+      h("button", {
+        class: "icon",
+        title: label,
+        "aria-label": label,
+        html: ICONS[icon] ?? "",
+        "data-act": act,
+        onclick,
+      });
+
+    this.toolbar.append(
+      action("undo", it.undo, () => this.ctrl.undo(), "undo"),
+      action("redo", it.redo, () => this.ctrl.redo(), "redo"),
+      h("span", { class: "sep" }),
+    );
+    // Hidden panels hold every tool button, one per group (the flyout shows one at a time).
+    this.toolPanels = new Map();
+    for (const [group, defs] of groups) {
+      const panel = h("div", { "data-group": group, hidden: true }, ...defs.map(button));
+      this.toolPanels.set(group, panel);
+      if (defs.length === 1) {
+        this.toolbar.append(panel);
+        panel.hidden = false;
+        continue;
+      }
+      this.groupTool.set(group, defs[0]!.id);
+      this.toolbar.append(
         h("button", {
-          class: "tool",
-          "data-tool": def.id,
-          title,
-          "aria-label": title,
+          class: "launcher",
+          "data-group": group,
+          title: it.groups[group],
+          "aria-label": it.groups[group],
+          "aria-haspopup": "menu",
           "aria-pressed": "false",
-          html: ICONS[def.id] ?? "",
-          onclick: () => {
-            this.pause();
-            this.ctrl.setTool(def.id);
-          },
+          html: ICONS[defs[0]!.id] ?? "",
+          onclick: (e: Event) => this.toggleFlyout(group, e.currentTarget as HTMLElement),
         }),
+        panel,
       );
     }
+    this.toolbar.append(
+      h("span", { class: "sep" }),
+      h("button", {
+        class: "launcher",
+        "data-group": "formations",
+        title: it.formationsTitle,
+        "aria-label": it.formationsTitle,
+        "aria-haspopup": "menu",
+        "aria-pressed": "false",
+        html: ICONS.formations ?? ICONS.grid ?? "",
+        onclick: (e: Event) => this.toggleFlyout("formations", e.currentTarget as HTMLElement),
+      }),
+      action("panel", it.togglePanel, () => this.togglePanel(), "panel"),
+    );
+  }
+
+  private toolPanels = new Map<Group, HTMLElement>();
+
+  private toggleFlyout(group: Group | "formations", anchor: HTMLElement): void {
+    if (this.flyoutGroup === group) {
+      this.closeFlyout();
+      return;
+    }
+    this.closeFlyout();
+    this.flyoutGroup = group;
+    if (group === "formations") {
+      this.flyout.className = "flyout glass formations";
+      this.flyout.replaceChildren(...this.formationPicker());
+    } else {
+      this.flyout.className = "flyout glass";
+      const panel = this.toolPanels.get(group)!;
+      panel.hidden = false;
+      this.flyout.replaceChildren(h("h4", { textContent: it.groups[group] }), ...panel.children);
+    }
+    const host = this.getBoundingClientRect();
+    const r = anchor.getBoundingClientRect();
+    this.flyout.style.left = `${r.right - host.left + 8}px`;
+    this.flyout.style.top = `${Math.max(8, r.top - host.top - 6)}px`;
+    this.flyout.hidden = false;
+    anchor.setAttribute("aria-expanded", "true");
+  }
+
+  private closeFlyout(): void {
+    if (this.flyoutGroup && this.flyoutGroup !== "formations") {
+      // Give the tool buttons back to their hidden panel.
+      const panel = this.toolPanels.get(this.flyoutGroup)!;
+      panel.append(...[...this.flyout.querySelectorAll(".tool")]);
+      panel.hidden = true;
+    }
+    this.flyoutGroup = null;
+    this.flyout.hidden = true;
+    this.flyout.replaceChildren();
+    for (const b of this.toolbar.querySelectorAll("[aria-expanded]")) b.removeAttribute("aria-expanded");
+  }
+
+  /** Formations in a grid, Home and Away (§16.1), each with a little drawing of the shape. */
+  private formationPicker(): Node[] {
+    const pitch = { w: 105, h: 68 };
+    const mini = (key: FormationKey) => {
+      const dots = formationPositions(key, "A", pitch)
+        .map((p) => `<circle cx="${(p.x / 105) * 54}" cy="${(p.y / 68) * 36}" r="2.4" fill="currentColor"/>`)
+        .join("");
+      return `<svg viewBox="0 0 54 36" aria-hidden="true"><rect x="0.5" y="0.5" width="53" height="35" rx="3" fill="none" stroke="currentColor" stroke-opacity=".3"/>${dots}</svg>`;
+    };
+    const grid = (team: "A" | "B") =>
+      h(
+        "div",
+        { class: "formation-grid" },
+        ...FORMATION_KEYS.map((k) =>
+          h(
+            "button",
+            {
+              title: `${team === "A" ? it.home : it.away} ${k}`,
+              "aria-label": `${team === "A" ? it.home : it.away} ${k}`,
+              onclick: () => {
+                this.ctrl.applyFormation(team, k);
+                this.closeFlyout();
+              },
+            },
+            h("span", { html: mini(k) }),
+            k,
+          ),
+        ),
+      );
+    return [h("h4", { textContent: it.home }), grid("A"), h("h4", { textContent: it.away }), grid("B")];
+  }
+
+  private get narrow(): boolean {
+    return this.clientWidth > 0 && this.clientWidth <= 900;
+  }
+
+  private togglePanel(): void {
+    if (this.narrow) this.sheetPinned = !this.inspector.hidden ? false : true;
+    else this.inspectorOpen = !this.inspectorOpen;
+    this.updatePanelVisibility();
+  }
+
+  /** Side panel on wide screens; on narrow ones a sheet that follows the selection (§16.1). */
+  private updatePanelVisibility(): void {
+    const sel = this.ctrl.selection;
+    const visible = this.narrow
+      ? this.sheetPinned || sel.entities.length > 0 || sel.annotation !== null
+      : this.inspectorOpen;
+    if (this.inspector.hidden === visible) {
+      this.inspector.hidden = !visible;
+      this.schedule();
+    }
+    this.toggleAttribute("data-sheet", this.narrow && visible);
+    this.toolbar.querySelector('[data-act="panel"]')?.setAttribute("aria-pressed", String(visible));
   }
 
   // ── reacting to changes ──────────────────────────────────────────────────
@@ -235,13 +416,36 @@ export class BoardEditorElement extends HTMLElement {
         new CustomEvent<BoardChangeDetail>("change", { detail: { doc }, bubbles: true, composed: true }),
       );
     }
-    for (const b of this.toolbar.querySelectorAll<HTMLButtonElement>(".tool")) {
-      b.setAttribute("aria-pressed", String(b.dataset.tool === this.ctrl.toolId));
+    const current = this.ctrl.toolId;
+    for (const b of this.root.querySelectorAll<HTMLButtonElement>(".tool")) {
+      b.setAttribute("aria-pressed", String(b.dataset.tool === current));
+    }
+    // A group's button shows its last tool and lights up while one of its tools is in use.
+    const def = TOOLS.find((t) => t.id === current);
+    if (def) this.groupTool.set(def.group, def.id);
+    for (const b of this.toolbar.querySelectorAll<HTMLButtonElement>(".launcher[data-group]")) {
+      const group = b.dataset.group as Group | "formations";
+      if (group === "formations") continue;
+      const shown = this.groupTool.get(group);
+      if (shown) b.innerHTML = ICONS[shown] ?? "";
+      b.setAttribute("aria-pressed", String(def?.group === group));
+    }
+    const undo = this.toolbar.querySelector<HTMLButtonElement>('[data-act="undo"]');
+    const redo = this.toolbar.querySelector<HTMLButtonElement>('[data-act="redo"]');
+    const hist = this.ctrl.history;
+    if (undo) {
+      undo.disabled = !hist.canUndo;
+      undo.title = hist.undoLabel ? it.undoNamed(hist.undoLabel) : it.undo;
+    }
+    if (redo) {
+      redo.disabled = !hist.canRedo;
+      redo.title = hist.redoLabel ? it.redoNamed(hist.redoLabel) : it.redo;
     }
     this.canvas.dataset.tool = this.ctrl.tool.kind;
     this.renderTopbar();
     this.renderStrip();
     this.renderInspector();
+    this.updatePanelVisibility();
     this.schedule();
   }
 
@@ -265,7 +469,7 @@ export class BoardEditorElement extends HTMLElement {
     const doc = this.doc;
     if (this.playing) {
       const total = totalDuration(doc);
-      this.t += (now - this.lastTick) / 1000;
+      this.t += ((now - this.lastTick) / 1000) * this.speed;
       this.lastTick = now;
       if (this.t >= total) {
         this.t = total;
@@ -274,7 +478,7 @@ export class BoardEditorElement extends HTMLElement {
       }
       const scene = sceneAt(doc, this.t);
       this.caption.textContent = scene.caption ?? "";
-      this.viewport = drawListToCanvas(ctx, buildDrawList(scene), width, height, this.cameraFor(doc));
+      this.viewport = this.paint(ctx, buildDrawList(scene), width, height, dpr);
       this.updateTime(scene.phaseIndex);
       if (this.playing) this.schedule();
       return;
@@ -286,7 +490,56 @@ export class BoardEditorElement extends HTMLElement {
     this.caption.textContent = doc.phases[this.ctrl.phase]!.caption ?? "";
     const list = buildDrawList(scene, { selected: this.ctrl.selection.entities, ghost: this.ctrl.ghosts() });
     list.primitives.push(...this.overlays(scene));
-    this.viewport = drawListToCanvas(ctx, list, width, height, this.cameraFor(doc));
+    this.viewport = this.paint(ctx, list, width, height, dpr);
+  }
+
+  /**
+   * Free area of the canvas, between the floating panels (§16.1): the pitch is fitted there, so
+   * the panels never cover it at zoom 1. In device pixels.
+   */
+  private freeArea(width: number, height: number, dpr: number): { x: number; y: number; w: number; h: number } {
+    const host = this.getBoundingClientRect();
+    if (host.width < 1 || host.height < 1) return { x: 0, y: 0, w: width, h: height };
+    const gap = 8;
+    const box = (el: HTMLElement) => (el.hidden || !el.isConnected ? null : el.getBoundingClientRect());
+    let left = 0;
+    let top = 0;
+    let bottom = host.bottom;
+    const tools = box(this.toolbar);
+    if (tools) left = Math.max(left, tools.right - host.left + gap);
+    const panel = box(this.inspector);
+    const sheet = panel !== null && panel.width > host.width * 0.6; // bottom sheet on narrow screens
+    if (panel && !sheet && panel.height > 0) left = Math.max(left, panel.right - host.left + gap);
+    const bar = this.topbar.getBoundingClientRect();
+    if (bar.height > 0) top = bar.bottom - host.top + gap;
+    const strip = box(this.strip);
+    if (strip && strip.height > 0) bottom = Math.min(bottom, strip.top - gap);
+    if (panel && sheet) bottom = Math.min(bottom, panel.top - gap);
+    // Keep at least half the width and 40% of the height for the pitch, whatever the panels.
+    const x = Math.min(Math.round(left * dpr), Math.round(width * 0.5));
+    const y = Math.min(Math.round(top * dpr), Math.round(height * 0.3));
+    const w = Math.max(1, width - x - Math.round(gap * dpr));
+    const h = Math.max(Math.round(height * 0.4), Math.round((bottom - host.top) * dpr) - y);
+    return { x, y, w, h: Math.min(h, height - y) };
+  }
+
+  private paint(
+    ctx: CanvasRenderingContext2D,
+    list: ReturnType<typeof buildDrawList>,
+    width: number,
+    height: number,
+    dpr: number,
+  ): Viewport {
+    // Zoomed in, the whole canvas is used (the camera centres on what is being looked at).
+    const area = this.camera.zoom === 1 ? this.freeArea(width, height, dpr) : { x: 0, y: 0, w: width, h: height };
+    // The whole canvas in the background colour, then the board in the free area.
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = list.background;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+    return drawListToCanvas(ctx, list, area.w, area.h, this.cameraFor(this.doc), { x: area.x, y: area.y });
   }
 
   private cameraFor(_doc: BoardDoc): Camera | undefined {
@@ -297,7 +550,7 @@ export class BoardEditorElement extends HTMLElement {
   private overlays(scene: ReturnType<EditorController["editScene"]>): Primitive[] {
     const out: Primitive[] = [];
     const { pr, lw } = metrics(scene.pitch, scene.settings.playerSize);
-    const hl = "#FFE15A";
+    const hl = "#E6AD46";
     const box = this.ctrl.box;
     if (box) {
       out.push({
@@ -306,7 +559,7 @@ export class BoardEditorElement extends HTMLElement {
         y: Math.min(box.a.y, box.b.y),
         w: Math.abs(box.a.x - box.b.x),
         h: Math.abs(box.a.y - box.b.y),
-        fill: "rgba(255,225,90,.12)",
+        fill: "rgba(230,173,70,.12)",
         stroke: hl,
         lw,
         dash: [pr * 0.4, pr * 0.3],
@@ -321,6 +574,7 @@ export class BoardEditorElement extends HTMLElement {
         handle(a.from);
         handle(a.to);
       } else if (a.type === "line" || a.type === "zone") a.points.forEach(handle);
+      else if (a.type === "connect") a.points.forEach(handle);
       else if (a.type === "text") handle(a.at);
       else if (a.type === "spotlight") handle(a);
     }
@@ -545,20 +799,23 @@ export class BoardEditorElement extends HTMLElement {
         onclick,
         ...(pressed !== undefined ? { "aria-pressed": String(pressed) } : {}),
       });
+    // Don't rebuild the title under the cursor while it is being typed in.
+    const typing = this.root.activeElement?.closest?.(".title");
     const total = totalDuration(this.doc);
-    this.topbar.replaceChildren(
-      iconButton(
-        "undo",
-        c.history.undoLabel ? it.undoNamed(c.history.undoLabel) : it.undo,
-        () => c.undo(),
-        !c.history.canUndo,
-      ),
-      iconButton(
-        "redo",
-        c.history.redoLabel ? it.redoNamed(c.history.redoLabel) : it.redo,
-        () => c.redo(),
-        !c.history.canRedo,
-      ),
+    const left = h(
+      "div",
+      { class: "top-left glass" },
+      h("button", {
+        class: "speed",
+        title: it.speedTitle,
+        "aria-label": it.speedLabel(this.speed),
+        textContent: it.speed(this.speed),
+        onclick: () => {
+          const k = SPEEDS.indexOf(this.speed as (typeof SPEEDS)[number]);
+          this.speed = SPEEDS[(k + 1) % SPEEDS.length]!;
+          this.renderTopbar();
+        },
+      }),
       h("span", { class: "sep" }),
       iconButton(
         "minus",
@@ -578,17 +835,37 @@ export class BoardEditorElement extends HTMLElement {
         false,
         c.snap,
       ),
-      h("span", { class: "spacer" }),
+    );
+    const title = typing
+      ? this.topbar.querySelector(".title")!
+      : h(
+          "label",
+          { class: "title glass", title: it.inspector.title },
+          h("input", {
+            type: "text",
+            value: this.doc.title,
+            "aria-label": it.inspector.title,
+            onchange: (e: Event) => c.setTitle((e.target as HTMLInputElement).value.trim() || it.untitled),
+            onkeydown: (e: KeyboardEvent) => {
+              if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+            },
+          }),
+          h("span", { html: ICONS.edit ?? "", "aria-hidden": "true" }),
+        );
+    const right = h(
+      "div",
+      { class: "top-right glass" },
       h("span", { class: "time", textContent: it.seconds(total) }),
       h("button", {
         class: "play",
         "aria-label": this.playing ? it.pause : it.play,
-        title: `${this.playing ? it.pause : it.play} (Spazio)`,
+        title: `${this.playing ? it.pause : it.playFromPhase} (Spazio)`,
         html: `${ICONS[this.playing ? "pause" : "play"]}<span>${this.playing ? it.pause : it.play}</span>`,
         disabled: this.doc.phases.length < 2,
         onclick: () => (this.playing ? this.pause() : this.play()),
       }),
     );
+    this.topbar.replaceChildren(left, title, right);
   }
 
   private updateTime(phaseIndex: number): void {
@@ -769,6 +1046,76 @@ export class BoardEditorElement extends HTMLElement {
     });
   }
 
+  private section(title: string, ...children: Array<Node | null | false | undefined>): HTMLElement {
+    return h("div", { class: "section" }, h("h4", { textContent: title }), ...children);
+  }
+
+  /** Buttons where exactly one is pressed. */
+  private segmented<T extends string>(
+    value: T | null,
+    options: Record<T, string>,
+    onpick: (v: T) => void,
+  ): HTMLElement {
+    return h(
+      "div",
+      { class: "segmented", role: "group" },
+      ...(Object.entries(options) as Array<[T, string]>).map(([v, label]) =>
+        h("button", {
+          class: "seg",
+          textContent: label,
+          "aria-pressed": String(v === value),
+          onclick: () => onpick(v),
+        }),
+      ),
+    );
+  }
+
+  /** The 8 colours of §16.1, a free colour, and optionally «as the team». */
+  private swatches(value: string | undefined, onpick: (c: string | undefined) => void, reset?: string): HTMLElement {
+    const lower = value?.toLowerCase();
+    return h(
+      "div",
+      { class: "swatches", role: "group" },
+      reset
+        ? h("button", {
+            class: "seg",
+            textContent: reset,
+            "aria-pressed": String(value === undefined),
+            onclick: () => onpick(undefined),
+          })
+        : null,
+      ...SWATCHES.map((c) =>
+        h("button", {
+          class: "swatch",
+          style: `background:${c}`,
+          title: c,
+          "aria-label": it.inspector.colorNamed(c),
+          "aria-pressed": String(lower === c.toLowerCase()),
+          onclick: () => onpick(c),
+        }),
+      ),
+      h("input", {
+        type: "color",
+        value: value && value.length === 7 ? value : "#ffffff",
+        title: it.inspector.customColor,
+        "aria-label": it.inspector.customColor,
+        onchange: (e: Event) => onpick((e.target as HTMLInputElement).value),
+      }),
+    );
+  }
+
+  private applyAllCheck(): HTMLElement {
+    return this.check(it.inspector.applyAll, this.applyAll, (on) => {
+      this.applyAll = on;
+    });
+  }
+
+  /** Style change of the selected annotation: this phase, or every phase with «Applica a tutte le fasi». */
+  private styleAnnotation(id: string, patch: Parameters<EditorController["updateAnnotation"]>[1]): void {
+    if (this.applyAll) this.ctrl.updateAnnotationAll(id, patch);
+    else this.ctrl.updateAnnotation(id, patch);
+  }
+
   private phasePanel(): Node[] {
     const c = this.ctrl;
     const ph = c.doc.phases[c.phase]!;
@@ -822,22 +1169,6 @@ export class BoardEditorElement extends HTMLElement {
   private boardPanel(): Node[] {
     const c = this.ctrl;
     const doc = c.doc;
-    const formation = (team: "A" | "B") => {
-      const sel = this.select<FormationKey>(
-        "4-4-2",
-        Object.fromEntries(FORMATION_KEYS.map((k) => [k, k])) as Record<FormationKey, string>,
-        () => undefined,
-      );
-      return h(
-        "div",
-        { class: "row formation" },
-        this.field(team === "A" ? it.inspector.teamA : it.inspector.teamB, sel),
-        h("button", {
-          textContent: it.inspector.apply,
-          onclick: () => c.applyFormation(team, sel.value as FormationKey),
-        }),
-      );
-    };
     return [
       h("h3", { textContent: it.inspector.board }),
       this.field(
@@ -864,9 +1195,7 @@ export class BoardEditorElement extends HTMLElement {
       ),
       this.check(it.inspector.showLabels, doc.settings.showLabels, (on) => c.setSettings({ showLabels: on })),
       this.check(it.inspector.showTrails, doc.settings.showTrails, (on) => c.setSettings({ showTrails: on })),
-      h("h4", { textContent: it.inspector.formations }),
-      formation("A"),
-      formation("B"),
+      h("p", { class: "hint", textContent: it.inspector.formationsHint }),
     ];
   }
 
@@ -891,6 +1220,54 @@ export class BoardEditorElement extends HTMLElement {
               Object.fromEntries(c.doc.teams.map((t) => [t.id, t.name])) as Record<"A" | "B" | "N", string>,
               (v) => c.updateEntity(e.id, { team: v }),
             ),
+          ),
+        ),
+      );
+    }
+    if (e.kind === "player" || e.kind === "goalkeeper") {
+      const effect = c.effectOf(e.id);
+      out.push(
+        this.section(
+          it.inspector.labels,
+          this.field(
+            it.inspector.labelTop,
+            this.text(
+              e.labelTop ?? "",
+              (v) => c.updateEntity(e.id, { labelTop: v.trim().slice(0, 18) || undefined }),
+              it.inspector.labelTopHint,
+            ),
+          ),
+          this.field(
+            it.inspector.labelBottom,
+            this.text(
+              e.labelBottom ?? "",
+              (v) => c.updateEntity(e.id, { labelBottom: v.trim().slice(0, 18) || undefined }),
+              it.inspector.labelBottomHint,
+            ),
+          ),
+        ),
+        this.section(
+          it.inspector.appearance,
+          this.field(
+            it.inspector.size,
+            h("input", {
+              type: "range",
+              min: "60",
+              max: "160",
+              step: "10",
+              value: String(Math.round((e.size ?? 1) * 100)),
+              onchange: (ev: Event) => {
+                const v = Number((ev.target as HTMLInputElement).value) / 100;
+                c.updateEntity(e.id, { size: Math.abs(v - 1) < 0.01 ? undefined : v });
+              },
+            }),
+          ),
+          this.swatches(e.color, (col) => c.updateEntity(e.id, { color: col }), it.inspector.teamColor),
+        ),
+        this.section(
+          it.inspector.effects,
+          this.segmented<"none" | "focus" | "lightShaft">(effect ?? "none", it.inspector.effectKinds, (v) =>
+            c.setEffect(e.id, v === "none" ? null : v),
           ),
         ),
       );
@@ -954,7 +1331,48 @@ export class BoardEditorElement extends HTMLElement {
   }
 
   private multiPanel(n: number): Node[] {
-    return [h("h3", { textContent: it.inspector.selected(n) }), this.actionsRow()];
+    const c = this.ctrl;
+    const players = c.selection.entities.filter((id) => {
+      const kind = c.doc.entities.find((e) => e.id === id)?.kind;
+      return kind === "player" || kind === "goalkeeper";
+    });
+    const out: Node[] = [h("h3", { textContent: it.inspector.selected(n) })];
+    if (players.length >= 2) {
+      const ph = c.doc.phases[c.phase]!;
+      const link = ph.annotations.find(
+        (a) =>
+          a.type === "connect" && a.members.length === players.length && a.members.every((m) => players.includes(m)),
+      );
+      const mode = link && link.type === "connect" ? link.mode : "none";
+      out.push(
+        this.section(
+          it.inspector.connect,
+          this.applyAllCheck(),
+          this.segmented<"none" | "closed" | "open">(mode, it.inspector.connectModes, (v) =>
+            c.connect(v, this.applyAll),
+          ),
+          link && link.type === "connect"
+            ? this.swatches(link.color, (col) => col && this.styleAnnotation(link.id, { color: col }))
+            : null,
+          link && link.type === "connect"
+            ? this.field(
+                it.inspector.lineWidth,
+                h("input", {
+                  type: "range",
+                  min: "10",
+                  max: "100",
+                  step: "5",
+                  value: String(Math.round(link.width * 100)),
+                  onchange: (ev: Event) =>
+                    this.styleAnnotation(link.id, { width: Number((ev.target as HTMLInputElement).value) / 100 }),
+                }),
+              )
+            : null,
+        ),
+      );
+    }
+    out.push(this.actionsRow());
+    return out;
   }
 
   private actionsRow(): HTMLElement {
@@ -971,7 +1389,20 @@ export class BoardEditorElement extends HTMLElement {
 
   private annotationPanel(a: Annotation): Node[] {
     const c = this.ctrl;
-    const out: Node[] = [h("h3", { textContent: it.inspector.annotation })];
+    const out: Array<Node | null> = [h("h3", { textContent: it.inspector.annotation })];
+    out.push(this.applyAllCheck());
+    const width = (value: number, set: (v: number) => void) =>
+      this.field(
+        it.inspector.lineWidth,
+        h("input", {
+          type: "range",
+          min: "10",
+          max: "100",
+          step: "5",
+          value: String(Math.round(value * 100)),
+          onchange: (ev: Event) => set(Number((ev.target as HTMLInputElement).value) / 100),
+        }),
+      );
     if (a.type === "arrow") {
       out.push(
         this.field(
@@ -980,11 +1411,11 @@ export class BoardEditorElement extends HTMLElement {
         ),
         this.field(
           it.inspector.color,
-          h("input", {
-            type: "color",
-            value: a.color ?? (a.style === "press" ? "#ff5a5a" : "#ffffff"),
-            onchange: (e: Event) => c.updateAnnotation(a.id, { color: (e.target as HTMLInputElement).value }),
-          }),
+          this.swatches(a.color, (col) => this.styleAnnotation(a.id, { color: col }), it.inspector.defaultColor),
+        ),
+        width(a.width ?? 0.25, (v) => this.styleAnnotation(a.id, { width: v })),
+        this.check(it.inspector.shadow, Boolean(a.shadow), (on) =>
+          this.styleAnnotation(a.id, { shadow: on || undefined }),
         ),
       );
       if ("entity" in a.from)
@@ -999,22 +1430,72 @@ export class BoardEditorElement extends HTMLElement {
       out.push(
         this.field(
           it.inspector.color,
-          h("input", {
-            type: "color",
-            value: a.fill.length === 7 ? a.fill : "#ffe15a",
-            onchange: (e: Event) => c.updateAnnotation(a.id, { fill: (e.target as HTMLInputElement).value }),
-          }),
+          this.swatches(a.fill, (col) => col && this.styleAnnotation(a.id, { fill: col })),
         ),
         this.field(
-          it.inspector.opacity,
-          this.range(pct(a.opacity, 0.25), (v) => c.updateAnnotation(a.id, { opacity: Math.max(0.05, v) })),
+          it.inspector.pattern,
+          this.segmented(a.pattern ?? "solid", it.inspector.patterns, (v) =>
+            this.styleAnnotation(a.id, { pattern: v === "solid" ? undefined : v }),
+          ),
         ),
+        a.pattern === "stripes"
+          ? this.field(
+              it.inspector.stripeGap,
+              this.number(a.stripeGap ?? 1.5, 0.4, 10, 0.1, (v) => this.styleAnnotation(a.id, { stripeGap: v })),
+            )
+          : this.field(
+              it.inspector.opacity,
+              this.range(pct(a.opacity, 0.25), (v) => this.styleAnnotation(a.id, { opacity: Math.max(0.05, v) })),
+            ),
       );
     } else if (a.type === "line") {
       out.push(
         this.field(
           it.inspector.lineStyle,
-          this.select(a.style, it.inspector.lineStyles, (v) => c.updateAnnotation(a.id, { style: v })),
+          this.segmented(a.style, it.inspector.lineStyles, (v) => this.styleAnnotation(a.id, { style: v })),
+        ),
+        this.field(
+          it.inspector.color,
+          this.swatches(a.color, (col) => this.styleAnnotation(a.id, { color: col }), it.inspector.defaultColor),
+        ),
+        width(a.width ?? 0.2, (v) => this.styleAnnotation(a.id, { width: v })),
+        a.style === "dashed"
+          ? this.field(
+              it.inspector.dashGap,
+              this.number(a.dashGap ?? 0.6, 0.2, 10, 0.1, (v) => this.styleAnnotation(a.id, { dashGap: v })),
+            )
+          : null,
+      );
+    } else if (a.type === "connect") {
+      out.push(
+        this.field(
+          it.inspector.connect,
+          this.segmented(
+            a.mode,
+            { closed: it.inspector.connectModes.closed, open: it.inspector.connectModes.open },
+            (v) => this.styleAnnotation(a.id, { mode: v }),
+          ),
+        ),
+        this.field(
+          it.inspector.color,
+          this.swatches(a.color, (col) => col && this.styleAnnotation(a.id, { color: col })),
+        ),
+        width(a.width, (v) => this.styleAnnotation(a.id, { width: v })),
+        a.mode === "closed"
+          ? this.check(it.inspector.fillZone, Boolean(a.fill), (on) =>
+              this.styleAnnotation(a.id, { fill: on ? a.color : undefined }),
+            )
+          : null,
+      );
+    } else if (a.type === "spotlight") {
+      out.push(
+        this.field(
+          it.inspector.effects,
+          this.segmented(
+            a.style ?? "focus",
+            { focus: it.inspector.effectKinds.focus, lightShaft: it.inspector.effectKinds.lightShaft },
+            (v) => c.updateAnnotation(a.id, { style: v }),
+          ),
         ),
       );
     } else if (a.type === "text") {
@@ -1034,13 +1515,21 @@ export class BoardEditorElement extends HTMLElement {
         this.field(
           it.inspector.reveal,
           this.range(pct(a.reveal?.at, 0), (v) =>
-            c.updateAnnotation(a.id, { reveal: { at: v, fade: a.reveal?.fade ?? 0.25 } }),
+            c.updateAnnotation(a.id, { reveal: { ...(a.reveal ?? { fade: 0.25 }), at: v } }),
           ),
         ),
       );
+      if (a.type === "arrow" || a.type === "line" || a.type === "connect") {
+        out.push(
+          this.check(it.inspector.drawIn, a.reveal?.mode === "draw", (on) => {
+            const base = { at: a.reveal?.at ?? 0, fade: on ? Math.max(0.6, a.reveal?.fade ?? 0) : 0.25 };
+            c.updateAnnotation(a.id, { reveal: on ? { ...base, mode: "draw" } : base });
+          }),
+        );
+      }
     }
     out.push(this.actionsRow());
-    return out;
+    return out.filter((n): n is Node => n !== null);
   }
 }
 

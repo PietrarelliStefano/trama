@@ -36,6 +36,14 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | 19/11/2026 | Funzioni nuove nel modello con `board/2` (§16): etichette sopra/sotto, foto, dimensione e colore del giocatore, `connect` (linea aperta / zona chiusa), zone a strisce, tratteggio regolabile, ombra delle frecce, stili del prato e cornice stadio, Focus/Faro, disegno progressivo |
 | 19/11/2026 | Piani rivisti (§9.3): gratuito con lavagne e fasi illimitate e video 1080p con marchio piccolo; il valore a pagamento è in Pro (4K, senza marchio, PDF/SVG, effetti, presentazione) e nei pacchetti |
 | 19/11/2026 | Video 9:16 con il campo ruotato in verticale; accento del sito ambra `#E6AD46`; cornice «stadio» solo come opzione dell'export video, mai nell'editor né nel documento |
+| 19/11/2026 | `board/2`: la migrazione da `board/1` cambia solo la versione (tutti i campi nuovi sono facoltativi); `surface: "grass"` resta, si aggiunge `checker`; `spotlight.style` assente = `focus` |
+| 19/11/2026 | `connect`: l'ordine dei membri si ricalcola a ogni istante (`connectOrder`: linea aperta lungo l'asse principale del gruppo, zona chiusa per angolo attorno al baricentro); con meno di 2 membri in scena il collegamento non si disegna; eliminare un giocatore lo toglie dai collegamenti |
+| 19/11/2026 | «Collega» su un gruppo che ha già un collegamento con gli stessi giocatori lo modifica (niente doppioni); «Nessuno» toglie i collegamenti dentro la selezione e riduce quelli che la toccano. Con «Applica a tutte le fasi» lo stesso collegamento (stesso id) va in tutte le fasi |
+| 19/11/2026 | Disegno: etichetta sopra in pastiglia gialla `#F2C230` in maiuscolo, sotto in testo bordato, entrambe tagliate a 18 caratteri con «…»; numero e testi scelti per contrasto WCAG ≥ 4,5:1 (`readableOn`); il Focus si disegna sotto i giocatori (non copre le etichette), il Faro sopra con il resto scurito; selezione verde campo; scia continua |
+| 19/11/2026 | Campo verticale: `buildDrawList(scene, { rotate: true })` ruota le linee del campo come forme e la scena prima del disegno, così testi ed etichette restano dritti e sopra/sotto il giocatore. Nel video: `rotatesFor` (rapporto ≥ 1,6, quindi solo 9:16), sovrascrivibile |
+| 19/11/2026 | Cornice stadio: `DrawOptions.stadium`, solo dall'export (`FrameOptions.stadium`), anelli vettoriali grigio Lavagna nel margine allargato |
+| 19/11/2026 | Editor (§16.1): campo a tutto schermo, pannelli scuri flottanti, accento ambra; il campo si adatta allo spazio libero tra i pannelli (`freeArea`) quando lo zoom è 1, con lo zoom usa tutta la tela. Strumenti a gruppi: un pulsante per gruppo con l'ultimo strumento usato, il gruppo si apre in un menu laterale; moduli in una griglia Casa/Ospiti con il disegno del modulo. Sotto i 900 px il pannello è un foglio che compare con una selezione o a mano |
+| 19/11/2026 | Selezione (criterio 12): prima bordi e punti di tutte le annotazioni, poi l'interno delle zone; poligoni col ray casting |
 
 ## Stato
 
@@ -49,12 +57,13 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | BoardMind 2a | `board-core`: operazioni di modifica, annulla/ripeti, moduli | ✅ |
 | BoardMind 2b | `board-editor` (Web Component: strumenti, fasi, play, annulla, tocco) + scheda «Modifica» nella demo | ✅ |
 | BoardMind 3a | `board-export`: MP4/WebM, PNG, SVG, JSON; criteri 5 e 6 verificati in Chromium | ✅ |
+| BoardMind 2c | `board/2`, disegno dei nuovi elementi, 9:16 verticale, cornice stadio, ridisegno dell'editor (§16), criteri 12–15 | ✅ |
 | BoardMind 3b | App BoardMind con account e cartelle (Supabase) | ⏳ prossimo: serve Stefano (progetto Supabase) |
 | BoardMind 3–4 | export, app con account, link, PDF, piani | da fare |
 
 ## Prossimi passi
 
-0. **Blocco 2c: ridisegno dell'editor e funzioni nuove** (§16.1–16.2, §2, §4): `board/2` con migrazione, rendering dei nuovi elementi in `board-render`, editor con campo a tutto schermo, barra strumenti sottile, pannello contestuale flottante, titolo in alto, velocità visibile, striscia delle fasi in basso; poi Focus/Faro, disegno progressivo e cornice stadio (v0.2). Criteri 12–15 di §13 come test.
+0. Blocco 2c **fatto** (vedi Stato). Restano: disegno della **foto** del giocatore (il campo `photo` c'è, serve lo spazio per i file: arriva con l'app e Supabase, 3b), **ritrazione** delle frecce «disegnate» all'uscita della fase (oggi si disegnano all'ingresso e spariscono), animazione pulsante del Focus.
 1. App BoardMind (§9, fase 3 di §14): account, cartelle, salvataggio su Supabase (Frankfurt). Serve un progetto Supabase e le sue chiavi.
 2. PDF A4 (svg2pdf.js + jsPDF, v0.2) ed export in un worker (oggi gira nel thread principale, ~3 s per 12 s di video a 1080p30 in Chromium headless).
 3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.

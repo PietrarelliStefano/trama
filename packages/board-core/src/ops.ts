@@ -400,7 +400,7 @@ export function connectEntities(
   i: number,
   ids: readonly string[],
   mode: "open" | "closed" | "none",
-  style: { color?: string; width?: number; fill?: string } = {},
+  style: { color?: string; width?: number; fill?: string; id?: string } = {},
 ): { doc: BoardDoc; id: string | null } {
   const sel = [...new Set(ids)].filter((id) => doc.entities.some((e) => e.id === id));
   const phase = doc.phases[i];
@@ -432,6 +432,7 @@ export function connectEntities(
     return { doc: updateAnnotation(doc, i, existing.id, patch), id: existing.id };
   }
   const created = addAnnotation(doc, i, {
+    ...(style.id && !phase.annotations.some((a) => a.id === style.id) ? { id: style.id } : {}),
     type: "connect",
     members: sel,
     mode,

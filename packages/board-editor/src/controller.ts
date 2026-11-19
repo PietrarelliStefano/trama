@@ -10,6 +10,7 @@ import {
   applyFormation,
   clampToPitch,
   clearPosition,
+  connectEntities,
   duplicateEntities,
   duplicatePhase,
   ensureTeam,
@@ -30,6 +31,7 @@ import {
   snap as snapValue,
   stillScene,
   updateAnnotation,
+  updateAnnotationEverywhere,
   updateEntity,
   type Anchor,
   type Annotation,
@@ -749,6 +751,46 @@ export class EditorController {
 
   updateAnnotation(id: string, patch: Parameters<typeof updateAnnotation>[3]): void {
     this.act(it.actions.edit, (doc) => updateAnnotation(doc, this.phase, id, patch));
+  }
+
+  /** «Applica a tutte le fasi» for an annotation's style (§2, §4.3). */
+  updateAnnotationAll(id: string, patch: Parameters<typeof updateAnnotation>[3]): void {
+    this.act(it.actions.edit, (doc) => updateAnnotationEverywhere(doc, id, patch));
+  }
+
+  /**
+   * «Collega» (§16.1): links the selected players with an open line or a closed zone, or removes
+   * their links (`none`). With `allPhases` the same link (same id) goes into every phase.
+   */
+  connect(mode: "open" | "closed" | "none", allPhases = false, style: { color?: string; width?: number } = {}): void {
+    const ids = this.selection.entities;
+    if (mode !== "none" && ids.length < 2) return;
+    let made: string | null = null;
+    this.act(it.actions.connect, (doc) => {
+      let out = doc;
+      const phases = allPhases ? doc.phases.map((_, i) => i) : [this.phase];
+      for (const i of phases) {
+        const r = connectEntities(out, i, ids, mode, made ? { ...style, id: made } : style);
+        out = r.doc;
+        if (i === this.phase || !made) made = r.id ?? made;
+      }
+      return out;
+    });
+  }
+
+  /** The Focus / Faro effect on a player in the current phase (§16.1 «Effetti»), or none. */
+  effectOf(id: string): "focus" | "lightShaft" | null {
+    const s = this.doc.phases[this.phase]!.annotations.find((a) => a.type === "spotlight" && a.target === id);
+    return s && s.type === "spotlight" ? (s.style ?? "focus") : null;
+  }
+
+  setEffect(id: string, style: "focus" | "lightShaft" | null): void {
+    const existing = this.doc.phases[this.phase]!.annotations.find((a) => a.type === "spotlight" && a.target === id);
+    this.act(it.actions.spotlight, (doc) => {
+      if (!style) return existing ? removeAnnotations(doc, this.phase, [existing.id]) : doc;
+      if (existing) return updateAnnotation(doc, this.phase, existing.id, { style });
+      return addAnnotation(doc, this.phase, { type: "spotlight", target: id, style }).doc;
+    });
   }
 
   applyFormation(team: "A" | "B", key: FormationKey): void {
