@@ -44,6 +44,9 @@ importers:
       '@mind/board-render':
         specifier: workspace:*
         version: link:../../packages/board-render
+      '@mind/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       react:
         specifier: 18.3.1
         version: 18.3.1
@@ -84,6 +87,9 @@ importers:
       '@mind/board-store':
         specifier: workspace:*
         version: link:../../packages/board-store
+      '@mind/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       '@supabase/supabase-js':
         specifier: ^2.119.2
         version: 2.119.2
@@ -109,6 +115,9 @@ importers:
 
   packages/board-core:
     dependencies:
+      '@mind/tokens':
+        specifier: workspace:*
+        version: link:../tokens
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -121,6 +130,9 @@ importers:
       '@mind/board-render':
         specifier: workspace:*
         version: link:../board-render
+      '@mind/tokens':
+        specifier: workspace:*
+        version: link:../tokens
     devDependencies:
       happy-dom:
         specifier: ^18.0.1
@@ -134,6 +146,9 @@ importers:
       '@mind/board-render':
         specifier: workspace:*
         version: link:../board-render
+      '@mind/tokens':
+        specifier: workspace:*
+        version: link:../tokens
       mp4-muxer:
         specifier: ^5.2.2
         version: 5.2.2
@@ -149,6 +164,9 @@ importers:
       '@mind/board-render':
         specifier: workspace:*
         version: link:../board-render
+      '@mind/tokens':
+        specifier: workspace:*
+        version: link:../tokens
     devDependencies:
       happy-dom:
         specifier: ^18.0.1
@@ -159,6 +177,9 @@ importers:
       '@mind/board-core':
         specifier: workspace:*
         version: link:../board-core
+      '@mind/tokens':
+        specifier: workspace:*
+        version: link:../tokens
     devDependencies:
       '@resvg/resvg-js':
         specifier: ^2.6.2
@@ -179,6 +200,19 @@ importers:
       fake-indexeddb:
         specifier: ^6.2.8
         version: 6.2.8
+
+  packages/tokens:
+    dependencies:
+      '@fontsource/barlow-condensed':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource/inter':
+        specifier: ^5.3.0
+        version: 5.3.0
+    devDependencies:
+      vite-node:
+        specifier: 3.2.4
+        version: 3.2.4(@types/node@20.19.43)
 
 packages:
 
@@ -458,6 +492,12 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@fontsource/barlow-condensed@5.3.0':
+    resolution: {integrity: sha512-RA7MmIx0v3eQ6Gcf74qLVLOwLB0GpPOzx+eU9iG/AmCnSJGcIWYeU8y6CEMGZ210MGwGg5CZhzLkkvyZdTTk1g==}
+
+  '@fontsource/inter@5.3.0':
+    resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1765,6 +1805,10 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@fontsource/barlow-condensed@5.3.0': {}
+
+  '@fontsource/inter@5.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

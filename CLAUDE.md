@@ -13,6 +13,10 @@ Rispettale e aggiornale quando una decisione cambia.
 - Interfaccia, messaggi d'errore e documenti: **solo italiano**. Le stringhe dell'interfaccia stanno in un file per app/pacchetto (`it.ts`), mai scritte dentro i componenti.
 - Codice, nomi di variabili e commenti: inglese.
 
+## Design system
+- Colori, caratteri, raggi e ombre vengono **solo** da `@mind/tokens` (`docs/BRAND.md`): costanti TS per canvas ed export, `tokens.css` per le pagine. Un test fallisce se compare un colore scritto a mano.
+- Dopo aver cambiato `packages/tokens/src/tokens.ts`: `pnpm --filter @mind/tokens build:css`.
+
 ## Struttura
 - pnpm workspaces, TypeScript `strict`, ESM.
 - `packages/`: librerie condivise.

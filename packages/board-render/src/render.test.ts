@@ -1,4 +1,5 @@
 import { createBoard, sceneAt, stillScene, type BoardDoc } from "@mind/board-core";
+import { field, pitchObjects } from "@mind/tokens";
 import { describe, expect, it } from "vitest";
 import { drawListToCanvas, fitView, renderCanvas, toMetres, type Ctx2D } from "./canvas";
 import { buildDrawList } from "./draw";
@@ -59,7 +60,7 @@ describe("draw list", () => {
   it("draws zones and arrows under the entities, texts above", () => {
     const ps = list.primitives;
     const zone = ps.findIndex((p) => p.t === "ellipse" && p.fill === "#22c55e");
-    const player = ps.findIndex((p) => p.t === "circle" && p.fill === "#1d4ed8");
+    const player = ps.findIndex((p) => p.t === "circle" && p.fill === field.teamA);
     const arrow = ps.findIndex((p) => p.t === "path" && p.dash !== undefined && p.stroke === "#FFFFFF");
     const text = ps.findIndex((p) => p.t === "text" && p.text.startsWith("Attacca"));
     expect(zone).toBeGreaterThan(0);
@@ -70,14 +71,16 @@ describe("draw list", () => {
 
   it("colours players with their team and labels them", () => {
     expect(list.primitives).toContainEqual(
-      expect.objectContaining({ t: "circle", cx: 50, cy: 30, r: m.pr, fill: "#1d4ed8", stroke: "#1e3a8a" }),
+      expect.objectContaining({ t: "circle", cx: 50, cy: 30, r: m.pr, fill: field.teamA, stroke: field.teamABorder }),
     );
-    expect(list.primitives).toContainEqual(expect.objectContaining({ t: "text", text: "10", fill: "#ffffff" }));
+    expect(list.primitives).toContainEqual(
+      expect.objectContaining({ t: "text", text: "10", fill: pitchObjects.white }),
+    );
   });
 
   it("draws goalkeepers dark, ringed with the team border colour, labelled P by default", () => {
     expect(list.primitives).toContainEqual(
-      expect.objectContaining({ t: "circle", cx: 100, fill: "#1E1E1E", stroke: "#7f1d1d" }),
+      expect.objectContaining({ t: "circle", cx: 100, fill: "#1E1E1E", stroke: field.teamBBorder }),
     );
     expect(list.primitives).toContainEqual(expect.objectContaining({ t: "text", x: 100, text: "P" }));
   });
@@ -93,7 +96,7 @@ describe("draw list", () => {
   });
 
   it("puts the goal's net behind the line it stands on", () => {
-    const goal = list.primitives.find((p) => p.t === "path" && p.fill === "rgba(255,255,255,.35)");
+    const goal = list.primitives.find((p) => p.t === "path" && p.fill === pitchObjects.goalFill);
     expect(goal?.t).toBe("path");
     if (goal?.t !== "path") return;
     const xs = goal.d.flatMap((c) => ("x" in c ? [c.x] : []));
@@ -155,7 +158,9 @@ describe("draw list", () => {
     const doc = board((d) => Object.assign(d, structuredClone(simple)));
     doc.phases[0]!.annotations.push({ id: "s", type: "spotlight", target: "a1", style: "lightShaft" });
     const ps = buildDrawList(stillScene(doc, 0), { selected: ["g"] }).primitives;
-    expect(ps).toContainEqual(expect.objectContaining({ t: "path", fillRule: "evenodd", fill: "rgba(0,0,0,.45)" }));
+    expect(ps).toContainEqual(
+      expect.objectContaining({ t: "path", fillRule: "evenodd", fill: pitchObjects.spotlight }),
+    );
     expect(ps).toContainEqual(expect.objectContaining({ t: "circle", cx: 100, stroke: "#4DB582" }));
 
     doc.phases[0]!.annotations[3] = { id: "s", type: "spotlight", target: "a1" };

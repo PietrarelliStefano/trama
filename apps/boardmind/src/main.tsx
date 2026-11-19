@@ -1,7 +1,15 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import "@mind/tokens/fonts.css";
+import "@mind/tokens/tokens.css";
 import "./styles.css";
+
+// The app follows the system theme (BRAND §5: light is available everywhere); the editor stays dark.
+const light = matchMedia("(prefers-color-scheme: light)");
+const applyTheme = () => (document.documentElement.dataset.theme = light.matches ? "light" : "dark");
+applyTheme();
+light.addEventListener("change", applyTheme);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

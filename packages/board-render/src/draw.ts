@@ -3,6 +3,7 @@
  * only translate the primitives (docs/BOARDMIND_PROGETTAZIONE.md §3.2, §6).
  */
 import type { Scene, SceneAnnotation, SceneEntity, Team, Vec } from "@mind/board-core";
+import { field, pitchObjects, ui } from "@mind/tokens";
 import { readableOn } from "./color";
 import { cutAtCircle, ellipsePolygon, hatch, pathLength, rectPolygon, samplePath, truncate } from "./geometry";
 import { it } from "./it";
@@ -26,7 +27,12 @@ export interface DrawOptions {
 }
 
 /** Colours of the stands: neutral grey Lavagna tones (§16.2). */
-export const STADIUM = { outer: "#161A1F", stand: "#2A3038", row: "#3A424C", track: "#1E2329" } as const;
+export const STADIUM = {
+  outer: pitchObjects.standOuter,
+  stand: pitchObjects.stand,
+  row: pitchObjects.standRow,
+  track: pitchObjects.standTrack,
+} as const;
 
 /** Stands around a `w × h` pitch, in the margin band of width `band` (metres). */
 function stadium(w: number, h: number, inner: number, band: number): Primitive[] {
@@ -45,7 +51,7 @@ function stadium(w: number, h: number, inner: number, band: number): Primitive[]
 }
 
 /** Colour of the selection ring (§16.1: verde campo). */
-export const SELECTION_COLOR = "#4DB582";
+export const SELECTION_COLOR = ui.dark.select;
 
 export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList {
   const scene = options.rotate ? rotateScene(input) : input;
@@ -267,7 +273,7 @@ function entity(out: Primitive[], e: SceneEntity, teams: Map<string, Team>, m: M
 /** Longest label drawn before «…» (§12: the inspector keeps the whole text). */
 const TAG_CHARS = 18;
 /** Pill colour of the top label (§16.2). */
-export const TAG_FILL = "#F2C230";
+export const TAG_FILL = field.tagPill;
 
 const clip = (text: string) => (text.length > TAG_CHARS ? `${text.slice(0, TAG_CHARS - 1)}…` : text);
 
@@ -564,7 +570,7 @@ const polyline = (pts: readonly Vec[], close = false): PathCmd[] => {
 };
 
 /** Offset of the arrow shadow (§16.2: «ombra leggera sotto»), in metres. */
-const SHADOW = { dx: 0.18, dy: 0.28, color: "rgba(0,0,0,.28)" };
+const SHADOW = { dx: 0.18, dy: 0.28, color: pitchObjects.arrowShadow };
 
 function arrow(out: Primitive[], a: Extract<SceneAnnotation, { type: "arrow" }>, ctx: AnnotationContext): void {
   const { m } = ctx;

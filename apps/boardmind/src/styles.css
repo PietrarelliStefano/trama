@@ -1,32 +1,20 @@
 :root {
-  --bg: #f4f5f2;
-  --panel: #ffffff;
-  --ink: #1b1f1c;
-  --muted: #5d665f;
-  --line: #d9ddd6;
-  --accent: #2f6fdb;
-  --accent-ink: #ffffff;
-  --danger: #c62828;
-  --field: #2f6b3d;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121513;
-    --panel: #1b201d;
-    --ink: #e8ebe7;
-    --muted: #9aa49c;
-    --line: #2d342f;
-    --accent: #5b8ff0;
-    --accent-ink: #0b1220;
-    --danger: #ef6b6b;
-    color-scheme: dark;
-  }
+  /* Roles from @mind/tokens (docs/BRAND.md): dark by default, light with data-theme="light". */
+  --bg: var(--mind-bg);
+  --panel: var(--mind-panel);
+  --raised: var(--mind-panel-raised);
+  --ink: var(--mind-text);
+  --muted: var(--mind-text-muted);
+  --line: var(--mind-line);
+  --field-border: var(--mind-field-border);
+  --accent: var(--mind-accent);
+  --accent-ink: var(--mind-accent-ink);
+  --accent-text: var(--mind-accent-text);
+  --select: var(--mind-select);
+  --focus: var(--mind-focus);
+  --danger: var(--mind-danger);
+  --field: var(--mind-field-grass-dark);
+  font-family: var(--mind-font-text);
 }
 * {
   box-sizing: border-box;
@@ -64,7 +52,7 @@ summary {
 }
 input:not([type="radio"]):not([type="file"]) {
   background: var(--bg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-border);
   border-radius: 8px;
   min-height: 38px;
   padding: 6px 10px;
@@ -72,7 +60,7 @@ input:not([type="radio"]):not([type="file"]) {
   min-width: 0;
 }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .primary,
@@ -80,6 +68,7 @@ input:not([type="radio"]):not([type="file"]) {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+  font-weight: 600;
 }
 .ghost {
   border-color: transparent;
@@ -135,6 +124,20 @@ input:not([type="radio"]):not([type="file"]) {
   flex-direction: column;
   gap: 14px;
 }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand img {
+  width: 36px;
+  height: 36px;
+}
+.brand h1 {
+  font: 800 1.6rem/1 var(--mind-font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
 .top {
   display: flex;
   align-items: center;
@@ -167,8 +170,9 @@ input:not([type="radio"]):not([type="file"]) {
   background: none;
 }
 .folders button.on {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .folder-actions {
   display: flex;
@@ -238,7 +242,7 @@ dialog {
   padding: 20px;
 }
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--mind-scrim);
 }
 fieldset {
   border: 1px solid var(--line);
@@ -247,6 +251,10 @@ fieldset {
   flex-direction: column;
   gap: 8px;
   margin: 0;
+}
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--accent);
 }
 .radio {
   display: flex;
@@ -279,6 +287,9 @@ fieldset {
   color: var(--muted);
   white-space: nowrap;
 }
+.status.saved {
+  color: var(--select);
+}
 .status.error {
   color: var(--danger);
 }
@@ -310,7 +321,7 @@ fieldset {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--mind-shadow-panel);
 }
 .export .menu button {
   text-align: left;
@@ -336,13 +347,6 @@ fieldset {
 .editor {
   display: block;
   height: 100%;
-  --mbe-bg: var(--bg);
-  --mbe-panel: var(--panel);
-  --mbe-ink: var(--ink);
-  --mbe-muted: var(--muted);
-  --mbe-line: var(--line);
-  --mbe-accent: var(--accent);
-  --mbe-accent-ink: var(--accent-ink);
 }
 .player {
   display: block;
@@ -355,6 +359,7 @@ fieldset {
   --mbp-line: var(--line);
   --mbp-accent: var(--accent);
   --mbp-accent-ink: var(--accent-ink);
+  --mbp-focus: var(--focus);
 }
 @media (max-width: 720px) {
   .layout {

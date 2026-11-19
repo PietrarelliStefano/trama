@@ -1,5 +1,7 @@
 /** Colour helpers: readable text on any shirt (§12: light shirts get black numbers and labels). */
 
+import { pitchObjects } from "@mind/tokens";
+
 /** Parses #rgb / #rrggbb (other formats: null). */
 export function parseHex(color: string): [number, number, number] | null {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
@@ -33,8 +35,8 @@ export function contrast(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-export const INK_DARK = "#111111";
-export const INK_LIGHT = "#FFFFFF";
+export const INK_DARK = pitchObjects.textDark;
+export const INK_LIGHT = pitchObjects.white;
 
 /**
  * Text colour on `background`: the preferred one if it reaches WCAG 4.5:1, otherwise black or

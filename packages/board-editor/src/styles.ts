@@ -4,41 +4,51 @@
  * Hosts can theme it through the --mbe-* custom properties (and `theme="light"` for light panels).
  * Internal variables are prefixed `--_` (see docs/STATO.md: never reuse a host's names).
  */
+import { field, font, radius, shadow, ui } from "@mind/tokens";
+
+const d = ui.dark;
+const l = ui.light;
+
 export const STYLES = `
 :host {
-  --_glass: var(--mbe-panel, rgba(22, 26, 31, 0.92));
-  --_glass-solid: var(--mbe-panel-solid, #161a1f);
-  --_ink: var(--mbe-ink, #eceee9);
-  --_muted: var(--mbe-muted, #9aa3a0);
-  --_line: var(--mbe-line, rgba(255, 255, 255, 0.1));
-  --_field-bg: var(--mbe-field-bg, rgba(255, 255, 255, 0.06));
-  --_accent: var(--mbe-accent, #e6ad46);
-  --_accent-ink: var(--mbe-accent-ink, #1b1406);
-  --_select: var(--mbe-select, #4db582);
-  --_danger: var(--mbe-danger, #ef6b6b);
-  --_field: var(--mbe-field, #22301f);
-  --_radius: 14px;
-  --_shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --_glass: var(--mbe-panel, ${d.panelGlass});
+  --_glass-solid: var(--mbe-panel-solid, ${d.panel});
+  --_ink: var(--mbe-ink, ${d.text});
+  --_muted: var(--mbe-muted, ${d.textMuted});
+  --_line: var(--mbe-line, ${d.line});
+  --_field-bg: var(--mbe-field-bg, ${d.hover});
+  --_accent: var(--mbe-accent, ${d.accent});
+  --_accent-ink: var(--mbe-accent-ink, ${d.accentInk});
+  --_select: var(--mbe-select, ${d.select});
+  --_danger: var(--mbe-danger, ${d.danger});
+  --_focus: var(--mbe-focus, ${d.focus});
+  --_field: var(--mbe-field, ${field.grassDark});
+  --_radius: ${radius.lg}px;
+  --_shadow: ${shadow.panel};
   display: block;
   position: relative;
   height: 100%;
   min-height: 480px;
   color: var(--_ink);
   background: var(--_field);
-  font: 14px/1.35 "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 14px/1.35 ${font.text};
   outline: none;
   overflow: hidden;
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
 }
 :host([theme="light"]) {
-  --_glass: var(--mbe-panel, rgba(255, 255, 255, 0.94));
-  --_glass-solid: var(--mbe-panel-solid, #ffffff);
-  --_ink: var(--mbe-ink, #1b1f1c);
-  --_muted: var(--mbe-muted, #5d665f);
-  --_line: var(--mbe-line, rgba(0, 0, 0, 0.1));
-  --_field-bg: var(--mbe-field-bg, rgba(0, 0, 0, 0.04));
-  --_field: var(--mbe-field, #dfe5dc);
+  --_glass: var(--mbe-panel, ${l.panelGlass});
+  --_glass-solid: var(--mbe-panel-solid, ${l.panel});
+  --_ink: var(--mbe-ink, ${l.text});
+  --_muted: var(--mbe-muted, ${l.textMuted});
+  --_line: var(--mbe-line, ${l.line});
+  --_field-bg: var(--mbe-field-bg, ${l.hover});
+  --_accent: var(--mbe-accent, ${l.accent});
+  --_select: var(--mbe-select, ${l.select});
+  --_danger: var(--mbe-danger, ${l.danger});
+  --_focus: var(--mbe-focus, ${l.focus});
+  --_field: var(--mbe-field, ${l.bg});
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -74,7 +84,7 @@ button {
 }
 button:hover:not(:disabled) { background: var(--_field-bg); }
 button:disabled { opacity: 0.35; cursor: default; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
 .tool, .icon, .launcher { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
 .tool[aria-pressed="true"], .icon[aria-pressed="true"], .launcher[aria-pressed="true"], .seg[aria-pressed="true"] {
   background: var(--_accent);
@@ -105,7 +115,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   justify-self: center; display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 14px; border-radius: 999px;
 }
 .title input {
-  font: 700 15px/1 "Barlow Condensed", "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.02em;
+  font: 700 15px/1 ${font.display}; letter-spacing: 0.02em;
   color: var(--_ink); background: transparent; border: 0; min-width: 120px; width: 22ch; max-width: 40vw;
   padding: 6px 0; text-overflow: ellipsis;
 }
@@ -136,7 +146,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
 }
 .inspector > * { flex-shrink: 0; }
-.inspector h3 { margin: 0; font: 700 16px/1.2 "Barlow Condensed", "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; }
+.inspector h3 { margin: 0; font: 700 16px/1.2 ${font.display}; letter-spacing: 0.03em; text-transform: uppercase; }
 .inspector h4, .flyout h4 { margin: 4px 0 0; font-size: 0.72rem; color: var(--_muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .section { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--_line); }
 .field { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--_muted); min-width: 0; }
@@ -148,7 +158,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .segmented { display: flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--_field-bg); }
 .segmented .seg { flex: 1; min-height: 32px; padding: 2px 6px; font-size: 0.85rem; }
 .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.swatch { width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); }
+.swatch { width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--_line); }
 .swatch[aria-pressed="true"] { outline: 2px solid var(--_ink); outline-offset: 2px; }
 input[type="text"], input[type="number"], select {
   font: inherit; color: var(--_ink); background: var(--_field-bg); border: 1px solid var(--_line); border-radius: 8px;

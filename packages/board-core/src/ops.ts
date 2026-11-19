@@ -4,8 +4,8 @@
  * untouched parts. The editor builds every user action from these, and `History` keeps the
  * snapshots for undo/redo.
  */
-import { DEFAULT_HOLD } from "./create";
-import { it } from "./it";
+import { DEFAULT_HOLD, DEFAULT_TEAMS } from "./create";
+import { ui } from "@mind/tokens";
 import { LIMITS } from "./limits";
 import type {
   Anchor,
@@ -386,7 +386,7 @@ export function updateAnnotationEverywhere(
 }
 
 /** Style of a new link between players (§16.1, «Collega»). */
-export const DEFAULT_CONNECT = { color: "#E6AD46", width: 0.3 } as const;
+export const DEFAULT_CONNECT = { color: ui.dark.accent, width: 0.3 } as const;
 
 /**
  * «Collega» (§2, §4.3): links the selected players in phase `i` with an open line or a closed zone,
@@ -466,12 +466,7 @@ export function setPitch(doc: BoardDoc, patch: Partial<Pitch>): BoardDoc {
 /** Adds a team with default colours if it is missing (e.g. the jollies, team N). */
 export function ensureTeam(doc: BoardDoc, id: Team["id"]): BoardDoc {
   if (doc.teams.some((t) => t.id === id)) return doc;
-  const defaults: Record<Team["id"], Omit<Team, "id">> = {
-    A: { name: it.defaults.teamA, primary: "#1d4ed8", secondary: "#1e3a8a", text: "#ffffff" },
-    B: { name: it.defaults.teamB, primary: "#dc2626", secondary: "#7f1d1d", text: "#ffffff" },
-    N: { name: it.defaults.neutrals, primary: "#facc15", secondary: "#a16207", text: "#1e1e1e" },
-  };
-  return { ...doc, teams: [...doc.teams, { id, ...defaults[id] }] };
+  return { ...doc, teams: [...doc.teams, { id, ...DEFAULT_TEAMS[id] }] };
 }
 
 export function updateTeam(doc: BoardDoc, id: Team["id"], patch: Partial<Omit<Team, "id">>): BoardDoc {

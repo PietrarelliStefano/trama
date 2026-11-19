@@ -3,3 +3,4 @@ docs/
 *.md
 packages/board-core/src/fixtures/*.json
 packages/board-render/src/fixtures/*.json
+packages/tokens/tokens.css

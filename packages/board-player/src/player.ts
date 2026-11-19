@@ -6,33 +6,32 @@
  *   player.doc = board;
  *
  * Attributes: `autoplay`, `loop`, `arrows-before` («frecce prima del movimento», §5.4),
- * `controls="none"` to hide the controls, `theme="light|dark"`.
+ * `controls="none"` to hide the controls, `theme="light"`.
  */
 import { locate, phaseStart, sceneAt, totalDuration, type BoardDoc } from "@mind/board-core";
 import { renderCanvas } from "@mind/board-render";
+import { field, font, ui, type UiPalette } from "@mind/tokens";
 import { it } from "./it";
 
 const SPEEDS = [0.5, 1, 1.5, 2];
 
+const d = ui.dark;
+const l = ui.light;
+
+/** Fallbacks from @mind/tokens; hosts can override them with --mbp-*. Dark by default (BRAND §5). */
+const vars = (
+  t: UiPalette,
+) => `--_bg: var(--mbp-bg, ${t.bg}); --_panel: var(--mbp-panel, ${t.panel}); --_ink: var(--mbp-ink, ${t.text});
+  --_muted: var(--mbp-muted, ${t.textMuted}); --_line: var(--mbp-line, ${t.line}); --_accent: var(--mbp-accent, ${t.accent});
+  --_accent-ink: var(--mbp-accent-ink, ${t.accentInk}); --_focus: var(--mbp-focus, ${t.focus});`;
+
 const STYLES = `
 :host {
-  --_bg: var(--mbp-bg, #f4f5f2); --_panel: var(--mbp-panel, #ffffff); --_ink: var(--mbp-ink, #1b1f1c);
-  --_muted: var(--mbp-muted, #5d665f); --_line: var(--mbp-line, #d9ddd6); --_accent: var(--mbp-accent, #2f6fdb);
-  --_accent-ink: var(--mbp-accent-ink, #ffffff); --_field: var(--mbp-field, #3d8a4b);
-  display: block; color: var(--_ink); font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  ${vars(d)} --_field: var(--mbp-field, ${field.grass});
+  display: block; color: var(--_ink); font: 14px/1.35 ${font.text};
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :host(:not([theme="light"])) {
-    --_bg: var(--mbp-bg, #121513); --_panel: var(--mbp-panel, #1b201d); --_ink: var(--mbp-ink, #e8ebe7);
-    --_muted: var(--mbp-muted, #9aa49c); --_line: var(--mbp-line, #2d342f); --_accent: var(--mbp-accent, #5b8ff0);
-    --_accent-ink: var(--mbp-accent-ink, #0b1220); color-scheme: dark;
-  }
-}
-:host([theme="dark"]) {
-  --_bg: var(--mbp-bg, #121513); --_panel: var(--mbp-panel, #1b201d); --_ink: var(--mbp-ink, #e8ebe7);
-  --_muted: var(--mbp-muted, #9aa49c); --_line: var(--mbp-line, #2d342f); --_accent: var(--mbp-accent, #5b8ff0);
-  --_accent-ink: var(--mbp-accent-ink, #0b1220); color-scheme: dark;
-}
+:host([theme="light"]) { ${vars(l)} color-scheme: light; }
 * { box-sizing: border-box; }
 .wrap { display: flex; flex-direction: column; gap: 8px; height: 100%; }
 .stage { position: relative; flex: 1; min-height: 200px; aspect-ratio: 116 / 79; max-width: 100%; background: var(--_field); border-radius: 8px; overflow: hidden; }
@@ -44,7 +43,7 @@ button, select {
   font: inherit; color: var(--_ink); background: var(--_panel); border: 1px solid var(--_line); border-radius: 8px;
   min-height: 36px; padding: 4px 12px; cursor: pointer; touch-action: manipulation;
 }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
 .play, .phases button[aria-current="step"] { background: var(--_accent); border-color: var(--_accent); color: var(--_accent-ink); }
 input[type="range"] { flex: 1 1 160px; accent-color: var(--_accent); }
 .time { color: var(--_muted); font-variant-numeric: tabular-nums; min-width: 10ch; }

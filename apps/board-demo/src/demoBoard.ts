@@ -3,6 +3,7 @@
  * Exercises every part of the engine: carry, pass, lofted pass, curved run, arrows, a zone
  * anchored to four players, captions. Anonymous: players are numbers.
  */
+import { field } from "@mind/tokens";
 import { assertBoard, createBoard, type BoardDoc, type Entity } from "@mind/board-core";
 
 const A: Array<[string, string, number, number]> = [
@@ -120,7 +121,7 @@ export function demoBoard(): BoardDoc {
       motion: { a7: { start: 0.2 }, b3: { start: 0.45 } },
       ball: { type: "pass", from: "a6", to: "a7", lofted: true, start: 0.1, end: 0.85 },
       annotations: [
-        { id: "z4", type: "zone", shape: "polygon", points: behind, fill: "#facc15", opacity: 0.22 },
+        { id: "z4", type: "zone", shape: "polygon", points: behind, fill: field.teamN, opacity: 0.22 },
         { id: "p4", type: "arrow", style: "long", from: { entity: "a6" }, to: { x: 66, y: 62 } },
         { id: "s4", type: "spotlight", target: "a7", reveal: { at: 0.85, fade: 0.3 } },
       ],

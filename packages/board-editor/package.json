@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@mind/board-core": "workspace:*",
-    "@mind/board-render": "workspace:*"
+    "@mind/board-render": "workspace:*",
+    "@mind/tokens": "workspace:*"
   },
   "devDependencies": {
     "happy-dom": "^18.0.1"

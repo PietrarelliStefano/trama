@@ -1,4 +1,5 @@
 import type { BoardSummary, Folder } from "@mind/board-store";
+import icon from "@mind/tokens/icons/boardmind-icon.svg";
 import { useCallback, useEffect, useState } from "react";
 import { openBoard } from "./App";
 import { formatWhen } from "./format";
@@ -66,7 +67,10 @@ export function Home() {
   return (
     <div className="home">
       <header className="top">
-        <h1>{it.app}</h1>
+        <div className="brand">
+          <img src={icon} alt="" width={36} height={36} />
+          <h1>{it.app}</h1>
+        </div>
         <div className="row">
           {session.accounts &&
             (session.user ? (
