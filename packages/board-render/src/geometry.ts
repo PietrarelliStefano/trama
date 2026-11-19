@@ -104,3 +104,36 @@ export function hatch(polygon: readonly Vec[], gap: number): Array<[Vec, Vec]> {
   }
   return out;
 }
+
+/**
+ * Cuts a polyline where it leaves the circle (`center`, `r`) at its start, or where it enters it at
+ * its end: arrows and links then stop at a player's edge instead of under the disc.
+ */
+export function cutAtCircle(points: readonly Vec[], center: Vec, r: number, end: "start" | "end"): Vec[] {
+  const pts = end === "start" ? [...points] : [...points].reverse();
+  const inside = (p: Vec) => Math.hypot(p.x - center.x, p.y - center.y) < r;
+  if (!pts.length || !inside(pts[0]!)) return end === "start" ? pts : pts.reverse();
+  let k = 1;
+  while (k < pts.length && inside(pts[k]!)) k++;
+  if (k >= pts.length) return [];
+  // Crossing on the segment pts[k-1] → pts[k] (inside → outside): solve |a + t(b−a) − c| = r.
+  const a = pts[k - 1]!;
+  const b = pts[k]!;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const fx = a.x - center.x;
+  const fy = a.y - center.y;
+  const A = dx * dx + dy * dy;
+  const B = 2 * (fx * dx + fy * dy);
+  const C = fx * fx + fy * fy - r * r;
+  const t = A > 0 ? (-B + Math.sqrt(Math.max(0, B * B - 4 * A * C))) / (2 * A) : 0;
+  const cut = [{ x: a.x + dx * t, y: a.y + dy * t }, ...pts.slice(k)];
+  return end === "start" ? cut : cut.reverse();
+}
+
+/** Length of a polyline. */
+export const pathLength = (pts: readonly Vec[]): number => {
+  let l = 0;
+  for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k]!.x - pts[k - 1]!.x, pts[k]!.y - pts[k - 1]!.y);
+  return l;
+};

@@ -5,7 +5,9 @@
  * Facing +x, a player's right is +y (y grows downwards): right-backs have a large y.
  */
 import { createBoard } from "./create";
-import { nextId } from "./ops";
+import { nextId, positionAt } from "./ops";
+import { discRadius } from "./size";
+import type { Vec } from "./geometry";
 import type { BoardDoc, Entity, TeamId } from "./types";
 
 /** [shirt number, x, y] on the reference 105×68 pitch. */
@@ -106,6 +108,12 @@ export function applyFormation(doc: BoardDoc, team: Exclude<TeamId, "N">, key: F
   const entities: Entity[] = [...doc.entities];
   const positions = { ...doc.phases[phaseIndex]!.positions };
   let draft: BoardDoc = { ...doc, entities };
+  // Players of the other teams already on the pitch in that phase: the new formation keeps clear.
+  const others = doc.entities
+    .filter((x) => (x.kind === "player" || x.kind === "goalkeeper") && x.team !== team)
+    .map((x) => positionAt(doc, x.id, phaseIndex))
+    .filter((p): p is NonNullable<typeof p> => p !== undefined);
+  const minDist = discRadius(doc) * CLEARANCE;
   for (const slot of slots) {
     const kind = slot.goalkeeper ? "goalkeeper" : "player";
     let e = entities.find(
@@ -118,10 +126,38 @@ export function applyFormation(doc: BoardDoc, team: Exclude<TeamId, "N">, key: F
       entities.push(e);
       draft = { ...draft, entities };
     }
-    positions[e.id] = { x: Math.round(slot.x * 10) / 10, y: Math.round(slot.y * 10) / 10 };
+    const at = keepClear({ x: slot.x, y: slot.y }, others, minDist, doc.pitch, team);
+    positions[e.id] = { x: Math.round(at.x * 10) / 10, y: Math.round(at.y * 10) / 10 };
   }
   const phases = doc.phases.map((ph, i) => (i === phaseIndex ? { ...ph, positions } : ph));
   return { ...draft, entities, phases };
+}
+
+export { discRadius };
+
+/** Minimum distance between the centres of two opposing players, in disc radii (19/11/2026). */
+export const CLEARANCE = 2.5;
+
+/** Moves `p` away from the players in `others` that are closer than `min`, staying on the pitch. */
+function keepClear(p: Vec, others: readonly Vec[], min: number, pitch: { w: number; h: number }, team: "A" | "B"): Vec {
+  let at = { ...p };
+  for (let pass = 0; pass < 12; pass++) {
+    let moved = false;
+    for (const o of others) {
+      const dx = at.x - o.x;
+      const dy = at.y - o.y;
+      const d = Math.hypot(dx, dy);
+      if (d >= min - 1e-9) continue;
+      // Straight away from the opponent; exactly on top of each other: sideways.
+      const ux = d > 1e-6 ? dx / d : 0;
+      const uy = d > 1e-6 ? dy / d : team === "A" ? -1 : 1;
+      at = { x: at.x + ux * (min - d + 0.05), y: at.y + uy * (min - d + 0.05) };
+      at = { x: Math.min(pitch.w, Math.max(0, at.x)), y: Math.min(pitch.h, Math.max(0, at.y)) };
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return at;
 }
 
 /** Criterion 1 of §13 in one call: a full-pitch board with two formations facing each other. */

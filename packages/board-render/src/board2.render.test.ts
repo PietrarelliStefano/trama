@@ -104,8 +104,16 @@ describe("connect, stripes, dashes, shadows", () => {
 
   it("closes the link, fills it and rings its players", () => {
     expect(ps.filter((p) => p.t === "circle" && p.stroke === "#E6AD46")).toHaveLength(3);
-    const ring = ps.find((p) => p.t === "path" && p.stroke === "#E6AD46")!;
-    expect(ring.t === "path" && ring.d.length).toBe(4);
+    // Three stretches of the closed link, each from ring to ring (19/11/2026), never inside a ring.
+    const link = ps.find((p) => p.t === "path" && p.stroke === "#E6AD46")!;
+    expect(link.t === "path" && link.d.filter((c) => c.c === "M")).toHaveLength(3);
+    const rings = ps.filter((p) => p.t === "circle" && p.stroke === "#E6AD46");
+    if (link.t !== "path") return;
+    for (const c of link.d) {
+      if (c.c !== "M" && c.c !== "L") continue;
+      for (const r of rings)
+        if (r.t === "circle") expect(Math.hypot(c.x - r.cx, c.y - r.cy)).toBeGreaterThanOrEqual(r.r - 1e-6);
+    }
   });
 
   it("hatches a striped zone inside its shape only", () => {

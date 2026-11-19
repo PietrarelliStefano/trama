@@ -33,7 +33,8 @@ export type { TimelinePoint } from "./timeline";
 export { DEFAULT_EASING, ease } from "./easing";
 export type { Easing } from "./easing";
 export type { Vec } from "./geometry";
-export { BALL_OFFSET, connectOrder, DEFAULT_REVEAL, sceneAt, stillScene } from "./scene";
+export { ballOffset, connectOrder, DEFAULT_REVEAL, sceneAt, stillScene } from "./scene";
+export { BALL_OFFSET_RADII } from "./size";
 export type { Scene, SceneAnnotation, SceneEntity, SceneOptions, SceneTrail } from "./scene";
 export { fromTrainMind, normalizeTrainMindSchema, toTrainMind, TRAINMIND_COLORS } from "./trainmind";
 export type {
@@ -46,5 +47,13 @@ export type {
 export * from "./ops";
 export { History, HISTORY_LIMIT } from "./history";
 export type { HistoryEntry } from "./history";
-export { applyFormation, boardWithFormations, FORMATION_KEYS, FORMATIONS, formationPositions } from "./formations";
+export {
+  applyFormation,
+  boardWithFormations,
+  CLEARANCE,
+  discRadius,
+  FORMATION_KEYS,
+  FORMATIONS,
+  formationPositions,
+} from "./formations";
 export type { FormationKey } from "./formations";

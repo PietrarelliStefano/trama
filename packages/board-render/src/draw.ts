@@ -4,7 +4,7 @@
  */
 import type { Scene, SceneAnnotation, SceneEntity, Team, Vec } from "@mind/board-core";
 import { readableOn } from "./color";
-import { ellipsePolygon, hatch, rectPolygon, samplePath, truncate } from "./geometry";
+import { cutAtCircle, ellipsePolygon, hatch, pathLength, rectPolygon, samplePath, truncate } from "./geometry";
 import { it } from "./it";
 import { pitchPrimitives } from "./pitch";
 import type { DrawList, Paint, PathCmd, Primitive } from "./primitives";
@@ -85,6 +85,10 @@ export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList
     }
     entity(out, e, teams, m, scene.settings.showLabels);
   }
+  // Labels after every disc, placed so they cover no disc, ball or other label.
+  if (scene.settings.showLabels) {
+    for (const t of layoutTags(scene.entities, m, arrowHeadAreas(scene, m))) drawTag(out, t);
+  }
   for (const a of over) annotation(out, a, ctx);
 
   return { view, background: options.stadium ? STADIUM.outer : SURFACES[scene.pitch.surface].base, primitives: out };
@@ -136,7 +140,6 @@ function entity(out: Primitive[], e: SceneEntity, teams: Map<string, Team>, m: M
       push({ t: "circle", cx: x, cy: y, r, fill, stroke: team?.secondary ?? COLORS.white, lw: lw * 1.2 });
       // §12: on light shirts the number turns dark, whatever the team's text colour.
       if (showLabels && e.label) push(label(x, y, e.label, r, readableOn(fill, team?.text)));
-      if (showLabels) tags(out, e, r, m);
       break;
     }
     case "goalkeeper": {
@@ -144,7 +147,6 @@ function entity(out: Primitive[], e: SceneEntity, teams: Map<string, Team>, m: M
       const fill = e.color ?? COLORS.goalkeeper;
       push({ t: "circle", cx: x, cy: y, r, fill, stroke: team?.secondary ?? COLORS.white, lw: lw * 1.2 });
       if (showLabels) push(label(x, y, e.label ?? it.goalkeeper, r, readableOn(fill, COLORS.white)));
-      if (showLabels) tags(out, e, r, m);
       break;
     }
     case "ball": {
@@ -269,44 +271,162 @@ export const TAG_FILL = "#F2C230";
 
 const clip = (text: string) => (text.length > TAG_CHARS ? `${text.slice(0, TAG_CHARS - 1)}…` : text);
 
-/** Top label in a yellow pill above the player, bottom label in outlined text below (§16.2). */
-function tags(out: Primitive[], e: SceneEntity, r: number, m: Metrics): void {
-  const push = (p: Primitive) => out.push(withOpacity(p, e.opacity));
-  const size = m.pr * 0.72;
-  if (e.labelTop) {
-    const text = clip(e.labelTop.toUpperCase());
-    const w = text.length * size * 0.56 + size * 0.9;
-    const h = size * 1.35;
-    const cy = e.y - r - m.lw * 2 - h / 2;
-    push({ t: "rect", x: e.x - w / 2, y: cy - h / 2, w, h, rx: h * 0.3, fill: TAG_FILL });
+export interface TagBox {
+  entity: string;
+  /** `top`: yellow pill (§16.2); `bottom`: outlined text. */
+  kind: "top" | "bottom";
+  text: string;
+  size: number;
+  /** Centre and size of the box, in metres. */
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  opacity: number;
+}
+
+export interface Circle {
+  x: number;
+  y: number;
+  r: number;
+}
+
+const rectHitsCircle = (b: TagBox, c: Circle) => {
+  const nx = Math.max(b.cx - b.w / 2, Math.min(c.x, b.cx + b.w / 2));
+  const ny = Math.max(b.cy - b.h / 2, Math.min(c.y, b.cy + b.h / 2));
+  return Math.hypot(nx - c.x, ny - c.y) < c.r;
+};
+
+const rectsOverlap = (a: TagBox, b: TagBox, pad: number) =>
+  Math.abs(a.cx - b.cx) * 2 < a.w + b.w + pad * 2 && Math.abs(a.cy - b.cy) * 2 < a.h + b.h + pad * 2;
+
+/** Discs and the ball, which labels must not cover. */
+function obstacles(entities: readonly SceneEntity[], m: Metrics): Circle[] {
+  const out: Circle[] = [];
+  for (const e of entities) {
+    if (e.kind === "player" || e.kind === "goalkeeper")
+      out.push({ x: e.x, y: e.y, r: m.pr * (e.size ?? 1) + m.lw * 0.6 });
+    else if (e.kind === "ball") out.push({ x: e.x, y: e.y - e.lift * m.pr * 2, r: m.pr * 0.5 * (1 + 0.6 * e.lift) });
+  }
+  return out;
+}
+
+/**
+ * Where the heads of arrows anchored to a player end up (at the disc's edge): labels keep clear
+ * of them too, so a pass never ends under a name.
+ */
+export function arrowHeadAreas(scene: Scene, m: Metrics): Circle[] {
+  const byId = new Map(scene.entities.map((e) => [e.id, e]));
+  const out: Circle[] = [];
+  for (const a of scene.annotations) {
+    if (a.type !== "arrow" || !a.toEntity) continue;
+    const target = byId.get(a.toEntity);
+    const r = discRadius(target, m);
+    if (!target || r === undefined) continue;
+    const sw = a.width ?? (a.style === "press" ? m.lw * 2 : m.lw * 1.6);
+    const tail = a.via ?? a.from;
+    const len = Math.hypot(tail.x - target.x, tail.y - target.y) || 1;
+    const head = 4 * sw;
+    const d = r + m.lw * 1.6 + head / 2;
+    out.push({
+      x: target.x + ((tail.x - target.x) / len) * d,
+      y: target.y + ((tail.y - target.y) / len) * d,
+      r: head * 0.7,
+    });
+  }
+  return out;
+}
+
+/** Steps of the font size when no place fits (§12: shrink before overlapping). */
+const TAG_SCALES = [1, 0.82, 0.68];
+
+/**
+ * Places the labels above/below the players (19/11/2026: nothing may cover a disc, the ball or
+ * another label). Each label tries its own side, then the opposite one, then right and left, then
+ * the same with a smaller font; if nothing is free it takes the place that covers the least.
+ */
+export function layoutTags(entities: readonly SceneEntity[], m: Metrics, extra: readonly Circle[] = []): TagBox[] {
+  const circles = [...obstacles(entities, m), ...extra];
+  const placed: TagBox[] = [];
+  const gap = m.lw * 2;
+  for (const e of entities) {
+    if (e.kind !== "player" && e.kind !== "goalkeeper") continue;
+    const r = m.pr * (e.size ?? 1);
+    const wanted: Array<["top" | "bottom", string]> = [];
+    if (e.labelTop) wanted.push(["top", clip(e.labelTop.toUpperCase())]);
+    if (e.labelBottom) wanted.push(["bottom", clip(e.labelBottom)]);
+    for (const [kind, text] of wanted) {
+      const box = (scale: number, side: "above" | "below" | "right" | "left"): TagBox => {
+        const size = m.pr * 0.72 * scale;
+        const w = kind === "top" ? text.length * size * 0.56 + size * 0.9 : text.length * size * 0.56 + size * 0.4;
+        const h = kind === "top" ? size * 1.35 : size * 1.25;
+        const at =
+          side === "above"
+            ? { cx: e.x, cy: e.y - r - gap - h / 2 }
+            : side === "below"
+              ? { cx: e.x, cy: e.y + r + gap + h / 2 }
+              : side === "right"
+                ? { cx: e.x + r + gap + w / 2, cy: e.y }
+                : { cx: e.x - r - gap - w / 2, cy: e.y };
+        return { entity: e.id, kind, text, size, w, h, ...at, opacity: e.opacity };
+      };
+      const sides: Array<"above" | "below" | "right" | "left"> =
+        kind === "top" ? ["above", "below", "right", "left"] : ["below", "above", "right", "left"];
+      // First free place in order of preference; when none is free (players crowded together),
+      // the place that covers the least: discs and the ball count double.
+      let chosen: TagBox | undefined;
+      let best: { box: TagBox; cost: number } | undefined;
+      for (const scale of TAG_SCALES) {
+        for (const side of sides) {
+          const b = box(scale, side);
+          const cost =
+            circles.filter((c) => rectHitsCircle(b, c)).length * 2 +
+            placed.filter((p) => rectsOverlap(b, p, m.lw)).length;
+          if (cost === 0) {
+            chosen = b;
+            break;
+          }
+          if (!best || cost < best.cost) best = { box: b, cost };
+        }
+        if (chosen) break;
+      }
+      placed.push(chosen ?? best!.box);
+    }
+  }
+  return placed;
+}
+
+function drawTag(out: Primitive[], t: TagBox): void {
+  const push = (p: Primitive) => out.push(withOpacity(p, t.opacity));
+  if (t.kind === "top") {
+    push({ t: "rect", x: t.cx - t.w / 2, y: t.cy - t.h / 2, w: t.w, h: t.h, rx: t.h * 0.3, fill: TAG_FILL });
     push({
       t: "text",
-      x: e.x,
-      y: cy,
-      text,
-      size,
+      x: t.cx,
+      y: t.cy,
+      text: t.text,
+      size: t.size,
       weight: 700,
       family: FONT_FAMILY,
       anchor: "middle",
       fill: readableOn(TAG_FILL),
     });
+    return;
   }
-  if (e.labelBottom) {
-    push({
-      t: "text",
-      x: e.x,
-      y: e.y + r + m.lw * 2 + size * 0.7,
-      text: clip(e.labelBottom),
-      size,
-      weight: 700,
-      family: FONT_FAMILY,
-      anchor: "middle",
-      fill: COLORS.white,
-      stroke: COLORS.textOutline,
-      lw: size * 0.22,
-      join: "round",
-    });
-  }
+  push({
+    t: "text",
+    x: t.cx,
+    y: t.cy,
+    text: t.text,
+    size: t.size,
+    weight: 700,
+    family: FONT_FAMILY,
+    anchor: "middle",
+    fill: COLORS.white,
+    stroke: COLORS.textOutline,
+    lw: t.size * 0.22,
+    join: "round",
+  });
 }
 
 function label(x: number, y: number, text: string, pr: number, fill: string): Primitive {
@@ -380,6 +500,38 @@ function wavy(from: Vec, to: Vec, via: Vec | undefined, pr: number): PathCmd[] {
   return d;
 }
 
+/** The dribble wave along any polyline (used when the arrow is cut at a player's edge). */
+function wavyAlong(points: readonly Vec[], pr: number): PathCmd[] {
+  const { pts, cum } = samplePath(points);
+  const length = cum[cum.length - 1]!;
+  const at = (dist: number) => {
+    let k = 1;
+    while (k < cum.length - 1 && cum[k]! < dist) k++;
+    const a = pts[k - 1]!;
+    const b = pts[k]!;
+    const seg = cum[k]! - cum[k - 1]!;
+    const s = seg > 0 ? (dist - cum[k - 1]!) / seg : 0;
+    const dir = seg > 0 ? { x: (b.x - a.x) / seg, y: (b.y - a.y) / seg } : { x: 1, y: 0 };
+    return { p: { x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s }, dir };
+  };
+  const amp = pr * 0.32;
+  const wl = pr * 1.3;
+  const end = Math.max(0, length - pr * 1.1);
+  const d: PathCmd[] = [{ c: "M", x: pts[0]!.x, y: pts[0]!.y }];
+  for (let t = wl / 4; t < end; t += wl / 4) {
+    const { p, dir } = at(t);
+    const s = Math.sin((t / wl) * 2 * Math.PI) * amp;
+    d.push({ c: "L", x: p.x - dir.y * s, y: p.y + dir.x * s });
+  }
+  d.push({ c: "L", x: pts[pts.length - 1]!.x, y: pts[pts.length - 1]!.y });
+  return d;
+}
+
+/** Radius of a player's disc, or undefined for entities arrows may end on (cones, goals…). */
+function discRadius(e: SceneEntity | undefined, m: Metrics): number | undefined {
+  return e && (e.kind === "player" || e.kind === "goalkeeper") ? m.pr * (e.size ?? 1) : undefined;
+}
+
 function arrowHead(to: Vec, dir: Vec, sw: number, paint: Paint): Primitive {
   // Like TrainMind's SVG marker: 4 stroke widths long and wide, tip slightly past the end point.
   const L = 4 * sw;
@@ -414,7 +566,8 @@ const polyline = (pts: readonly Vec[], close = false): PathCmd[] => {
 /** Offset of the arrow shadow (§16.2: «ombra leggera sotto»), in metres. */
 const SHADOW = { dx: 0.18, dy: 0.28, color: "rgba(0,0,0,.28)" };
 
-function arrow(out: Primitive[], a: Extract<SceneAnnotation, { type: "arrow" }>, m: Metrics): void {
+function arrow(out: Primitive[], a: Extract<SceneAnnotation, { type: "arrow" }>, ctx: AnnotationContext): void {
+  const { m } = ctx;
   const { pr, lw } = m;
   const push = (p: Primitive) => out.push(withOpacity(p, a.opacity));
   const color = a.color ?? (a.style === "press" ? COLORS.press : COLORS.white);
@@ -423,11 +576,33 @@ function arrow(out: Primitive[], a: Extract<SceneAnnotation, { type: "arrow" }>,
   const drawn = a.drawn ?? 1;
   if (drawn <= 0) return;
 
+  // Ends anchored to a player stop at the disc's edge (19/11/2026): the head is never hidden
+  // under the disc. The head's tip sticks out 0.6 stroke widths past the end, hence the margin.
+  const fromR = discRadius(a.fromEntity ? ctx.byId.get(a.fromEntity) : undefined, m);
+  const toR = discRadius(a.toEntity ? ctx.byId.get(a.toEntity) : undefined, m);
+  let cut: Vec[] | null = null;
+  if (fromR !== undefined || toR !== undefined) {
+    let pts = samplePath([a.from, a.to], a.via).pts;
+    const fromE = a.fromEntity ? ctx.byId.get(a.fromEntity) : undefined;
+    const toE = a.toEntity ? ctx.byId.get(a.toEntity) : undefined;
+    if (fromR !== undefined && fromE) pts = cutAtCircle(pts, fromE, fromR + lw * 1.6, "start");
+    if (toR !== undefined && toE && pts.length) pts = cutAtCircle(pts, toE, toR + lw * 1.6 + sw * 0.6, "end");
+    // Players almost touching: keep the full arrow rather than a stub.
+    if (pts.length >= 2 && pathLength(pts) >= Math.max(0.6, sw * 5)) cut = pts;
+  }
+
   // The path, cut at `drawn` for the draw-in reveal; the head goes at the drawn end.
   let to = a.to;
   let dir: Vec;
   let d: PathCmd[];
-  if (drawn < 1) {
+  if (cut) {
+    const pts = truncate(cut, drawn);
+    to = pts[pts.length - 1]!;
+    const prev = pts[Math.max(0, pts.length - 2)]!;
+    const len = Math.hypot(to.x - prev.x, to.y - prev.y) || 1;
+    dir = { x: (to.x - prev.x) / len, y: (to.y - prev.y) / len };
+    d = a.style === "dribble" ? wavyAlong(pts, pr) : polyline(pts);
+  } else if (drawn < 1) {
     const pts = truncate(samplePath([a.from, a.to], a.via).pts, drawn);
     to = pts[pts.length - 1]!;
     const prev = pts[Math.max(0, pts.length - 2)]!;
@@ -514,7 +689,7 @@ function annotation(out: Primitive[], a: SceneAnnotation, ctx: AnnotationContext
   const push = (p: Primitive) => out.push(withOpacity(p, a.opacity));
   switch (a.type) {
     case "arrow":
-      arrow(out, a, m);
+      arrow(out, a, ctx);
       break;
     case "zone":
       zone(out, a, m);
@@ -539,11 +714,34 @@ function annotation(out: Primitive[], a: SceneAnnotation, ctx: AnnotationContext
       const closed = a.mode === "closed" && a.points.length >= 3;
       const drawn = a.drawn ?? 1;
       if (closed && a.fill && drawn >= 1) push({ t: "path", d: polyline(a.points, true), fill: a.fill, opacity: 0.25 });
+      // Each stretch runs from ring to ring, not from centre to centre (19/11/2026).
+      const ring = (id: string | undefined) => {
+        const e = id ? ctx.byId.get(id) : undefined;
+        return e ? m.pr * (e.size ?? 1) * 1.3 + lw * 0.65 : 0;
+      };
+      const ids = closed ? [...a.members, a.members[0]] : a.members;
       const path = closed ? [...a.points, a.points[0]!] : a.points;
-      const pts = truncate(path, drawn);
-      if (pts.length >= 2) {
-        push({ t: "path", d: polyline(pts), fill: "none", stroke: a.color, lw: a.width, cap: "round", join: "round" });
+      const stretches: Vec[][] = [];
+      for (let k = 1; k < path.length; k++) {
+        let seg: Vec[] = [path[k - 1]!, path[k]!];
+        const ra = ring(ids[k - 1]);
+        const rb = ring(ids[k]);
+        if (pathLength(seg) <= ra + rb + lw) continue;
+        seg = cutAtCircle(seg, path[k - 1]!, ra, "start");
+        seg = cutAtCircle(seg, path[k]!, rb, "end");
+        stretches.push(seg);
       }
+      // Progressive drawing over the visible stretches only.
+      let budget = drawn * stretches.reduce((sum, seg) => sum + pathLength(seg), 0);
+      const d: PathCmd[] = [];
+      for (const seg of stretches) {
+        if (budget <= 0) break;
+        const len = pathLength(seg);
+        const part = budget >= len ? seg : truncate(seg, budget / len);
+        budget -= len;
+        d.push(...polyline(part));
+      }
+      if (d.length) push({ t: "path", d, fill: "none", stroke: a.color, lw: a.width, cap: "round", join: "round" });
       // The linked players are ringed in the link colour (§16.2).
       for (const id of a.members) {
         const e = ctx.byId.get(id);
