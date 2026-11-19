@@ -1,6 +1,6 @@
 # Mind: note per lo sviluppo
 
-Suite Mind per allenatori di calcio: BoardMind (lavagna tattica animata), TrainMind (programmazione della settimana), ClubMind (gestione squadra). MatchMind (analisi video, app Mac) vive in un repo separato.
+Suite **Mind XI** per allenatori di calcio: Mind Board (lavagna tattica animata, nel codice ancora `board`/BoardMind), Mind Train (programmazione della settimana, ex TrainMind), Mind Squad (gestione squadra, ex ClubMind). Mind Match (analisi video, app Mac, ex MatchMind) vive in un repo separato. Nei testi pubblici e nell'interfaccia si usano solo i nomi nuovi (`docs/BRAND.md` §1).
 
 Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, errori da non ripetere) e aggiornalo alla fine di ogni blocco di lavoro. Le decisioni approvate sono in:
 - `docs/BOARDMIND_PROGETTAZIONE.md`

@@ -1,27 +1,36 @@
-# Mind: marchio e design system v1
+# Mind XI: marchio e design system v1
 
 > Stato: **approvato** il 19 novembre 2026. Fonte unica per tutte le app della suite: sostituisce come riferimento
 > `brand/BRAND.md` del repo TrainMind (che resta per le icone di TrainMind classic).
 > I valori diventano codice nel pacchetto `@mind/tokens` (vedi `docs/STATO.md`).
+> Nomi e payoff decisi il 20 novembre 2026 (§1): la suite si chiama **Mind XI**, le app **Mind + funzione**.
 
 ---
 
-## 1. Cos'è Mind
+## 1. Nomi e payoff
 
-**Mind è la suite per chi allena e analizza il calcio**, e solo quella. Ogni app è un oggetto del lavoro dello staff
-e tutte girano intorno alla **partita**:
+**Mind XI è la suite per chi allena e analizza il calcio**, e solo quella. Si legge «Mind undici» (in inglese «Mind eleven»);
+nei domini e nei profili social si scrive `mindxi`. Ogni app è un oggetto del lavoro dello staff e tutte girano intorno alla **partita**.
 
-| App | Oggetto | Payoff | Colore dell'app |
-|---|---|---|---|
-| MatchMind | la partita, il video | «La partita, letta.» | ambra `#E6AD46` |
-| TrainMind | la settimana | «La settimana, pensata.» | verde campo `#4DB582` |
-| BoardMind | la lavagna | da definire | gesso `#E5E8EC` |
-| ClubMind | la squadra, il club | da definire | lilla `#C98BD9` |
-| ScoutMind (proposta) | l'osservazione | — | blu `#5B97FF` |
+| Nome | Oggetto | Payoff | Colore dell'app | Prima |
+|---|---|---|---|---|
+| **Mind XI** (suite) | lo staff | «Undici in campo. Uno che pensa.» | ambra `#E6AD46` | Mind |
+| **Mind Match** | la partita, il video | «Quello che il campo non ti ha detto.» | ambra `#E6AD46` | MatchMind |
+| **Mind Train** | la settimana | «Ogni seduta ha un perché.» | verde campo `#4DB582` | TrainMind |
+| **Mind Board** | la lavagna | «Se puoi pensarlo, puoi disegnarlo.» | gesso `#E5E8EC` | BoardMind |
+| **Mind Squad** | la squadra | «Un gruppo WhatsApp in meno.» | lilla `#C98BD9` | ClubMind |
 
-Gli altri progetti di Stefano (BuroMind, HDRCasa, Campaign Studio) **non** fanno parte del marchio Mind: possono usare la
-stessa base tecnica (token, componenti, caratteri) con identità propria. BuroMind andrebbe rinominato senza «Mind» per non
-creare confusione.
+Regole:
+- le app si chiamano sempre **Mind + funzione**, mai «MatchMind» o «BoardMind» nei testi pubblici, nell'interfaccia e negli store;
+- **«Club» è solo il nome del piano** per le società (piani: Free, Pro, Coach, Club), mai di un'app;
+- i nomi vecchi restano dove servono nel codice e nei documenti storici (cartelle, pacchetti `board-*`, repo `matchmind`);
+  nei testi nuovi si usano quelli nuovi;
+- un'eventuale app per lo scouting seguirebbe la stessa regola (Mind Scout, blu `#5B97FF`);
+- prima di registrare domini e marchio serve una ricerca su UIBM/EUIPO: nel Regno Unito «Mind 11» è il nome della
+  partnership tra l'associazione Mind e la English Football League.
+
+Gli altri progetti di Stefano (BuroMind, HDRCasa, Campaign Studio) **non** fanno parte del marchio: possono usare la
+stessa base tecnica (token, componenti, caratteri) con identità propria. BuroMind va rinominato senza «Mind».
 
 ## 2. Principio dei colori
 
@@ -90,9 +99,11 @@ caricati prima di disegnare.
 
 Invariate rispetto al `BRAND.md` di TrainMind:
 - riquadro `#161A1F`, griglia 64, raggio 14, linee 3,5;
-- dentro una forma presa dal campo: MatchMind il campo intero, TrainMind il cerchio di centrocampo come settimana a 7 spicchi
-  (lunedì in alto), BoardMind una freccia curva, ClubMind uno scudo, ScoutMind una lente;
-- nome `[OGGETTO]MIND` in Barlow Condensed 800 maiuscolo, «MIND» nel colore dell'app;
+- dentro una forma presa dal campo: Mind Match il campo intero, Mind Train il cerchio di centrocampo come settimana a 7 spicchi
+  (lunedì in alto), Mind Board la lavagnetta con la freccia curva, Mind Squad tre pallini collegati a triangolo (il gruppo),
+  Mind Scout una lente;
+- nome `MIND [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app; il marchio della suite è
+  `MIND XI` con «XI» in ambra;
 - versione a un colore con `currentColor`.
 
 ## 7. Video e social

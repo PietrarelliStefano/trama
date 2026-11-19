@@ -58,6 +58,7 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | 19/11/2026 | Selezione (criterio 12): prima bordi e punti di tutte le annotazioni, poi l'interno delle zone; poligoni col ray casting |
 | 19/11/2026 | Cartelli e banner del video (blocco B), dal montaggio di MatchMind: cartello iniziale 2,5 s (titolo della lavagna, squadre se hanno un nome, numero di fasi, stemma), cartello formazione 5 s per squadra (dalle posizioni della fase 0, modulo riconosciuto tra quelli di BoardMind con tolleranza 3 m, altrimenti per linee), banner numerato in basso (numero della fase come nell'editor, «Fase 0» = 00; titolo della lavagna, didascalia della fase; sostituisce la fascia del sottotitolo). In 16:9 le misure di MatchMind; in 1:1 il campo della formazione è orizzontale, in 4:5 e 9:16 verticale (si attacca in alto). Tema del club in `BoardSettings.brand`: colore (lo stemma scelto porta il suo colore dominante, poi modificabile), stemma salvato nella lavagna come PNG ≤ 256 px, «stemma nell'angolo del campo» = `watermark`. Colori troppo scuri schiariti mantenendo la tinta, sfondo quasi nero con una punta del colore del club. Tutto facoltativo, spento di default; il limite Pro arriverà con gli `entitlements` |
 | 19/11/2026 | Marchio e design system v1 in `docs/BRAND.md`: Mind = solo la suite calcio; ambra = marca e azione principale in tutte le app (testo scuro sopra); verde campo = selezione; blu solo per il focus; avvisi arancio con icona; caratteri Barlow Condensed (titoli) + **Inter** (tutto il resto) |
+| 20/11/2026 | **Nomi e payoff** (`docs/BRAND.md` §1): suite **Mind XI** («Undici in campo. Uno che pensa.»); app **Mind + funzione**: Mind Match («Quello che il campo non ti ha detto.»), Mind Train («Ogni seduta ha un perché.»), Mind Board («Se puoi pensarlo, puoi disegnarlo.»), Mind Squad («Un gruppo WhatsApp in meno.», ex ClubMind, modulo `squad`). «Club» è solo il piano per le società; piani Free, Pro, Coach, Club. Interfaccia, sito e store usano i nomi nuovi; cartelle e pacchetti del codice restano come sono. Da fare: ricerca marchi UIBM/EUIPO e domini `mindxi` prima di comprarli |
 
 ## Stato
 
@@ -201,12 +202,14 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 
 ## Decisioni ancora aperte
 
-- BoardMind §15: nome pubblico, Merchant of Record, libreria pubblica.
+- BoardMind §15: Merchant of Record, libreria pubblica (il nome pubblico è deciso: Mind Board).
 - `Phase.camera` (v0.2): §4.2 lo cita ma non definisce `Camera`; per ora non fa parte di `board/1` (un documento con `camera` è rifiutato). Entrerà con `board/2` e una migrazione.
 - Marchio nel video gratuito: oggi il testo «Fatto con BoardMind»; quando ci saranno logo e piani (§9.3), immagine del logo e niente marchio per i piani a pagamento.
 - «Frecce prima del movimento» (§5.4) è per ora un'opzione di `sceneAt`, non un campo del documento: §4.4 non la prevede. Se deve valere per lavagna (e quindi anche per link ed export), va in `BoardSettings` con `board/2`.
 - Dimensioni del campo: §4.1 indica 105×68, 52,5×68, 36×44 per `full`/`half`/`box`, ma la validazione non le impone (campi giovanili). Decidere se servono un avviso o un vincolo.
-- Scorporo §11: esercizi nelle sedute (riferimento + copia consigliato), accesso giocatori/genitori, nome del modulo squadra.
+- Scorporo §11: esercizi nelle sedute (riferimento + copia consigliato), accesso giocatori/genitori (proposta: link personale senza account nella prima versione). Il nome del modulo squadra è deciso (Mind Squad).
+- Proposte del 20/11 in attesa di Stefano: Merchant of Record Paddle (Lemon Squeezy sta passando a Stripe Managed Payments), libreria pubblica curata all'inizio, nome tecnico di BoardMind invariato.
+- Interfaccia dell'app `apps/boardmind`: passare al nome «Mind Board» (titolo, `it.ts`, icona, marchio nel video «Fatto con Mind Board»).
 
 ## Errori da non ripetere
 

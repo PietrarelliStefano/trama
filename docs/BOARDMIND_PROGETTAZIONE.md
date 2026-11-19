@@ -1,7 +1,7 @@
 # BoardMind: documento di progettazione
 
 > Stato: **bozza v0.2, in approvazione** (decisi: app React + TS, solo italiano). Ultimo aggiornamento: 19 novembre 2026 (interfaccia e grafica §16, funzioni da benchmark iTaktiki, piani §9.3).
-> Suite Mind: BoardMind (accento gesso `#E5E8EC`, icona freccia curva, vedi `brand/BRAND.md` di TrainMind).
+> Nome pubblico deciso il 20 novembre 2026: **Mind Board**, della suite **Mind XI** (payoff «Se puoi pensarlo, puoi disegnarlo.», `docs/BRAND.md` §1). In questo documento e nel codice resta «BoardMind».
 
 ---
 

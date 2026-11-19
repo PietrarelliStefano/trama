@@ -1,6 +1,7 @@
 # Scorporo di TrainMind in moduli: fattibilità
 
 > Stato: **analisi di fattibilità, in approvazione** (deciso: interfaccia React + TS). Ultimo aggiornamento: 19 novembre 2026 (limiti di BoardMind rivisti).
+> Nomi (20 novembre 2026, `BRAND.md` §1): suite **Mind XI**; app Mind Board, Mind Train, Mind Squad (ex ClubMind, modulo `squad`), Mind Match; piani Free, Pro, Coach, Club. Qui «TrainMind» indica il programma attuale da scorporare.
 > Base: TrainMind al commit corrente (`app/src/core.js`, `board.js`, `app.js` circa 1.400 righe, `supabase/schema.sql`).
 
 ---
@@ -39,7 +40,7 @@ Database: una tabella `docs (user_id, collection, doc_id, data jsonb)` con RLS s
 
 ## 3. I tre punti di accoppiamento da sciogliere
 
-1. **Presenze dentro le sedute.** `attendance(pid)` scorre tutte le settimane e conta `sessioni[].presenti`. Le presenze sono un dato della **squadra e del calendario** (servono anche a ClubMind per convocazioni e statistiche), non della programmazione. Se il cliente compra solo la gestione squadra, oggi le presenze non avrebbero dove stare.
+1. **Presenze dentro le sedute.** `attendance(pid)` scorre tutte le settimane e conta `sessioni[].presenti`. Le presenze sono un dato della **squadra e del calendario** (servono anche a Mind Squad per convocazioni e statistiche), non della programmazione. Se il cliente compra solo la gestione squadra, oggi le presenze non avrebbero dove stare.
 2. **Esercizi copiati nelle sedute.** Una seduta contiene gli esercizi per intero (con `schema`). Va deciso il rapporto tra libreria (BoardMind/Sedute) e programmazione (TrainMind): riferimento o copia.
 3. **Stato globale unico.** `S` contiene tutto (`S.players`, `S.weeks`, `S.drills`, `S.matches`, `S.chat`…) e `render()` ridisegna tutta la pagina. Nessun confine tra aree.
 
@@ -54,12 +55,12 @@ Più un quarto, di prodotto: **una sola squadra per account** e nessun ruolo. Pe
 | **Nucleo Mind** (non si vende) | account, organizzazione, squadre, membri e ruoli, **rosa**, **calendario** (partite e allenamenti), **presenze**, disponibilità | `orgs`, `teams`, `members`, `players`, `events`, `attendance`, `availability` | — |
 | **BoardMind** | lavagna animata, **libreria esercizi**, **planner di seduta singola** con PDF | `boards`, `drills`, `session_plans` | ✅ (con piano gratuito) |
 | **TrainMind** | metodo e morfociclo, settimana, sedute collegate al calendario, carichi sRPE, monotonia, feedback, assistente AI per la settimana | `methods`, `weeks`, `sessions` (→ `events`), `loads` | ✅ (include l'uso di BoardMind per disegnare) |
-| **ClubMind** | convocazioni con risposta, distinta, risultati e statistiche, squalifiche, report partita, formazione e titolari proposti, classifica | `callups`, `lineups`, `match_reports`, `discipline_rules` | ✅ |
+| **Mind Squad** | convocazioni con risposta, distinta, risultati e statistiche, squalifiche, report partita, formazione e titolari proposti, classifica | `callups`, `lineups`, `match_reports`, `discipline_rules` | ✅ |
 | **MatchMind** | analisi video (app Mac, separata) | progetti locali | ✅ (licenza desktop) |
 
 Perché il **planner di seduta singola** va in BoardMind e non in TrainMind: è la porta d'ingresso gratuita (come il session planner di TFS). Chi lo usa e vuole programmare la settimana passa a TrainMind, che usa la stessa libreria.
 
-Perché **squadre di seduta e formazione proposta** vanno in ClubMind: servono il giorno della partita e per dividere il gruppo in allenamento. Usano la rosa e le presenze (nucleo); se c'è anche TrainMind, usano in più i carichi per bilanciare (sezione 6).
+Perché **squadre di seduta e formazione proposta** vanno in Mind Squad: servono il giorno della partita e per dividere il gruppo in allenamento. Usano la rosa e le presenze (nucleo); se c'è anche TrainMind, usano in più i carichi per bilanciare (sezione 6).
 
 ---
 
@@ -145,9 +146,9 @@ Regola: **un modulo legge il nucleo, scrive solo le proprie tabelle, e arricchis
 |---|---|
 | solo BoardMind | lavagne e sedute singole; la rosa (nucleo) dà nomi e numeri ai giocatori |
 | TrainMind | ogni seduta della settimana è un `event` di tipo `training`; l'RPE si scrive su `attendance`; gli esercizi vengono dalla libreria di BoardMind |
-| ClubMind | convocazioni e distinta sugli `event` di tipo `match`; risultati e minuti scritti su `attendance` |
-| TrainMind + ClubMind | la formazione proposta tiene conto del carico della settimana; i minuti giocati entrano nel carico (oggi TrainMind usa una stima) |
-| ClubMind senza TrainMind | presenze senza RPE; formazione proposta su disponibilità e presenze |
+| Mind Squad | convocazioni e distinta sugli `event` di tipo `match`; risultati e minuti scritti su `attendance` |
+| TrainMind + Mind Squad | la formazione proposta tiene conto del carico della settimana; i minuti giocati entrano nel carico (oggi TrainMind usa una stima) |
+| Mind Squad senza TrainMind | presenze senza RPE; formazione proposta su disponibilità e presenze |
 
 **Esercizi nelle sedute (accoppiamento 2):** la seduta salva il **riferimento** all'esercizio di libreria **più una copia** al momento dell'inserimento (`drill_id`, `drill_version`, `snapshot`). Modificare la libreria non cambia le sedute già fatte (storico corretto); l'interfaccia segnala «esercizio aggiornato in libreria, vuoi riprendere la nuova versione?».
 
@@ -162,9 +163,9 @@ Regola: **un modulo legge il nucleo, scrive solo le proprie tabelle, e arricchis
 | BoardMind Free | lavagna limitata, planner di seduta | porta d'ingresso, social, SEO |
 | BoardMind Pro | lavagna completa, export senza marchio, PDF | allenatori e creator di contenuti |
 | TrainMind | TrainMind + BoardMind Pro | allenatore che programma la settimana |
-| ClubMind Squadra | ClubMind (+ BoardMind Free) | allenatore o team manager che gestisce la squadra |
-| Mind Coach | TrainMind + ClubMind + BoardMind Pro | allenatore completo, staff |
-| Mind Club | tutto, per più squadre, con ruoli e accesso giocatori/genitori | società dilettantistica (paga il club) |
+| Mind Squad | Mind Squad (+ BoardMind Free) | allenatore o team manager che gestisce la squadra |
+| Coach | TrainMind + Mind Squad + BoardMind Pro | allenatore completo, staff |
+| Club | tutto, per più squadre, con ruoli e accesso giocatori/genitori | società dilettantistica (paga il club) |
 | MatchMind | licenza desktop | match analyst |
 
 Prezzi da definire dopo la validazione (social + ebook). Come i pacchetti diventano diritti di accesso: sezione 12.
@@ -208,10 +209,10 @@ Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore
 | Rischio | Impatto | Mitigazione |
 |---|---|---|
 | Riscrittura troppo ampia, TrainMind fermo per mesi | alto: la Cosov lo usa ogni settimana | versione artifact attiva fino al passaggio; scorporo per tappe (logica pura → nucleo → moduli) |
-| Modello del nucleo sbagliato all'inizio | alto: tutti i moduli ci poggiano | progettarlo con i casi d'uso di ClubMind già in mente (convocazioni, genitori), prima di scrivere codice |
+| Modello del nucleo sbagliato all'inizio | alto: tutti i moduli ci poggiano | progettarlo con i casi d'uso di Mind Squad già in mente (convocazioni, genitori), prima di scrivere codice |
 | Dati di minori (giovanili) con accesso giocatori/genitori | alto (GDPR) | solo anno di nascita, note sulla disponibilità senza diagnosi, informativa per le famiglie, dati in UE, DPA con Supabase e Anthropic; l'AI riceve iniziali o id, non nomi, quando possibile |
 | Costi AI per utente a pagamento | medio | limite giornaliero per piano (`ai_usage` esiste già), modelli più economici per i compiti semplici |
-| Troppi pacchetti, offerta confusa | medio | all'avvio 3 piani: BoardMind Free, Mind Coach, Mind Club; i moduli singoli dopo |
+| Troppi pacchetti, offerta confusa | medio | all'avvio 3 piani: Free, Coach, Club; i moduli singoli dopo |
 | Tempo | alto | vedi sezione 10: BoardMind prima, lo scorporo lo segue |
 
 ---
@@ -219,10 +220,10 @@ Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore
 ## 10. Ordine consigliato
 
 1. **BoardMind fase 0–1** (`board-core`, `board-render`, conversione dagli esercizi di TrainMind): il primo pacchetto condiviso, e serve subito anche a TrainMind.
-2. **Nucleo Mind** (schema, RLS, `core-data`) progettato insieme a ClubMind, ma con solo ciò che serve a TrainMind e BoardMind.
+2. **Nucleo Mind** (schema, RLS, `core-data`) progettato insieme a Mind Squad, ma con solo ciò che serve a TrainMind e BoardMind.
 3. **Estrazione della logica pura** di TrainMind (`method`, `lineup`) con test.
 4. **App unica** con BoardMind (editor, export, sedute singole) e TrainMind sul nucleo; migrazione Cosov.
-5. **ClubMind** sul nucleo già in uso.
+5. **Mind Squad** sul nucleo già in uso.
 6. Pagamenti ed `entitlements` quando c'è un primo modulo da vendere (BoardMind Pro).
 
 ---
@@ -230,8 +231,8 @@ Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore
 ## 11. Decisioni da prendere
 1. ~~Framework dell'interfaccia~~: **deciso React + TypeScript** (18 novembre 2026).
 2. Esercizi nelle sedute: riferimento + copia (consigliato) o solo copia come oggi.
-3. Accesso giocatori/genitori dal primo rilascio di ClubMind o dopo.
-4. Nome del modulo squadra: ClubMind (già nel `BRAND.md`) anche per l'allenatore singolo, o «TeamMind» per la squadra e ClubMind per la società.
+3. Accesso giocatori/genitori dal primo rilascio di Mind Squad o dopo.
+4. ~~Nome del modulo squadra~~: **deciso Mind Squad** (20 novembre 2026), modulo `squad`; «Club» è solo il piano per le società.
 
 ---
 
@@ -247,7 +248,7 @@ Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore
 Un solo file, `packages/plans/catalog.ts`, versionato nel repo:
 
 ```ts
-type Module = "board" | "train" | "club" | "match";
+type Module = "board" | "train" | "squad" | "match";
 type Tier = "free" | "pro" | "club";
 
 interface Product {                 // ciò che si vende sul MoR
@@ -267,12 +268,12 @@ const LIMITS: Record<Module, Record<Tier, Record<string, number | boolean>>> = {
     club: { boards_max: -1, phases_max: 40, export_max_height: 2160, video_watermark: false, pdf_watermark: false, svg: true, effects: true, presentation: true, ai_monthly: -1 },
   },
   train: { /* ai_daily, teams_max, … */ },
-  club:  { /* teams_max, players_with_account, … */ },
+  squad: { /* teams_max, players_with_account, … */ },
   match: { /* licenza desktop: sezione 12.7 */ },
 };
 ```
 
-Dipendenze espanse nel catalogo, non nel codice: TrainMind concede `train: pro` + `board: pro`; ClubMind concede `club: pro` + `board: free`. `-1` = illimitato.
+Dipendenze espanse nel catalogo, non nel codice: TrainMind concede `train: pro` + `board: pro`; Mind Squad concede `squad: pro` + `board: free`. `-1` = illimitato.
 
 Uno script (`pnpm plans:sync`) genera la migrazione SQL che riempie `plan_limits`: catalogo e database non possono divergere senza una migrazione nel repo.
 
@@ -388,7 +389,7 @@ App offline: niente RLS. Licenza = file JSON firmato Ed25519 dal server (`/api/l
 
 ### 12.9 Criteri di accettazione
 1. Un'organizzazione nuova ha solo `board: free`: crea lavagne senza limite, ma la quarta lavagna generata dall'AI nello stesso mese viene rifiutata dal server con `MIND_LIMIT:ai_monthly`, anche con chiamata diretta all'API.
-2. Un acquisto di «Mind Coach» (evento di test del MoR) attiva `train`, `club` e `board: pro` entro 5 s dalla ricezione del webhook.
+2. Un acquisto di «Coach» (evento di test del MoR) attiva `train`, `squad` e `board: pro` entro 5 s dalla ricezione del webhook.
 3. Lo stesso evento ricevuto due volte non cambia nulla la seconda volta.
 4. Un evento `canceled` vecchio arrivato dopo un `active` più recente non disattiva il modulo.
 5. A modulo scaduto le sedute di TrainMind si leggono e si esportano, ma creazione, modifica e cancellazione falliscono per RLS (test SQL con `pgTAP` o test d'integrazione su un database locale).
