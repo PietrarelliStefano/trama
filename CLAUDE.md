@@ -5,6 +5,7 @@ Suite Mind per allenatori di calcio: BoardMind (lavagna tattica animata), TrainM
 Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, errori da non ripetere) e aggiornalo alla fine di ogni blocco di lavoro. Le decisioni approvate sono in:
 - `docs/BOARDMIND_PROGETTAZIONE.md`
 - `docs/TRAINMIND_SCORPORO.md` (moduli, nucleo comune, piani e diritti)
+- `docs/BRAND.md` (marchio e design system: colori per ruolo, caratteri Inter + Barlow Condensed, regole del campo)
 
 Rispettale e aggiornale quando una decisione cambia.
 

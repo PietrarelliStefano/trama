@@ -44,6 +44,7 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | 19/11/2026 | Cornice stadio: `DrawOptions.stadium`, solo dall'export (`FrameOptions.stadium`), anelli vettoriali grigio Lavagna nel margine allargato |
 | 19/11/2026 | Editor (§16.1): campo a tutto schermo, pannelli scuri flottanti, accento ambra; il campo si adatta allo spazio libero tra i pannelli (`freeArea`) quando lo zoom è 1, con lo zoom usa tutta la tela. Strumenti a gruppi: un pulsante per gruppo con l'ultimo strumento usato, il gruppo si apre in un menu laterale; moduli in una griglia Casa/Ospiti con il disegno del modulo. Sotto i 900 px il pannello è un foglio che compare con una selezione o a mano |
 | 19/11/2026 | Selezione (criterio 12): prima bordi e punti di tutte le annotazioni, poi l'interno delle zone; poligoni col ray casting |
+| 19/11/2026 | Marchio e design system v1 in `docs/BRAND.md`: Mind = solo la suite calcio; ambra = marca e azione principale in tutte le app (testo scuro sopra); verde campo = selezione; blu solo per il focus; avvisi arancio con icona; caratteri Barlow Condensed (titoli) + **Inter** (tutto il resto) |
 
 ## Stato
 
@@ -62,6 +63,19 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | BoardMind 3–4 | export, app con account, link, PDF, piani | da fare |
 
 ## Prossimi passi
+
+**Blocchi in coda, dopo le sovrapposizioni:**
+
+**A. `@mind/tokens` e allineamento di BoardMind al design system** (`docs/BRAND.md`):
+- pacchetto `packages/tokens`: `tokens.css` (variabili per ruolo, temi scuro e chiaro con `[data-theme]`), `tokens.ts` (stessi valori come costanti, per canvas ed export), font Inter e Barlow Condensed da `@fontsource` (niente CDN), icone delle app in SVG (copiate da `brand/` di TrainMind);
+- `board-editor`, `board-render`, `board-export` e la demo usano i token: niente colori scritti a mano fuori da `tokens` (un test cerca esadecimali nei sorgenti, con un elenco di eccezioni per i colori del campo);
+- editor e cartelli passano a Inter; le intestazioni dei pannelli restano Barlow Condensed;
+- pubblicazione di `@mind/tokens` su GitHub Packages (privato) per MatchMind.
+
+**B. Cartelli, banner e tema presi da MatchMind** (`app/src/editor/` nel repo MatchMind: `graphics.ts` `drawTitleCard`, `drawLineupCard`, `drawBanner`; `lineupCard.ts`; `theme.ts` con `dominantColor`):
+- in `board-export`: cartello iniziale (titolo, stemma o marchio), cartello formazione dai moduli di BoardMind, banner numerato per fase, tema del club (logo, colori, colore ricavato dallo stemma) come `BoardSettings.brand` già previsto (§4.4, Pro);
+- portare la logica e il disegno, non il codice com'è: MatchMind disegna in pixel del fotogramma, qui si disegna nel fotogramma dell'export; stessi caratteri e colori di `docs/BRAND.md`;
+- effetti di luce di MatchMind (faretto 3D, anello che ruota) come riferimento per migliorare Focus e Faro (§16.2).
 
 **Primo: sovrapposizioni (segnalate da Stefano il 19/11).** Frecce, nomi, pallini e anelli non devono coprirsi. Da fare in `board-render` (`draw.ts`), con test:
 - **Frecce verso un giocatore:** oggi la punta finisce al centro del disco e resta nascosta sotto (le frecce stanno sotto le entità). Quando `to` (o `from`) è ancorato a un'entità, accorciare la freccia al bordo del disco (raggio × `size` + un margine), così la punta si vede sempre; idem per l'inizio.
