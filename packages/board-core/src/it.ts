@@ -88,6 +88,7 @@ export const it = {
         ? `una zona "polygon" richiede almeno 3 punti (trovati ${n})`
         : `una zona "${shape}" richiede esattamente 2 punti, gli angoli opposti (trovati ${n})`,
     linePoints: (n: number) => `una linea richiede almeno 2 punti (trovati ${n})`,
+    connectMembers: (n: number) => `un collegamento richiede almeno 2 giocatori (trovati ${n})`,
     totalDurationTooLong: (seconds: number, max: number) =>
       `durata totale ${seconds.toFixed(1)} s: il massimo è ${max / 60} minuti (${max} s)`,
   },

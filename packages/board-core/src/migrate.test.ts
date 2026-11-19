@@ -16,9 +16,9 @@ import {
 import { BoardValidationError } from "./validate";
 
 describe("migration registry", () => {
-  it("is empty while board/1 is the only version", () => {
-    expect(CURRENT_VERSION).toBe(1);
-    expect(Object.keys(MIGRATIONS)).toEqual([]);
+  it("is at board/2, with the board/1 → board/2 step", () => {
+    expect(CURRENT_VERSION).toBe(2);
+    expect(Object.keys(MIGRATIONS)).toEqual(["1"]);
     expect(Object.isFrozen(MIGRATIONS)).toBe(true);
   });
 
@@ -53,7 +53,7 @@ describe("migrate", () => {
   });
 
   it("rejects a newer version with a recognisable error", () => {
-    const newer = { ...richBoard(), schema: "board/2" };
+    const newer = { ...richBoard(), schema: "board/3" };
     try {
       migrate(newer);
       expect.unreachable();
@@ -61,14 +61,27 @@ describe("migrate", () => {
       expect(isVersionTooNewError(e)).toBe(true);
       const err = e as BoardVersionTooNewError;
       expect(err.code).toBe("BOARD_VERSION_TOO_NEW");
-      expect(err.version).toBe(2);
-      expect(err.supported).toBe(1);
+      expect(err.version).toBe(3);
+      expect(err.supported).toBe(2);
       expect(err.message).toContain("aggiorna l'app");
     }
   });
 
   it("checks the version before the content: a newer document is never reported as invalid", () => {
     expect(() => migrate({ schema: "board/7", whatever: true })).toThrow(BoardVersionTooNewError);
+  });
+
+  it("opens a board/1 document as board/2, content unchanged", () => {
+    const current = richBoard();
+    const old = { ...JSON.parse(JSON.stringify(current)), schema: "board/1" };
+    expect(migrate(old)).toEqual(current);
+    expect(parseBoard(JSON.stringify(old)).schema).toBe("board/2");
+  });
+
+  it("a board/1 document with board/2 fields is still checked after migrating", () => {
+    const old = { ...JSON.parse(JSON.stringify(richBoard())), schema: "board/1" };
+    old.entities[0].size = 9;
+    expect(() => migrate(old)).toThrow(BoardValidationError);
   });
 
   it("still validates after migrating", () => {

@@ -173,6 +173,12 @@ export function removeEntities(doc: BoardDoc, ids: readonly string[]): BoardDoc 
         case "spotlight":
           if (!gone.has(a.target)) annotations.push(a);
           break;
+        case "connect": {
+          // A link needs at least two players: below that it goes.
+          const members = a.members.filter((m) => !gone.has(m));
+          if (members.length >= 2) annotations.push(members.length === a.members.length ? a : { ...a, members });
+          break;
+        }
       }
     }
     const out: Phase = {
@@ -361,6 +367,79 @@ export function updateAnnotation(
       return out as Annotation;
     }),
   }));
+}
+
+/**
+ * «Applica a tutte le fasi» (§4.3, board/2): the style patch goes to the annotation with this id
+ * in every phase that has one.
+ */
+export function updateAnnotationEverywhere(
+  doc: BoardDoc,
+  id: string,
+  patch: Patch<DistributiveOmit<Annotation, "id" | "type">>,
+): BoardDoc {
+  let out = doc;
+  doc.phases.forEach((ph, i) => {
+    if (ph.annotations.some((a) => a.id === id)) out = updateAnnotation(out, i, id, patch);
+  });
+  return out;
+}
+
+/** Style of a new link between players (§16.1, «Collega»). */
+export const DEFAULT_CONNECT = { color: "#E6AD46", width: 0.3 } as const;
+
+/**
+ * «Collega» (§2, §4.3): links the selected players in phase `i` with an open line or a closed zone,
+ * or (`mode: "none"`) removes the links among them. An existing link that holds exactly these
+ * players is changed in place, so switching between open and closed never stacks two links.
+ * With `none`, links fully inside the selection go; links that only partly overlap lose the
+ * selected members (and go below two).
+ */
+export function connectEntities(
+  doc: BoardDoc,
+  i: number,
+  ids: readonly string[],
+  mode: "open" | "closed" | "none",
+  style: { color?: string; width?: number; fill?: string } = {},
+): { doc: BoardDoc; id: string | null } {
+  const sel = [...new Set(ids)].filter((id) => doc.entities.some((e) => e.id === id));
+  const phase = doc.phases[i];
+  if (!phase) return { doc, id: null };
+  const same = (a: Annotation) =>
+    a.type === "connect" && a.members.length === sel.length && a.members.every((m) => sel.includes(m));
+  if (mode === "none") {
+    const chosen = new Set(sel);
+    return {
+      doc: updatePhase(doc, i, (ph) => ({
+        ...ph,
+        annotations: ph.annotations.flatMap((a): Annotation[] => {
+          if (a.type !== "connect") return [a];
+          const rest = a.members.filter((m) => !chosen.has(m));
+          if (rest.length === a.members.length) return [a];
+          return rest.length >= 2 ? [{ ...a, members: rest }] : [];
+        }),
+      })),
+      id: null,
+    };
+  }
+  if (sel.length < 2) return { doc, id: null };
+  const existing = phase.annotations.find(same);
+  if (existing) {
+    const patch: Record<string, unknown> = { mode };
+    if (style.color) patch.color = style.color;
+    if (style.width) patch.width = style.width;
+    if (style.fill) patch.fill = style.fill;
+    return { doc: updateAnnotation(doc, i, existing.id, patch), id: existing.id };
+  }
+  const created = addAnnotation(doc, i, {
+    type: "connect",
+    members: sel,
+    mode,
+    color: style.color ?? DEFAULT_CONNECT.color,
+    width: style.width ?? DEFAULT_CONNECT.width,
+    ...(style.fill ? { fill: style.fill } : {}),
+  });
+  return created;
 }
 
 export function removeAnnotations(doc: BoardDoc, i: number, ids: readonly string[]): BoardDoc {

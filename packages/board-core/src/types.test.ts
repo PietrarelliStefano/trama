@@ -7,7 +7,7 @@ import { describe, expectTypeOf, it } from "vitest";
 import type * as T from "./types";
 
 interface BoardDoc {
-  schema: "board/1";
+  schema: "board/2";
   id: string;
   title: string;
   pitch: Pitch;
@@ -22,7 +22,7 @@ interface Pitch {
   kind: "full" | "half" | "box" | "rect";
   w: number;
   h: number;
-  surface: "grass" | "stripes" | "plain" | "print";
+  surface: "grass" | "stripes" | "checker" | "plain" | "print";
   marks: "standard" | "none";
   view: "top" | "tilted";
 }
@@ -53,6 +53,11 @@ interface Entity {
   kind: EntityKind;
   team?: "A" | "B" | "N";
   label?: string;
+  labelTop?: string;
+  labelBottom?: string;
+  photo?: { asset: string; crop: { x: number; y: number; scale: number } };
+  size?: number;
+  color?: string;
   rosterRef?: string;
   rotation?: number;
 }
@@ -97,6 +102,8 @@ type Annotation =
       to: Anchor;
       via?: { x: number; y: number };
       color?: string;
+      width?: number;
+      shadow?: boolean;
       reveal?: Reveal;
     }
   | {
@@ -106,17 +113,40 @@ type Annotation =
       points: Anchor[];
       fill: string;
       opacity: number;
+      pattern?: "solid" | "stripes";
+      stripeGap?: number;
+      border?: string;
       reveal?: Reveal;
     }
-  | { id: string; type: "line"; points: Anchor[]; style: "solid" | "dashed"; reveal?: Reveal }
+  | {
+      id: string;
+      type: "line";
+      points: Anchor[];
+      style: "solid" | "dashed";
+      dashGap?: number;
+      color?: string;
+      width?: number;
+      reveal?: Reveal;
+    }
+  | {
+      id: string;
+      type: "connect";
+      members: string[];
+      mode: "open" | "closed";
+      color: string;
+      width: number;
+      fill?: string;
+      reveal?: Reveal;
+    }
   | { id: string; type: "text"; at: Anchor; text: string; size: "s" | "m" | "l"; reveal?: Reveal }
-  | { id: string; type: "spotlight"; target: string; reveal?: Reveal };
+  | { id: string; type: "spotlight"; target: string; style?: "focus" | "lightShaft"; reveal?: Reveal };
 
 type Anchor = { x: number; y: number } | { entity: string; dx?: number; dy?: number };
 
 interface Reveal {
   at: number;
   fade: number;
+  mode?: "fade" | "draw";
 }
 
 interface BoardSettings {

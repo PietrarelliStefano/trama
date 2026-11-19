@@ -8,13 +8,20 @@ import type { BoardDoc } from "./types";
 import { assertBoard } from "./validate";
 
 /** Latest version of the format this build understands. */
-export const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 2;
 
 export type RawBoard = Record<string, unknown>;
 export type Migration = (doc: RawBoard) => RawBoard;
 
-/** Registry of migrations, keyed by the version they start from. Empty while only board/1 exists. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = Object.freeze({});
+/** Registry of migrations, keyed by the version they start from. */
+export const MIGRATIONS: Readonly<Record<number, Migration>> = Object.freeze({
+  /**
+   * board/1 → board/2 (19/11/2026, §16): board/2 only adds optional fields (labels, photo, size,
+   * colour, connect, stripes, dash gap, arrow shadow, checker surface, spotlight style, draw-in
+   * reveal), so a board/1 document is already a valid board/2 one once the version changes.
+   */
+  1: (doc) => ({ ...doc, schema: "board/2" }),
+});
 
 /** The document comes from a newer version of the app: open it read-only and ask to update. */
 export class BoardVersionTooNewError extends Error {

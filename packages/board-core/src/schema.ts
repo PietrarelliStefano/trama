@@ -1,5 +1,6 @@
 /**
- * Zod schema of the BoardDoc format `board/1` (docs/BOARDMIND_PROGETTAZIONE.md §4).
+ * Zod schema of the BoardDoc format `board/2` (docs/BOARDMIND_PROGETTAZIONE.md §4, §16).
+ * board/2 = board/1 plus optional style fields (labels, photo, size, connect, stripes…): see migrate.ts.
  * The TypeScript types in `types.ts` are inferred from here: the schema is the single source of truth.
  * Objects are strict: an unknown field is an error, so typos do not slip through silently.
  * Cross-field rules (unique ids, references, total duration…) live in `validate.ts`.
@@ -21,7 +22,7 @@ export const pitchSchema = z.strictObject({
   kind: z.enum(["full", "half", "box", "rect"]),
   w: z.number().positive(),
   h: z.number().positive(),
-  surface: z.enum(["grass", "stripes", "plain", "print"]),
+  surface: z.enum(["grass", "stripes", "checker", "plain", "print"]),
   marks: z.enum(["standard", "none"]),
   view: z.enum(["top", "tilted"]),
 });
@@ -55,6 +56,16 @@ export const entitySchema = z.strictObject({
   kind: entityKindSchema,
   team: teamIdSchema.exactOptional(),
   label: z.string().exactOptional(),
+  labelTop: z.string().max(LIMITS.maxLabelLength).exactOptional(),
+  labelBottom: z.string().max(LIMITS.maxLabelLength).exactOptional(),
+  photo: z
+    .strictObject({
+      asset: id,
+      crop: z.strictObject({ x: finite, y: finite, scale: z.number().positive() }),
+    })
+    .exactOptional(),
+  size: z.number().min(LIMITS.entitySize[0]).max(LIMITS.entitySize[1]).exactOptional(),
+  color: color.exactOptional(),
   rosterRef: z.string().exactOptional(),
   rotation: finite.exactOptional(),
 });
@@ -109,7 +120,10 @@ export const anchorSchema = z.union(
   },
 );
 
-export const revealSchema = z.strictObject({ at: unit, fade: seconds });
+export const revealSchema = z.strictObject({ at: unit, fade: seconds, mode: z.enum(["fade", "draw"]).exactOptional() });
+
+const strokeWidth = z.number().positive().max(2);
+const gap = z.number().positive().max(10);
 
 export const annotationSchema = z.discriminatedUnion("type", [
   z.strictObject({
@@ -120,6 +134,8 @@ export const annotationSchema = z.discriminatedUnion("type", [
     to: anchorSchema,
     via: point.exactOptional(),
     color: color.exactOptional(),
+    width: strokeWidth.exactOptional(),
+    shadow: z.boolean().exactOptional(),
     reveal: revealSchema.exactOptional(),
   }),
   z.strictObject({
@@ -129,6 +145,9 @@ export const annotationSchema = z.discriminatedUnion("type", [
     points: z.array(anchorSchema),
     fill: color,
     opacity: unit,
+    pattern: z.enum(["solid", "stripes"]).exactOptional(),
+    stripeGap: gap.exactOptional(),
+    border: color.exactOptional(),
     reveal: revealSchema.exactOptional(),
   }),
   z.strictObject({
@@ -136,6 +155,19 @@ export const annotationSchema = z.discriminatedUnion("type", [
     type: z.literal("line"),
     points: z.array(anchorSchema),
     style: z.enum(["solid", "dashed"]),
+    dashGap: gap.exactOptional(),
+    color: color.exactOptional(),
+    width: strokeWidth.exactOptional(),
+    reveal: revealSchema.exactOptional(),
+  }),
+  z.strictObject({
+    id,
+    type: z.literal("connect"),
+    members: z.array(id),
+    mode: z.enum(["open", "closed"]),
+    color,
+    width: strokeWidth,
+    fill: color.exactOptional(),
     reveal: revealSchema.exactOptional(),
   }),
   z.strictObject({
@@ -150,6 +182,7 @@ export const annotationSchema = z.discriminatedUnion("type", [
     id,
     type: z.literal("spotlight"),
     target: id,
+    style: z.enum(["focus", "lightShaft"]).exactOptional(),
     reveal: revealSchema.exactOptional(),
   }),
 ]);
@@ -189,7 +222,7 @@ export const boardSettingsSchema = z.strictObject({
 // ── Document ───────────────────────────────────────────────────────────────
 
 export const boardDocSchema = z.strictObject({
-  schema: z.literal("board/1"),
+  schema: z.literal("board/2"),
   id,
   title: z.string(),
   pitch: pitchSchema,

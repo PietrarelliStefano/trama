@@ -11,4 +11,8 @@ export const LIMITS = {
   outOfPitchMargin: 5,
   /** Above this many players per team the document is valid but gets a warning. */
   playersPerTeamWarning: 11,
+  /** Top and bottom labels of a player (§4.1, board/2). */
+  maxLabelLength: 18,
+  /** Scale of an entity's disc (§4.1, board/2). */
+  entitySize: [0.6, 1.6],
 } as const;

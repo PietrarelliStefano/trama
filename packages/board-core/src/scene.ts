@@ -16,6 +16,7 @@ import type {
   Phase,
   Pitch,
   Pos,
+  Reveal,
   Team,
   TeamId,
 } from "./types";
@@ -35,6 +36,12 @@ export interface SceneEntity {
   kind: EntityKind;
   team?: TeamId;
   label?: string;
+  /** board/2 style fields, copied from the entity (§4.1). */
+  labelTop?: string;
+  labelBottom?: string;
+  photo?: Entity["photo"];
+  size?: number;
+  color?: string;
   x: number;
   y: number;
   /** Degrees: the phase orientation `r` if set, otherwise the entity's `rotation`, otherwise 0. */
@@ -66,6 +73,10 @@ export type SceneAnnotation =
       to: Vec;
       via?: Vec;
       color?: string;
+      width?: number;
+      shadow?: boolean;
+      /** 0–1, `reveal.mode = "draw"`: share of the path drawn (1 = whole). */
+      drawn?: number;
     })
   | (SceneAnnotationBase & {
       type: "zone";
@@ -73,10 +84,38 @@ export type SceneAnnotation =
       points: Vec[];
       fill: string;
       fillOpacity: number;
+      pattern?: "solid" | "stripes";
+      stripeGap?: number;
+      border?: string;
     })
-  | (SceneAnnotationBase & { type: "line"; points: Vec[]; style: "solid" | "dashed" })
+  | (SceneAnnotationBase & {
+      type: "line";
+      points: Vec[];
+      style: "solid" | "dashed";
+      dashGap?: number;
+      color?: string;
+      width?: number;
+      drawn?: number;
+    })
+  | (SceneAnnotationBase & {
+      type: "connect";
+      /** Members still on the pitch, already ordered so the line never crosses itself (§4.3). */
+      members: string[];
+      points: Vec[];
+      mode: "open" | "closed";
+      color: string;
+      width: number;
+      fill?: string;
+      drawn?: number;
+    })
   | (SceneAnnotationBase & { type: "text"; at: Vec; text: string; size: "s" | "m" | "l" })
-  | (SceneAnnotationBase & { type: "spotlight"; target: string; x: number; y: number });
+  | (SceneAnnotationBase & {
+      type: "spotlight";
+      target: string;
+      style: "focus" | "lightShaft";
+      x: number;
+      y: number;
+    });
 
 export interface Scene {
   /** Instant drawn, clamped to [0, duration]. */
@@ -313,6 +352,7 @@ const ORDER: Record<EntityKind, number> = {
 
 const ANNOTATION_ORDER: Record<SceneAnnotation["type"], number> = {
   zone: 0,
+  connect: 1,
   line: 1,
   arrow: 1,
   text: 2,
@@ -335,7 +375,49 @@ function resolveAll(anchors: Anchor[], where: Map<string, Vec>): Vec[] | undefin
   return out;
 }
 
-function sceneAnnotation(a: Annotation, opacity: number, where: Map<string, Vec>): SceneAnnotation | undefined {
+/**
+ * Order of the members of a `connect` so the line never crosses itself (§4.3, criterion 15):
+ * open line → along the principal axis of the group; closed zone → by angle around the centroid.
+ * Recomputed at every instant, so players who swap places do not tangle the line.
+ */
+export function connectOrder(points: readonly Vec[], mode: "open" | "closed"): number[] {
+  const n = points.length;
+  const idx = points.map((_, k) => k);
+  if (n < 3) return idx;
+  let cx = 0;
+  let cy = 0;
+  for (const p of points) {
+    cx += p.x / n;
+    cy += p.y / n;
+  }
+  if (mode === "closed") {
+    const angle = (p: Vec) => Math.atan2(p.y - cy, p.x - cx);
+    return idx.sort((a, b) => angle(points[a]!) - angle(points[b]!) || a - b);
+  }
+  let sxx = 0;
+  let syy = 0;
+  let sxy = 0;
+  for (const p of points) {
+    sxx += (p.x - cx) ** 2;
+    syy += (p.y - cy) ** 2;
+    sxy += (p.x - cx) * (p.y - cy);
+  }
+  // Direction of the largest eigenvalue of the covariance matrix.
+  const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  const ax = Math.cos(theta);
+  const ay = Math.sin(theta);
+  const proj = (p: Vec) => (p.x - cx) * ax + (p.y - cy) * ay;
+  return idx.sort((a, b) => proj(points[a]!) - proj(points[b]!) || a - b);
+}
+
+function sceneAnnotation(
+  a: Annotation,
+  opacity: number,
+  where: Map<string, Vec>,
+  visible: ReadonlySet<string>,
+  drawn: number | undefined,
+): SceneAnnotation | undefined {
+  const draw = drawn !== undefined ? { drawn } : {};
   switch (a.type) {
     case "arrow": {
       const from = resolve(a.from, where);
@@ -349,6 +431,9 @@ function sceneAnnotation(a: Annotation, opacity: number, where: Map<string, Vec>
         to,
         ...(a.via ? { via: { x: a.via.x, y: a.via.y } } : {}),
         ...(a.color ? { color: a.color } : {}),
+        ...(a.width !== undefined ? { width: a.width } : {}),
+        ...(a.shadow !== undefined ? { shadow: a.shadow } : {}),
+        ...draw,
         opacity,
         layer: "under",
       };
@@ -363,6 +448,9 @@ function sceneAnnotation(a: Annotation, opacity: number, where: Map<string, Vec>
         points,
         fill: a.fill,
         fillOpacity: a.opacity,
+        ...(a.pattern ? { pattern: a.pattern } : {}),
+        ...(a.stripeGap !== undefined ? { stripeGap: a.stripeGap } : {}),
+        ...(a.border ? { border: a.border } : {}),
         opacity,
         layer: "under",
       };
@@ -370,7 +458,38 @@ function sceneAnnotation(a: Annotation, opacity: number, where: Map<string, Vec>
     case "line": {
       const points = resolveAll(a.points, where);
       if (!points) return undefined;
-      return { id: a.id, type: "line", points, style: a.style, opacity, layer: "under" };
+      return {
+        id: a.id,
+        type: "line",
+        points,
+        style: a.style,
+        ...(a.dashGap !== undefined ? { dashGap: a.dashGap } : {}),
+        ...(a.color ? { color: a.color } : {}),
+        ...(a.width !== undefined ? { width: a.width } : {}),
+        ...draw,
+        opacity,
+        layer: "under",
+      };
+    }
+    case "connect": {
+      // §12: the link goes on between the members still on the pitch; under 2 it disappears.
+      const members = a.members.filter((m) => visible.has(m) && where.has(m));
+      if (members.length < 2) return undefined;
+      const pts = members.map((m) => where.get(m)!);
+      const order = connectOrder(pts, a.mode);
+      return {
+        id: a.id,
+        type: "connect",
+        members: order.map((k) => members[k]!),
+        points: order.map((k) => ({ x: pts[k]!.x, y: pts[k]!.y })),
+        mode: a.mode,
+        color: a.color,
+        width: a.width,
+        ...(a.fill ? { fill: a.fill } : {}),
+        ...draw,
+        opacity,
+        layer: "under",
+      };
     }
     case "text": {
       const at = resolve(a.at, where);
@@ -380,7 +499,16 @@ function sceneAnnotation(a: Annotation, opacity: number, where: Map<string, Vec>
     case "spotlight": {
       const at = where.get(a.target);
       if (!at) return undefined;
-      return { id: a.id, type: "spotlight", target: a.target, x: at.x, y: at.y, opacity, layer: "over" };
+      return {
+        id: a.id,
+        type: "spotlight",
+        target: a.target,
+        style: a.style ?? "focus",
+        x: at.x,
+        y: at.y,
+        opacity,
+        layer: "over",
+      };
     }
   }
 }
@@ -425,6 +553,7 @@ function buildScene(doc: BoardDoc, point: TimelinePoint, options: SceneOptions, 
 
   // Positions of every placed entity, hidden ones included: annotations may be anchored to them.
   const where = new Map<string, Vec>();
+  const visible = new Set<string>();
   const entities: SceneEntity[] = [];
   for (const e of doc.entities) {
     const pose = poseAt(doc, i, e.id, p);
@@ -437,6 +566,7 @@ function buildScene(doc: BoardDoc, point: TimelinePoint, options: SceneOptions, 
     const q = pose ? pose.q : localProgress(doc, phase, i, e.id, p);
     const opacity = v?.fade === "in" ? q : v?.fade === "out" ? 1 - q : v?.before ? 1 : 0;
     if (opacity <= 0) continue;
+    visible.add(e.id);
     entities.push(sceneEntity(e, at, pose, opacity, isMainBall ? ball.lift : 0, doc.settings.showTrails));
   }
   entities.sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
@@ -446,11 +576,13 @@ function buildScene(doc: BoardDoc, point: TimelinePoint, options: SceneOptions, 
   const shown = before && i + 1 < doc.phases.length ? [i, i + 1] : [i];
   for (const k of shown) {
     for (const a of doc.phases[k]!.annotations) {
-      const reveal = a.reveal ?? DEFAULT_REVEAL;
+      const reveal: Reveal = a.reveal ?? DEFAULT_REVEAL;
       const from = revealTime(doc, k, reveal.at, before);
-      const opacity = still ? 1 : fadeIn(time, from, reveal.fade);
-      if (opacity <= 0) continue;
-      const item = sceneAnnotation(a, opacity, where);
+      const progress = still ? 1 : fadeIn(time, from, reveal.fade);
+      if (progress <= 0) continue;
+      // «draw» (§4.3, v0.2): fully opaque, drawn along its path while `progress` goes 0 → 1.
+      const drawMode = reveal.mode === "draw" && (a.type === "arrow" || a.type === "line" || a.type === "connect");
+      const item = sceneAnnotation(a, drawMode ? 1 : progress, where, visible, drawMode ? progress : undefined);
       if (item) annotations.push(item);
     }
   }
@@ -490,6 +622,11 @@ function sceneEntity(
   };
   if (e.team !== undefined) out.team = e.team;
   if (e.label !== undefined) out.label = e.label;
+  if (e.labelTop !== undefined) out.labelTop = e.labelTop;
+  if (e.labelBottom !== undefined) out.labelBottom = e.labelBottom;
+  if (e.photo !== undefined) out.photo = e.photo;
+  if (e.size !== undefined) out.size = e.size;
+  if (e.color !== undefined) out.color = e.color;
   if (trails && e.kind !== "ball" && pose?.moved && pose.q > 0) {
     const from = { x: pose.from.x, y: pose.from.y };
     // De Casteljau: the first part of the curve, up to q, is again a quadratic Bézier.

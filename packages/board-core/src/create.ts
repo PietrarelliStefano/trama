@@ -21,7 +21,7 @@ function randomId(): string {
 export function createBoard(options: CreateBoardOptions = {}): BoardDoc {
   const now = options.now ?? new Date().toISOString();
   return {
-    schema: "board/1",
+    schema: "board/2",
     id: options.id ?? randomId(),
     title: options.title ?? it.defaults.title,
     pitch: { kind: "full", w: 105, h: 68, surface: "grass", marks: "standard", view: "top" },

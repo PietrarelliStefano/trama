@@ -13,7 +13,7 @@ describe("createBoard", () => {
 
   it("uses the full pitch and both teams", () => {
     const doc = createBoard();
-    expect(doc.schema).toBe("board/1");
+    expect(doc.schema).toBe("board/2");
     expect(doc.pitch).toMatchObject({ kind: "full", ...FULL_PITCH, view: "top", marks: "standard" });
     expect(doc.teams.map((t) => t.id)).toEqual(["A", "B"]);
     expect(doc.teams[0]!.primary).not.toBe(doc.teams[1]!.primary);
