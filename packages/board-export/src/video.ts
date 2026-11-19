@@ -3,10 +3,12 @@
  * available, otherwise a clear Italian error. Every frame carries its exact timestamp
  * (`frame × 1/fps`), never the wall clock; the export can be aborted and never leaves half a file.
  */
-import { sceneAt, totalDuration, type BoardDoc } from "@mind/board-core";
+import { sceneAt, totalDuration, type BoardDoc, type TeamId } from "@mind/board-core";
 import { ArrayBufferTarget as Mp4Target, Muxer as Mp4Muxer } from "mp4-muxer";
 import { ArrayBufferTarget as WebmTarget, Muxer as WebmMuxer } from "webm-muxer";
+import { CARD_FONTS, drawLineupCard, drawTitleCard, lineupOf, titleCardOf, type TitleCardInfo } from "./cards";
 import { drawFrame, layoutFor, type FrameOptions } from "./frame";
+import { lookOf } from "./theme";
 import { it } from "./it";
 import { frameSize, type Aspect, type Resolution } from "./layout";
 
@@ -36,6 +38,28 @@ export function videoPlan(doc: Pick<BoardDoc, "phases">, fps = 30): VideoPlan {
     frameDuration: Math.round(1_000_000 / fps),
     duration: frames / fps,
   };
+}
+
+/** Seconds on screen of the opening cards (as in MatchMind: title 2 s, line-up 5 s). */
+export const TITLE_CARD_SECONDS = 2.5;
+export const LINEUP_CARD_SECONDS = 5;
+
+export type IntroCard = { kind: "title"; info: TitleCardInfo } | { kind: "lineup"; team: Exclude<TeamId, "N"> };
+
+/** The cards before the board, in order, with how many frames each lasts. */
+export function introPlan(
+  doc: Pick<BoardDoc, "title" | "teams" | "phases">,
+  options: Pick<VideoExportOptions, "intro" | "lineups">,
+  fps = 30,
+): Array<IntroCard & { frames: number }> {
+  const out: Array<IntroCard & { frames: number }> = [];
+  if (options.intro) {
+    const info = options.intro === true ? titleCardOf(doc) : options.intro;
+    out.push({ kind: "title", info, frames: Math.round(TITLE_CARD_SECONDS * fps) });
+  }
+  for (const team of options.lineups ?? [])
+    out.push({ kind: "lineup", team, frames: Math.round(LINEUP_CARD_SECONDS * fps) });
+  return out;
 }
 
 export class ExportUnsupportedError extends Error {
@@ -99,6 +123,10 @@ export interface VideoExportOptions extends FrameOptions {
   fps?: number;
   /** Prefer a codec (tests); the other one is still the fallback. */
   prefer?: VideoCodec;
+  /** Opening title card: `true` for the board's own (`titleCardOf`), or the texts to show. */
+  intro?: boolean | TitleCardInfo;
+  /** A line-up card per team, after the title card, from the positions of the first phase. */
+  lineups?: Array<Exclude<TeamId, "N">>;
   signal?: AbortSignal;
   /** 0–1, called after each frame. */
   onProgress?: (done: number) => void;
@@ -131,9 +159,12 @@ async function backpressure(encoder: VideoEncoder): Promise<void> {
 }
 
 /** Waits for the suite's fonts before the first frame (§12), when the page has any. */
-async function fontsReady(): Promise<void> {
-  const fonts = (globalThis as { document?: { fonts?: { ready: Promise<unknown> } } }).document?.fonts;
-  if (fonts) await fonts.ready;
+async function fontsReady(cards: boolean): Promise<void> {
+  const fonts = (globalThis as { document?: { fonts?: FontFaceSet } }).document?.fonts;
+  if (!fonts) return;
+  // A canvas uses only fonts already loaded: the weights of the cards are asked for by name.
+  if (cards) await Promise.all(CARD_FONTS.map((f) => fonts.load(f).catch(() => [])));
+  await fonts.ready;
 }
 
 /** Renders and encodes the whole board. Browser only (WebCodecs + OffscreenCanvas). */
@@ -144,10 +175,16 @@ export async function exportVideo(doc: BoardDoc, options: VideoExportOptions = {
   const choice = await chooseCodec(width, height, fps, options.prefer);
   if (typeof OffscreenCanvas === "undefined") throw new ExportUnsupportedError(it.errors.noCanvas);
   if (options.signal?.aborted) throw abortError();
-  await fontsReady();
+  const intro = introPlan(doc, options, fps);
+  const branded = intro.length > 0 || options.banner === true || doc.settings.brand?.watermark === true;
+  await fontsReady(branded);
+  const look = options.look ?? (branded ? await lookOf(doc) : undefined);
+  const frameOptions: FrameOptions = look ? { ...options, look } : options;
 
   const plan = videoPlan(doc, fps);
-  const layout = layoutFor(doc, width, height, options);
+  const introFrames = intro.reduce((n, c) => n + c.frames, 0);
+  const frames = introFrames + plan.frames;
+  const layout = layoutFor(doc, width, height, frameOptions);
   const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext("2d", { alpha: false })!;
 
@@ -179,16 +216,29 @@ export async function exportVideo(doc: BoardDoc, options: VideoExportOptions = {
   });
   encoder.configure(choice.config);
 
+  /** Encodes what is on the canvas as frame `i` of the video. */
+  const emit = async (i: number) => {
+    if (options.signal?.aborted) throw abortError();
+    if (failure) throw failure;
+    const frame = new VideoFrame(canvas, { timestamp: plan.timestampOf(i), duration: plan.frameDuration });
+    encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+    frame.close();
+    options.onProgress?.((i + 1) / frames);
+    await backpressure(encoder);
+  };
+
   try {
-    for (let i = 0; i < plan.frames; i++) {
+    let i = 0;
+    for (const c of intro) {
+      // A card does not move: drawn once, encoded for as many frames as it lasts.
+      if (c.kind === "title") drawTitleCard(ctx, c.info, width, height, look!);
+      else drawLineupCard(ctx, lineupOf(doc, c.team), width, height, look!);
+      for (let k = 0; k < c.frames; k++) await emit(i++);
+    }
+    for (let k = 0; k < plan.frames; k++) {
       if (options.signal?.aborted) throw abortError();
-      if (failure) throw failure;
-      drawFrame(ctx, doc, sceneAt(doc, plan.timeOf(i)), layout, options);
-      const frame = new VideoFrame(canvas, { timestamp: plan.timestampOf(i), duration: plan.frameDuration });
-      encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
-      frame.close();
-      options.onProgress?.((i + 1) / plan.frames);
-      await backpressure(encoder);
+      drawFrame(ctx, doc, sceneAt(doc, plan.timeOf(k)), layout, frameOptions);
+      await emit(i++);
     }
     await encoder.flush();
     if (failure) throw failure;
@@ -207,7 +257,7 @@ export async function exportVideo(doc: BoardDoc, options: VideoExportOptions = {
     codec: choice.codec,
     width,
     height,
-    frames: plan.frames,
-    duration: plan.duration,
+    frames,
+    duration: frames / fps,
   };
 }

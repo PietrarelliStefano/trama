@@ -1,8 +1,15 @@
-/** Italian strings of board-export (file names, watermark, errors). */
+/** Italian strings of board-export (file names, watermark, cards, errors). */
 export const it = {
   watermark: "Fatto con BoardMind",
   phaseFile: (n: number) => `fase-${n}`,
   defaultName: "lavagna",
+  cards: {
+    eyebrow: "Lavagna tattica",
+    untitled: "Lavagna senza titolo",
+    lineup: "Formazione",
+    versus: (a: string, b: string) => `${a} contro ${b}`,
+    phases: (n: number) => (n === 0 ? "Posizione di partenza" : n === 1 ? "1 fase" : `${n} fasi`),
+  },
   errors: {
     noWebCodecs:
       "Questo browser non sa creare video (manca WebCodecs). Usa Chrome, Edge o Safari 17 o successivi, oppure esporta le fasi in PNG.",

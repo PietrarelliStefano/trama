@@ -4,6 +4,7 @@ import { renderSvg } from "@mind/board-render";
 import { drawFrame, layoutFor, type FrameOptions } from "./frame";
 import { it } from "./it";
 import { frameSize, type Aspect, type Resolution } from "./layout";
+import { lookOf } from "./theme";
 
 /** A file-name-safe version of the title: lowercase ASCII words joined by hyphens. */
 export function slug(title: string): string {
@@ -33,7 +34,9 @@ export async function exportPng(doc: BoardDoc, phaseIndex: number, options: PngO
   const { width, height } = frameSize(options.aspect ?? doc.settings.aspect, options.resolution ?? 1080);
   const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext("2d", { alpha: false })!;
-  drawFrame(ctx, doc, stillScene(doc, phaseIndex), layoutFor(doc, width, height, options), options);
+  const branded = options.banner === true || doc.settings.brand?.watermark === true;
+  const frame = branded && !options.look ? { ...options, look: await lookOf(doc) } : options;
+  drawFrame(ctx, doc, stillScene(doc, phaseIndex), layoutFor(doc, width, height, frame), frame);
   return canvas.convertToBlob({ type: "image/png" });
 }
 
