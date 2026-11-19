@@ -26,7 +26,7 @@ export {
   serializeBoard,
 } from "./migrate";
 export type { Migration, RawBoard } from "./migrate";
-export { createBoard, DEFAULT_HOLD } from "./create";
+export { createBoard, DEFAULT_HOLD, DEFAULT_TEAMS } from "./create";
 export type { CreateBoardOptions } from "./create";
 export { locate, moveDuration, phaseStart, totalDuration } from "./timeline";
 export type { TimelinePoint } from "./timeline";

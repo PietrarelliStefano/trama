@@ -3,6 +3,8 @@
  * The interface is Italian only (docs/STATO.md, 18/11/2026).
  */
 
+import { field } from "@mind/tokens";
+
 const fmtList = (values: readonly unknown[]): string =>
   values.map((v) => (typeof v === "string" ? `"${v}"` : String(v))).join(", ");
 
@@ -55,7 +57,7 @@ export const it = {
     invalidDiscriminator: (key: string, values: readonly unknown[]) =>
       `"${key}" non valido: atteso uno tra ${fmtList(values)}`,
     invalidDate: "data non valida: atteso il formato ISO 8601 (es. 2026-11-18T10:00:00Z)",
-    invalidColor: "colore non valido: atteso un esadecimale come #1d4ed8",
+    invalidColor: `colore non valido: atteso un esadecimale come ${field.teamA}`,
     invalidFormat: "formato non valido",
     invalid: "valore non valido",
     tooManyEntities: (max: number) => `troppe entità: al massimo ${max}`,

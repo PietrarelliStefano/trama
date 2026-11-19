@@ -37,6 +37,7 @@ import {
   type Primitive,
   type Viewport,
 } from "@mind/board-render";
+import { pitchObjects, swatches, ui } from "@mind/tokens";
 import { EditorController } from "./controller";
 import { ICONS } from "./icons";
 import { it } from "./it";
@@ -51,16 +52,7 @@ const LONG_PRESS_MS = 550;
 /** Playback speeds of the speed pill (§16.1), cycled on click. */
 export const SPEEDS = [0.5, 0.75, 1, 1.5, 2] as const;
 /** The 8 colours of the panel (§16.1), plus a free colour. */
-export const SWATCHES = [
-  "#E4572E",
-  "#2F6FDB",
-  "#F2C230",
-  "#4DB582",
-  "#E6AD46",
-  "#FFFFFF",
-  "#1E1E1E",
-  "#9B5DE5",
-] as const;
+export const SWATCHES = swatches;
 type Group = keyof typeof it.groups;
 type ToolDefList = Array<(typeof TOOLS)[number]>;
 const MAX_ZOOM = 6;
@@ -550,7 +542,7 @@ export class BoardEditorElement extends HTMLElement {
   private overlays(scene: ReturnType<EditorController["editScene"]>): Primitive[] {
     const out: Primitive[] = [];
     const { pr, lw } = metrics(scene.pitch, scene.settings.playerSize);
-    const hl = "#E6AD46";
+    const hl = ui.dark.accent;
     const box = this.ctrl.box;
     if (box) {
       out.push({
@@ -559,7 +551,7 @@ export class BoardEditorElement extends HTMLElement {
         y: Math.min(box.a.y, box.b.y),
         w: Math.abs(box.a.x - box.b.x),
         h: Math.abs(box.a.y - box.b.y),
-        fill: "rgba(230,173,70,.12)",
+        fill: ui.dark.accentVeil,
         stroke: hl,
         lw,
         dash: [pr * 0.4, pr * 0.3],
@@ -569,7 +561,7 @@ export class BoardEditorElement extends HTMLElement {
     const a = id ? scene.annotations.find((x) => x.id === id) : undefined;
     if (a) {
       const handle = (p: Vec) =>
-        out.push({ t: "circle", cx: p.x, cy: p.y, r: pr * 0.5, fill: hl, stroke: "#1e1e1e", lw: lw * 0.6 });
+        out.push({ t: "circle", cx: p.x, cy: p.y, r: pr * 0.5, fill: hl, stroke: pitchObjects.ink, lw: lw * 0.6 });
       if (a.type === "arrow") {
         handle(a.from);
         handle(a.to);
@@ -1096,7 +1088,7 @@ export class BoardEditorElement extends HTMLElement {
       ),
       h("input", {
         type: "color",
-        value: value && value.length === 7 ? value : "#ffffff",
+        value: value && value.length === 7 ? value : pitchObjects.white,
         title: it.inspector.customColor,
         "aria-label": it.inspector.customColor,
         onchange: (e: Event) => onpick((e.target as HTMLInputElement).value),

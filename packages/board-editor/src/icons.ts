@@ -1,13 +1,15 @@
+import { field, font, pitchObjects } from "@mind/tokens";
+
 /** Tool icons: tiny inline SVGs (24×24), drawn with currentColor where it makes sense. */
 
 const svg = (body: string) =>
   `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">${body}</svg>`;
 
-const disc = (fill: string, stroke = "#fff", text = "") =>
+const disc = (fill: string, stroke: string = pitchObjects.white, text = "") =>
   svg(
     `<circle cx="12" cy="12" r="8" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
       (text
-        ? `<text x="12" y="16" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">${text}</text>`
+        ? `<text x="12" y="16" font-size="10" font-weight="700" text-anchor="middle" fill="${pitchObjects.white}" font-family="${font.display}">${text}</text>`
         : ""),
   );
 
@@ -30,14 +32,22 @@ export const ICONS: Record<string, string> = {
     '<path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   ),
   select: svg('<path d="M6 3 L6 19 L10 15 L13 21 L15.5 20 L12.5 14 L18 14 Z" fill="currentColor"/>'),
-  playerA: disc("#1d4ed8"),
-  playerB: disc("#dc2626"),
-  jolly: disc("#facc15", "#a16207"),
-  goalkeeper: disc("#1e1e1e", "#fff", "P"),
-  ball: svg('<circle cx="12" cy="12" r="6" fill="#fff" stroke="#111" stroke-width="1.6"/>'),
-  cone: svg('<path d="M12 4 L5 19 L19 19 Z" fill="#FF8A1F" stroke="#7A3A00" stroke-width="1.4"/>'),
-  marker: svg('<ellipse cx="12" cy="13" rx="8" ry="5" fill="#F2C230" stroke="#7A3A00" stroke-width="1.4"/>'),
-  pole: svg('<rect x="10.5" y="3" width="3" height="18" rx="1.5" fill="#E4572E" stroke="#fff" stroke-width="1"/>'),
+  playerA: disc(field.teamA, field.teamABorder),
+  playerB: disc(field.teamB, field.teamBBorder),
+  jolly: disc(field.teamN, field.teamNBorder),
+  goalkeeper: disc(pitchObjects.goalkeeper, pitchObjects.white, "P"),
+  ball: svg(
+    `<circle cx="12" cy="12" r="6" fill="${pitchObjects.white}" stroke="${pitchObjects.ballBorder}" stroke-width="1.6"/>`,
+  ),
+  cone: svg(
+    `<path d="M12 4 L5 19 L19 19 Z" fill="${pitchObjects.cone}" stroke="${pitchObjects.coneBorder}" stroke-width="1.4"/>`,
+  ),
+  marker: svg(
+    `<ellipse cx="12" cy="13" rx="8" ry="5" fill="${pitchObjects.marker}" stroke="${pitchObjects.coneBorder}" stroke-width="1.4"/>`,
+  ),
+  pole: svg(
+    `<rect x="10.5" y="3" width="3" height="18" rx="1.5" fill="${pitchObjects.pole}" stroke="${pitchObjects.white}" stroke-width="1"/>`,
+  ),
   mannequin: svg(
     '<circle cx="12" cy="6" r="3" fill="currentColor"/><rect x="7" y="10" width="10" height="11" rx="3" fill="currentColor"/>',
   ),
@@ -56,26 +66,26 @@ export const ICONS: Record<string, string> = {
     '<path d="M4 18 L6 14 L9 15 L10 11 L13 12 L14 8 L17 9" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M20 5 L13.5 7 L18 11.5 Z" fill="currentColor"/>',
   ),
   arrowPass: arrow(""),
-  press: arrow("", "#FF5A5A"),
+  press: arrow("", pitchObjects.press),
   long: arrow('stroke-dasharray="6 2.5"'),
   pass: svg(
-    '<circle cx="5" cy="18" r="3.2" fill="#1d4ed8"/><circle cx="19" cy="6" r="3.2" fill="#1d4ed8"/><path d="M7.5 16 L15.5 8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="#111" stroke-width="1"/>',
+    `<circle cx="5" cy="18" r="3.2" fill="${field.teamA}"/><circle cx="19" cy="6" r="3.2" fill="${field.teamA}"/><path d="M7.5 16 L15.5 8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="${pitchObjects.white}" stroke="${pitchObjects.ballBorder}" stroke-width="1"/>`,
   ),
   zoneRect: svg(
-    '<rect x="4" y="6" width="16" height="12" fill="#FFE15A" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>',
+    `<rect x="4" y="6" width="16" height="12" fill="${pitchObjects.zone}" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`,
   ),
   zoneEllipse: svg(
-    '<ellipse cx="12" cy="12" rx="9" ry="6" fill="#FFE15A" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>',
+    `<ellipse cx="12" cy="12" rx="9" ry="6" fill="${pitchObjects.zone}" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`,
   ),
   zonePolygon: svg(
-    '<path d="M4 16 L9 5 L19 8 L17 19 Z" fill="#FFE15A" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    `<path d="M4 16 L9 5 L19 8 L17 19 Z" fill="${pitchObjects.zone}" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
   ),
   line: svg(
     '<path d="M4 18 L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="18" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/>',
   ),
   text: svg('<path d="M5 6 H19 M12 6 V19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'),
   spotlight: svg(
-    '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3.5" fill="#1d4ed8"/>',
+    `<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3.5" fill="${field.teamA}"/>`,
   ),
   undo: svg(
     '<path d="M9 7 L4 11 L9 15" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 11 H14 A5 5 0 0 1 14 21 H10" stroke="currentColor" stroke-width="2" fill="none"/>',

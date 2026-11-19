@@ -29,7 +29,15 @@ try {
   page.on("dialog", (d) => d.accept(d.type() === "prompt" ? "Uscite" : undefined));
   await page.goto(`http://localhost:${PORT}/`);
 
-  check(await page.getByText("Nessuna lavagna qui").isVisible(), "all'inizio l'elenco è vuoto");
+  // The list loads asynchronously (IndexedDB): wait for it instead of checking at once.
+  const empty = await page
+    .getByText("Nessuna lavagna qui")
+    .waitFor({ timeout: 5000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  check(empty, "all'inizio l'elenco è vuoto");
   if (await page.getByRole("button", { name: "Accedi" }).isVisible()) {
     // Accounts configured: the sign-in dialog opens and closes (no email is sent here).
     await page.getByRole("button", { name: "Accedi" }).click();

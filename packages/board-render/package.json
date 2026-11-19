@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@mind/board-core": "workspace:*"
+    "@mind/board-core": "workspace:*",
+    "@mind/tokens": "workspace:*"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2"

@@ -1,6 +1,7 @@
 /** One export frame: board, caption, title and watermark, on any 2D canvas context. */
 import { stillScene, type BoardDoc, type Scene } from "@mind/board-core";
 import { buildDrawList, drawListToCanvas, FONT_FAMILY, type Ctx2D } from "@mind/board-render";
+import { pitchObjects } from "@mind/tokens";
 import { fitText } from "./caption";
 import { frameLayout, type FrameLayout } from "./layout";
 
@@ -29,7 +30,7 @@ const drawOptions = (layout: FrameLayout, options: FrameOptions) => ({
 });
 
 const ink = (surface: BoardDoc["pitch"]["surface"], stadium: boolean) =>
-  surface === "print" && !stadium ? "#1E1E1E" : "#FFFFFF";
+  surface === "print" && !stadium ? pitchObjects.ink : pitchObjects.white;
 
 /** Layout for a document: the caption band exists if any phase has a caption. */
 export function layoutFor(doc: BoardDoc, width: number, height: number, options: FrameOptions = {}): FrameLayout {

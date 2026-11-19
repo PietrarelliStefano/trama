@@ -4,33 +4,36 @@
  * They move to the shared `tokens` package when it exists.
  */
 import type { BoardSettings, Pitch } from "@mind/board-core";
+import { field, font, pitchObjects } from "@mind/tokens";
 
-export const FONT_FAMILY = "'Barlow Condensed', 'Source Sans 3', Arial, sans-serif";
+/** Numbers and labels on the pitch: Barlow Condensed (BRAND §4), condensed so numbers fit the discs. */
+export const FONT_FAMILY = font.display;
 
 /** `checker`: the grass mown in both directions (§16.2), squares in two tones. */
 export const SURFACES: Record<Pitch["surface"], { base: string; stripe?: string; checker?: boolean; line: string }> = {
-  grass: { base: "#3D8A4B", line: "rgba(255,255,255,.88)" },
-  stripes: { base: "#3D8A4B", stripe: "#44934F", line: "rgba(255,255,255,.88)" },
-  checker: { base: "#3D8A4B", stripe: "#46964F", checker: true, line: "rgba(255,255,255,.88)" },
-  plain: { base: "#26332B", line: "rgba(255,255,255,.8)" },
-  print: { base: "#FFFFFF", line: "#1E1E1E" },
+  grass: { base: field.grass, line: field.line },
+  stripes: { base: field.grass, stripe: field.grassStripe, line: field.line },
+  checker: { base: field.grass, stripe: field.grassChecker, checker: true, line: field.line },
+  plain: { base: field.plain, line: field.linePlain },
+  print: { base: field.paper, line: field.paperLine },
 };
 
+/** Colours of objects and effects on the pitch (from @mind/tokens, docs/BRAND.md). */
 export const COLORS = {
-  white: "#FFFFFF",
-  goalkeeper: "#1E1E1E",
-  cone: "#FF8A1F",
-  coneBorder: "#7A3A00",
-  marker: "#F2C230",
-  pole: "#E4572E",
-  mannequin: "#2B2B2B",
-  equipment: "#FFFFFF",
-  goalFill: "rgba(255,255,255,.35)",
-  ballBorder: "#111111",
-  shadow: "rgba(0,0,0,.35)",
-  press: "#FF5A5A",
-  spotlight: "rgba(0,0,0,.45)",
-  textOutline: "rgba(0,0,0,.6)",
+  white: pitchObjects.white,
+  goalkeeper: pitchObjects.goalkeeper,
+  cone: pitchObjects.cone,
+  coneBorder: pitchObjects.coneBorder,
+  marker: pitchObjects.marker,
+  pole: pitchObjects.pole,
+  mannequin: pitchObjects.mannequin,
+  equipment: pitchObjects.equipment,
+  goalFill: pitchObjects.goalFill,
+  ballBorder: pitchObjects.ballBorder,
+  shadow: pitchObjects.shadow,
+  press: pitchObjects.press,
+  spotlight: pitchObjects.spotlight,
+  textOutline: pitchObjects.textOutline,
 } as const;
 
 const SIZE_FACTOR: Record<BoardSettings["playerSize"], number> = { s: 0.8, m: 1, l: 1.2 };

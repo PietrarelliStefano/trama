@@ -1,5 +1,6 @@
 /** Drawing of the board/2 additions (docs/BOARDMIND_PROGETTAZIONE.md §16.2, §16.3, §12). */
 import { createBoard, sceneAt, stillScene, type BoardDoc } from "@mind/board-core";
+import { pitchObjects } from "@mind/tokens";
 import { describe, expect, it } from "vitest";
 import { contrast, readableOn } from "./color";
 import { buildDrawList, TAG_FILL } from "./draw";
@@ -139,7 +140,7 @@ describe("connect, stripes, dashes, shadows", () => {
   });
 
   it("draws the arrow shadow under the arrow", () => {
-    const shadow = ps.findIndex((p) => p.t === "path" && p.stroke === "rgba(0,0,0,.28)");
+    const shadow = ps.findIndex((p) => p.t === "path" && p.stroke === pitchObjects.arrowShadow);
     const line = ps.findIndex((p) => p.t === "path" && p.stroke === "#FFFFFF" && p.d[0]?.c === "M" && p.d[0].x === 80);
     expect(shadow).toBeGreaterThan(-1);
     expect(shadow).toBeLessThan(line);

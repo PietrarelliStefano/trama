@@ -51,6 +51,7 @@ import {
   type SceneAnnotation,
   type Vec,
 } from "@mind/board-core";
+import { pitchObjects } from "@mind/tokens";
 import { metrics } from "@mind/board-render";
 import { entitiesInBox, hitEntity, hitTest, type Hit } from "./hit";
 import { it } from "./it";
@@ -170,7 +171,7 @@ export class EditorController {
         type: "zone",
         shape: d.shape,
         points: [d.start, d.end],
-        fill: "#FFE15A",
+        fill: pitchObjects.zone,
         fillOpacity: 0.25,
       };
     if (this.polygon) {
@@ -455,7 +456,7 @@ export class EditorController {
             type: "zone",
             shape: d.shape,
             points: [d.start, end],
-            fill: "#FFE15A",
+            fill: pitchObjects.zone,
             opacity: 0.25,
           });
         }
@@ -544,7 +545,7 @@ export class EditorController {
         type: "zone",
         shape: "polygon",
         points: poly.anchors,
-        fill: "#FFE15A",
+        fill: pitchObjects.zone,
         opacity: 0.25,
       });
     }

@@ -39,6 +39,10 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | 19/11/2026 | Sovrapposizioni: le frecce ancorate a un giocatore si fermano al bordo del disco (anche la punta); le etichette sopra/sotto si dispongono dopo tutti i dischi evitando dischi, pallone, altre etichette e punte delle frecce ancorate (proprio lato → opposto → destra → sinistra, poi carattere all'82% e al 68%, altrimenti il posto che copre meno); i collegamenti vanno da anello ad anello |
 | 19/11/2026 | Pallone col portatore a **1,25 raggi del disco** dal centro (sostituisce gli 0,6 m del §5.3): sul campo intero 0,6 m copriva il numero. Il raggio (`discRadius`) è quello del disegno e cresce con il campo e con `playerSize`/`size` |
 | 19/11/2026 | Applicando un modulo, i giocatori del nuovo modulo stanno ad almeno **2,5 raggi** dai giocatori dell'altra squadra già in campo (`CLEARANCE`); si sposta solo il modulo applicato |
+| 19/11/2026 | `@mind/tokens` è l'unica fonte di colori, caratteri e forme (`docs/BRAND.md`): costanti TS da cui si genera `tokens.css` (`pnpm --filter @mind/tokens build:css`, un test verifica che il file sia aggiornato). Un test di guardia fallisce se compare un esadecimale o un `rgb(a)` scritto a mano in pacchetti e app (eccezioni: test, fixture, e2e, la palette di TrainMind in `trainmind.ts`) |
+| 19/11/2026 | Squadre predefinite delle nuove lavagne nei colori del marchio: A `#2F6FDB`, B `#E4572E`, jolly `#F2C230`, con bordi più scuri (`DEFAULT_TEAMS`). Le lavagne già salvate tengono i loro colori |
+| 19/11/2026 | Caratteri: Inter per l'interfaccia di editor, player e app; Barlow Condensed per intestazioni dei pannelli, nome dell'app, numeri ed etichette sul campo (stretto, entra nei dischi). Font da `@fontsource` in `@mind/tokens/fonts.css`, nessun CDN. Anello di focus da tastiera blu (`focus`), mai l'ambra |
+| 19/11/2026 | Temi: l'app e la demo seguono chiaro/scuro del sistema (`data-theme` sulla radice); l'editor resta scuro (BRAND §5); il player segue la pagina che lo ospita |
 | 18/11/2026 | Regole aggiunte oltre a §4: squadre A e B obbligatorie (N facoltativa); giocatori e portieri devono avere `team`; il passaggio a un ricevitore che esce nella stessa fase è un errore (§12); zona `rect`/`ellipse` = 2 punti, `polygon` ≥ 3, linea ≥ 2; più di 11 giocatori per squadra = avviso; durata della fase 0 ignorata con avviso |
 | 19/11/2026 | Benchmark iTaktiki: ridisegno grafico dell'editor e struttura del sito in §16 della progettazione (disposizione presa da loro, identità Mind: niente rosso, accento ambra) |
 | 19/11/2026 | Funzioni nuove nel modello con `board/2` (§16): etichette sopra/sotto, foto, dimensione e colore del giocatore, `connect` (linea aperta / zona chiusa), zone a strisce, tratteggio regolabile, ombra delle frecce, stili del prato e cornice stadio, Focus/Faro, disegno progressivo |
@@ -75,14 +79,16 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 
 **Blocchi in coda:**
 
-**A. `@mind/tokens` e allineamento di BoardMind al design system** (`docs/BRAND.md`) — **prossimo**:
+**A. `@mind/tokens` e allineamento di BoardMind al design system: fatto** (PR «Token del design system»), tranne la **pubblicazione su GitHub Packages** per MatchMind, che resta da decidere con Stefano (serve un token con permesso sui pacchetti). Icona di BoardMind scelta da Stefano il 19/11: lavagnetta da bordocampo con pinza, metà campo accennata e freccia curva che parte dal pallone ambra (`packages/tokens/icons/boardmind-icon.svg`, versione `-mono` con `currentColor`). Testo originale del blocco:
+
+**A. `@mind/tokens` e allineamento di BoardMind al design system** (`docs/BRAND.md`):
 - anche `apps/boardmind` (blocco 3b) usa ancora il blu come colore delle azioni e i caratteri di sistema: va portata ad ambra con testo scuro, verde campo per selezione e «salvata», Inter;
 - pacchetto `packages/tokens`: `tokens.css` (variabili per ruolo, temi scuro e chiaro con `[data-theme]`), `tokens.ts` (stessi valori come costanti, per canvas ed export), font Inter e Barlow Condensed da `@fontsource` (niente CDN), icone delle app in SVG (copiate da `brand/` di TrainMind);
 - `board-editor`, `board-render`, `board-export` e la demo usano i token: niente colori scritti a mano fuori da `tokens` (un test cerca esadecimali nei sorgenti, con un elenco di eccezioni per i colori del campo);
 - editor e cartelli passano a Inter; le intestazioni dei pannelli restano Barlow Condensed;
 - pubblicazione di `@mind/tokens` su GitHub Packages (privato) per MatchMind.
 
-**B. Cartelli, banner e tema presi da MatchMind** (`app/src/editor/` nel repo MatchMind: `graphics.ts` `drawTitleCard`, `drawLineupCard`, `drawBanner`; `lineupCard.ts`; `theme.ts` con `dominantColor`):
+**B. Cartelli, banner e tema presi da MatchMind** — **prossimo** (serve il repo MatchMind nella sessione) (`app/src/editor/` nel repo MatchMind: `graphics.ts` `drawTitleCard`, `drawLineupCard`, `drawBanner`; `lineupCard.ts`; `theme.ts` con `dominantColor`):
 - in `board-export`: cartello iniziale (titolo, stemma o marchio), cartello formazione dai moduli di BoardMind, banner numerato per fase, tema del club (logo, colori, colore ricavato dallo stemma) come `BoardSettings.brand` già previsto (§4.4, Pro);
 - portare la logica e il disegno, non il codice com'è: MatchMind disegna in pixel del fotogramma, qui si disegna nel fotogramma dell'export; stessi caratteri e colori di `docs/BRAND.md`;
 - effetti di luce di MatchMind (faretto 3D, anello che ruota) come riferimento per migliorare Focus e Faro (§16.2).

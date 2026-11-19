@@ -1,0 +1,25 @@
+{
+  "name": "@mind/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Design system di Mind (docs/BRAND.md): colori per ruolo, colori del campo, caratteri, forme; variabili CSS e costanti TS",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css",
+    "./fonts.css": "./fonts.css",
+    "./icons/*": "./icons/*"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "build:css": "vite-node scripts/write-css.ts"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/inter": "^5.3.0"
+  },
+  "devDependencies": {
+    "vite-node": "3.2.4"
+  }
+}

@@ -1,6 +1,7 @@
 /** A new, empty and valid board: full pitch, both teams, one phase. */
 import { it } from "./it";
-import type { BoardDoc } from "./types";
+import { field, pitchObjects } from "@mind/tokens";
+import type { BoardDoc, Team } from "./types";
 
 export interface CreateBoardOptions {
   id?: string;
@@ -8,6 +9,13 @@ export interface CreateBoardOptions {
   /** Creation time, ISO 8601; defaults to now. */
   now?: string;
 }
+
+/** Default teams (docs/BRAND.md §3): A blue, B red, jollies yellow, never amber. */
+export const DEFAULT_TEAMS: Record<Team["id"], Omit<Team, "id">> = {
+  A: { name: it.defaults.teamA, primary: field.teamA, secondary: field.teamABorder, text: pitchObjects.white },
+  B: { name: it.defaults.teamB, primary: field.teamB, secondary: field.teamBBorder, text: pitchObjects.white },
+  N: { name: it.defaults.neutrals, primary: field.teamN, secondary: field.teamNBorder, text: pitchObjects.ink },
+};
 
 /** Hold of a phase when nobody sets it (§4.2). */
 export const DEFAULT_HOLD = 0.6;
@@ -26,8 +34,8 @@ export function createBoard(options: CreateBoardOptions = {}): BoardDoc {
     title: options.title ?? it.defaults.title,
     pitch: { kind: "full", w: 105, h: 68, surface: "grass", marks: "standard", view: "top" },
     teams: [
-      { id: "A", name: it.defaults.teamA, primary: "#1d4ed8", secondary: "#1e3a8a", text: "#ffffff" },
-      { id: "B", name: it.defaults.teamB, primary: "#dc2626", secondary: "#7f1d1d", text: "#ffffff" },
+      { id: "A", ...DEFAULT_TEAMS.A },
+      { id: "B", ...DEFAULT_TEAMS.B },
     ],
     entities: [],
     phases: [{ id: "f1", duration: 0, hold: DEFAULT_HOLD, positions: {}, annotations: [] }],
