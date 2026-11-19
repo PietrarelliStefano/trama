@@ -63,6 +63,14 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 
 ## Prossimi passi
 
+**Primo: sovrapposizioni (segnalate da Stefano il 19/11).** Frecce, nomi, pallini e anelli non devono coprirsi. Da fare in `board-render` (`draw.ts`), con test:
+- **Frecce verso un giocatore:** oggi la punta finisce al centro del disco e resta nascosta sotto (le frecce stanno sotto le entità). Quando `to` (o `from`) è ancorato a un'entità, accorciare la freccia al bordo del disco (raggio × `size` + un margine), così la punta si vede sempre; idem per l'inizio.
+- **Etichette sopra/sotto:** non devono stare sopra un altro disco, un'altra etichetta o il numero. Posizione con evitamento collisioni: sopra → sotto → lati, poi carattere più piccolo; calcolate in coordinate dello schermo (dopo l'eventuale rotazione 9:16).
+- **Collegamenti e Focus:** la linea del collegamento parte e arriva al bordo dei dischi, non al centro; gli anelli non coprono numeri ed etichette.
+- **Giocatori quasi sovrapposti:** due moduli contrapposti possono mettere due giocatori quasi nello stesso punto (es. 11 blu e 7 rosso nel 4-3-3 contro 4-4-2). Applicando un modulo, allontanare di almeno 2 raggi i dischi troppo vicini dell'altra squadra (o il nuovo modulo).
+- **Pallone e testi:** il pallone resta leggibile sopra frecce e collegamenti.
+- **Test:** su tutte le lavagne della demo e sulla libreria TrainMind convertita, nessuna etichetta interseca un disco o un'altra etichetta, e ogni punta di freccia verso un giocatore è fuori dal suo disco. Il criterio 7 (confronto con `svgBoard`) deve continuare a passare.
+
 0. Blocco 2c **fatto** (vedi Stato). Restano: disegno della **foto** del giocatore (il campo `photo` c'è, serve lo spazio per i file: arriva con l'app e Supabase, 3b), **ritrazione** delle frecce «disegnate» all'uscita della fase (oggi si disegnano all'ingresso e spariscono), animazione pulsante del Focus.
 1. App BoardMind (§9, fase 3 di §14): account, cartelle, salvataggio su Supabase (Frankfurt). Serve un progetto Supabase e le sue chiavi.
 2. PDF A4 (svg2pdf.js + jsPDF, v0.2) ed export in un worker (oggi gira nel thread principale, ~3 s per 12 s di video a 1080p30 in Chromium headless).
