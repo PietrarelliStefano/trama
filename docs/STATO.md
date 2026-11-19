@@ -2,7 +2,7 @@
 
 Il punto della situazione per chi riprende il progetto (una nuova sessione di Claude o Stefano).
 `CLAUDE.md` dice com'è fatto il repo, i documenti di progettazione perché; qui: a che punto siamo, cosa resta aperto,
-errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato alla fine di ogni blocco di lavoro.
+errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato alla fine di ogni blocco di lavoro.
 
 ## Decisioni prese
 
@@ -32,24 +32,28 @@ errori da non ripetere. Aggiornato al **18 novembre 2026**: tienilo aggiornato a
 | 18/11/2026 | Export (§8) in `board-export`: H.264 in MP4 se il browser lo codifica, altrimenti VP9 in WebM, altrimenti errore in italiano; fotogrammi con timestamp esatti, `floor(durata × fps) + 1` fotogrammi (durata = lavagna + al massimo 1 fotogramma). Fotogramma composto da titolo (facoltativo), lavagna e sottotitolo (§12: due righe, poi si riduce, poi «…») centrati in verticale; marchio in basso a destra |
 | 18/11/2026 | In 9:16 il campo **non** è ruotato: sta orizzontale fra titolo e sottotitolo (vedi decisioni aperte) |
 | 18/11/2026 | Regole aggiunte oltre a §4: squadre A e B obbligatorie (N facoltativa); giocatori e portieri devono avere `team`; il passaggio a un ricevitore che esce nella stessa fase è un errore (§12); zona `rect`/`ellipse` = 2 punti, `polygon` ≥ 3, linea ≥ 2; più di 11 giocatori per squadra = avviso; durata della fase 0 ignorata con avviso |
+| 19/11/2026 | Benchmark iTaktiki: ridisegno grafico dell'editor e struttura del sito in §16 della progettazione (disposizione presa da loro, identità Mind: niente rosso, accento ambra) |
+| 19/11/2026 | Funzioni nuove nel modello con `board/2` (§16): etichette sopra/sotto, foto, dimensione e colore del giocatore, `connect` (linea aperta / zona chiusa), zone a strisce, tratteggio regolabile, ombra delle frecce, stili del prato e cornice stadio, Focus/Faro, disegno progressivo |
+| 19/11/2026 | Piani rivisti (§9.3): gratuito con lavagne e fasi illimitate e video 1080p con marchio piccolo; il valore a pagamento è in Pro (4K, senza marchio, PDF/SVG, effetti, presentazione) e nei pacchetti |
 
 ## Stato
 
 | Fase | Contenuto | Stato |
 |---|---|---|
 | Base | Monorepo, TypeScript strict, Vitest, ESLint, Prettier, CI | ✅ |
-| BoardMind 0a | `board-core`: modello, validazione, limiti, migrazioni, `createBoard` | ✅ (PR #2 in revisione) |
-| BoardMind 0b | `board-core`: linea del tempo, interpolazione, pallone, annotazioni, `sceneAt` | ✅ (PR #3 in revisione, sopra la #2) |
-| BoardMind 0c | `fromTrainMind` / `toTrainMind`, andata e ritorno su tutta `BASE_DRILLS` | ✅ (PR #4 in revisione, sopra la #3) |
-| BoardMind 1 | `board-render` (SVG + Canvas2D), confronto visivo con `svgBoard`, `apps/board-demo` | ✅ (PR in revisione, sopra la #4) |
-| BoardMind 2a | `board-core`: operazioni di modifica, annulla/ripeti, moduli | ✅ (PR #6 in revisione, sopra la #5) |
-| BoardMind 2b | `board-editor` (Web Component: strumenti, fasi, play, annulla, tocco) + scheda «Modifica» nella demo | ✅ (PR #7 in revisione, sopra la #6) |
-| BoardMind 3a | `board-export`: MP4/WebM, PNG, SVG, JSON; criteri 5 e 6 verificati in Chromium | ✅ (PR in revisione, sopra la #7) |
+| BoardMind 0a | `board-core`: modello, validazione, limiti, migrazioni, `createBoard` | ✅ |
+| BoardMind 0b | `board-core`: linea del tempo, interpolazione, pallone, annotazioni, `sceneAt` | ✅ |
+| BoardMind 0c | `fromTrainMind` / `toTrainMind`, andata e ritorno su tutta `BASE_DRILLS` | ✅ |
+| BoardMind 1 | `board-render` (SVG + Canvas2D), confronto visivo con `svgBoard`, `apps/board-demo` | ✅ |
+| BoardMind 2a | `board-core`: operazioni di modifica, annulla/ripeti, moduli | ✅ |
+| BoardMind 2b | `board-editor` (Web Component: strumenti, fasi, play, annulla, tocco) + scheda «Modifica» nella demo | ✅ |
+| BoardMind 3a | `board-export`: MP4/WebM, PNG, SVG, JSON; criteri 5 e 6 verificati in Chromium | ✅ |
 | BoardMind 3b | App BoardMind con account e cartelle (Supabase) | ⏳ prossimo: serve Stefano (progetto Supabase) |
 | BoardMind 3–4 | export, app con account, link, PDF, piani | da fare |
 
 ## Prossimi passi
 
+0. **Blocco 2c: ridisegno dell'editor e funzioni nuove** (§16.1–16.2, §2, §4): `board/2` con migrazione, rendering dei nuovi elementi in `board-render`, editor con campo a tutto schermo, barra strumenti sottile, pannello contestuale flottante, titolo in alto, velocità visibile, striscia delle fasi in basso; poi Focus/Faro, disegno progressivo e cornice stadio (v0.2). Criteri 12–15 di §13 come test.
 1. App BoardMind (§9, fase 3 di §14): account, cartelle, salvataggio su Supabase (Frankfurt). Serve un progetto Supabase e le sue chiavi.
 2. PDF A4 (svg2pdf.js + jsPDF, v0.2) ed export in un worker (oggi gira nel thread principale, ~3 s per 12 s di video a 1080p30 in Chromium headless).
 3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
@@ -123,7 +127,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 
 - BoardMind §15: nome pubblico, Merchant of Record, libreria pubblica.
 - `Phase.camera` (v0.2): §4.2 lo cita ma non definisce `Camera`; per ora non fa parte di `board/1` (un documento con `camera` è rifiutato). Entrerà con `board/2` e una migrazione.
-- Video verticale 9:16: oggi il campo resta orizzontale (circa 40% dell'altezza). Ruotarlo in verticale lo renderebbe molto più grande sui social, ma richiede di ruotare campo e scena in `board-render` mantenendo i testi dritti. Da decidere con Stefano.
+- Video verticale 9:16 (§16.3 propone di ruotarlo): oggi il campo resta orizzontale (circa 40% dell'altezza). Ruotarlo in verticale lo renderebbe molto più grande sui social, ma richiede di ruotare campo e scena in `board-render` mantenendo i testi dritti. Da decidere con Stefano.
 - Marchio nel video gratuito: oggi il testo «Fatto con BoardMind»; quando ci saranno logo e piani (§9.3), immagine del logo e niente marchio per i piani a pagamento.
 - «Frecce prima del movimento» (§5.4) è per ora un'opzione di `sceneAt`, non un campo del documento: §4.4 non la prevede. Se deve valere per lavagna (e quindi anche per link ed export), va in `BoardSettings` con `board/2`.
 - Dimensioni del campo: §4.1 indica 105×68, 52,5×68, 36×44 per `full`/`half`/`box`, ma la validazione non le impone (campi giovanili). Decidere se servono un avviso o un vincolo.
