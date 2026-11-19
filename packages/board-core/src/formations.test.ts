@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createBoard } from "./create";
-import { applyFormation, boardWithFormations, FORMATION_KEYS, FORMATIONS, formationPositions } from "./formations";
+import {
+  applyFormation,
+  boardWithFormations,
+  CLEARANCE,
+  discRadius,
+  FORMATION_KEYS,
+  FORMATIONS,
+  formationPositions,
+} from "./formations";
 import { moveEntities } from "./ops";
 import { validateBoard } from "./validate";
 
@@ -66,5 +74,39 @@ describe("formations (§7.3)", () => {
     expect(Object.keys(doc.phases[1]!.positions)).toHaveLength(11);
     expect(validateBoard(doc).ok).toBe(true);
     expect(applyFormation(createBoard(), "B", "5-3-2").entities).toHaveLength(11);
+  });
+});
+
+describe("formations keep clear of the other team (19/11/2026)", () => {
+  it("no two opposing players closer than 2.5 disc radii, for every pair of formations", () => {
+    for (const a of FORMATION_KEYS) {
+      for (const b of FORMATION_KEYS) {
+        const doc = boardWithFormations(a, b);
+        const min = discRadius(doc) * CLEARANCE;
+        const pos = (team: string) =>
+          doc.entities.filter((e) => e.team === team).map((e) => doc.phases[0]!.positions[e.id]!);
+        for (const p of pos("A"))
+          for (const q of pos("B")) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(min - 0.1);
+      }
+    }
+  });
+
+  it("4-3-3 against 4-4-2: the 11 of A and the 7 of B no longer overlap", () => {
+    const doc = boardWithFormations("4-3-3", "4-4-2");
+    const a11 = doc.phases[0]!.positions.a11!;
+    const b7 = doc.phases[0]!.positions.b7!;
+    expect(Math.hypot(a11.x - b7.x, a11.y - b7.y)).toBeGreaterThanOrEqual(discRadius(doc) * CLEARANCE - 0.1);
+  });
+
+  it("moves only the formation being applied, and stays on the pitch", () => {
+    const first = applyFormation(createBoard(), "A", "4-3-3");
+    const both = applyFormation(first, "B", "4-4-2");
+    for (const e of first.entities) expect(both.phases[0]!.positions[e.id]).toEqual(first.phases[0]!.positions[e.id]);
+    for (const p of Object.values(both.phases[0]!.positions)) {
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      expect(p.x).toBeLessThanOrEqual(105);
+      expect(p.y).toBeGreaterThanOrEqual(0);
+      expect(p.y).toBeLessThanOrEqual(68);
+    }
   });
 });

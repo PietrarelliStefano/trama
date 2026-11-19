@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBoard } from "./create";
 import { ease } from "./easing";
 import { richBoard } from "./fixtures";
-import { BALL_OFFSET, sceneAt, stillScene, type Scene, type SceneEntity } from "./scene";
+import { ballOffset, sceneAt, stillScene, type Scene, type SceneEntity } from "./scene";
 import { phaseStart, totalDuration } from "./timeline";
 import type { Annotation, BoardDoc, Entity, Phase } from "./types";
 import { assertBoard } from "./validate";
@@ -198,16 +198,16 @@ describe("ball (§5.3)", () => {
       ],
     );
     // Before any movement: facing +x.
-    expect(pos(doc, 0, "ball")).toEqual({ x: 10 + BALL_OFFSET, y: 10 });
+    expect(pos(doc, 0, "ball")).toEqual({ x: 10 + ballOffset(doc, "a"), y: 10 });
     // Once the turn is done, ahead along +y.
     const mid = sceneAt(doc, at(doc, 1, 0.6));
     const a = entity(mid, "a")!;
     expect(entity(mid, "ball")!.x).toBeCloseTo(a.x);
-    expect(entity(mid, "ball")!.y).toBeCloseTo(a.y + BALL_OFFSET);
+    expect(entity(mid, "ball")!.y).toBeCloseTo(a.y + ballOffset(doc, "a"));
     // Always exactly 0.6 m from the carrier, during the turn too.
     for (const p of [0, 0.05, 0.1, 0.2, 0.5, 1]) {
       const s = sceneAt(doc, at(doc, 1, p));
-      expect(dist(entity(s, "ball")!, entity(s, "a")!)).toBeCloseTo(BALL_OFFSET);
+      expect(dist(entity(s, "ball")!, entity(s, "a")!)).toBeCloseTo(ballOffset(doc, "a"));
     }
   });
 
@@ -227,13 +227,13 @@ describe("ball (§5.3)", () => {
 
     it("is on the passer before `start`", () => {
       const s = sceneAt(doc, at(doc, 1, 0.1));
-      expect(dist(entity(s, "ball")!, entity(s, "A")!)).toBeCloseTo(BALL_OFFSET);
+      expect(dist(entity(s, "ball")!, entity(s, "A")!)).toBeCloseTo(ballOffset(doc, "A"));
     });
 
     it("arrives where B is at `end`, not where B ends the phase", () => {
       const s = sceneAt(doc, at(doc, 1, 0.8));
       const b = entity(s, "B")!;
-      expect(dist(entity(s, "ball")!, b)).toBeCloseTo(BALL_OFFSET);
+      expect(dist(entity(s, "ball")!, b)).toBeCloseTo(ballOffset(doc, "B"));
       expect(dist(b, { x: 50, y: 40 })).toBeGreaterThan(3); // B is still running
     });
 
@@ -249,7 +249,7 @@ describe("ball (§5.3)", () => {
     it("then stays with B, in this phase and in the next one without a ball rule", () => {
       for (const t of [at(doc, 1, 0.9), at(doc, 1, 1), at(doc, 2, 0.5), totalDuration(doc)]) {
         const s = sceneAt(doc, t);
-        expect(dist(entity(s, "ball")!, entity(s, "B")!)).toBeCloseTo(BALL_OFFSET);
+        expect(dist(entity(s, "ball")!, entity(s, "B")!)).toBeCloseTo(ballOffset(doc, "B"));
       }
     });
 
@@ -289,7 +289,7 @@ describe("ball (§5.3)", () => {
       [P("a"), { id: "b1", kind: "ball" }, { id: "b2", kind: "ball" }],
       [{ positions: { a: { x: 10, y: 10 }, b2: { x: 5, y: 5 } }, ball: { type: "carry", owner: "a" } }],
     );
-    expect(pos(doc, 0, "b1").x).toBeCloseTo(10.6);
+    expect(pos(doc, 0, "b1").x).toBeCloseTo(10 + ballOffset(doc, "a"));
     expect(pos(doc, 0, "b2")).toEqual({ x: 5, y: 5 });
   });
 });

@@ -5,6 +5,7 @@
  */
 import { DEFAULT_EASING, ease } from "./easing";
 import { clamp01, lerpAngle, lerpDegrees, lerpVec, quadPoint, quadTangent, unit, type Vec } from "./geometry";
+import { BALL_OFFSET_RADII, discRadius } from "./size";
 import { locate, moveDuration, phaseStart, totalDuration, type TimelinePoint } from "./timeline";
 import type {
   Anchor,
@@ -77,6 +78,9 @@ export type SceneAnnotation =
       shadow?: boolean;
       /** 0–1, `reveal.mode = "draw"`: share of the path drawn (1 = whole). */
       drawn?: number;
+      /** Entities the ends are anchored to: the renderer stops the arrow at their edge. */
+      fromEntity?: string;
+      toEntity?: string;
     })
   | (SceneAnnotationBase & {
       type: "zone";
@@ -144,8 +148,11 @@ export interface SceneOptions {
   arrowsBeforeMove?: boolean;
 }
 
-/** Distance of the ball from its carrier, in metres (§5.3). */
-export const BALL_OFFSET = 0.6;
+/** Distance of the ball from the centre of `id` when it has it, in metres. */
+export function ballOffset(doc: BoardDoc, id: string): number {
+  const size = doc.entities.find((e) => e.id === id)?.size ?? 1;
+  return discRadius(doc) * size * BALL_OFFSET_RADII;
+}
 
 /** Default `reveal` (§5.4): at the start of the phase, 0.25 s fade. */
 export const DEFAULT_REVEAL = { at: 0, fade: 0.25 } as const;
@@ -237,7 +244,8 @@ function feet(doc: BoardDoc, i: number, id: string, p: number): Vec | undefined 
     const d = tangent(pose, pose.q);
     if (d) angle = lerpAngle(angle, Math.atan2(d.y, d.x), clamp01(pose.q / BALL_TURN));
   }
-  return { x: pose.x + BALL_OFFSET * Math.cos(angle), y: pose.y + BALL_OFFSET * Math.sin(angle) };
+  const off = ballOffset(doc, id);
+  return { x: pose.x + off * Math.cos(angle), y: pose.y + off * Math.sin(angle) };
 }
 
 // ── Ball ───────────────────────────────────────────────────────────────────
@@ -433,6 +441,8 @@ function sceneAnnotation(
         ...(a.color ? { color: a.color } : {}),
         ...(a.width !== undefined ? { width: a.width } : {}),
         ...(a.shadow !== undefined ? { shadow: a.shadow } : {}),
+        ...("entity" in a.from ? { fromEntity: a.from.entity } : {}),
+        ...("entity" in a.to ? { toEntity: a.to.entity } : {}),
         ...draw,
         opacity,
         layer: "under",
