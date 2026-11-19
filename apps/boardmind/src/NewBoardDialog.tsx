@@ -3,7 +3,7 @@ import type { Folder } from "@mind/board-store";
 import { useEffect, useRef, useState } from "react";
 import { it } from "./it";
 import { fromTemplate, type Template } from "./templates";
-import { store } from "./store";
+import { useSession } from "./session";
 
 type Kind = Template["kind"];
 
@@ -21,6 +21,7 @@ export function NewBoardDialog({
   onClose: () => void;
   onCreated: (id: string) => void;
 }) {
+  const { store } = useSession();
   const ref = useRef<HTMLDialogElement>(null);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<Kind>("formations");

@@ -10,3 +10,8 @@ language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',
 grant usage on schema auth to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
+-- Like Supabase: new objects in public are granted to anon and authenticated by default, so
+-- every migration must revoke what those roles must not reach (tests check it).
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;

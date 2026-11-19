@@ -4,3 +4,5 @@ export { browserStore, LocalBoardStore, memoryStore, thumbnailOf } from "./local
 export type { LocalStoreOptions } from "./local";
 export { IndexedDbBackend, MemoryBackend } from "./backend";
 export type { Collection, KeyValueBackend } from "./backend";
+export { copyArchive, SupabaseBoardStore } from "./supabase";
+export type { SupabaseStoreOptions } from "./supabase";

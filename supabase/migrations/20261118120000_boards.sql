@@ -3,7 +3,9 @@
 -- whose orgs table does not exist yet: no foreign key until it does.
 -- Migrations are only appended, never edited once applied.
 
-create extension if not exists pgcrypto;
+-- As on Supabase, pgcrypto lives in the `extensions` schema (already there on Supabase).
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 create table public.board_folders (
   id         uuid primary key default gen_random_uuid(),
@@ -107,7 +109,7 @@ begin
   end if;
   if s is null then
     -- 22 URL-safe characters from 16 random bytes: not guessable.
-    s := substr(translate(encode(gen_random_bytes(16), 'base64'), '+/=', '-_'), 1, 22);
+    s := substr(translate(encode(extensions.gen_random_bytes(16), 'base64'), '+/=', '-_'), 1, 22);
     update public.boards set visibility = 'link', share_slug = s where id = board;
   end if;
   return s;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BoardPage } from "./BoardPage";
 import { Home } from "./Home";
+import { SessionProvider } from "./session";
 
 /** Routes: `#/` the boards, `#/b/<id>` one board (hash routing: works from any static host). */
 function useRoute(): { board: string | null } {
@@ -22,5 +23,5 @@ export const goHome = () => (location.hash = "#/");
 
 export function App() {
   const { board } = useRoute();
-  return board ? <BoardPage key={board} id={board} /> : <Home />;
+  return <SessionProvider>{board ? <BoardPage key={board} id={board} /> : <Home />}</SessionProvider>;
 }

@@ -89,6 +89,12 @@ reset role;
 select set_config('request.jwt.claim.sub', '', false);
 set role anon;
 select tests.expect_error('un anonimo non legge la tabella', $q$select count(*) from public.boards$q$, 'permission denied');
+select tests.expect_error('un anonimo non può condividere',
+  $q$select public.share_board('aaaaaaaa-0000-0000-0000-0000000000b1')$q$, 'permission denied');
+select tests.expect_error('un anonimo non può rendere privata una lavagna',
+  $q$select public.unshare_board('aaaaaaaa-0000-0000-0000-0000000000b1')$q$, 'permission denied');
+select tests.expect_error('le funzioni dei trigger non si chiamano direttamente',
+  $q$select public.boards_folder_owner()$q$, 'permission denied|trigger');
 select tests.ok('link inesistente: nessuna lavagna', (select count(*) from public.get_shared_board('nonesiste0000000000000')) = 0);
 
 -- ── A shares the board ───────────────────────────────────────────────────
@@ -106,6 +112,9 @@ select set_config('request.jwt.claim.sub', '', false);
 set role anon;
 select tests.ok('con il link un anonimo vede titolo e lavagna',
   (select title from public.get_shared_board((select slug from shared))) = 'Uscita dal basso 2');
+select tests.ok('anonimi e utenti non eseguono le funzioni dei trigger',
+  not has_function_privilege('anon', 'public.boards_folder_owner()', 'execute')
+  and not has_function_privilege('authenticated', 'public.touch_updated_at()', 'execute'));
 select tests.ok('il link restituisce solo titolo e lavagna',
   pg_get_function_result('public.get_shared_board(text)'::regprocedure) = 'TABLE(title text, doc jsonb)');
 
