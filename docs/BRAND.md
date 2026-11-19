@@ -40,12 +40,12 @@ Perché l'ambra (decisione del 19/11/2026):
 | Ruolo | Tema scuro | Tema chiaro | Note |
 |---|---|---|---|
 | Marca e azione principale (pieno) | `#E6AD46`, testo sopra `#1D1503` | `#E6AD46`, testo sopra `#1D1503` | **mai** testo bianco sull'ambra |
-| Ambra come testo o link | `#E6AD46` | `#9A6A12` | sul chiaro l'ambra pieno non regge il contrasto del testo |
+| Ambra come testo o link | `#E6AD46` | `#8A5E0E` | sul chiaro l'ambra pieno non regge il contrasto del testo |
 | Ambra al passaggio del mouse | `#F0BE60` | `#D49A30` | |
 | Selezione sul campo, conferme | `#4DB582` | `#1D6A46` | anelli di selezione, «salvato» |
-| Anello di focus (tastiera) | `#5B97FF` | `#2F6FE0` | solo accessibilità, mai per azioni |
+| Anello di focus (tastiera) | `#5B97FF` | `#2A62C9` | solo accessibilità, mai per azioni |
 | Elimina, errori | `#F2615C` (pieno `#C93C37`, testo bianco) | `#C93C37` | |
-| Avvisi | `#F08A3C` **con icona** | `#B85A12` **con icona** | arancio, per non confondersi con l'ambra |
+| Avvisi | `#F08A3C` **con icona** | `#A14E0E` **con icona** | arancio, per non confondersi con l'ambra |
 | Fondo | Notte `#0F1215` | Gesso `#ECEFE9` | |
 | Pannelli | Lavagna `#161A1F` | `#FFFFFF` | pannelli flottanti al 92% con sfocatura dove supportata |
 | Pannello rialzato | `#232931` | `#F4F5F2` | |
@@ -111,4 +111,4 @@ Invariate rispetto al `BRAND.md` di TrainMind:
 | `mind` (BoardMind e futuri) | pacchetto `@mind/tokens` (variabili CSS, costanti TS, font, temi scuro/chiaro); editor e demo passano a Inter e ai token |
 | MatchMind | azioni da blu `--primary` ad ambra con testo scuro (verificare il contrasto); `--warn` ad arancio `#F08A3C`; usare i token di `@mind/tokens` quando pubblicato |
 | TrainMind classic | `tokens.css` aggiornato (Inter, ambra per l'azione principale); allineamento completo con lo scorporo |
-| Sito ed ebook | stessi token; riferimento visivo nell'artifact «Design System» di Mind |
+| Sito ed ebook | stessi token; riferimento visivo nell'artifact «Mind» (Design System, https://claude.ai/artifact/2XNKoaVqnJEfNTXRkAUY2T); i valori del tema chiaro sono verificati sul contrasto AA |
