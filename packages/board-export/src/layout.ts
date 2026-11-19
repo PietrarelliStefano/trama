@@ -36,6 +36,8 @@ export interface FrameLayout {
   board: Box;
   caption: Box | null;
   title: Box | null;
+  /** The numbered banner along the bottom edge (it carries the caption instead of `caption`). */
+  banner: Box | null;
   /** Font size unit for texts: 1% of the frame's short side. */
   unit: number;
 }
@@ -43,6 +45,8 @@ export interface FrameLayout {
 export interface LayoutOptions {
   caption?: boolean;
   title?: boolean;
+  /** Numbered banner per phase along the bottom (MatchMind's band): replaces the caption band. */
+  banner?: boolean;
   /** Width / height of the board drawing: the board then takes only the height it needs, and
    * title, board and caption are centred together (no empty bands in tall frames). */
   boardAspect?: number;
@@ -54,14 +58,17 @@ export function frameLayout(width: number, height: number, options: LayoutOption
   const pad = Math.round(unit * 2.5);
   const portrait = height > width * 1.05;
   const titleH = options.title ? Math.round(unit * (portrait ? 9 : 7)) : 0;
-  const captionH = options.caption ? Math.round(unit * (portrait ? 14 : 11)) : 0;
-  const available = Math.max(1, height - 2 * pad - titleH - captionH);
+  // The banner is 120 px at 1080p in 16:9, as in MatchMind; a little taller in tall frames.
+  const bannerH = options.banner ? Math.round(unit * (portrait ? 12 : 11.1)) : 0;
+  const captionH = options.caption && !bannerH ? Math.round(unit * (portrait ? 14 : 11)) : 0;
+  const available = Math.max(1, height - 2 * pad - titleH - captionH - bannerH);
   const boardH = options.boardAspect ? Math.min(available, width / options.boardAspect) : available;
   // Title, board and caption as one block, centred vertically.
-  let y = Math.round((height - (titleH + boardH + captionH)) / 2);
+  let y = Math.round((height - bannerH - (titleH + boardH + captionH)) / 2);
   const title = titleH ? { x: pad, y, w: width - 2 * pad, h: titleH } : null;
   y += titleH;
   const board = { x: 0, y, w: width, h: boardH };
   const caption = captionH ? { x: pad, y: y + boardH, w: width - 2 * pad, h: captionH } : null;
-  return { width, height, board, caption, title, unit };
+  const banner = bannerH ? { x: 0, y: height - bannerH, w: width, h: bannerH } : null;
+  return { width, height, board, caption, title, banner, unit };
 }

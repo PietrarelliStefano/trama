@@ -276,6 +276,9 @@ input[type="checkbox"] {
   border-bottom: 1px solid var(--line);
   background: var(--panel);
   flex-wrap: wrap;
+  /* Above the editor, so the export menu opens over the pitch. */
+  position: relative;
+  z-index: 10;
 }
 .bar .title {
   flex: 1 1 200px;
@@ -317,7 +320,9 @@ input[type="checkbox"] {
   flex-direction: column;
   gap: 4px;
   padding: 6px;
-  min-width: 180px;
+  min-width: 260px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -372,4 +377,54 @@ input[type="checkbox"] {
   .folders button {
     white-space: nowrap;
   }
+}
+.export fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 8px 6px 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.export legend {
+  padding: 0;
+  font-family: var(--mind-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-size: 13px;
+}
+.export .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.export .crest {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.export .file {
+  cursor: pointer;
+  color: var(--accent-text);
+}
+.export .file:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.export .file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.export input[type="color"] {
+  width: 40px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
 }

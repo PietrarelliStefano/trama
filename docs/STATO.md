@@ -56,6 +56,7 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | 19/11/2026 | Cornice stadio: `DrawOptions.stadium`, solo dall'export (`FrameOptions.stadium`), anelli vettoriali grigio Lavagna nel margine allargato |
 | 19/11/2026 | Editor (§16.1): campo a tutto schermo, pannelli scuri flottanti, accento ambra; il campo si adatta allo spazio libero tra i pannelli (`freeArea`) quando lo zoom è 1, con lo zoom usa tutta la tela. Strumenti a gruppi: un pulsante per gruppo con l'ultimo strumento usato, il gruppo si apre in un menu laterale; moduli in una griglia Casa/Ospiti con il disegno del modulo. Sotto i 900 px il pannello è un foglio che compare con una selezione o a mano |
 | 19/11/2026 | Selezione (criterio 12): prima bordi e punti di tutte le annotazioni, poi l'interno delle zone; poligoni col ray casting |
+| 19/11/2026 | Cartelli e banner del video (blocco B), dal montaggio di MatchMind: cartello iniziale 2,5 s (titolo della lavagna, squadre se hanno un nome, numero di fasi, stemma), cartello formazione 5 s per squadra (dalle posizioni della fase 0, modulo riconosciuto tra quelli di BoardMind con tolleranza 3 m, altrimenti per linee), banner numerato in basso (numero della fase come nell'editor, «Fase 0» = 00; titolo della lavagna, didascalia della fase; sostituisce la fascia del sottotitolo). In 16:9 le misure di MatchMind; in 1:1 il campo della formazione è orizzontale, in 4:5 e 9:16 verticale (si attacca in alto). Tema del club in `BoardSettings.brand`: colore (lo stemma scelto porta il suo colore dominante, poi modificabile), stemma salvato nella lavagna come PNG ≤ 256 px, «stemma nell'angolo del campo» = `watermark`. Colori troppo scuri schiariti mantenendo la tinta, sfondo quasi nero con una punta del colore del club. Tutto facoltativo, spento di default; il limite Pro arriverà con gli `entitlements` |
 | 19/11/2026 | Marchio e design system v1 in `docs/BRAND.md`: Mind = solo la suite calcio; ambra = marca e azione principale in tutte le app (testo scuro sopra); verde campo = selezione; blu solo per il focus; avvisi arancio con icona; caratteri Barlow Condensed (titoli) + **Inter** (tutto il resto) |
 
 ## Stato
@@ -88,7 +89,9 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 - editor e cartelli passano a Inter; le intestazioni dei pannelli restano Barlow Condensed;
 - pubblicazione di `@mind/tokens` su GitHub Packages (privato) per MatchMind.
 
-**B. Cartelli, banner e tema presi da MatchMind** — **prossimo** (serve il repo MatchMind nella sessione) (`app/src/editor/` nel repo MatchMind: `graphics.ts` `drawTitleCard`, `drawLineupCard`, `drawBanner`; `lineupCard.ts`; `theme.ts` con `dominantColor`):
+**B. Cartelli, banner e tema presi da MatchMind: fatto** (PR «Cartelli, banner e tema del club»), tranne gli effetti di luce per Focus e Faro, che restano da fare (punto 3 qui sotto). Testo originale del blocco:
+
+**B. Cartelli, banner e tema presi da MatchMind** (serve il repo MatchMind nella sessione) (`app/src/editor/` nel repo MatchMind: `graphics.ts` `drawTitleCard`, `drawLineupCard`, `drawBanner`; `lineupCard.ts`; `theme.ts` con `dominantColor`):
 - in `board-export`: cartello iniziale (titolo, stemma o marchio), cartello formazione dai moduli di BoardMind, banner numerato per fase, tema del club (logo, colori, colore ricavato dallo stemma) come `BoardSettings.brand` già previsto (§4.4, Pro);
 - portare la logica e il disegno, non il codice com'è: MatchMind disegna in pixel del fotogramma, qui si disegna nel fotogramma dell'export; stessi caratteri e colori di `docs/BRAND.md`;
 - effetti di luce di MatchMind (faretto 3D, anello che ruota) come riferimento per migliorare Focus e Faro (§16.2).
@@ -167,6 +170,10 @@ Verificato con Chromium: mouse (aggiunta, trascinamento, passaggio, annulla/ripe
 | `frame.ts` | `drawFrame(ctx, doc, scene, layout)`: un fotogramma completo |
 | `video.ts` | `videoPlan`, `chooseCodec`, `exportVideo(doc, { aspect, fps, resolution, signal, onProgress, watermark })` |
 | `still.ts` | `exportPng`, `exportSvg`, `exportJson`, `fileName` |
+| `theme.ts` | tema del club: `lookFrom`, `lookOf(doc)` (carica lo stemma), `dominantColor`, `visibleAccent`, `darkFrom` |
+| `cards.ts` | `drawTitleCard`/`titleCardOf`, `drawLineupCard`/`lineupOf`/`formationOf`, `drawBanner`; colori in `card` di `@mind/tokens` |
+
+Opzioni di `exportVideo`: `intro` (cartello iniziale), `lineups: ["A", "B"]`, `banner`, `look`. Nell'app sono nel menu Esporta («Nel video», «Tema del club»).
 
 Verifica nel browser: `pnpm --filter board-demo build && pnpm --filter board-demo e2e` (Playwright, non ancora in CI). Controlla durata (criterio 5), 5 fotogrammi decodificati contro l'anteprima (criterio 6, ~0,1–0,2% di pixel diversi contro ~1,5% a 0,4 s di distanza), ripiego WebM e annullamento.
 

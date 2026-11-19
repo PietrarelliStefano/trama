@@ -1,8 +1,9 @@
 import type { BoardDoc } from "@mind/board-core";
 import type { BoardEditorElement } from "@mind/board-editor";
-import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName } from "@mind/board-export";
+import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName, teamName } from "@mind/board-export";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { goHome } from "./App";
+import { ClubTheme } from "./ClubTheme";
 import { formatTime } from "./format";
 import { EditorHost, PlayerHost } from "./hosts";
 import { it } from "./it";
@@ -28,6 +29,8 @@ export function BoardPage({ id }: { id: string }) {
   const [save, setSave] = useState<SaveState>({ kind: "saved", at: new Date() });
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  // What the video adds to the board (STATO block B): cards before it, numbered banner per phase.
+  const [cards, setCards] = useState({ intro: false, lineupA: false, lineupB: false, banner: false });
   const editor = useRef<BoardEditorElement | null>(null);
   const pending = useRef<BoardDoc | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -105,7 +108,11 @@ export function BoardPage({ id }: { id: string }) {
         signal: abort.current.signal,
         onProgress: setProgress,
         watermark: exportStrings.watermark,
-        title: true,
+        // The banner already carries the title.
+        title: !cards.banner,
+        intro: cards.intro,
+        lineups: [...(cards.lineupA ? ["A" as const] : []), ...(cards.lineupB ? ["B" as const] : [])],
+        banner: cards.banner,
       });
       download(r.blob, fileName(doc, r.extension));
     } catch (e) {
@@ -164,12 +171,38 @@ export function BoardPage({ id }: { id: string }) {
               {it.exportVideo}
             </button>
             <button
-              onClick={async () => download(await exportPng(doc, phase, { title: true }), fileName(doc, "png", phase))}
+              onClick={async () =>
+                download(
+                  await exportPng(doc, phase, { title: !cards.banner, banner: cards.banner }),
+                  fileName(doc, "png", phase),
+                )
+              }
             >
               {it.exportPng}
             </button>
             <button onClick={() => download(exportSvg(doc, phase), fileName(doc, "svg", phase))}>{it.exportSvg}</button>
             <button onClick={() => download(exportJson(doc), fileName(doc, "json"))}>{it.exportJson}</button>
+            <fieldset className="cards">
+              <legend>{it.videoCards}</legend>
+              {(
+                [
+                  ["intro", it.introCard],
+                  ["lineupA", it.lineupCard(teamName(doc, "A") || it.teamA)],
+                  ["lineupB", it.lineupCard(teamName(doc, "B") || it.teamB)],
+                  ["banner", it.bannerCard],
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key} className="row">
+                  <input
+                    type="checkbox"
+                    checked={cards[key]}
+                    onChange={(e) => setCards({ ...cards, [key]: e.target.checked })}
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+            <ClubTheme doc={doc} onChange={(brand) => editor.current?.controller.setSettings({ brand })} />
           </div>
         </details>
       </header>

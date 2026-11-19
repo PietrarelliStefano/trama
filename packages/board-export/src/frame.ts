@@ -3,7 +3,9 @@ import { stillScene, type BoardDoc, type Scene } from "@mind/board-core";
 import { buildDrawList, drawListToCanvas, FONT_FAMILY, type Ctx2D } from "@mind/board-render";
 import { pitchObjects } from "@mind/tokens";
 import { fitText } from "./caption";
+import { drawBanner, teamName } from "./cards";
 import { frameLayout, type FrameLayout } from "./layout";
+import { lookFrom, type ExportLook } from "./theme";
 
 export interface FrameOptions {
   /** Show the board title above the pitch. */
@@ -17,6 +19,13 @@ export interface FrameOptions {
    * the pitch fills most of the height.
    */
   rotate?: boolean;
+  /** Numbered banner per phase along the bottom, with title and caption (STATO block B). */
+  banner?: boolean;
+  /**
+   * Club theme (`theme.ts`, `lookOf`): colours of the banner and the crest. Without it, the
+   * board's brand colour (or the brand amber) and no crest.
+   */
+  look?: ExportLook;
 }
 
 /** Whether the pitch is turned for a frame of this size (9:16 and taller, unless overridden). */
@@ -35,11 +44,20 @@ const ink = (surface: BoardDoc["pitch"]["surface"], stadium: boolean) =>
 /** Layout for a document: the caption band exists if any phase has a caption. */
 export function layoutFor(doc: BoardDoc, width: number, height: number, options: FrameOptions = {}): FrameLayout {
   // The real drawing decides the aspect: margin, stands and rotation included.
-  const probe = { width, height, board: { x: 0, y: 0, w: width, h: height }, caption: null, title: null, unit: 1 };
+  const probe = {
+    width,
+    height,
+    board: { x: 0, y: 0, w: width, h: height },
+    caption: null,
+    title: null,
+    banner: null,
+    unit: 1,
+  };
   const { view } = buildDrawList(stillScene(doc, 0), drawOptions(probe, options));
   return frameLayout(width, height, {
     caption: doc.phases.some((p) => p.caption),
     title: Boolean(options.title && doc.title),
+    banner: options.banner === true,
     boardAspect: view.w / view.h,
   });
 }
@@ -89,13 +107,41 @@ export function drawFrame(
     const y0 = c.y + c.h / 2 - ((fit.lines.length - 1) * lh) / 2;
     fit.lines.forEach((line, k) => ctx.fillText(line, c.x + c.w / 2, y0 + k * lh));
   }
+  ctx.restore();
+
+  const look = options.look ?? lookFrom(doc.settings.brand?.color);
+  if (layout.banner) {
+    drawBanner(
+      ctx,
+      { number: scene.phaseIndex, title: doc.title, text: scene.caption ?? "", team: teamName(doc, "A") },
+      layout.banner,
+      look,
+    );
+  }
+  // The club's crest in the corner of the board (`brand.watermark`).
+  if (doc.settings.brand?.watermark && look.logo && look.logoSize) {
+    const size = layout.unit * 9;
+    const fit = Math.min(size / look.logoSize.width, size / look.logoSize.height);
+    const [w, h] = [look.logoSize.width * fit, look.logoSize.height * fit];
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(look.logo, board.x + board.w - w - layout.unit * 2, board.y + layout.unit * 2, w, h);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = color;
   if (options.watermark) {
     const size = layout.unit * 2.6;
     ctx.font = `600 ${size}px ${FONT_FAMILY}`;
     ctx.globalAlpha = 0.7;
     ctx.textAlign = "right";
     ctx.textBaseline = "bottom";
-    ctx.fillText(options.watermark, layout.width - layout.unit * 2, layout.height - layout.unit * 1.2);
+    // Above the banner when there is one.
+    const bottom = layout.banner ? layout.banner.y : layout.height;
+    ctx.fillText(options.watermark, layout.width - layout.unit * 2, bottom - layout.unit * 1.2);
   }
   ctx.restore();
 }

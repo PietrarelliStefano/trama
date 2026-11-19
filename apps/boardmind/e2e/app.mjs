@@ -72,6 +72,34 @@ try {
   ]);
   check(download.suggestedFilename() === "uscita-dal-basso.json", `export JSON: ${download.suggestedFilename()}`);
 
+  // Club theme and cards (STATO block B): a crest, the title card, a line-up and the banner in the video.
+  const menu = page.locator(".export .menu");
+  if (!(await menu.isVisible())) await page.locator("summary", { hasText: "Esporta" }).click();
+  const crest = Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="140"><path d="M5 5h110v70L60 135 5 75z" fill="#C8102E"/></svg>',
+  );
+  await page
+    .getByLabel("Stemma", { exact: true })
+    .setInputFiles({ name: "stemma.svg", mimeType: "image/svg+xml", buffer: crest });
+  await page.locator(".export img.crest").waitFor({ timeout: 5000 });
+  check(
+    (await page.getByLabel("Colore", { exact: true }).inputValue()) === "#c8102e",
+    "lo stemma porta il suo colore nel tema del club",
+  );
+  await page.getByLabel("Cartello iniziale").check();
+  await page.getByLabel("Formazione: Squadra A").check();
+  await page.getByLabel("Banner numerato per fase").check();
+  await page.waitForSelector(".status.saved", { timeout: 5000 });
+  const [video] = await Promise.all([
+    page.waitForEvent("download", { timeout: 120_000 }),
+    page.getByRole("button", { name: "Video", exact: true }).click(),
+  ]);
+  check(
+    /^uscita-dal-basso\.(mp4|webm)$/.test(video.suggestedFilename()),
+    `video con cartelli: ${video.suggestedFilename()}`,
+  );
+  if (SHOTS) await video.saveAs(`${SHOTS}/${video.suggestedFilename()}`);
+
   await page.getByRole("button", { name: "← Lavagne" }).click();
   await page.waitForSelector(".card");
   check((await page.locator(".card h2").allTextContents()).join() === "Uscita dal basso", "la lavagna è nell'elenco");
