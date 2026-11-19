@@ -1,6 +1,6 @@
 /** One export frame: board, caption, title and watermark, on any 2D canvas context. */
-import type { BoardDoc, Scene } from "@mind/board-core";
-import { buildDrawList, drawListToCanvas, FONT_FAMILY, metrics, SURFACES, type Ctx2D } from "@mind/board-render";
+import { stillScene, type BoardDoc, type Scene } from "@mind/board-core";
+import { buildDrawList, drawListToCanvas, FONT_FAMILY, type Ctx2D } from "@mind/board-render";
 import { fitText } from "./caption";
 import { frameLayout, type FrameLayout } from "./layout";
 
@@ -9,17 +9,37 @@ export interface FrameOptions {
   title?: boolean;
   /** Text in the bottom-right corner (free plan), or null for none. */
   watermark?: string | null;
+  /** Stylised stands around the pitch (videos only, optional: decision of 19/11/2026). */
+  stadium?: boolean;
+  /**
+   * Portrait pitch (§16.3). Default: on for 9:16 frames, where team A then attacks upwards and
+   * the pitch fills most of the height.
+   */
+  rotate?: boolean;
 }
 
-const ink = (surface: BoardDoc["pitch"]["surface"]) => (surface === "print" ? "#1E1E1E" : "#FFFFFF");
+/** Whether the pitch is turned for a frame of this size (9:16 and taller, unless overridden). */
+export function rotatesFor(width: number, height: number, options: FrameOptions = {}): boolean {
+  return options.rotate ?? height / width >= 1.6;
+}
+
+const drawOptions = (layout: FrameLayout, options: FrameOptions) => ({
+  rotate: rotatesFor(layout.width, layout.height, options),
+  stadium: options.stadium === true,
+});
+
+const ink = (surface: BoardDoc["pitch"]["surface"], stadium: boolean) =>
+  surface === "print" && !stadium ? "#1E1E1E" : "#FFFFFF";
 
 /** Layout for a document: the caption band exists if any phase has a caption. */
 export function layoutFor(doc: BoardDoc, width: number, height: number, options: FrameOptions = {}): FrameLayout {
-  const m = metrics(doc.pitch, doc.settings.playerSize);
+  // The real drawing decides the aspect: margin, stands and rotation included.
+  const probe = { width, height, board: { x: 0, y: 0, w: width, h: height }, caption: null, title: null, unit: 1 };
+  const { view } = buildDrawList(stillScene(doc, 0), drawOptions(probe, options));
   return frameLayout(width, height, {
     caption: doc.phases.some((p) => p.caption),
     title: Boolean(options.title && doc.title),
-    boardAspect: (doc.pitch.w + 2 * m.margin) / (doc.pitch.h + 2 * m.margin),
+    boardAspect: view.w / view.h,
   });
 }
 
@@ -31,8 +51,9 @@ export function drawFrame(
   layout: FrameLayout,
   options: FrameOptions = {},
 ): void {
-  const bg = SURFACES[doc.pitch.surface].base;
-  const color = ink(doc.pitch.surface);
+  const list = buildDrawList(scene, drawOptions(layout, options));
+  const bg = list.background;
+  const color = ink(doc.pitch.surface, options.stadium === true);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -41,7 +62,7 @@ export function drawFrame(
   ctx.restore();
 
   const { board } = layout;
-  drawListToCanvas(ctx, buildDrawList(scene), board.w, board.h, undefined, { x: board.x, y: board.y });
+  drawListToCanvas(ctx, list, board.w, board.h, undefined, { x: board.x, y: board.y });
 
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);

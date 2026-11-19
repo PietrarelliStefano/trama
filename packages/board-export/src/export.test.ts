@@ -2,7 +2,7 @@ import { boardWithFormations, createBoard, sceneAt, totalDuration } from "@mind/
 import type { Ctx2D } from "@mind/board-render";
 import { afterEach, describe, expect, it } from "vitest";
 import { fitText, type Measure } from "./caption";
-import { drawFrame, layoutFor } from "./frame";
+import { drawFrame, layoutFor, rotatesFor } from "./frame";
 import { frameLayout, frameSize } from "./layout";
 import { fileName, slug } from "./still";
 import { chooseCodec, ExportUnsupportedError, videoPlan } from "./video";
@@ -165,5 +165,27 @@ describe("frame drawing", () => {
     const texts = calls.filter((c) => c[0] === "fillText").map((c) => c[1]);
     expect(texts).toEqual(expect.arrayContaining(["Uscita dal basso", "Il portiere ha palla", "Fatto con BoardMind"]));
     expect(calls).toContainEqual(["fillRect", 0, layout.board.y, 1920, layout.board.h]);
+  });
+
+  it("turns the pitch upright in 9:16 (§16.3): the board takes most of the height", () => {
+    const doc = boardWithFormations("4-3-3", "4-4-2");
+    expect(rotatesFor(1080, 1920)).toBe(true);
+    expect(rotatesFor(1920, 1080)).toBe(false);
+    expect(rotatesFor(1080, 1350)).toBe(false);
+    const tall = layoutFor(doc, 1080, 1920);
+    const flat = layoutFor(doc, 1080, 1920, { rotate: false });
+    expect(tall.board.h).toBeGreaterThan(1920 * 0.7);
+    expect(flat.board.h).toBeLessThan(1920 * 0.45);
+  });
+
+  it("adds the stands only when asked, around the pitch", () => {
+    const doc = boardWithFormations("4-3-3", "4-4-2");
+    const plain = layoutFor(doc, 1920, 1080);
+    const stands = layoutFor(doc, 1920, 1080, { stadium: true });
+    const { ctx, calls } = fakeCtx();
+    drawFrame(ctx, doc, sceneAt(doc, 0), stands, { stadium: true });
+    expect(calls.some((c) => c[0] === "roundRect" || c[0] === "rect")).toBe(true);
+    expect(stands.board.w).toBeGreaterThan(0);
+    expect(plain.board.w).toBeGreaterThan(0);
   });
 });

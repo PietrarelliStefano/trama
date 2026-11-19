@@ -17,6 +17,18 @@ const arrow = (extra: string, color = "currentColor") =>
   );
 
 export const ICONS: Record<string, string> = {
+  formations: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/>' +
+      [6, 10, 14, 18].map((x) => `<circle cx="${x}" cy="15" r="1.4" fill="currentColor"/>`).join("") +
+      [8, 12, 16].map((x) => `<circle cx="${x}" cy="11" r="1.4" fill="currentColor"/>`).join("") +
+      '<circle cx="12" cy="7" r="1.4" fill="currentColor"/>',
+  ),
+  panel: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v16" stroke="currentColor" stroke-width="1.8"/>',
+  ),
+  edit: svg(
+    '<path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  ),
   select: svg('<path d="M6 3 L6 19 L10 15 L13 21 L15.5 20 L12.5 14 L18 14 Z" fill="currentColor"/>'),
   playerA: disc("#1d4ed8"),
   playerB: disc("#dc2626"),

@@ -90,3 +90,61 @@ describe("<mind-board-editor>", () => {
     expect(el.doc.entities).toEqual([]);
   });
 });
+
+describe("<mind-board-editor> layout of §16.1", () => {
+  it("opens a group of tools in a flyout and closes it when a tool is chosen", () => {
+    const { el, $, $$ } = mount();
+    const arrows = $('.launcher[data-group="arrows"]')!;
+    arrows.click();
+    expect($(".flyout")!.hidden).toBe(false);
+    expect($$(".flyout .tool").length).toBeGreaterThan(3);
+    ($('.flyout [data-tool="press"]') as HTMLButtonElement).click();
+    expect(el.controller.toolId).toBe("press");
+    expect($(".flyout")!.hidden).toBe(true);
+    expect(arrows.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("applies a formation from the formations flyout", () => {
+    const { el, $, $$ } = mount(createBoard());
+    $('.launcher[data-group="formations"]')!.click();
+    const buttons = $$(".flyout.formations button");
+    expect(buttons.length).toBeGreaterThanOrEqual(20);
+    buttons[0]!.click();
+    expect(el.doc.entities.length).toBeGreaterThanOrEqual(11);
+  });
+
+  it("cycles the playback speed and edits the title in its pill", () => {
+    const { el, $ } = mount();
+    const speed = $(".speed")!;
+    expect(speed.textContent).toBe("1,00×");
+    speed.click();
+    expect($(".speed")!.textContent).toBe("1,50×");
+    const title = $(".title input") as HTMLInputElement;
+    title.value = "Pressione alta";
+    title.dispatchEvent(new Event("change"));
+    expect(el.doc.title).toBe("Pressione alta");
+  });
+
+  it("shows labels, size, colours and effects for a player, and «Collega» for several", () => {
+    const { el, $$ } = mount();
+    el.controller.select({ entities: ["a9"] });
+    const top = $$(".inspector input[type=text]")[1] as HTMLInputElement;
+    top.value = "Punta";
+    top.dispatchEvent(new Event("change"));
+    expect(el.doc.entities.find((e) => e.id === "a9")?.labelTop).toBe("Punta");
+    ($$(".inspector .swatch")[0] as HTMLButtonElement).click();
+    expect(el.doc.entities.find((e) => e.id === "a9")?.color).toBe("#E4572E");
+    el.controller.select({ entities: ["a2", "a3", "a4", "a5"] });
+    const open = $$(".inspector .seg").find((b) => b.textContent === "Linea aperta")!;
+    open.click();
+    expect(el.doc.phases[0]!.annotations.some((a) => a.type === "connect")).toBe(true);
+  });
+
+  it("hides and shows the panel", () => {
+    const { $ } = mount();
+    ($('[data-act="panel"]') as HTMLButtonElement).click();
+    expect($(".inspector")!.hidden).toBe(true);
+    ($('[data-act="panel"]') as HTMLButtonElement).click();
+    expect($(".inspector")!.hidden).toBe(false);
+  });
+});

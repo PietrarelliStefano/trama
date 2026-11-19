@@ -41,7 +41,7 @@ export function formatPath(path: readonly PropertyKey[]): string {
   return out;
 }
 
-/** Validates an unknown value (e.g. parsed JSON) as a `board/1` document. Never throws. */
+/** Validates an unknown value (e.g. parsed JSON) as a `board/2` document. Never throws. */
 export function validateBoard(input: unknown): ValidationResult {
   const sizeError = checkSize(input);
   if (sizeError) return { ok: false, errors: [sizeError], warnings: [] };
@@ -288,6 +288,16 @@ function checkCoherence(doc: BoardDoc): { errors: BoardIssue[]; warnings: BoardI
         case "text":
           anchor(a.at, `${path}.at`);
           break;
+        case "connect": {
+          if (a.members.length < 2) err(`${path}.members`, it.coherence.connectMembers(a.members.length));
+          const seen = new Set<string>();
+          a.members.forEach((m, k) => {
+            if (!exists(m)) err(`${path}.members[${k}]`, it.coherence.unknownEntity(m));
+            else if (seen.has(m)) err(`${path}.members[${k}]`, it.coherence.duplicateInList(m));
+            seen.add(m);
+          });
+          break;
+        }
         case "spotlight":
           if (!exists(a.target)) err(`${path}.target`, it.coherence.unknownEntity(a.target));
           break;

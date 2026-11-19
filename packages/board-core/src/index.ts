@@ -3,7 +3,7 @@
  */
 
 /** Current version of the BoardDoc format. */
-export const BOARD_SCHEMA = "board/1" as const;
+export const BOARD_SCHEMA = "board/2" as const;
 
 /** Standard full pitch, in metres. */
 export const FULL_PITCH = { w: 105, h: 68 } as const;
@@ -33,7 +33,7 @@ export type { TimelinePoint } from "./timeline";
 export { DEFAULT_EASING, ease } from "./easing";
 export type { Easing } from "./easing";
 export type { Vec } from "./geometry";
-export { BALL_OFFSET, DEFAULT_REVEAL, sceneAt, stillScene } from "./scene";
+export { BALL_OFFSET, connectOrder, DEFAULT_REVEAL, sceneAt, stillScene } from "./scene";
 export type { Scene, SceneAnnotation, SceneEntity, SceneOptions, SceneTrail } from "./scene";
 export { fromTrainMind, normalizeTrainMindSchema, toTrainMind, TRAINMIND_COLORS } from "./trainmind";
 export type {

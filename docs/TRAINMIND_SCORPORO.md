@@ -1,6 +1,6 @@
 # Scorporo di TrainMind in moduli: fattibilità
 
-> Stato: **analisi di fattibilità, in approvazione** (deciso: interfaccia React + TS). Ultimo aggiornamento: 18 novembre 2026.
+> Stato: **analisi di fattibilità, in approvazione** (deciso: interfaccia React + TS). Ultimo aggiornamento: 19 novembre 2026 (limiti di BoardMind rivisti).
 > Base: TrainMind al commit corrente (`app/src/core.js`, `board.js`, `app.js` circa 1.400 righe, `supabase/schema.sql`).
 
 ---
@@ -261,9 +261,10 @@ interface Product {                 // ciò che si vende sul MoR
 // Limiti per modulo e livello: unica fonte, copiata nel database da una migrazione generata
 const LIMITS: Record<Module, Record<Tier, Record<string, number | boolean>>> = {
   board: {
-    free: { boards_max: 10, phases_max: 6, export_max_height: 720, watermark: true, pdf: false },
-    pro:  { boards_max: -1, phases_max: 40, export_max_height: 2160, watermark: false, pdf: true },
-    club: { boards_max: -1, phases_max: 40, export_max_height: 2160, watermark: false, pdf: true },
+    // rivisti il 19/11/2026 (BOARDMIND_PROGETTAZIONE §9.3): gratuito generoso, marchio piccolo sul video
+    free: { boards_max: -1, phases_max: 40, export_max_height: 1080, video_watermark: true, pdf_watermark: true, svg: false, effects: false, presentation: false, ai_monthly: 3 },
+    pro:  { boards_max: -1, phases_max: 40, export_max_height: 2160, video_watermark: false, pdf_watermark: false, svg: true, effects: true, presentation: true, ai_monthly: -1 },
+    club: { boards_max: -1, phases_max: 40, export_max_height: 2160, video_watermark: false, pdf_watermark: false, svg: true, effects: true, presentation: true, ai_monthly: -1 },
   },
   train: { /* ai_daily, teams_max, … */ },
   club:  { /* teams_max, players_with_account, … */ },
@@ -344,7 +345,7 @@ Schema delle policy su ogni tabella di modulo (esempio `sessions` di TrainMind):
 - `select`: `is_member(org_id, …)` — **senza** `has_module`, così i dati restano leggibili dopo la scadenza;
 - `insert` / `update` / `delete`: `is_member(org_id, ['owner','coach','staff']) and has_module(org_id, 'train')`.
 
-Limiti di quantità con trigger `before insert` (esempio: `boards` conta le lavagne dell'organizzazione e confronta con `limit_of(org, 'board', 'boards_max')`). L'errore ha un codice stabile (`MIND_LIMIT:boards_max`) che il client traduce in un messaggio con proposta di passare a un piano superiore.
+Limiti di quantità con trigger `before insert` (esempio: `boards` conta le lavagne dell'organizzazione e confronta con `limit_of(org, 'board', 'boards_max')`; con `-1` il controllo passa sempre). L'errore ha un codice stabile (`MIND_LIMIT:boards_max`) che il client traduce in un messaggio con proposta di passare a un piano superiore.
 
 Le tabelle del nucleo (rosa, calendario, presenze) non dipendono da un modulo: sono scrivibili se l'organizzazione ha **almeno un** modulo attivo.
 
@@ -386,7 +387,7 @@ App offline: niente RLS. Licenza = file JSON firmato Ed25519 dal server (`/api/l
 | Dati di un abbonamento scaduto da 12 mesi | email di avviso a 30 giorni, poi cancellazione (scritto nei termini) |
 
 ### 12.9 Criteri di accettazione
-1. Un'organizzazione nuova ha solo `board: free` e può creare 10 lavagne; l'undicesima viene rifiutata dal database con `MIND_LIMIT:boards_max`, anche con chiamata diretta all'API.
+1. Un'organizzazione nuova ha solo `board: free`: crea lavagne senza limite, ma la quarta lavagna generata dall'AI nello stesso mese viene rifiutata dal server con `MIND_LIMIT:ai_monthly`, anche con chiamata diretta all'API.
 2. Un acquisto di «Mind Coach» (evento di test del MoR) attiva `train`, `club` e `board: pro` entro 5 s dalla ricezione del webhook.
 3. Lo stesso evento ricevuto due volte non cambia nulla la seconda volta.
 4. Un evento `canceled` vecchio arrivato dopo un `active` più recente non disattiva il modulo.

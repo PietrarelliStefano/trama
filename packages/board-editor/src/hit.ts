@@ -79,7 +79,11 @@ export function hitEntity(scene: Scene, p: Vec, pr: number, exclude?: ReadonlySe
   return best;
 }
 
-function hitAnnotation(a: SceneAnnotation, p: Vec, pr: number): Hit | undefined {
+/**
+ * `interior: false` only looks at edges and points, `true` also at the inside of zones: hitTest
+ * tries edges first, so a line under a rectangle stays selectable (criterion 12).
+ */
+function hitAnnotation(a: SceneAnnotation, p: Vec, pr: number, interior = true): Hit | undefined {
   const near = pr * 0.7;
   switch (a.type) {
     case "arrow": {
@@ -96,9 +100,17 @@ function hitAnnotation(a: SceneAnnotation, p: Vec, pr: number): Hit | undefined 
       }
       return polylineDist(p, a.points) <= near ? { kind: "annotation", id: a.id, part: "body" } : undefined;
     }
+    case "connect": {
+      const closed = a.mode === "closed" && a.points.length > 2;
+      if (polylineDist(p, a.points, closed) <= near) return { kind: "annotation", id: a.id, part: "body" };
+      return interior && closed && insidePolygon(p, a.points)
+        ? { kind: "annotation", id: a.id, part: "body" }
+        : undefined;
+    }
     case "zone": {
       if (a.shape === "polygon") {
-        return insidePolygon(p, a.points) || polylineDist(p, a.points, true) <= near
+        // Ray casting (criterion 12): a click inside the polygon selects it.
+        return (interior && insidePolygon(p, a.points)) || polylineDist(p, a.points, true) <= near
           ? { kind: "annotation", id: a.id, part: "body" }
           : undefined;
       }
@@ -108,15 +120,17 @@ function hitAnnotation(a: SceneAnnotation, p: Vec, pr: number): Hit | undefined 
       const y0 = Math.min(q.y, r.y);
       const y1 = Math.max(q.y, r.y);
       if (a.shape === "rect") {
-        return p.x >= x0 - near && p.x <= x1 + near && p.y >= y0 - near && p.y <= y1 + near
-          ? { kind: "annotation", id: a.id, part: "body" }
-          : undefined;
+        const inOuter = p.x >= x0 - near && p.x <= x1 + near && p.y >= y0 - near && p.y <= y1 + near;
+        const inInner = p.x > x0 + near && p.x < x1 - near && p.y > y0 + near && p.y < y1 - near;
+        return inOuter && (interior || !inInner) ? { kind: "annotation", id: a.id, part: "body" } : undefined;
       }
-      const rx = (x1 - x0) / 2 + near;
-      const ry = (y1 - y0) / 2 + near;
-      const nx = (p.x - (x0 + x1) / 2) / rx;
-      const ny = (p.y - (y0 + y1) / 2) / ry;
-      return nx * nx + ny * ny <= 1 ? { kind: "annotation", id: a.id, part: "body" } : undefined;
+      const norm = (grow: number) => {
+        const nx = (p.x - (x0 + x1) / 2) / ((x1 - x0) / 2 + grow);
+        const ny = (p.y - (y0 + y1) / 2) / ((y1 - y0) / 2 + grow);
+        return nx * nx + ny * ny;
+      };
+      const onEdge = norm(near) <= 1 && norm(-near) >= 1;
+      return norm(near) <= 1 && (interior || onEdge) ? { kind: "annotation", id: a.id, part: "body" } : undefined;
     }
     case "text": {
       const size = { s: pr * 1.1, m: pr * 1.6, l: pr * 2.4 }[a.size];
@@ -144,9 +158,12 @@ export function hitTest(scene: Scene, p: Vec): Hit | undefined {
   }
   const e = hitEntity(scene, p, pr);
   if (e) return { kind: "entity", id: e.id };
-  for (let k = scene.annotations.length - 1; k >= 0; k--) {
-    const h = hitAnnotation(scene.annotations[k]!, p, pr);
-    if (h) return h;
+  // Edges and points first, from the top; then the inside of zones (criterion 12).
+  for (const interior of [false, true]) {
+    for (let k = scene.annotations.length - 1; k >= 0; k--) {
+      const h = hitAnnotation(scene.annotations[k]!, p, pr, interior);
+      if (h) return h;
+    }
   }
   return undefined;
 }

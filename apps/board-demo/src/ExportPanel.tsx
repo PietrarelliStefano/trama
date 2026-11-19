@@ -1,4 +1,4 @@
-import type { BoardDoc } from "@mind/board-core";
+import type { BoardDoc, BoardSettings } from "@mind/board-core";
 import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName } from "@mind/board-export";
 import { useRef, useState } from "react";
 import { it } from "./it";
@@ -16,6 +16,8 @@ export function ExportPanel({ doc, phase }: { doc: BoardDoc; phase: number }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const abort = useRef<AbortController | null>(null);
+  const [aspect, setAspect] = useState<BoardSettings["aspect"]>(doc.settings.aspect);
+  const [stadium, setStadium] = useState(false);
 
   const video = async () => {
     abort.current = new AbortController();
@@ -27,6 +29,8 @@ export function ExportPanel({ doc, phase }: { doc: BoardDoc; phase: number }) {
         signal: abort.current.signal,
         onProgress: setProgress,
         watermark: exportStrings.watermark,
+        aspect,
+        stadium,
       });
       download(r.blob, fileName(doc, r.extension));
       setMessage(it.exportDone(r.extension.toUpperCase(), (performance.now() - started) / 1000));
@@ -42,6 +46,19 @@ export function ExportPanel({ doc, phase }: { doc: BoardDoc; phase: number }) {
 
   return (
     <div className="export">
+      <label>
+        {it.format}{" "}
+        <select value={aspect} onChange={(e) => setAspect(e.target.value as BoardSettings["aspect"])}>
+          {(Object.keys(it.formats) as BoardSettings["aspect"][]).map((a) => (
+            <option key={a} value={a}>
+              {it.formats[a]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <input type="checkbox" checked={stadium} onChange={(e) => setStadium(e.target.checked)} /> {it.stadium}
+      </label>
       {progress === null ? (
         <button className="primary" onClick={video}>
           {it.exportVideo}
@@ -52,7 +69,7 @@ export function ExportPanel({ doc, phase }: { doc: BoardDoc; phase: number }) {
           <button onClick={() => abort.current?.abort()}>{it.cancel}</button>
         </>
       )}
-      <button onClick={async () => download(await exportPng(doc, phase), fileName(doc, "png", phase))}>
+      <button onClick={async () => download(await exportPng(doc, phase, { aspect }), fileName(doc, "png", phase))}>
         {it.exportPng}
       </button>
       <button onClick={() => download(exportSvg(doc, phase), fileName(doc, "svg", phase))}>{it.downloadSvg}</button>

@@ -5,6 +5,7 @@ Suite Mind per allenatori di calcio: BoardMind (lavagna tattica animata), TrainM
 Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, errori da non ripetere) e aggiornalo alla fine di ogni blocco di lavoro. Le decisioni approvate sono in:
 - `docs/BOARDMIND_PROGETTAZIONE.md`
 - `docs/TRAINMIND_SCORPORO.md` (moduli, nucleo comune, piani e diritti)
+- `docs/BRAND.md` (marchio e design system: colori per ruolo, caratteri Inter + Barlow Condensed, regole del campo)
 
 Rispettale e aggiornale quando una decisione cambia.
 
@@ -41,7 +42,7 @@ Rispettale e aggiornale quando una decisione cambia.
 - Demo del motore: `pnpm --filter board-demo dev`
 
 ## Flusso di lavoro
-- Un ramo per blocco di lavoro, PR verso `main`, merge solo con la CI verde.
+- Un ramo per blocco di lavoro, PR verso `main`, merge solo con la CI verde. Se in una sessione lo strumento GitHub non è disponibile (niente PR), si lanciano in locale formattazione, lint, tipi e test e si porta il ramo su `main` direttamente; la CI gira comunque su `main`.
 - La sessione cloud è temporanea: ciò che non è su GitHub si perde. Push a fine di ogni modifica.
 - Più agenti in parallelo: una git worktree per sessione, mai `git stash`.
 - Mai nomi di modelli AI nei commit o nel codice.

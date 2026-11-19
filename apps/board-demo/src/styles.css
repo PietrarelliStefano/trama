@@ -4,8 +4,8 @@
   --ink: #1b1f1c;
   --muted: #5d665f;
   --line: #d9ddd6;
-  --accent: #2f6fdb;
-  --accent-ink: #ffffff;
+  --accent: #e6ad46;
+  --accent-ink: #1b1406;
   font-family:
     system-ui,
     -apple-system,
@@ -20,8 +20,8 @@
     --ink: #e8ebe7;
     --muted: #9aa49c;
     --line: #2d342f;
-    --accent: #5b8ff0;
-    --accent-ink: #0b1220;
+    --accent: #e6ad46;
+    --accent-ink: #1b1406;
     color-scheme: dark;
   }
 }
@@ -31,8 +31,8 @@
   --ink: #e8ebe7;
   --muted: #9aa49c;
   --line: #2d342f;
-  --accent: #5b8ff0;
-  --accent-ink: #0b1220;
+  --accent: #e6ad46;
+  --accent-ink: #1b1406;
   color-scheme: dark;
 }
 * {
@@ -165,16 +165,10 @@ header .field select {
   border-radius: 10px;
   overflow: hidden;
 }
+/* The editor keeps its own look (§16.1: dark floating panels, amber accent). */
 .editor-host {
   display: block;
   height: 100%;
-  --mbe-bg: var(--bg);
-  --mbe-panel: var(--panel);
-  --mbe-ink: var(--ink);
-  --mbe-muted: var(--muted);
-  --mbe-line: var(--line);
-  --mbe-accent: var(--accent);
-  --mbe-accent-ink: var(--accent-ink);
 }
 .stage[hidden] {
   display: none;

@@ -1,6 +1,6 @@
 # BoardMind: documento di progettazione
 
-> Stato: **bozza v0.1, in approvazione** (decisi: app React + TS, solo italiano). Ultimo aggiornamento: 18 novembre 2026.
+> Stato: **bozza v0.2, in approvazione** (decisi: app React + TS, solo italiano). Ultimo aggiornamento: 19 novembre 2026 (interfaccia e grafica §16, funzioni da benchmark iTaktiki, piani §9.3).
 > Suite Mind: BoardMind (accento gesso `#E5E8EC`, icona freccia curva, vedi `brand/BRAND.md` di TrainMind).
 
 ---
@@ -35,11 +35,15 @@ BoardMind è sia un **prodotto a sé** (venduto da solo, con un piano gratuito) 
 
 ### v0.1 (MVP)
 - Campi: intero 105×68, metà campo, zona area, spazio rettangolare a misura (da 5×4 a 110×75 m).
+- Stili del campo: prato uniforme, a strisce o a scacchi (taglio dell'erba in due direzioni). La cornice «stadio» è solo un'opzione dell'export video (§16.3), non della lavagna.
 - Elementi: giocatori di 2 squadre + jolly, portieri, pallone, coni, porte, porticine, sagome.
+- Giocatori: numero o iniziali, **etichetta sopra** (ruolo, es. «TERZINO SX») ed **etichetta sotto** (nome), foto con ritaglio, contrasto automatico del testo sulle maglie chiare.
 - Fasi: aggiungi, duplica, elimina, riordina; durata per fase; animazione lineare con ritardi per giocatore.
-- Disegno: frecce passaggio, corsa, conduzione (ondulata), pressing, lancio; zone (rettangolo, ellisse, poligono); linee; testo.
-- Riproduzione: play/pausa, fase per fase, velocità 0,5×–2×, fasi precedenti in trasparenza (onion skin).
-- Export: MP4 16:9 e 9:16 a 1080p30, PNG per fase, JSON.
+- Disegno: frecce passaggio, corsa, conduzione (ondulata), pressing, lancio, anche curve e con ombra; zone (rettangolo, ellisse, poligono) piene o **tratteggiate a strisce**; linee continue o tratteggiate (spazio del tratteggio regolabile); testo.
+- **Collega giocatori:** con 2+ giocatori selezionati, «Linea aperta», «Zona chiusa» o «Nessuno»; il collegamento li segue durante l'animazione (§4.3, `connect`).
+- **«Applica a tutte le fasi»:** una modifica di stile (colore, dimensione, etichette) vale per tutte le fasi invece che solo per quella corrente.
+- Riproduzione: play/pausa, fase per fase, **anteprima dalla fase corrente**, velocità 0,5×–2× (indicatore sempre visibile), fasi precedenti in trasparenza (onion skin), scia del movimento nel colore della squadra.
+- Export: MP4 orizzontale o verticale (16:9 / 9:16) a 1080p30, PNG per fase, JSON.
 - Salvataggio: account (Supabase UE), cartelle, duplicazione.
 - Modelli: 10 moduli di base per la squadra e l'avversario.
 
@@ -48,6 +52,9 @@ BoardMind è sia un **prodotto a sé** (venduto da solo, con un piano gratuito) 
 - PDF A4 (una pagina per fase o striscia di fasi), SVG vettoriale per gli ebook.
 - Percorsi curvi (punto di controllo per giocatore e fase), telecamera che segue la palla o un riquadro.
 - Formati 1:1 e 4:5, 1080p60, marchio e colori del club, sottotitolo per fase.
+- Effetti sul giocatore: **Focus** (anello luminoso nel colore della squadra) e **Faro** (cono di luce dall'alto), come il faretto di MatchMind.
+- Linee, frecce e zone che **si disegnano progressivamente** all'ingresso della fase e si ritraggono all'uscita.
+- Tema chiaro e scuro dell'app.
 - Rosa: nomi, numeri e foto dalla rosa della squadra (dati comuni della suite, vedi `TRAINMIND_SCORPORO.md`).
 
 ### v0.3 e oltre
@@ -116,7 +123,7 @@ Coordinate in **metri**, origine in alto a sinistra, `x` lungo la lunghezza (0 �
 
 ```ts
 interface BoardDoc {
-  schema: "board/1";               // versione del formato, per le migrazioni
+  schema: "board/2";               // versione del formato, per le migrazioni (board/1 → board/2: §16)
   id: string;
   title: string;
   pitch: Pitch;
@@ -130,7 +137,7 @@ interface BoardDoc {
 interface Pitch {
   kind: "full" | "half" | "box" | "rect";
   w: number; h: number;            // metri; full = 105×68, half = 52.5×68, box = 36×44
-  surface: "grass" | "stripes" | "plain" | "print";   // print = per PDF su carta bianca
+  surface: "grass" | "stripes" | "checker" | "plain" | "print";  // checker = taglio a scacchi; print = per PDF su carta bianca
   marks: "standard" | "none";      // linee del campo regolamentari o nessuna (spazi delimitati)
   view: "top" | "tilted";          // tilted dalla v0.3
 }
@@ -150,7 +157,12 @@ interface Entity {
   id: string;                      // stabile tra le fasi: è la chiave dell'interpolazione
   kind: EntityKind;
   team?: "A" | "B" | "N";          // solo per player/goalkeeper
-  label?: string;                  // numero o iniziali
+  label?: string;                  // numero o iniziali, dentro il disco
+  labelTop?: string;               // etichetta sopra (ruolo), max 18 caratteri
+  labelBottom?: string;            // etichetta sotto (nome), max 18 caratteri
+  photo?: { asset: string; crop: { x: number; y: number; scale: number } };   // foto ritagliata nel disco (v0.1: solo dalla rosa o caricata)
+  size?: number;                   // scala del disco, 0.6–1.6 (default 1)
+  color?: string;                  // colore proprio, altrimenti quello della squadra
   rosterRef?: string;              // id del giocatore nella rosa comune (v0.2)
   rotation?: number;               // gradi, per porte e sagome
 }
@@ -195,19 +207,32 @@ type BallMotion =
 ```ts
 type Annotation =
   | { id: string; type: "arrow"; style: "pass" | "run" | "dribble" | "press" | "long";
-      from: Anchor; to: Anchor; via?: { x: number; y: number }; color?: string; reveal?: Reveal }
+      from: Anchor; to: Anchor; via?: { x: number; y: number }; color?: string; width?: number;
+      shadow?: boolean; reveal?: Reveal }
   | { id: string; type: "zone"; shape: "rect" | "ellipse" | "polygon";
-      points: Anchor[]; fill: string; opacity: number; reveal?: Reveal }
-  | { id: string; type: "line"; points: Anchor[]; style: "solid" | "dashed"; reveal?: Reveal }
+      points: Anchor[]; fill: string; opacity: number;
+      pattern?: "solid" | "stripes"; stripeGap?: number; border?: string; reveal?: Reveal }
+  | { id: string; type: "line"; points: Anchor[]; style: "solid" | "dashed"; dashGap?: number;
+      color?: string; width?: number; reveal?: Reveal }
+  | { id: string; type: "connect"; members: string[]; mode: "open" | "closed";   // giocatori collegati
+      color: string; width: number; fill?: string; reveal?: Reveal }
   | { id: string; type: "text"; at: Anchor; text: string; size: "s" | "m" | "l"; reveal?: Reveal }
-  | { id: string; type: "spotlight"; target: string; reveal?: Reveal };
+  | { id: string; type: "spotlight"; target: string; style?: "focus" | "lightShaft"; reveal?: Reveal };
 
 type Anchor = { x: number; y: number } | { entity: string; dx?: number; dy?: number };
 
-interface Reveal { at: number; fade: number }     // quando compare (0–1 della fase) e durata dissolvenza
+interface Reveal {
+  at: number;                      // quando compare (0–1 della fase)
+  fade: number;                    // durata in secondi
+  mode?: "fade" | "draw";          // draw = si disegna lungo il percorso e si ritrae all'uscita (v0.2)
+}
 ```
 
 Un'ancora può essere un punto fisso o **un'entità**: una linea tra due difensori o una zona tra quattro giocatori si muove con loro durante l'animazione. È lo stesso principio degli `anchors` dell'editor di MatchMind.
+
+`connect` è la forma comoda per il caso più comune (linea difensiva, rombo di centrocampo): l'ordine dei membri si ricalcola a ogni istante. Linea aperta: ordinati lungo l'asse principale del gruppo (niente linee che si incrociano). Zona chiusa: ordinati per angolo attorno al baricentro (poligono senza intrecci). È un errore noto dei concorrenti: va testato (§13).
+
+**Stile per fase o per tutta la lavagna.** Lo stile delle entità (colore, dimensione, etichette, foto) è unico per la lavagna. Le annotazioni appartengono a una fase: «Applica a tutte le fasi» copia la modifica di stile sulle annotazioni con lo stesso `id` nelle altre fasi (le annotazioni duplicate con «+ Fase» mantengono l'`id`).
 
 ### 4.4 Impostazioni
 
@@ -267,10 +292,7 @@ Ogni fase `i > 0` occupa `duration_i + hold_i` secondi. La fase 0 occupa solo `h
 ## 7. Editor
 
 ### 7.1 Struttura
-- **Sinistra:** strumenti (seleziona, giocatore A/B/N, portiere, pallone, materiale, frecce, zone, linea, testo, spotlight).
-- **Centro:** campo con le fasi precedenti in trasparenza e la scia del movimento.
-- **Destra:** ispettore dell'elemento selezionato (etichetta, colore, ritardo di partenza `start`, curva).
-- **Sotto:** striscia delle fasi (miniature), durata e pausa per fase, play.
+Disposizione e grafica in §16.1: campo a tutto schermo, barra degli strumenti sottile a sinistra, pannello flottante contestuale, titolo in alto al centro, striscia delle fasi in basso.
 
 ### 7.2 Interazioni
 - «+ Fase» duplica le posizioni dell'ultima fase: l'utente sposta solo chi si muove.
@@ -347,13 +369,20 @@ Lettura e scrittura passano dal client Supabase con RLS. Lato server (funzioni V
 | `POST` | `/api/billing/webhook` | eventi del Merchant of Record → `entitlements` |
 
 ### 9.3 Piani e limiti (ipotesi da validare)
+Rivisti il 19/11/2026 dopo il confronto con iTaktiki (gratuito con progetti illimitati e video HD senza marchio; Pro a €5,99/mese o €50,99/anno). La lavagna da sola non giustifica un abbonamento: il gratuito deve essere generoso, il valore sta in Pro e nei pacchetti con TrainMind e ClubMind.
+
 | | Gratuito | Pro |
 |---|---|---|
-| Lavagne salvate | 10 | illimitate |
-| Fasi per lavagna | 6 | 40 |
-| Export MP4 | 720p, con marchio | 1080p60/4K, senza marchio, brand del club |
-| PDF / SVG | no | sì |
-| Link condivisi | sì | sì |
+| Lavagne salvate | illimitate | illimitate |
+| Fasi per lavagna | 40 | 40 |
+| Export MP4 | 1080p30, con marchio piccolo in un angolo | 1080p60 / 4K, senza marchio, logo e colori del club |
+| PNG | 1080, senza marchio | fino a 4K |
+| PDF / SVG | PDF con marchio | PDF e SVG senza marchio |
+| Effetti Faro e Focus, disegno progressivo | no | sì |
+| Link condivisi, modalità presentazione | link sì, presentazione no | sì |
+| Lavagne generate dall'AI (v0.3) | 3 al mese | limite giornaliero del piano |
+
+Prezzo di riferimento del solo BoardMind Pro: sotto i €5 al mese con l'annuale (da validare). Il marchio piccolo sul video gratuito è voluto: i video finiscono sui social e portano utenti.
 
 I limiti si controllano **sul server** (policy RLS + funzione che conta) per salvataggi e link; l'export avviene nel browser, quindi il marchio si applica nel client ed è aggirabile: è accettabile, non ha senso blindarlo.
 
@@ -404,6 +433,11 @@ MatchMind ha già le posizioni in metri sul campo 105×68 per ogni campione dell
 | Safari senza H.264 in WebCodecs | WebM, oppure messaggio chiaro |
 | Lavagna condivisa poi resa privata | il link risponde 404 subito (nessuna cache oltre 60 s) |
 | Testo lungo nel sottotitolo | va a capo su massimo 2 righe, poi si riduce |
+| `connect` con giocatori che si incrociano durante l'animazione | l'ordine si ricalcola a ogni istante: la linea non si intreccia mai |
+| Membro di un `connect` che esce di scena | il collegamento continua tra i membri rimasti; con meno di 2 membri sparisce |
+| Maglia chiara (giallo, bianco) | numero ed etichette in nero, scelti per contrasto (WCAG ≥ 4,5:1) |
+| Etichette sopra/sotto più lunghe del limite | troncate con «…» nel disegno, testo intero nell'ispettore |
+| Zona sopra una linea | la linea resta selezionabile: la selezione prova prima i bordi e i punti, poi l'interno delle zone |
 
 ---
 
@@ -420,6 +454,10 @@ MatchMind ha già le posizioni in metri sul campo 105×68 per ogni campione dell
 9. Su iPad (Safari) si crea e si riproduce una lavagna solo con il tocco.
 10. Un utente non può leggere né modificare le lavagne di un altro (test RLS); il link condiviso mostra solo titolo e lavagna.
 11. `sceneAt` sotto 1 ms con 60 entità e 10 annotazioni (test di prestazione).
+12. Selezione (test dell'editor, presi dagli errori di un concorrente): un clic dentro un poligono lo seleziona (ray casting); una linea sotto un rettangolo resta selezionabile; i clic dello strumento poligono aggiungono sempre il punto.
+13. Disegnare le fasi in trasparenza e l'anteprima non modifica mai il documento (confronto profondo prima/dopo 100 riproduzioni).
+14. Etichette nitide a ogni zoom: coordinate del testo allineate ai pixel del dispositivo.
+15. «Collega giocatori» su 4 difensori in linea dà 3 segmenti senza incroci, anche quando due di loro si scambiano di posizione durante la fase.
 
 ---
 
@@ -442,3 +480,90 @@ Le stime presuppongono sviluppo con Claude Code a ritmo serale/weekend.
 2. **Merchant of Record:** Lemon Squeezy o Paddle (IVA OSS, fatture); dipende dall'inquadramento fiscale.
 3. ~~Lingue~~: **deciso solo italiano** (18 novembre 2026). Le stringhe dell'interfaccia stanno comunque in un file unico (`it.ts`), così un'altra lingua in futuro non richiede di toccare i componenti.
 4. **Libreria pubblica:** pubblicare lavagne di esempio indicizzabili (SEO, come la libreria tattica di TFS)?
+5. ~~Colore d'accento del sito~~: **deciso ambra della suite `#E6AD46`** (19/11/2026).
+6. ~~Cornice «stadio»~~: **decisa solo nei video, facoltativa** (19/11/2026).
+7. ~~Video 9:16~~: **deciso campo ruotato in verticale** (19/11/2026).
+
+---
+
+## 16. Interfaccia e grafica
+
+Riferimento di struttura: iTaktiki (visto il 19/11/2026). È un **ridisegno** dell'editor `<mind-board-editor>` già esistente (blocco 2b) e la base del sito.
+
+**Formato:** i campi nuovi del modello (§4: `checker`, `labelTop`, `labelBottom`, `photo`, `size`, `color`, `connect`, `pattern`, `stripeGap`, `border`, `dashGap`, `shadow`, `width`, `spotlight.style`, `reveal.mode`) entrano con **`board/2`** e una migrazione da `board/1` che cambia solo la versione: tutti i campi nuovi sono facoltativi (`spotlight` senza `style` vale `focus`), come prevede la regola del repo. Si prende la **disposizione** e il **ritmo** delle pagine, non il marchio: niente rosso come colore principale, niente diagonali agli angoli, niente testi o immagini simili ai loro. Colori, caratteri e icone restano quelli della suite Mind (`brand/BRAND.md` di TrainMind, poi pacchetto `tokens`).
+
+### 16.1 Editor
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ [1.00×]                  ( Titolo della lavagna ✎ )         [Esporta]│
+│ ┌──┐ ┌───────────────┐                                               │
+│ │↶ │ │ Selezione (4)🗑│        ┌───────────────────────────┐          │
+│ │⤓ │ │☑ tutte le fasi │        │                           │          │
+│ │▦ │ │ Collega        │        │        CAMPO              │          │
+│ │● │ │ [No][Zona][Lin]│        │   (con cornice o senza)   │          │
+│ │⚽│ │ Colore ● ● ● ● │        │                           │          │
+│ │T │ │ Etichette …    │        └───────────────────────────┘          │
+│ │╱ │ │ Foto  Dimens.  │                                               │
+│ │⌒ │ │ Effetti        │                                               │
+│ │⬠ │ └───────────────┘                                               │
+│ │◯ │                                                                  │
+│ │▭ │                                                                  │
+│ └──┘ ┌──────────────────────────────────────────────────────────────┐│
+│      │ ▶  ◼ Fase 1  ◼ Fase 2  ◼ Fase 3  [+ Fase]   durata 1,2 s  ⏸ 0,6 s││
+│      └──────────────────────────────────────────────────────────────┘│
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- **Campo protagonista:** occupa tutto lo spazio; l'interfaccia galleggia sopra con pannelli scuri semitrasparenti e angoli arrotondati (fondo Lavagna `#161A1F` al 92%, sfocatura dello sfondo dove il browser la supporta, altrimenti opaco).
+- **Barra degli strumenti verticale** (a sinistra, sottile, solo icone con suggerimento al passaggio): annulla, esporta, moduli, colori delle squadre, pallone, testo, linea, curva, poligono, cerchio, rettangolo, fermo immagine.
+- **Pannello contestuale** accanto alla barra: cambia in base alla selezione. Sezioni a fisarmonica, nell'ordine: *Applica a tutte le fasi* · *Collega* (Nessuno / Zona chiusa / Linea aperta, colore e spessore delle linee) · *Etichette* (sopra, nome/numero, sotto) · *Foto* (cambia, regola il ritaglio, togli) · *Aspetto* (dimensione, 8 colori + colore libero) · *Effetti* (Focus, Faro). Con niente selezionato mostra le impostazioni della lavagna (campo, cornice, prato).
+- **Moduli:** pannello a griglia con le miniature dei moduli, divise in *Casa* e *Ospiti*, interruttore per specchiare.
+- **Titolo** in una pastiglia in alto al centro, modificabile con un clic.
+- **Velocità** sempre visibile in alto a sinistra (1,00×), clic per cambiarla.
+- **Striscia delle fasi** in basso: miniature, durata e pausa della fase selezionata, play dall'inizio o dalla fase corrente.
+- **Selezione:** anello luminoso verde campo (`#4DB582`) attorno ai giocatori selezionati; maniglie di spostamento e rotazione **al centro** della linea, orientate come la linea.
+- **iPad:** stessa disposizione; il pannello contestuale diventa un foglio dal basso quando la larghezza è sotto 900 px; bersagli di tocco ≥ 44 px.
+
+### 16.2 Linguaggio visivo del campo
+
+| Elemento | Resa |
+|---|---|
+| Prato | verde naturale con taglio a strisce o a scacchi (due toni a ±4% di luminosità); colori in `tokens` (`--pitch`, `--pitch-2`) |
+| Linee del campo | bianco gesso al 90%, spessore in metri (0,12 m), quindi nitide a ogni zoom |
+| Cornice «stadio» | **solo nei video esportati, facoltativa** (decisione del 19/11/2026): anello stilizzato attorno al campo (gradoni in due toni neutri grigio Lavagna), disegnato vettoriale, niente foto. Nell'editor mai |
+| Giocatori | disco pieno nel colore della squadra con bordo chiaro, numero centrato; con foto, la foto è ritagliata nel disco con anello del colore della squadra; etichetta sopra in una pastiglia (fondo giallo `#F2C230` o colore della squadra), etichetta sotto in testo con ombra |
+| Frecce | curve morbide, punta piena, ombra leggera sotto (2 px, 25%); corsa tratteggiata, conduzione ondulata |
+| Zone | riempimento al 25–35% o tratteggio a strisce diagonali nel colore del bordo |
+| Collegamenti | linea piena nel colore scelto, giocatori collegati con anello |
+| Scia | linea sottile continua nel colore della squadra, che sfuma |
+| Focus | anello luminoso pulsante nel colore della squadra |
+| Faro | cono di luce dall'alto sul giocatore, il resto del campo scurito del 35% |
+
+### 16.3 Video esportati
+- Inquadratura: campo con margine uniforme, cornice «stadio» se scelta nell'export; marchio piccolo in basso a destra nel piano gratuito, logo del club nel Pro.
+- Sottotitolo della fase in basso, in pastiglia scura, Source Sans 3 semibold.
+- Verticale 9:16: **campo ruotato in verticale** (decisione del 19/11/2026): la squadra A attacca verso l'alto, titolo in alto, sottotitolo in basso; il campo occupa gran parte dell'altezza invece del 40%. La rotazione la fa `board-render` sulla lista di forme; i testi restano dritti e le etichette sopra/sotto restano sopra e sotto il giocatore.
+
+### 16.4 Sito di presentazione (boardmind.app)
+
+Struttura delle sezioni, dall'alto:
+1. **Barra superiore** sottile: logo, Funzioni, Prezzi, Contatti, icone Instagram/TikTok, tema chiaro/scuro, «Accedi» (pulsante pieno).
+2. **Apertura:** a sinistra occhiello piccolo maiuscolo («LAVAGNA TATTICA ANIMATA»), titolo enorme su tre righe con una parola nel colore d'accento (es. «Disegna. *Muovi.* Spiega.»), sottotitolo di una riga, pulsante «Inizia gratis →» e sotto «Nessuna carta richiesta»; a destra un video in loop dell'editor in una cornice con ombra profonda; sotto il video «Nel browser, su Mac, Windows e iPad». Sullo sfondo un alone morbido orizzontale nel colore d'accento.
+3. **Righe alternate** (testo / video, poi video / testo): pastiglia con la categoria («SEDUTA», «PIANO GARA», «SOCIAL»), titolo di due righe, paragrafo breve, video in loop. Una riga in più rispetto a loro: **«Da TrainMind»** (la lavagna dentro la settimana di allenamento).
+4. **Strumenti:** a sinistra titolo con parola d'accento e 4 passi numerati su una linea verticale (Parti da un modulo · Metti la tua squadra · Collega l'idea · Mostra cosa succede); a destra 4 schede 2×2 con un video ciascuna.
+5. **Domande frequenti** a fisarmonica, centrate.
+6. **Prezzi** su 3 colonne: Gratuito, Pro mensile («Più scelto»), Pro annuale («Risparmi il X%»); stesse righe di funzioni in tutte le colonne, con spunta o meno.
+7. **Piè di pagina** minimo: Prezzi, Accedi, Novità, Contatti, Termini, Privacy, **ragione sociale e sede** (quello che a loro manca).
+8. Banner analytics rispettoso della privacy, rifiuto con un clic.
+
+Identità:
+- Fondo chiaro Gesso `#ECEFE9` (modo scuro: Notte `#0F1612`); testo quasi nero.
+- **Colore d'accento: ambra della suite `#E6AD46`** (deciso il 19/11/2026), con testo scuro sopra per il contrasto; verde campo per stati e conferme.
+- Titoli in Barlow Condensed 800 maiuscolo **oppure** grotesk molto bold in minuscolo come riferimento: si sceglie con una prova visiva; il testo in Source Sans 3.
+- Video brevi (6–10 s), senza audio, MP4 + WebM, caricati solo quando entrano nello schermo.
+
+### 16.5 Fasi
+- La struttura dell'editor (§16.1) e il linguaggio visivo (§16.2) fanno parte della fase 2 (editor).
+- Cornice stadio (solo export), Focus, Faro e disegno progressivo sono in v0.2.
+- Il sito (§16.4) si fa quando c'è un'anteprima dell'editor da mostrare nei video (fine fase 3).

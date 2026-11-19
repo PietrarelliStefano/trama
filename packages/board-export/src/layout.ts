@@ -1,7 +1,7 @@
 /**
  * Export frame layout (§8): the board, the phase caption below it (§12: two lines at most) and
- * an optional title above, inside a frame of the board's aspect ratio. The pitch is never
- * rotated: in 9:16 it sits between the title and the caption.
+ * an optional title above, inside a frame of the board's aspect ratio. In 9:16 the pitch is
+ * turned upright (frame.ts, `rotatesFor`), between the title and the caption.
  */
 import type { BoardSettings } from "@mind/board-core";
 
