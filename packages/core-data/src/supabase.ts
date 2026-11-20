@@ -143,6 +143,12 @@ function must(r: { data: unknown; error: DbError | null }): unknown {
   return r.data;
 }
 
+/** For reads of something that may not exist yet (`maybeSingle`): null instead of «not found». */
+function maybe(r: { data: unknown; error: DbError | null }): unknown {
+  if (r.error) throw coreError(r.error);
+  return r.data;
+}
+
 const TEAM = "id, org_id, name, season, category, match_weekday";
 const MEMBER = "id, org_id, team_id, user_id, role, staff_function, display_name";
 const PLAYER = "id, team_id, first_name, last_name, number, positions, foot, birth_year, user_id";
@@ -553,7 +559,7 @@ export class CoreData {
 
   /** The team's method, completed with the defaults (also when nothing is stored yet). */
   async getTrainProfile(teamId: string): Promise<TrainProfile> {
-    const row = must(await this.db.from("train_profiles").select("profile").eq("team_id", teamId).maybeSingle()) as {
+    const row = maybe(await this.db.from("train_profiles").select("profile").eq("team_id", teamId).maybeSingle()) as {
       profile: unknown;
     } | null;
     return readProfile(row?.profile);
@@ -635,7 +641,7 @@ export class CoreData {
 
   /** The team's league table, or null when none was entered. */
   async getStandings(teamId: string): Promise<Standings | null> {
-    const row = must(await this.db.from("standings").select("data").eq("team_id", teamId).maybeSingle()) as {
+    const row = maybe(await this.db.from("standings").select("data").eq("team_id", teamId).maybeSingle()) as {
       data: unknown;
     } | null;
     return row ? readStandings(row.data) : null;
@@ -649,7 +655,7 @@ export class CoreData {
 
   /** The assistant's conversation of this user on the team (empty when none). */
   async getChat(teamId: string): Promise<ChatMessage[]> {
-    const row = must(await this.db.from("train_chats").select("messages").eq("team_id", teamId).maybeSingle()) as {
+    const row = maybe(await this.db.from("train_chats").select("messages").eq("team_id", teamId).maybeSingle()) as {
       messages: unknown;
     } | null;
     return cleanChat(row?.messages);
@@ -815,7 +821,7 @@ export class CoreData {
 
   /** The match plan, or null when none was written. */
   async getMatchPlan(eventId: string): Promise<MatchPlan | null> {
-    const row = must(await this.db.from("match_plans").select("doc").eq("event_id", eventId).maybeSingle()) as {
+    const row = maybe(await this.db.from("match_plans").select("doc").eq("event_id", eventId).maybeSingle()) as {
       doc: unknown;
     } | null;
     return row ? readMatchPlan(row.doc) : null;
