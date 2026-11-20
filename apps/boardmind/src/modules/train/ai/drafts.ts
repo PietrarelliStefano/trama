@@ -8,7 +8,7 @@ import { writeSession, type WeekData } from "../week";
 export function draftExercise(d: AiDraftExercise, drills: readonly Drill[]): Exercise {
   const entry = d.libraryId ? libraryEntries(drills).find((e) => e.key === d.libraryId) : undefined;
   if (entry) return { ...structuredClone(entry.exercise), minutes: d.minutes };
-  return {
+  const e: Exercise = {
     name: d.name,
     phase: d.phase,
     minutes: d.minutes,
@@ -18,6 +18,15 @@ export function draftExercise(d: AiDraftExercise, drills: readonly Drill[]): Exe
     principle: d.principle,
     coaching: d.coaching,
   };
+  // The drawing in TrainMind's schema: the app converts it to a board (fromTrainMind) when shown or edited.
+  if (d.drawing?.el.length)
+    e.schema = {
+      campo: d.drawing.campo,
+      w: d.drawing.w,
+      h: d.drawing.h,
+      el: d.drawing.el.map(({ x2, y2, ...rest }) => (x2 === null || y2 === null ? rest : { ...rest, x2, y2 })),
+    };
+  return e;
 }
 
 const MD = new Set(["MD+1", "MD+2", "MD+3", "MD-3", "MD-2", "MD-1"]);

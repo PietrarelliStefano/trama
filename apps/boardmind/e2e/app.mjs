@@ -564,8 +564,22 @@ try {
   await page.route("**/api/ai", async (route) => {
     const body = JSON.parse(route.request().postData() ?? "{}");
     aiBodies.push(body);
+    const drawing = {
+      campo: "rett",
+      w: 30,
+      h: 20,
+      el: [
+        { k: "cono", x: 0, y: 0, x2: null, y2: null },
+        { k: "cono", x: 30, y: 20, x2: null, y2: null },
+        { k: "A", x: 8, y: 10, x2: null, y2: null },
+        { k: "B", x: 22, y: 10, x2: null, y2: null },
+        { k: "palla", x: 9, y: 10, x2: null, y2: null },
+        { k: "passaggio", x: 8, y: 10, x2: 15, y2: 5 },
+      ],
+    };
     const ex = (name, phase, minutes) => ({
       libraryId: null,
+      drawing,
       name,
       phase,
       minutes,
@@ -638,6 +652,10 @@ try {
   await page.getByRole("button", { name: "Genera gli esercizi con l'AI" }).click();
   await page.locator("li.exercise-row", { hasText: "Centrale AI" }).waitFor({ timeout: 5000 });
   check((await page.locator("li.exercise-row").count()) === 2, "esercizi della seduta generati dall'AI");
+  check(
+    (await page.locator("li.exercise-row .thumb svg").count()) === 2,
+    "gli esercizi nuovi dell'AI arrivano con il disegno sulla lavagna",
+  );
   await page.getByRole("button", { name: "Assistente" }).click();
   await page.getByLabel("Domanda all'assistente").fill("Come va il carico?");
   await page.getByRole("button", { name: "Invia" }).click();
