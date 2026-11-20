@@ -25,6 +25,7 @@ import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
 import { GameModel } from "./GameModel";
 import { LibraryPage } from "./LibraryPage";
+import { PlayersPage } from "./PlayersPage";
 import { SeasonPage } from "./SeasonPage";
 import { loadSeasonData, seasonAt, type SeasonData } from "./season";
 import { TrainTabs, trainTabOf } from "./TrainTabs";
@@ -211,6 +212,8 @@ export default function TrainPage() {
   const print = /^#\/settimana\/stampa\/([\w-]+)/.exec(location.hash)?.[1];
   if (print && team) return <PrintSession team={team} eventId={print} />;
   const tab = tabNow;
+  if (tab === "players" && team && /\/stampa$/.test(location.hash))
+    return <PlayersPage team={team} canEdit={canEdit} />;
   if (tab !== "week")
     return (
       <div className="home">
@@ -225,6 +228,8 @@ export default function TrainPage() {
               <GameModel team={team} canEdit={canEdit} />
             ) : tab === "library" ? (
               <LibraryPage team={team} canEdit={canEdit} />
+            ) : tab === "players" ? (
+              <PlayersPage team={team} canEdit={canEdit} />
             ) : (
               <SeasonPage team={team} canEdit={canEdit} />
             )}
