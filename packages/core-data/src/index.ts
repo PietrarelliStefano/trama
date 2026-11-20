@@ -51,6 +51,7 @@ export type {
   Wellness,
   Drill,
   Principle,
+  DrillTags,
   Season,
   Cycle,
   GamePhase,
@@ -68,6 +69,7 @@ export {
   principleInput,
   seasonInput,
   cycleInput,
+  drillTagsInput,
 } from "./validate";
 export type {
   AttendanceInput,
@@ -81,4 +83,5 @@ export type {
   PrincipleInput,
   SeasonInput,
   CycleInput,
+  DrillTagsInput,
 } from "./validate";

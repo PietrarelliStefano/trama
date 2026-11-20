@@ -52,7 +52,9 @@ import {
   type SeasonInput,
   type CycleInput,
   drillInput,
+  drillTagsInput,
   type DrillInput,
+  type DrillTagsInput,
   wellnessInput,
   type WellnessInput,
   teamInput,
@@ -101,7 +103,8 @@ const ATTENDANCE = "event_id, player_id, status, rpe, minutes";
 const SESSION = "event_id, md, planned_rpe, focus, doc";
 const CONSENT = "id, player_id, kind, granted_as, policy_version, granted_at, revoked_at";
 const WELLNESS = "player_id, day, sleep, stress, fatigue, soreness, note, source";
-const DRILL = "id, org_id, name, category, phase, minutes, exercise, board, version, updated_at";
+const DRILL =
+  "id, org_id, name, category, phase, minutes, exercise, board, version, updated_at, drill_meta(objective, load_level, players_min, players_max, md_days, categories), drill_principles(principle_id)";
 const PRINCIPLE = "id, org_id, parent_id, phase, name, description, sort";
 const CYCLE = "id, season_id, name, starts_on, ends_on, goals, cycle_principles(principle_id, weight)";
 const SEASON = `id, team_id, name, starts_on, ends_on, cycles(${CYCLE})`;
@@ -566,5 +569,31 @@ export class CoreData {
   async deleteCycle(id: string): Promise<void> {
     const { error } = await this.db.from("cycles").delete().eq("id", id);
     if (error) throw coreError(error);
+  }
+
+  /** Replaces the tags of a library exercise (F2). */
+  async saveDrillTags(drillId: string, input: DrillTagsInput): Promise<void> {
+    const t = check(drillTagsInput, input);
+    const meta = await this.db.from("drill_meta").upsert(
+      {
+        drill_id: drillId,
+        objective: t.objective,
+        load_level: t.loadLevel,
+        players_min: t.playersMin,
+        players_max: t.playersMax,
+        md_days: t.mdDays,
+        categories: t.categories,
+      },
+      { onConflict: "drill_id" },
+    );
+    if (meta.error) throw coreError(meta.error);
+    const del = await this.db.from("drill_principles").delete().eq("drill_id", drillId);
+    if (del.error) throw coreError(del.error);
+    if (t.principleIds.length) {
+      const ins = await this.db
+        .from("drill_principles")
+        .insert(t.principleIds.map((principle_id) => ({ drill_id: drillId, principle_id })));
+      if (ins.error) throw coreError(ins.error);
+    }
   }
 }

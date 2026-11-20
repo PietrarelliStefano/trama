@@ -22,3 +22,5 @@ export { hooper, loadRatio, readiness, READINESS_V1 } from "./readiness";
 export type { Readiness, ReadinessColor, ReadinessReason, WellnessEntry } from "./readiness";
 export { coverage, cycleOf, GAME_PHASES, principlesOf, proposeCycles, seasonDates } from "./season";
 export type { CoverageRow, CycleRef, GamePhase, PrincipleRef } from "./season";
+export { mdOffset, suggestDrills } from "./suggest";
+export type { DrillTags, SuggestContext, SuggestDrill, SuggestReason, Suggestion } from "./suggest";
