@@ -10,6 +10,7 @@ export {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  drillFromRow,
   consentFromRow,
   wellnessFromRow,
   availabilityFromRow,
@@ -45,6 +46,7 @@ export type {
   Consent,
   ConsentKind,
   Wellness,
+  Drill,
 } from "./types";
 export {
   attendanceInput,
@@ -55,6 +57,7 @@ export {
   sessionInput,
   teamInput,
   wellnessInput,
+  drillInput,
 } from "./validate";
 export type {
   AttendanceInput,
@@ -64,4 +67,5 @@ export type {
   SessionInput,
   TeamInput,
   WellnessInput,
+  DrillInput,
 } from "./validate";

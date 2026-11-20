@@ -28,6 +28,11 @@ export interface Exercise {
   steps?: unknown[];
   /** TrainMind drawing (converted to a board with `fromTrainMind` of board-core). */
   schema?: unknown;
+  /** Drawing as a Trama Board document (`board/n`); wins over `schema` when both are there. */
+  board?: unknown;
+  /** Library exercise this one was copied from, and its version at the time (TRAINMIND_SCORPORO §6). */
+  drillId?: string;
+  drillVersion?: number;
 }
 
 export interface PlannedSession {
@@ -85,7 +90,7 @@ export const BASE_DRILLS: readonly LibraryDrill[] = (data.drills as ClassicDrill
 export function drillCopy(drill: Exercise): Exercise {
   const { name, phase, minutes, space, players, description, principle, coaching } = drill;
   const e: Exercise = { name, phase, minutes, space, players, description, principle, coaching };
-  for (const k of ["system", "setup", "conditional", "constraints", "steps", "schema"] as const)
+  for (const k of ["system", "setup", "conditional", "constraints", "steps", "schema", "board"] as const)
     if (drill[k] !== undefined && drill[k] !== "") (e as unknown as Record<string, unknown>)[k] = clone(drill[k]);
   return e;
 }

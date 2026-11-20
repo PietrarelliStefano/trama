@@ -26,6 +26,9 @@ describe("week of Train", () => {
       s.exercises.map((e) => e.name),
     );
     expect(readSessionDoc({ schema: "session/2", groups: [] })).toBeNull();
+    const team = { ids: ["a", "b"], sub: { A: ["a"], B: ["b"] }, goalkeepers: ["g"] };
+    expect(readSessionDoc(JSON.parse(JSON.stringify(sessionDoc([], "", [team]))))!.teams).toEqual([team]);
+    expect(sessionDoc([])).toEqual({ schema: "session/1", items: [] });
     expect(readSessionDoc(null)).toBeNull();
   });
 

@@ -9,6 +9,8 @@ import {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  drillFromRow,
+  type Drill,
   consentFromRow,
   wellnessFromRow,
   type Consent,
@@ -37,6 +39,8 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  drillInput,
+  type DrillInput,
   wellnessInput,
   type WellnessInput,
   teamInput,
@@ -81,6 +85,7 @@ const ATTENDANCE = "event_id, player_id, status, rpe, minutes";
 const SESSION = "event_id, md, planned_rpe, focus, doc";
 const CONSENT = "id, player_id, kind, granted_as, policy_version, granted_at, revoked_at";
 const WELLNESS = "player_id, day, sleep, stress, fatigue, soreness, note, source";
+const DRILL = "id, org_id, name, category, phase, minutes, exercise, board, version, updated_at";
 const AVAILABILITY = "id, player_id, status, from_date, to_date, matches, note";
 
 const teamRow = (t: ReturnType<typeof teamInput.parse>) => ({
@@ -436,6 +441,37 @@ export class CoreData {
 
   async deleteWellness(playerId: string, day: string): Promise<void> {
     const { error } = await this.db.from("wellness").delete().eq("player_id", playerId).eq("day", day);
+    if (error) throw coreError(error);
+  }
+
+  // ── Library of exercises ────────────────────────────────────────────────
+
+  async listDrills(orgId: string): Promise<Drill[]> {
+    const rows = must(
+      await this.db.from("drills").select(DRILL).eq("org_id", orgId).order("name", { ascending: true }),
+    );
+    return (rows as Rows).map(drillFromRow);
+  }
+
+  /** Adds an exercise to the library, or changes it (`id`): the database raises its version. */
+  async saveDrill(orgId: string, input: DrillInput, id?: string): Promise<Drill> {
+    const d = check(drillInput, input);
+    const values = {
+      name: d.name,
+      category: d.category,
+      phase: d.phase,
+      minutes: d.minutes,
+      exercise: d.exercise,
+      board: d.board,
+    };
+    const q = id
+      ? this.db.from("drills").update(values).eq("id", id)
+      : this.db.from("drills").insert({ org_id: orgId, ...values });
+    return drillFromRow(must(await q.select(DRILL).single()) as Rows[number]);
+  }
+
+  async deleteDrill(id: string): Promise<void> {
+    const { error } = await this.db.from("drills").delete().eq("id", id);
     if (error) throw coreError(error);
   }
 }
