@@ -4,7 +4,18 @@
  * readiness (wellness entered by the coach, with consent).
  * Shown only with a train right (the database refuses writes without it, read only when expired).
  */
-import { addDays, daysForSlots, isoWeek, MD_INFO, mondayOf, weekChange, weekLoads, type Weekday } from "@mind/method";
+import {
+  addDays,
+  daysForSlots,
+  isoWeek,
+  MD_INFO,
+  mondayOf,
+  overCompressedCap,
+  weekChange,
+  weekLoads,
+  type MdLabel,
+  type Weekday,
+} from "@mind/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { useEntitlement } from "../../rights";
@@ -278,6 +289,7 @@ export default function TrainPage() {
               {error}
             </p>
           )}
+          {week?.compressed && <p className="notice warn">{t.compressed}</p>}
           {week && (
             <div className="week">
               {DAYS.map((d) => {
@@ -304,6 +316,12 @@ export default function TrainPage() {
                           onClick={() => setOpen(i.event.id)}
                         >
                           <b>{i.event.title ?? t.session}</b>
+                          {week.compressed &&
+                            overCompressedCap(
+                              (i.session?.md ?? null) as MdLabel | null,
+                              i.session?.plannedRpe ?? null,
+                              i.event.durationMin,
+                            ) && <span className="warn-text small">⚠ {t.overCap}</span>}
                           <span className="muted">
                             {localParts(i.event.startsAt).time}
                             {i.event.durationMin ? ` · ${t.minutes(i.event.durationMin)}` : ""}

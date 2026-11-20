@@ -11,6 +11,7 @@ export {
   finalGame,
   fitDurations,
   templateSession,
+  templateSessionFor,
   TEMPLATES,
   templateWeek,
   warmUp,
@@ -24,3 +25,4 @@ export { coverage, cycleOf, GAME_PHASES, principlesOf, proposeCycles, seasonDate
 export type { CoverageRow, CycleRef, GamePhase, PrincipleRef } from "./season";
 export { mdOffset, suggestDrills } from "./suggest";
 export type { DrillTags, SuggestContext, SuggestDrill, SuggestReason, Suggestion } from "./suggest";
+export { calendarWeekMd, compressedLoadCap, compressedType, mdFromMatches, overCompressedCap } from "./compressed";

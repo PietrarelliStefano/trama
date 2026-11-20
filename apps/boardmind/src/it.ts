@@ -141,6 +141,9 @@ export const it = {
         confirmRemove: (name: string) => `Eliminare «${name}» dalla libreria? Le sedute che lo usano restano.`,
       },
       cycleChip: (name: string) => `Ciclo: ${name}`,
+      compressed:
+        "Settimana compressa: due partite a meno di 5 giorni. Le sedute tipo seguono il modello compresso (MD+1 recupero, MD-1 attivazione, niente giorni di carico alto).",
+      overCap: "carico alto per una settimana compressa",
       model: {
         title: "Modello di gioco",
         intro:
