@@ -1,5 +1,5 @@
 /** Trama core (docs/TRAINMIND_SCORPORO.md §5): types, checks and Supabase access with RLS. */
-export { dayOf, statusOn, unavailableOn } from "./availability";
+export { dayOf, outOn, recentlyBack, statusOn, unavailableOn } from "./availability";
 export { it as coreStrings } from "./it";
 export { MemoryCoreData } from "./memory";
 export type { CoreApi } from "./memory";
@@ -23,6 +23,8 @@ export {
   wellnessFromRow,
   availabilityFromRow,
   cleanChat,
+  readStandings,
+  standingsFromTrainMind,
   EDITOR_ROLES,
   eventFromRow,
   memberFromRow,
@@ -69,6 +71,9 @@ export type {
   SessionRating,
   TrainWeek,
   ChatMessage,
+  SessionGuest,
+  StandingRow,
+  Standings,
   EvaluationTemplate,
   EvaluationCriterion,
   Evaluation,

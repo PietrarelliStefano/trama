@@ -29,7 +29,16 @@ import {
 } from "@mind/method";
 import type { CoreApi } from "./memory";
 import type { SessionInput } from "./validate";
-import type { AttendanceStatus, AvailabilityStatus, CalendarEvent, EventKind, Foot, MatchInfo } from "./types";
+import { standingsFromTrainMind } from "./types";
+import type {
+  AttendanceStatus,
+  AvailabilityStatus,
+  CalendarEvent,
+  EventKind,
+  Foot,
+  MatchInfo,
+  Standings,
+} from "./types";
 
 type Doc = Record<string, unknown>;
 
@@ -105,6 +114,8 @@ export interface ImportPlan {
   /** The team's method (TrainMind's team settings) and each week's plan and review. */
   profile: TrainProfile;
   weeks: { weekStart: string; plan: WeekPlan; review: MatchReview | null }[];
+  /** The league table, when the backup has one. */
+  standings: Standings | null;
   /** What could not be carried over, in Italian. */
   warnings: string[];
 }
@@ -383,7 +394,20 @@ export function planImport(raw: unknown): ImportPlan {
     .map(([weekStart, w]) => ({ weekStart, ...weekFromTrainMind(w as Record<string, unknown>) }))
     .filter((w) => w.review || Object.values(w.plan).some((v) => (Array.isArray(v) ? true : !!v)));
 
-  return { team, players, events, attendance, sessions: sessionsOut, drills, profile, weeks, warnings };
+  const standings = cols.squadra?.classifica ? standingsFromTrainMind(cols.squadra.classifica) : null;
+
+  return {
+    team,
+    players,
+    events,
+    attendance,
+    sessions: sessionsOut,
+    drills,
+    profile,
+    weeks,
+    standings: standings?.rows.length ? standings : null,
+    warnings,
+  };
 }
 
 // ── comparison with TrainMind ────────────────────────────────────────────
@@ -502,7 +526,7 @@ export function compareImport(raw: unknown, plan: Imported): ImportComparison {
 /** Writes a plan into a new team of the organisation; returns the team id and the created events. */
 export async function applyImport(
   core: Pick<CoreApi, "createTeam" | "createPlayer" | "addAvailability" | "createEvent" | "setAttendance"> &
-    Partial<Pick<CoreApi, "saveSession" | "saveDrill" | "saveTrainProfile" | "saveTrainWeek">>,
+    Partial<Pick<CoreApi, "saveSession" | "saveDrill" | "saveTrainProfile" | "saveTrainWeek" | "saveStandings">>,
   orgId: string,
   plan: ImportPlan,
   toIso: (date: string, time: string) => string,
@@ -588,7 +612,12 @@ export async function applyImport(
 
 /** Writes the team's method and weeks; on a team imported earlier (`fresh` false) it keeps a method already set and stored weeks. */
 async function importMethod(
-  core: Partial<Pick<CoreApi, "saveTrainProfile" | "saveTrainWeek" | "getTrainProfile" | "listTrainWeeks">>,
+  core: Partial<
+    Pick<
+      CoreApi,
+      "saveTrainProfile" | "saveTrainWeek" | "getTrainProfile" | "listTrainWeeks" | "saveStandings" | "getStandings"
+    >
+  >,
   teamId: string,
   plan: ImportPlan,
   fresh: boolean,
@@ -602,6 +631,13 @@ async function importMethod(
   } catch (err) {
     warnings.push(`Metodo della squadra non importato: ${(err as Error).message}`);
   }
+  if (plan.standings && core.saveStandings)
+    try {
+      if (fresh || !core.getStandings || !(await core.getStandings(teamId)))
+        await core.saveStandings(teamId, plan.standings);
+    } catch (err) {
+      warnings.push(`Classifica non importata: ${(err as Error).message}`);
+    }
   const weeks = plan.weeks ?? [];
   const stored =
     fresh || !core.listTrainWeeks || !weeks.length
@@ -627,7 +663,12 @@ async function importMethod(
  */
 export async function applyContent(
   core: Pick<CoreApi, "listPlayers" | "listEvents" | "listSessions" | "listDrills" | "saveSession" | "saveDrill"> &
-    Partial<Pick<CoreApi, "saveTrainProfile" | "saveTrainWeek" | "getTrainProfile" | "listTrainWeeks">>,
+    Partial<
+      Pick<
+        CoreApi,
+        "saveTrainProfile" | "saveTrainWeek" | "getTrainProfile" | "listTrainWeeks" | "saveStandings" | "getStandings"
+      >
+    >,
   orgId: string,
   teamId: string,
   plan: ImportPlan,

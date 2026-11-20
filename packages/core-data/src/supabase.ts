@@ -44,6 +44,9 @@ import {
   type TrainWeek,
   type ChatMessage,
   cleanChat,
+  readStandings,
+  type SessionGuest,
+  type Standings,
   type Season,
   type Cycle,
   drillFromRow,
@@ -595,6 +598,51 @@ export class CoreData {
         .select("team_id"),
     );
     return { teamId, weekStart, plan, review };
+  }
+
+  /** Guests of these sessions (TrainMind's `ospiti`). */
+  async listGuests(eventIds: string[]): Promise<SessionGuest[]> {
+    if (!eventIds.length) return [];
+    const rows = must(
+      await this.db
+        .from("session_guests")
+        .select("id, event_id, name, positions")
+        .in("event_id", eventIds)
+        .order("created_at", { ascending: true }),
+    ) as { id: string; event_id: string; name: string; positions: string[] }[];
+    return rows.map((r) => ({ id: r.id, eventId: r.event_id, name: r.name, positions: r.positions ?? [] }));
+  }
+
+  async addGuest(eventId: string, guest: { name: string; positions: string[] }): Promise<SessionGuest> {
+    const name = guest.name.trim().slice(0, 80);
+    if (!name) throw new Error(it.errors.guestName);
+    const row = must(
+      await this.db
+        .from("session_guests")
+        .insert({ event_id: eventId, name, positions: guest.positions.slice(0, 3) })
+        .select("id, event_id, name, positions")
+        .single(),
+    ) as { id: string; event_id: string; name: string; positions: string[] };
+    return { id: row.id, eventId: row.event_id, name: row.name, positions: row.positions ?? [] };
+  }
+
+  async removeGuest(id: string): Promise<void> {
+    const { error } = await this.db.from("session_guests").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  /** The team's league table, or null when none was entered. */
+  async getStandings(teamId: string): Promise<Standings | null> {
+    const row = must(await this.db.from("standings").select("data").eq("team_id", teamId).maybeSingle()) as {
+      data: unknown;
+    } | null;
+    return row ? readStandings(row.data) : null;
+  }
+
+  async saveStandings(teamId: string, standings: Standings): Promise<Standings> {
+    const clean = readStandings(standings);
+    must(await this.db.from("standings").upsert({ team_id: teamId, data: clean }).select("team_id"));
+    return clean;
   }
 
   /** The assistant's conversation of this user on the team (empty when none). */

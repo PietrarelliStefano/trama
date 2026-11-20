@@ -22,6 +22,7 @@ import { it } from "../../it";
 import { useEntitlement } from "../../rights";
 import { core } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
+import { Standings } from "./Standings";
 import { dayLabel, localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
 
@@ -101,7 +102,9 @@ function Callups({
             onClick={() => {
               const next = new Map(rows);
               for (const p of data.players)
-                if (!out.has(p.id) && !next.has(p.id)) next.set(p.id, { response: "pending", note: "" });
+                // «Acciaccato» can be called up (TrainMind: available, limited).
+                if ((out.get(p.id) ?? "doubtful") === "doubtful" && !next.has(p.id))
+                  next.set(p.id, { response: "pending", note: "" });
               setRows(next);
             }}
           >
@@ -823,6 +826,7 @@ export default function SquadPage() {
             </section>
           )}
           <Suspensions team={team} canEdit={canEdit} version={version} />
+          <Standings team={team} canEdit={canEdit} />
         </>
       )}
     </div>

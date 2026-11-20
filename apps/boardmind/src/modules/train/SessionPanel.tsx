@@ -6,7 +6,9 @@
 import type { BoardDoc } from "@mind/board-core";
 import type { BoardEditorElement } from "@mind/board-editor";
 import {
-  unavailableOn,
+  outOn,
+  recentlyBack,
+  type SessionGuest,
   type Drill,
   type Player,
   type SessionInput,
@@ -38,7 +40,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
-import { localParts } from "../../team/dates";
+import { localIso, localParts } from "../../team/dates";
 import { EditorHost } from "../board/hosts";
 import {
   blankBoard,
@@ -60,12 +62,26 @@ import { ShareButton } from "./ShareButton";
 import { adaptSession, drawExercise, proposeExercise, proposeSession } from "./ai/aiClient";
 import { aiContext, scrubNames } from "./ai/context";
 import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
-import { roleOf } from "@mind/lineup";
+import { ALL_POSITIONS, roleOf } from "@mind/lineup";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import { timersOf, type WeekItem } from "./week";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
+
+/** A guest as a player of the session (for counts, teams and groups); never in the squad. */
+const guestPlayer = (g: SessionGuest, teamId: string): Player => ({
+  id: g.id,
+  teamId,
+  firstName: null,
+  lastName: g.name,
+  number: null,
+  positions: g.positions,
+  foot: null,
+  birthYear: null,
+  userId: null,
+});
+const shortDay = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const ai = it.modules.train.ai;
 const PHASES = ["attivazione", "iniziale", "centrale", "finale", "condizionale"] as const;
 const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
@@ -592,6 +608,12 @@ export function SessionPanel({
   const [drills, setDrills] = useState<Drill[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
   const [present, setPresent] = useState<Player[]>([]);
+  const [guests, setGuests] = useState<SessionGuest[]>([]);
+  const [guestsVersion, setGuestsVersion] = useState(0);
+  const [guestName, setGuestName] = useState("");
+  const [guestPos, setGuestPos] = useState("");
+  // Who trains with a limit today: «acciaccato», or back from an injury in the last 14 days (TrainMind).
+  const [limited, setLimited] = useState<{ id: string; why: string }[]>([]);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
@@ -672,16 +694,38 @@ export function SessionPanel({
     void loadDrills();
     void (async () => {
       const ps = await core.listPlayers(team.id);
-      const [att, av] = await Promise.all([
+      const day = localParts(item.event.startsAt).date;
+      const [att, av, around, gs] = await Promise.all([
         core.listAttendance(item.event.id),
         core.listAvailability(ps.map((p) => p.id)),
+        // Trainings and matches before the session: an absence without end date holds only for its training.
+        core.listEvents(team.id, localIso(addDays(day, -42), "00:00"), localIso(addDays(day, 1), "00:00")),
+        core.listGuests([item.event.id]).catch(() => []),
       ]);
-      setPlayers(ps);
+      const guestPlayers = gs.map((g) => guestPlayer(g, team.id));
+      setGuests(gs);
+      setPlayers([...ps, ...guestPlayers]);
       const here = att.filter((a) => a.status === "present" || a.status === "late").map((a) => a.playerId);
-      const out = unavailableOn(av, localParts(item.event.startsAt).date);
-      setPresent(here.length ? ps.filter((p) => here.includes(p.id)) : ps.filter((p) => !out.has(p.id)));
+      const out = outOn(av, day, around);
+      const back = recentlyBack(av, day);
+      const doubtful = new Set(
+        av
+          .filter((r) => r.status === "doubtful" && r.fromDate <= day && (!r.toDate || r.toDate >= day))
+          .map((r) => r.playerId),
+      );
+      const squadHere = here.length ? ps.filter((p) => here.includes(p.id)) : ps.filter((p) => !out.has(p.id));
+      setPresent([...squadHere, ...guestPlayers]);
+      setLimited(
+        squadHere.flatMap((p) =>
+          doubtful.has(p.id)
+            ? [{ id: p.id, why: s.doubtful }]
+            : back.has(p.id)
+              ? [{ id: p.id, why: s.backOn(shortDay(back.get(p.id)!)) }]
+              : [],
+        ),
+      );
     })().catch((e: Error) => setError(e.message));
-  }, [team.id, item.event.id, item.event.startsAt, loadDrills]);
+  }, [team.id, item.event.id, item.event.startsAt, loadDrills, guestsVersion]);
 
   const save = async (next: SessionDocV2, patch: { focus?: string; plannedRpe?: number | null } = {}) => {
     setError("");
@@ -1062,52 +1106,131 @@ export function SessionPanel({
       <h3>{s.quickRatings}</h3>
       <p className="muted">{s.quickRatingsHint}</p>
       <ul className="ratings">
-        {present.map((p) => {
-          const mine = ratings.find((r) => r.playerId === p.id);
-          return (
-            <li key={p.id} className="row tight">
-              <span className="grow">{playerName(p)}</span>
-              {([1, 2, 3] as const).map((v) => (
+        {present
+          .filter((p) => !guests.some((g) => g.id === p.id))
+          .map((p) => {
+            const mine = ratings.find((r) => r.playerId === p.id);
+            return (
+              <li key={p.id} className="row tight">
+                <span className="grow">{playerName(p)}</span>
+                {([1, 2, 3] as const).map((v) => (
+                  <button
+                    key={v}
+                    className={mine?.value === v ? "on" : ""}
+                    aria-pressed={mine?.value === v}
+                    aria-label={s.rateAs(playerName(p), s.rateValues[v - 1]!)}
+                    disabled={!canEdit}
+                    onClick={async () => {
+                      try {
+                        await core.rate(item.event.id, p.id, mine?.value === v ? null : v, mine?.principleId ?? null);
+                        await loadRatings();
+                      } catch (err) {
+                        setError((err as Error).message);
+                      }
+                    }}
+                  >
+                    {s.rateValues[v - 1]}
+                  </button>
+                ))}
+                {mine && suggestBase && suggestBase.names.size > 0 && (
+                  <select
+                    aria-label={s.ratePrinciple(playerName(p))}
+                    disabled={!canEdit}
+                    value={mine.principleId ?? ""}
+                    onChange={async (e) => {
+                      await core.rate(item.event.id, p.id, mine.value as 1 | 2 | 3, e.target.value || null);
+                      await loadRatings();
+                    }}
+                  >
+                    <option value="">{s.noPrinciple}</option>
+                    {[...suggestBase.names].map(([id, name]) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </li>
+            );
+          })}
+      </ul>
+
+      {limited.length > 0 && (
+        <p className="notice">
+          <b>{s.limited}:</b>{" "}
+          {limited.map((l) => `${playerName(players.find((p) => p.id === l.id)!)} (${l.why})`).join(", ")}
+        </p>
+      )}
+      <h3>{s.guests}</h3>
+      <p className="muted small">{s.guestsHint}</p>
+      {guests.length > 0 && (
+        <ul className="guests">
+          {guests.map((g) => (
+            <li key={g.id} className="row tight">
+              <span className="grow">
+                {g.name}
+                {g.positions.length ? <span className="muted"> · {g.positions.join(", ")}</span> : null}
+              </span>
+              {canPlanAll && (
                 <button
-                  key={v}
-                  className={mine?.value === v ? "on" : ""}
-                  aria-pressed={mine?.value === v}
-                  aria-label={s.rateAs(playerName(p), s.rateValues[v - 1]!)}
-                  disabled={!canEdit}
+                  className="ghost danger"
+                  aria-label={s.removeGuest(g.name)}
                   onClick={async () => {
                     try {
-                      await core.rate(item.event.id, p.id, mine?.value === v ? null : v, mine?.principleId ?? null);
-                      await loadRatings();
+                      await core.removeGuest(g.id);
+                      setGuestsVersion((v) => v + 1);
                     } catch (err) {
                       setError((err as Error).message);
                     }
                   }}
                 >
-                  {s.rateValues[v - 1]}
+                  ✕
                 </button>
-              ))}
-              {mine && suggestBase && suggestBase.names.size > 0 && (
-                <select
-                  aria-label={s.ratePrinciple(playerName(p))}
-                  disabled={!canEdit}
-                  value={mine.principleId ?? ""}
-                  onChange={async (e) => {
-                    await core.rate(item.event.id, p.id, mine.value as 1 | 2 | 3, e.target.value || null);
-                    await loadRatings();
-                  }}
-                >
-                  <option value="">{s.noPrinciple}</option>
-                  {[...suggestBase.names].map(([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
               )}
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
+      {canPlanAll && (
+        <form
+          className="row"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await core.addGuest(item.event.id, { name: guestName, positions: guestPos ? [guestPos] : [] });
+              setGuestName("");
+              setGuestPos("");
+              setGuestsVersion((v) => v + 1);
+            } catch (err) {
+              setError((err as Error).message);
+            }
+          }}
+        >
+          <label className="field">
+            <span>{s.guestName}</span>
+            <input
+              value={guestName}
+              maxLength={80}
+              placeholder={s.guestNameHint}
+              onChange={(e) => setGuestName(e.target.value)}
+            />
+          </label>
+          <label className="field small">
+            <span>{s.guestPosition}</span>
+            <select value={guestPos} onChange={(e) => setGuestPos(e.target.value)}>
+              <option value="">—</option>
+              {ALL_POSITIONS.map((x) => (
+                <option key={x} value={x}>
+                  {x}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" disabled={!guestName.trim()}>
+            + {s.addGuest}
+          </button>
+        </form>
+      )}
 
       <h3>{s.teams}</h3>
       <p className="muted">{s.teamsHint(mainPlayers.length)}</p>

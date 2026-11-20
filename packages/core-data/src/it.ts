@@ -86,6 +86,7 @@ export const it = {
     needsSquad: "Serve Trama Squad attivo per convocazioni, distinta e risultati.",
     needsTrain: "Serve Trama Train attivo per modificare le sedute.",
     weekStart: "La settimana deve iniziare di lunedì.",
+    guestName: "Scrivi il nome dell'ospite.",
     subLevel: "un sotto-principio non può avere a sua volta sotto-principi",
     subPhase: "un sotto-principio sta nella stessa fase del principio",
     seasonOverlap: "la stagione si sovrappone a un'altra stagione della squadra",

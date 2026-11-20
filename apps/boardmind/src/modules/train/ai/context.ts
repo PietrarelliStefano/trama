@@ -4,12 +4,12 @@
  * wellness values or notes (docs/TRAIN_STAGIONE_E_GIOCATORI.md §8).
  */
 import type { Player, Team } from "@mind/core-data";
-import { unavailableOn } from "@mind/core-data";
+import { outOn, recentlyBack, unavailableOn } from "@mind/core-data";
 import { roleOf } from "@mind/lineup";
 import { addDays, mainOf, readSessionDoc, weekLoads, type Exercise, type MatchReview } from "@mind/method";
 import type { AiContext, AiReview } from "../../../../api/_ai/contract";
 import { core } from "../../../store";
-import { today } from "../../../team/dates";
+import { localIso, today } from "../../../team/dates";
 import { libraryEntries } from "../exercises";
 import { loadReadiness } from "../readiness";
 import { coverageBetween, loadSeasonData, seasonAt } from "../season";
@@ -93,11 +93,17 @@ export async function aiContext(team: Team, monday: string): Promise<AiContext> 
       none: mins.filter((m) => m === 0).length,
     };
   };
-  const [availability, readiness] = await Promise.all([
+  const [availability, readiness, around, table] = await Promise.all([
     core.listAvailability(players.map((p) => p.id)),
     loadReadiness(team, today()).catch(() => []),
+    core.listEvents(team.id, localIso(addDays(today(), -42), "00:00"), localIso(addDays(today(), 1), "00:00")),
+    core.getStandings(team.id).catch(() => null),
   ]);
-  const out = unavailableOn(availability, today());
+  // As in TrainMind: an absence without end date holds for its training only; «acciaccato» trains, limited.
+  const out = outOn(availability, today(), around);
+  const all = unavailableOn(availability, today(), around);
+  const back = recentlyBack(availability, today());
+  const limitedCount = players.filter((p) => !out.has(p.id) && (all.get(p.id) === "doubtful" || back.has(p.id))).length;
   const fit = players.filter((p) => !out.has(p.id));
   const goalkeepers = fit.filter((p) => roleOf(p.positions) === "GK").length;
   const unavailable: Record<string, number> = {};
@@ -113,7 +119,15 @@ export async function aiContext(team: Team, monday: string): Promise<AiContext> 
   const tagged = new Map(drills.map((d) => [`org:${d.id}`, d]));
   return scrubNames<AiContext>(
     {
-      available: { field: fit.length - goalkeepers, goalkeepers },
+      available: { field: fit.length - goalkeepers, goalkeepers, limited: limitedCount },
+      standings: table?.rows.length
+        ? {
+            updated: table.updated,
+            position: table.rows.findIndex((r) => r.ours) + 1 || null,
+            points: table.rows.find((r) => r.ours)?.points ?? null,
+            table: table.rows.map((r, i) => `${i + 1}. ${r.team} ${r.points}pt`).join("; "),
+          }
+        : null,
       method: profile,
       plan: thisWeek?.plan ?? null,
       review: thisWeek?.review ? reviewOf(thisWeek.review, minutesOf(week.items)) : null,

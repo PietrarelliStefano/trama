@@ -1559,3 +1559,27 @@ ul.field-rpe {
   flex: 1;
   min-width: 0;
 }
+.table-wrap {
+  overflow-x: auto;
+}
+table.standings {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+table.standings th,
+table.standings td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+table.standings .num {
+  text-align: right;
+}
+table.standings tr.ours {
+  background: var(--panel);
+  font-weight: 700;
+}
+table.standings.edit input[type="number"] {
+  width: 4.2em;
+}

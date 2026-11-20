@@ -114,7 +114,7 @@ describe("the coach's method in the prompts", () => {
       plan: { ...EMPTY_WEEK_PLAN, idea: "Uscita a 3", matchSystem: "1-4-3-3" },
     });
     const ctx = await aiContext(team, "2026-11-16");
-    expect(ctx.available).toEqual({ field: 1, goalkeepers: 1 });
+    expect(ctx.available).toEqual({ field: 1, goalkeepers: 1, limited: 0 });
     expect(ctx.method?.level).toBe("Regionale");
     expect(ctx.method?.notes).toBe("un giocatore para tutto");
     expect(ctx.plan?.idea).toBe("Uscita a 3");

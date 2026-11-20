@@ -639,3 +639,87 @@ export function cleanChat(list: unknown): ChatMessage[] {
     .slice(-60)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 12000) }));
 }
+
+/** A player added to one session only (TrainMind's `ospiti`): name and positions, not in the squad. */
+export interface SessionGuest {
+  id: string;
+  eventId: string;
+  name: string;
+  positions: string[];
+}
+
+export interface StandingRow {
+  team: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  points: number;
+  /** The team's own row. */
+  ours: boolean;
+}
+
+/** The league table (TrainMind's `classifica`), as the coach copies it. */
+export interface Standings {
+  /** Free label, e.g. «Dopo la 10ª giornata». */
+  updated: string;
+  note: string;
+  rows: StandingRow[];
+}
+
+const int0 = (v: unknown) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.min(999, Math.round(n))) : 0;
+};
+
+/** A stored table, kept in range (at most 40 rows, one «ours»). */
+export function readStandings(raw: unknown): Standings {
+  const d = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  let ours = false;
+  const rows = (Array.isArray(d.rows) ? d.rows : [])
+    .map((r) => {
+      const x = (r && typeof r === "object" ? r : {}) as Record<string, unknown>;
+      const row: StandingRow = {
+        team: typeof x.team === "string" ? x.team.trim().slice(0, 80) : "",
+        played: int0(x.played),
+        won: int0(x.won),
+        drawn: int0(x.drawn),
+        lost: int0(x.lost),
+        goalsFor: int0(x.goalsFor),
+        goalsAgainst: int0(x.goalsAgainst),
+        points: int0(x.points),
+        ours: x.ours === true && !ours,
+      };
+      if (row.ours) ours = true;
+      return row;
+    })
+    .filter((r) => r.team)
+    .slice(0, 40);
+  return {
+    updated: typeof d.updated === "string" ? d.updated.slice(0, 80) : "",
+    note: typeof d.note === "string" ? d.note.slice(0, 500) : "",
+    rows,
+  };
+}
+
+/** TrainMind's `squadra/classifica` as Trama's table. */
+export function standingsFromTrainMind(raw: unknown): Standings {
+  const c = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return readStandings({
+    updated: c.aggiornata,
+    note: c.nota,
+    rows: (Array.isArray(c.righe) ? c.righe : []).map((r: Record<string, unknown>) => ({
+      team: r.squadra,
+      played: r.g,
+      won: r.v,
+      drawn: r.n,
+      lost: r.p,
+      goalsFor: r.gf,
+      goalsAgainst: r.gs,
+      points: r.pt,
+      ours: r.nostra === true,
+    })),
+  });
+}
