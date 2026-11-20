@@ -115,7 +115,7 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 2. ~~`packages/plans` + area billing (senza MoR) + `my_entitlements`~~ **fatto** il 20/11 (vedi Decisioni), migrazioni applicate al progetto il 20/11 dopo la copia.
 3. ~~Moduli e diritti nell'app unica~~ **fatto** il 20/11 (vedi Decisioni).
 4. Import del backup Cosov nel nucleo, confronto con TrainMind classic: **codice fatto** il 20/11 (vedi Decisioni), provato su un backup inventato. Prova sul **backup reale** della Cosov il 20/11, importato in memoria: 24 giocatori, 33 partite, 6 allenamenti, 72 presenze; presenze per giocatore e carichi delle 2 settimane (a zero: RPE reale non registrato) **uguali a TrainMind**. Manca solo l'importazione di Stefano dall'app (bloccata fino alla correzione della policy di `teams` e del limite dei ruoli, vedi Errori da non ripetere). Il file reale resta fuori dal repo.
-5. Train: settimana (calendario MD, carichi, prontezza).
+5. Train: settimana (calendario MD, carichi, prontezza). **In corso: blocco 5, 20/11/2026** (ramo `train/settimana`).
 6. Train: seduta con lavagna e stampa per il campo.
 7. Regia in `board-export` e `board-player`.
 8. `pnpm sync:matchmind`: token e contratti copiati in `matchmind/vendor/trama/` (nessun passo indietro su Trama Match: solo aggiunte).
