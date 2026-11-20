@@ -1,6 +1,6 @@
 # Trama Football: marchio e design system v2
 
-> Stato: **approvato**. Design system del 19 novembre 2026; nome, payoff e domini decisi il 20 novembre 2026 (§1, §9).
+> Stato: **approvato**. Design system del 19 novembre 2026; nome, payoff e domini decisi il 20 novembre 2026 (§1, §9); linguaggio visivo «Regia» deciso il 20 novembre 2026 (§10).
 > Fonte unica per tutte le app della suite: sostituisce come riferimento `brand/BRAND.md` del repo TrainMind
 > (che resta per le icone di TrainMind classic). I valori diventano codice nel pacchetto `@mind/tokens` (vedi `docs/STATO.md`).
 > Storia dei nomi: Mind → Mind XI (20/11 mattina) → **Trama** (20/11). «Mind» abbandonato perché nelle ricerche e sugli store
@@ -117,9 +117,11 @@ Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - nome `TRAMA [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app;
 - versione a un colore con `currentColor`.
 
-Marchio della suite: `TRAMA` in Barlow Condensed 800 maiuscolo con un **filetto ambra** che attraversa le lettere come un filo
-(la trama); nella versione estesa `TRAMA FOOTBALL`, con `FOOTBALL` più piccolo e spaziato sotto. Il disegno del filetto si
-definisce con una prova visiva nell'artifact del design system.
+Marchio della suite (deciso il 20/11/2026 con il linguaggio «Regia», §10): `TRAMA` in Barlow Condensed **800 corsivo**
+maiuscolo, testo `#1D1503` su un **blocco ambra** con il lato destro tagliato in diagonale (`cut-lg`); sotto, `FOOTBALL` in
+Barlow Condensed 700 spaziato, su una barra Lavagna (`#161A1F`, testo secondario) tagliata allo stesso modo (`cut-md`). Sul
+tema chiaro la barra di `FOOTBALL` è scura (testo chiaro). Versione corta (favicon, video): solo il blocco ambra con `T`.
+Il filetto ambra della v2 è abbandonato: a metà altezza sembrava un testo barrato.
 
 ## 7. Video e social
 
@@ -163,3 +165,27 @@ Prima di comprare e di pubblicare:
    marchio composto o figurativo;
 2. verifica dei `.it` e dei profili social `@tramafootball`;
 3. acquisto in blocco di tramafootball.com/.app + tramacalcio.com/.app (+ `.it` se liberi).
+
+## 10. Linguaggio visivo: «Regia»
+
+> Deciso il 20/11/2026 tra tre direzioni (lavagna da spogliatoio, regia TV, quaderno tecnico) disegnate nel canvas
+> «Trama: direzioni visive» (https://claude.ai/artifact/JbGW62c1uzTDJghpDtNeZi, riga B). Prima applicazione: la pagina
+> d'accesso di Trama Board.
+
+Trama parla come la grafica di una partita in TV, ma ogni elemento di regia corrisponde a una funzione vera del prodotto
+(fasi, Faro, Focus, scie, tempo): **niente decorazione di regia senza funzione**.
+
+| Elemento | Regola |
+|---|---|
+| Barre | blocchi pieni con il **lato destro tagliato in diagonale** (token `cut`: `sm` 8 px, `md` 12 px, `lg` 22 px; CSS `clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%)`). Una barra con un dato si compone di due pezzi affiancati: blocco corto chiaro o ambra (numero, marchio) + barra Lavagna (testo) |
+| Pulsante principale | ambra pieno, testo `#1D1503`, taglio `cut-md`, niente raggio. Pulsanti secondari, campi di testo, interruttori e controlli piccoli restano con i raggi di §5 |
+| Pannelli flottanti | testata come una barra (filetto ambra verticale a sinistra + titolo in Barlow Condensed 800 maiuscolo), corpo Lavagna al 92% |
+| Riquadro di fase | numero della fase su blocco chiaro (`#F2F4F6`, testo `#0F1215`) + barra con nome della fase e durata in ambra; è lo stesso del banner numerato dei video |
+| Linea del tempo | barra unica tagliata, fasi come segmenti; la fase corrente chiara con una riga ambra in basso; tempo in Barlow Condensed con cifre tabellari |
+| Campo | nelle app sempre visto dall'alto. **In prospettiva solo** per sito, social, pagina d'accesso e cartelli dei video, con oscuramento verso il bordo per la leggibilità |
+| Effetti | Faro (cono di luce, resto scurito), Focus (anello ambra, anche pulsante), scie tratteggiate: sono il linguaggio del marchio anche nel marketing |
+| Tipografia | Barlow Condensed 800 corsivo solo per il marchio e i blocchi ambra; titoli in Barlow Condensed 800 dritto maiuscolo; corpo Inter |
+| Sfumature | solo per oscurare il campo sotto i testi o per il Faro; mai come decorazione |
+
+Da evitare: punteggi, cronometri o loghi di emittenti finti; più di un blocco ambra grande per schermata; tagli diagonali su
+tutto (le liste, le tabelle e i campi di testo restano dritti); campo in prospettiva dentro gli strumenti di lavoro.

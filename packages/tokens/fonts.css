@@ -5,3 +5,5 @@
 @import "@fontsource/inter/700.css";
 @import "@fontsource/barlow-condensed/700.css";
 @import "@fontsource/barlow-condensed/800.css";
+/* Italic 800 for the TRAMA wordmark and the broadcast bars (BRAND §10). */
+@import "@fontsource/barlow-condensed/800-italic.css";

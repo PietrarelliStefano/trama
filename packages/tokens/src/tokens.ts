@@ -193,6 +193,12 @@ export const font = {
 /** Radii in px (BRAND §5). */
 export const radius = { sm: 6, md: 10, lg: 14, pill: 999 } as const;
 
+/**
+ * Diagonal cut of the broadcast bars, in px (BRAND §10, visual language «Regia»): the right edge of
+ * bars, main buttons and the wordmark block is slanted by this much. Small controls keep `radius`.
+ */
+export const cut = { sm: 8, md: 12, lg: 22 } as const;
+
 /** Spacing in px, on a 4 px base (BRAND §5). */
 export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32 } as const;
 

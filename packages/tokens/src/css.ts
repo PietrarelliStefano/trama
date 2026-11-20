@@ -1,5 +1,5 @@
 /** `tokens.css` generated from the constants, so CSS and canvas never disagree. */
-import { field, font, radius, shadow, space, ui, type UiRole } from "./tokens";
+import { cut, field, font, radius, shadow, space, ui, type UiRole } from "./tokens";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -22,6 +22,7 @@ export function tokensCss(): string {
     "--mind-font-text": font.text,
     "--mind-font-mono": font.mono,
     ...Object.fromEntries(Object.entries(radius).map(([k, v]) => [`--mind-radius-${k}`, `${v}px`])),
+    ...Object.fromEntries(Object.entries(cut).map(([k, v]) => [`--mind-cut-${k}`, `${v}px`])),
     ...Object.fromEntries(Object.entries(space).map(([k, v]) => [`--mind-space-${k}`, `${v}px`])),
     "--mind-shadow-panel": shadow.panel,
     "--mind-shadow-modal": shadow.modal,

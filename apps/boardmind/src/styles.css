@@ -430,76 +430,142 @@ input[type="checkbox"] {
 }
 
 /* Sign-in page: only the suite's mark and the button (20/11/2026). */
+/* Visual language «Regia» (docs/BRAND.md §10): broadcast bars cut on the right, Faro on the pitch. */
 .login {
+  position: relative;
+  overflow: hidden;
   min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 32px;
-  padding: 24px 16px;
-  text-align: center;
+  padding: 24px 24px 96px;
 }
 .login-card {
-  max-width: 380px;
+  position: relative;
+  z-index: 1;
+  max-width: 360px;
   width: 100%;
-  align-items: center;
+  align-items: flex-start;
+  text-align: left;
 }
 .wordmark {
-  margin: 0;
+  margin: 0 0 8px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
   text-transform: uppercase;
 }
-/*
- * The amber thread (docs/BRAND.md §6): behind the letters, on the baseline. Across the middle it reads as
- * struck-through text, so not there. Final drawing to be decided with a visual test.
- */
 .wordmark-name {
-  position: relative;
-  isolation: isolate;
-  font: 800 4rem/1 var(--mind-font-display);
-  letter-spacing: 0.04em;
-}
-.wordmark-name::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -6%;
-  right: -6%;
-  bottom: 0.06em;
-  height: 5px;
-  border-radius: 3px;
+  padding: 0.06em calc(var(--mind-cut-lg) + 0.18em) 0 0.18em;
   background: var(--accent);
+  color: var(--accent-ink);
+  font: italic 800 5.25rem/0.95 var(--mind-font-display);
+  letter-spacing: 0.02em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-lg)) 100%, 0 100%);
 }
 .wordmark-sub {
-  font: 700 0.95rem/1 var(--mind-font-display);
-  letter-spacing: 0.42em;
-  margin-right: -0.42em;
-  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 calc(var(--mind-cut-md) + 1.2em) 0 0.9em;
+  background: var(--panel);
+  color: var(--muted);
+  font: 700 1rem/1 var(--mind-font-display);
+  letter-spacing: 0.34em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
+}
+/* On the light ground a white bar disappears: the bar goes dark, like a broadcast caption. */
+[data-theme="light"] .wordmark-sub {
+  background: var(--ink);
+  color: var(--bg);
 }
 .payoff {
   margin: 0;
   text-wrap: balance;
-  font: 700 1.25rem/1.2 var(--mind-font-display);
+  font: 700 1.6rem/1.08 var(--mind-font-display);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  letter-spacing: 0.01em;
+  color: var(--ink);
 }
 .login .big {
-  min-height: 48px;
-  min-width: 240px;
-  font-size: 1rem;
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.05rem;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
 }
 .login-app {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0;
   font: 700 0.95rem/1 var(--mind-font-display);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--muted);
+}
+.login-pitch {
+  position: absolute;
+  left: 50%;
+  bottom: -40px;
+  width: max(640px, 110vw);
+  height: 46vh;
+  transform: translateX(-50%) perspective(900px) rotateX(58deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, black 35%, transparent 100%);
+  pointer-events: none;
+}
+.login-pitch svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.login-pitch .grass {
+  fill: var(--mind-field-grass-dark);
+}
+.login-pitch .grass-stripe {
+  fill: var(--mind-field-grass);
+  fill-opacity: 0.1;
+}
+.login-pitch .lines {
+  fill: none;
+  stroke: var(--mind-field-line);
+  stroke-width: 0.35;
+}
+.login-pitch .faro-core {
+  stop-color: var(--mind-field-line-plain);
+  stop-opacity: 0.55;
+}
+.login-pitch .faro-edge {
+  stop-color: var(--mind-field-line-plain);
+  stop-opacity: 0;
+}
+.login-pitch .focus-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.5;
+}
+.login-pitch .player {
+  fill: var(--mind-field-team-a);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-pitch .focus-ring {
+    animation: login-focus 2.4s ease-in-out infinite;
+    transform-origin: 52.5px 22px;
+  }
+}
+@keyframes login-focus {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.55;
+  }
 }
