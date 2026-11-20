@@ -1,0 +1,41 @@
+# Trama Squad base: convocazioni, distinta, risultati, squalifiche
+
+> Stato: **approvato** il 20/11/2026 per la parte senza account dei giocatori (Stefano: «procedi con tutti gli step»).
+> Dipende da: `TRAINMIND_SCORPORO.md` §4–§6 (modulo `squad`, nucleo), `ARCHITETTURA.md` §4.4. La risposta dei giocatori alla
+> convocazione dall'app arriva con gli account dei giocatori (fase C, `TRAIN_STAGIONE_E_GIOCATORI.md` §8).
+
+## 1. Cosa fa
+
+| Funzione | Come |
+|---|---|
+| Convocazione | sulla partita (`events.kind = 'match'`) lo staff sceglie i convocati dalla rosa, vedendo disponibilità (infortuni, squalifiche) e presenze agli allenamenti della settimana; segna la risposta di ognuno (in attesa, sì, no, forse) con una nota breve. Oggi la risposta la segna lo staff (telefono, WhatsApp); dalla fase C il giocatore o il genitore rispondono da sé |
+| Distinta | modulo (`1-4-3-3`…), titolari per posto con la proposta di `proposeFormation` (`@mind/lineup`) dai convocati che hanno detto sì, panchina, capitano, numeri di maglia della rosa; stampa A4 |
+| Risultato e minuti | gol fatti e subiti su `events.match`; minuti giocati su `attendance.minutes` (entrano nel carico di Train); per giocatore gol, assist, ammonizioni (0–2) ed espulsione |
+| Squalifiche | regola per squadra (ammonizioni per una giornata, di base 5; espulsione = 1 giornata); dopo ogni risultato Trama propone le squalifiche maturate e le registra come disponibilità `suspended` con il numero di giornate (`availability.matches`), che il calendario già conta |
+
+## 2. Dati
+
+```sql
+callups (event_id → events (solo partite), player_id → players (stessa squadra), response pending|yes|no|maybe,
+         note ≤ 200, responded_at, created_at; chiave (event_id, player_id))
+lineups (event_id chiave → events (solo partite), doc jsonb `lineup/1`, updated_at)
+match_players (event_id, player_id, goals 0–20, assists 0–20, yellow 0–2, red boolean; chiave (event_id, player_id))
+discipline_rules (team_id chiave, yellow_limit 2–20 default 5, red_matches 1–10 default 1)
+```
+
+`lineup/1` = `{ schema: "lineup/1", system: string, slots: string[] (id del giocatore per posto, "" vuoto), bench: string[],
+captain?: string }`. Il formato cambia solo con `lineup/2` e una migrazione, come `board/n` e `session/n`.
+
+**RLS:** lettura dello staff della squadra (owner, coach, staff, viewer); scrittura di owner, coach e staff con `squad` attivo
+(scaduto = sola lettura). Il giocatore e il genitore leggono la propria convocazione e le proprie statistiche, non la distinta
+né le note.
+
+## 3. Logica pura
+
+In `@mind/lineup`: `suspensionsDue(matches, rule)` dà, partita dopo partita, le squalifiche maturate (ogni `yellow_limit`
+ammonizioni sommate nella stagione, o un'espulsione), con il motivo; le squalifiche già registrate non si ripropongono.
+
+## 4. Fuori da questo blocco
+
+Risposta dei giocatori dall'app e notifiche (fase C), classifica e report partita (Squad completa, fase E), statistiche di
+squadra nel tempo (arrivano con il riepilogo giocatore F8).

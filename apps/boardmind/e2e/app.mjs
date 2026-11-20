@@ -221,6 +221,7 @@ try {
       JSON.stringify([
         { module: "board", tier: "free" },
         { module: "train", tier: "pro" },
+        { module: "squad", tier: "pro" },
       ]),
     ),
   );
@@ -430,6 +431,46 @@ try {
   check(true, "la stampa divide la seduta per gruppi");
   await page.getByRole("link", { name: "← Settimana" }).click();
   await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
+  // Trama Squad base: call-up, line-up, result with cards, suspension registered.
+  await nav.getByRole("link", { name: "Partite" }).click();
+  await page.locator(".library-item").first().waitFor({ timeout: 5000 });
+  check((await page.locator(".library-item").count()) === 3, "le partite del calendario in Partite");
+  await page.locator(".library-item").first().click();
+  await page.getByRole("button", { name: "Convoca tutti i disponibili" }).click();
+  await page.getByLabel("Risposta di Giocatore Tre").selectOption("yes");
+  await page.getByLabel("Risposta di Giocatore Quattro").selectOption("no");
+  await page.getByRole("button", { name: "Salva la convocazione" }).click();
+  await page.getByText("Salvato.").waitFor({ timeout: 5000 });
+  check(
+    (await page.locator(".panel p.muted").first().textContent()).includes("4 convocati"),
+    "convocazione salvata con le risposte",
+  );
+  await page.getByRole("tab", { name: "Distinta" }).click();
+  await page.getByRole("button", { name: "Proponi i titolari" }).click();
+  check((await page.getByLabel("Portiere").inputValue()) !== "", "titolari proposti: il portiere in porta");
+  await page.getByRole("button", { name: "Salva la distinta" }).click();
+  await page.getByText("Salvato.").waitFor({ timeout: 5000 });
+  await page.getByRole("link", { name: "Stampa la distinta" }).click();
+  await page.getByRole("heading", { name: "Titolari" }).waitFor({ timeout: 5000 });
+  check(true, "distinta stampabile");
+  await page.getByRole("link", { name: "← Partite" }).click();
+  await page.locator(".library-item").first().click();
+  await page.getByRole("tab", { name: "Risultato" }).click();
+  await page.getByLabel("Gol fatti").fill("2");
+  await page.getByLabel("Gol subiti").fill("1");
+  await page.getByLabel("Minuti di Giocatore Tre").fill("90");
+  await page.getByLabel("Gol di Giocatore Tre").fill("2");
+  await page.getByLabel("Espulsione di Giocatore Sei").check();
+  await page.getByRole("button", { name: "Salva il risultato" }).click();
+  await page.getByText("Salvato.").waitFor({ timeout: 5000 });
+  const susp = page.locator(".readiness li", { hasText: "Giocatore Sei" });
+  await susp.waitFor({ timeout: 5000 });
+  check((await susp.textContent()).includes("espulsione"), "squalifica proposta dopo l'espulsione");
+  check((await page.locator(".library-item").first().textContent()).includes("2–1"), "risultato sulla partita");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-partite.png`, fullPage: true });
+  await susp.getByRole("button", { name: "Registra la squalifica" }).click();
+  await page.getByText("Nessuna squalifica da registrare.").waitFor({ timeout: 5000 });
+  check(true, "squalifica registrata come disponibilità");
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──

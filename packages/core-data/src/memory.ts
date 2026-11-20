@@ -23,6 +23,10 @@ import type {
   Principle,
   Season,
   Cycle,
+  Callup,
+  LineupDoc,
+  MatchPlayer,
+  DisciplineRuleRow,
 } from "./types";
 import {
   attendanceInput,
@@ -31,6 +35,14 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  callupInput,
+  lineupInput,
+  matchPlayerInput,
+  disciplineInput,
+  type CallupInput,
+  type LineupInput,
+  type MatchPlayerInput,
+  type DisciplineInput,
   principleInput,
   seasonInput,
   cycleInput,
@@ -70,6 +82,10 @@ export class MemoryCoreData implements CoreApi {
   private drills: Drill[] = [];
   private principles: Principle[] = [];
   private seasons: Season[] = [];
+  private callups: Callup[] = [];
+  private lineups = new Map<string, LineupDoc>();
+  private matchPlayers: MatchPlayer[] = [];
+  private rules = new Map<string, DisciplineRuleRow>();
   private seq = 0;
 
   /**
@@ -229,6 +245,9 @@ export class MemoryCoreData implements CoreApi {
     this.events = this.events.filter((e) => e.id !== id);
     this.attendance = this.attendance.filter((a) => a.eventId !== id);
     this.sessions = this.sessions.filter((s) => s.eventId !== id);
+    this.callups = this.callups.filter((c) => c.eventId !== id);
+    this.matchPlayers = this.matchPlayers.filter((m) => m.eventId !== id);
+    this.lineups.delete(id);
   }
 
   async listAttendance(eventId: string): Promise<Attendance[]> {
@@ -472,5 +491,77 @@ export class MemoryCoreData implements CoreApi {
     if (!d) throw notFound();
     const t = check(drillTagsInput, input);
     d.tags = { ...t, principleIds: t.principleIds.filter((id) => this.principles.some((p) => p.id === id)) };
+  }
+
+  private needsSquad() {
+    if (!this.grants.some((g) => g.module === "squad")) throw new Error(it.errors.needsSquad);
+  }
+
+  /** As the database: call-ups, line-up and figures only on a match, players of its team. */
+  private matchOf(eventId: string, playerIds: readonly string[] = []) {
+    const e = this.events.find((x) => x.id === eventId);
+    if (!e || e.kind !== "match") throw new Error(it.errors.notAMatch);
+    for (const id of playerIds)
+      if (this.players.find((p) => p.id === id)?.teamId !== e.teamId) throw new Error(it.errors.notInTeam);
+    return e;
+  }
+
+  async listCallups(eventIds: string[]): Promise<Callup[]> {
+    return this.callups.filter((c) => eventIds.includes(c.eventId)).map((c) => ({ ...c }));
+  }
+
+  async setCallups(eventId: string, input: CallupInput[]): Promise<Callup[]> {
+    this.needsSquad();
+    const list = input.map((c) => check(callupInput, c));
+    this.matchOf(
+      eventId,
+      list.map((c) => c.playerId),
+    );
+    const old = this.callups.filter((c) => c.eventId === eventId);
+    const rows: Callup[] = list.map((c) => {
+      const before = old.find((o) => o.playerId === c.playerId);
+      const respondedAt =
+        c.response === "pending" ? null : before?.response === c.response ? before.respondedAt : this.now();
+      return { eventId, playerId: c.playerId, response: c.response, note: c.note, respondedAt };
+    });
+    this.callups = [...this.callups.filter((c) => c.eventId !== eventId), ...rows];
+    return rows.map((c) => ({ ...c }));
+  }
+
+  async getLineup(eventId: string): Promise<LineupDoc | null> {
+    const d = this.lineups.get(eventId);
+    return d ? structuredClone(d) : null;
+  }
+
+  async saveLineup(eventId: string, input: LineupInput): Promise<void> {
+    this.needsSquad();
+    this.matchOf(eventId);
+    this.lineups.set(eventId, structuredClone(check(lineupInput, input)) as LineupDoc);
+  }
+
+  async listMatchPlayers(eventIds: string[]): Promise<MatchPlayer[]> {
+    return this.matchPlayers.filter((m) => eventIds.includes(m.eventId)).map((m) => ({ ...m }));
+  }
+
+  async setMatchPlayers(eventId: string, input: MatchPlayerInput[]): Promise<void> {
+    this.needsSquad();
+    const list = input.map((x) => check(matchPlayerInput, x));
+    this.matchOf(
+      eventId,
+      list.map((x) => x.playerId),
+    );
+    this.matchPlayers = [
+      ...this.matchPlayers.filter((m) => m.eventId !== eventId),
+      ...list.filter((x) => x.goals || x.assists || x.yellow || x.red).map((x) => ({ eventId, ...x })),
+    ];
+  }
+
+  async getDisciplineRule(teamId: string): Promise<DisciplineRuleRow> {
+    return { ...(this.rules.get(teamId) ?? { yellowLimit: 5, redMatches: 1 }) };
+  }
+
+  async saveDisciplineRule(teamId: string, input: DisciplineInput): Promise<void> {
+    this.needsSquad();
+    this.rules.set(teamId, check(disciplineInput, input));
   }
 }

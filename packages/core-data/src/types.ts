@@ -410,3 +410,55 @@ export const seasonFromRow = (r: Row): Season => ({
   endsOn: r.ends_on as string,
   cycles: ((r.cycles as Row[] | null) ?? []).map(cycleFromRow).sort((a, b) => a.startsOn.localeCompare(b.startsOn)),
 });
+
+// ── Trama Squad base (docs/SQUAD_BASE.md) ──────────────────────────────
+
+export type CallupResponse = "pending" | "yes" | "no" | "maybe";
+
+export interface Callup {
+  eventId: string;
+  playerId: string;
+  response: CallupResponse;
+  note: string | null;
+  respondedAt: string | null;
+}
+
+export const callupFromRow = (r: Row): Callup => ({
+  eventId: r.event_id as string,
+  playerId: r.player_id as string,
+  response: r.response as CallupResponse,
+  note: (r.note as string | null) ?? null,
+  respondedAt: (r.responded_at as string | null) ?? null,
+});
+
+/** Line-up of a match, `lineup/1`: player id per place of the system ("" empty), bench, captain. */
+export interface LineupDoc {
+  schema: "lineup/1";
+  system: string;
+  slots: string[];
+  bench: string[];
+  captain?: string;
+}
+
+export interface MatchPlayer {
+  eventId: string;
+  playerId: string;
+  goals: number;
+  assists: number;
+  yellow: number;
+  red: boolean;
+}
+
+export const matchPlayerFromRow = (r: Row): MatchPlayer => ({
+  eventId: r.event_id as string,
+  playerId: r.player_id as string,
+  goals: (r.goals as number) ?? 0,
+  assists: (r.assists as number) ?? 0,
+  yellow: (r.yellow as number) ?? 0,
+  red: r.red === true,
+});
+
+export interface DisciplineRuleRow {
+  yellowLimit: number;
+  redMatches: number;
+}

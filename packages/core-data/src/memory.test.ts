@@ -194,3 +194,35 @@ describe("tags of the library in memory", () => {
     await expect(core.saveDrillTags(d.id, { playersMin: 8, playersMax: 4 })).rejects.toThrow("meno del minimo");
   });
 });
+
+describe("Trama Squad in memory (as the database)", () => {
+  it("call-ups with response time, line-up and figures only on matches, with the squad right", async () => {
+    const core = new MemoryCoreData("u", () => "2026-11-20T10:00:00.000Z", [{ module: "squad", tier: "pro" }]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    const a = await core.createPlayer(team.id, { lastName: "Uno" });
+    const b = await core.createPlayer(team.id, { lastName: "Due" });
+    const match = await core.createEvent(team.id, { kind: "match", startsAt: "2026-11-29T15:00:00+01:00" });
+    const training = await core.createEvent(team.id, { kind: "training", startsAt: "2026-11-26T18:00:00+01:00" });
+    await core.setCallups(match.id, [{ playerId: a.id, response: "yes" }, { playerId: b.id }]);
+    expect((await core.listCallups([match.id])).map((c) => [c.response, c.respondedAt])).toEqual([
+      ["yes", "2026-11-20T10:00:00.000Z"],
+      ["pending", null],
+    ]);
+    await core.setCallups(match.id, [{ playerId: a.id, response: "yes" }]);
+    expect(await core.listCallups([match.id])).toHaveLength(1);
+    await expect(core.setCallups(training.id, [{ playerId: a.id }])).rejects.toThrow("partita");
+    await core.saveLineup(match.id, { schema: "lineup/1", system: "1-4-3-3", slots: [a.id], bench: [], captain: a.id });
+    expect((await core.getLineup(match.id))?.captain).toBe(a.id);
+    await expect(
+      core.saveLineup(match.id, { schema: "lineup/1", system: "433x", slots: [], bench: [] }),
+    ).rejects.toThrow("Modulo");
+    await core.setMatchPlayers(match.id, [{ playerId: a.id, goals: 2, yellow: 1 }, { playerId: b.id }]);
+    expect(await core.listMatchPlayers([match.id])).toEqual([
+      { eventId: match.id, playerId: a.id, goals: 2, assists: 0, yellow: 1, red: false },
+    ]);
+    expect(await core.getDisciplineRule(team.id)).toEqual({ yellowLimit: 5, redMatches: 1 });
+    await core.deleteEvent(match.id);
+    expect(await core.listCallups([match.id])).toEqual([]);
+  });
+});

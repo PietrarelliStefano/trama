@@ -1236,3 +1236,17 @@ ul.coverage li.highlighted .cov-bar i {
   border-left: 3px solid var(--accent);
   padding-left: 8px;
 }
+.lineup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+input.tiny {
+  width: 5ch;
+}
+tr.unavailable td {
+  opacity: 0.7;
+}
+.library-item.on {
+  border-color: var(--accent);
+}
