@@ -15,3 +15,5 @@ export {
   warmUp,
 } from "./session";
 export type { Exercise, ExercisePhase, LibraryDrill, PlannedSession, SessionOptions, WeekSettings } from "./session";
+export { readSessionDoc, sessionDoc, weekChange, weekLoads, weekMdLabels } from "./week";
+export type { SessionDocV1, WeekEvent } from "./week";

@@ -9,6 +9,7 @@ export type { ImportComparison, Imported, ImportPlan, TrainMindBackup } from "./
 export {
   attendanceFromRow,
   entitlementFromRow,
+  sessionFromRow,
   availabilityFromRow,
   EDITOR_ROLES,
   eventFromRow,
@@ -38,6 +39,15 @@ export type {
   Role,
   StaffFunction,
   Team,
+  TrainSession,
 } from "./types";
-export { attendanceInput, availabilityInput, check, eventInput, playerInput, teamInput } from "./validate";
-export type { AttendanceInput, AvailabilityInput, EventInput, PlayerInput, TeamInput } from "./validate";
+export {
+  attendanceInput,
+  availabilityInput,
+  check,
+  eventInput,
+  playerInput,
+  sessionInput,
+  teamInput,
+} from "./validate";
+export type { AttendanceInput, AvailabilityInput, EventInput, PlayerInput, SessionInput, TeamInput } from "./validate";

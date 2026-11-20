@@ -8,6 +8,7 @@ import { it } from "./it";
 import {
   attendanceFromRow,
   entitlementFromRow,
+  sessionFromRow,
   availabilityFromRow,
   eventFromRow,
   memberFromRow,
@@ -18,6 +19,7 @@ import {
   type Availability,
   type CalendarEvent,
   type Entitlement,
+  type TrainSession,
   type Member,
   type Org,
   type Player,
@@ -29,11 +31,13 @@ import {
   check,
   eventInput,
   playerInput,
+  sessionInput,
   teamInput,
   type AttendanceInput,
   type AvailabilityInput,
   type EventInput,
   type PlayerInput,
+  type SessionInput,
   type TeamInput,
 } from "./validate";
 
@@ -50,7 +54,7 @@ export function coreError(error: DbError): Error {
   if (error.code === "23505") return new Error(it.errors.duplicate);
   if (/accesso richiesto/.test(msg)) return new Error(it.errors.signIn);
   // Messages raised by the core's triggers are written for people.
-  if (/squadra|proprietario|organizzazione|giocatore/.test(msg)) return new Error(msg);
+  if (/squadra|proprietario|organizzazione|giocatore|allenamento|seduta/.test(msg)) return new Error(msg);
   return new Error(it.errors.database(msg || "errore sconosciuto"));
 }
 
@@ -66,6 +70,7 @@ const MEMBER = "id, org_id, team_id, user_id, role, staff_function";
 const PLAYER = "id, team_id, first_name, last_name, number, positions, foot, birth_year, user_id";
 const EVENT = "id, team_id, kind, starts_at, duration_min, title, location, match, source, source_uid";
 const ATTENDANCE = "event_id, player_id, status, rpe, minutes";
+const SESSION = "event_id, md, planned_rpe, focus, doc";
 const AVAILABILITY = "id, player_id, status, from_date, to_date, matches, note";
 
 const teamRow = (t: ReturnType<typeof teamInput.parse>) => ({
@@ -305,6 +310,36 @@ export class CoreData {
 
   async deleteAvailability(id: string): Promise<void> {
     const { error } = await this.db.from("availability").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  // ── Train: sessions ─────────────────────────────────────────────────────
+
+  /** Train's part of the given training events (staff only; others get nothing). */
+  async listSessions(eventIds: string[]): Promise<TrainSession[]> {
+    if (!eventIds.length) return [];
+    const rows = must(await this.db.from("sessions").select(SESSION).in("event_id", eventIds));
+    return (rows as Rows).map(sessionFromRow);
+  }
+
+  /** Creates or replaces Train's part of a training event (needs the `train` right). */
+  async saveSession(eventId: string, input: SessionInput): Promise<TrainSession> {
+    const s = check(sessionInput, input);
+    const row = must(
+      await this.db
+        .from("sessions")
+        .upsert(
+          { event_id: eventId, md: s.md, planned_rpe: s.plannedRpe, focus: s.focus, doc: s.doc },
+          { onConflict: "event_id" },
+        )
+        .select(SESSION)
+        .single(),
+    );
+    return sessionFromRow(row as Rows[number]);
+  }
+
+  async deleteSession(eventId: string): Promise<void> {
+    const { error } = await this.db.from("sessions").delete().eq("event_id", eventId);
     if (error) throw coreError(error);
   }
 }

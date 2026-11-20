@@ -216,3 +216,23 @@ export const entitlementFromRow = (r: Row): Entitlement => ({
   active: r.active === true,
   limits: (r.limits as Limits | null) ?? {},
 });
+
+// ── Train: sessions (block 5) ───────────────────────────────────────────
+
+/** What Train adds to a training event: MD day, planned RPE, focus, content (`session/n` document). */
+export interface TrainSession {
+  eventId: string;
+  md: string | null;
+  plannedRpe: number | null;
+  focus: string | null;
+  /** Versioned document (`session/1` today): read it with `readSessionDoc` of @mind/method. */
+  doc: unknown;
+}
+
+export const sessionFromRow = (r: Row): TrainSession => ({
+  eventId: r.event_id as string,
+  md: (r.md as string | null) ?? null,
+  plannedRpe: (r.planned_rpe as number | null) ?? null,
+  focus: (r.focus as string | null) ?? null,
+  doc: r.doc ?? null,
+});

@@ -21,6 +21,7 @@
     "@mind/board-store": "workspace:*",
     "@mind/core-data": "workspace:*",
     "@mind/lineup": "workspace:*",
+    "@mind/method": "workspace:*",
     "@mind/plans": "workspace:*",
     "@mind/tokens": "workspace:*",
     "@supabase/supabase-js": "^2.119.2",

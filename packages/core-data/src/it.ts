@@ -23,6 +23,8 @@ export const it = {
     toDate: "Al",
     matches: "Giornate",
     note: "Nota",
+    focus: "Obiettivo",
+    doc: "Contenuto della seduta",
   },
   rules: {
     required: "obbligatorio",
@@ -38,6 +40,7 @@ export const it = {
     matches: "da 1 a 99",
     date: "data non valida (aaaa-mm-gg)",
     dateTime: "data e ora non valide",
+    docVersion: "versione del documento sconosciuta",
     toBeforeFrom: "la data di fine viene prima di quella d'inizio",
   },
   errors: {
@@ -45,6 +48,7 @@ export const it = {
     duplicate: "Esiste già: non si può inserire due volte.",
     notFound: "Elemento non trovato: forse è stato eliminato.",
     signIn: "Serve l'accesso per usare l'account.",
+    needsTrain: "Serve Trama Train attivo per modificare le sedute.",
     database: (msg: string) => `Operazione non riuscita: ${msg}`,
   },
 } as const;

@@ -140,3 +140,25 @@ export function check<T extends z.ZodType>(schema: T, value: unknown): z.output<
   if (!r.success) throw new Error(r.error.issues[0]?.message ?? it.errors.database("dati non validi"));
   return r.data;
 }
+
+const MD = ["MD+1", "MD+2", "MD+3", "MD-3", "MD-2", "MD-1", "MD"] as const;
+
+export const sessionInput = z.object({
+  md: z
+    .enum(MD)
+    .nullish()
+    .transform((v) => v ?? null),
+  plannedRpe: intIn(it.fields.rpe, 1, 10, r.rpe)
+    .nullish()
+    .transform((v) => v ?? null),
+  focus: optionalText(it.fields.focus, 500),
+  // The content: a versioned document (session/1 today); the database checks the version and the size.
+  doc: z
+    .looseObject({
+      schema: z.string().regex(/^session\/[1-9][0-9]*$/, { error: it.invalid(it.fields.doc, r.docVersion) }),
+    })
+    .nullish()
+    .transform((v) => v ?? null),
+});
+
+export type SessionInput = z.input<typeof sessionInput>;
