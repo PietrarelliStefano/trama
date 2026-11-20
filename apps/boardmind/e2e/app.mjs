@@ -409,6 +409,27 @@ try {
     `modello compresso senza giorni di carico alto (${titles.join(", ")})`,
   );
   await page.getByRole("button", { name: "Questa settimana" }).click();
+  // Train F7: a recovery group with its own player and exercise; the main group keeps the others.
+  await page.locator("button.week-card").first().click();
+  await page.getByLabel("Gruppo", { exact: true }).selectOption("recovery");
+  await page.getByRole("tab", { name: /^Recupero/ }).waitFor({ timeout: 5000 });
+  await page.locator(".group-edit").getByLabel("Giocatore Tre").check();
+  await page.getByRole("tab", { name: "Recupero 1" }).waitFor({ timeout: 5000 });
+  check(
+    await page.getByRole("tab", { name: "Principale 3" }).isVisible(),
+    "gruppo di recupero: un giocatore, gli altri nel principale",
+  );
+  await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
+  await page.getByRole("button", { name: "+ Esercizio vuoto" }).click();
+  await page.locator("li.exercise-row").first().waitFor({ timeout: 5000 });
+  check((await page.locator("li.exercise-row").count()) === 1, "il gruppo ha i suoi esercizi");
+  await page.getByRole("tab", { name: "Principale 3" }).click();
+  check((await page.locator("li.exercise-row").count()) >= 5, "il principale tiene i suoi esercizi");
+  await page.getByRole("link", { name: "Stampa" }).click();
+  await page.locator(".print-group-head", { hasText: "Recupero" }).waitFor({ timeout: 5000 });
+  check(true, "la stampa divide la seduta per gruppi");
+  await page.getByRole("link", { name: "← Settimana" }).click();
+  await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──

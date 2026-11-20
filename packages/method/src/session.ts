@@ -12,6 +12,8 @@ export type ExercisePhase = "iniziale" | "centrale" | "finale" | "attivazione" |
 
 /** An exercise inside a session (a copy: changing the library does not change past sessions). */
 export interface Exercise {
+  /** Id unique in the session (`session/2`), for the timers of the field mode. */
+  id?: string;
   name: string;
   phase: ExercisePhase | string;
   minutes: number;

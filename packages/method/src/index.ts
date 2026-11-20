@@ -17,8 +17,21 @@ export {
   warmUp,
 } from "./session";
 export type { Exercise, ExercisePhase, LibraryDrill, PlannedSession, SessionOptions, WeekSettings } from "./session";
-export { readSessionDoc, sessionDoc, weekChange, weekLoads, weekMdLabels } from "./week";
-export type { SessionDocV1, SessionTeam, WeekEvent } from "./week";
+export {
+  groupMembers,
+  groupOfPlayer,
+  mainOf,
+  MAX_EXTRA_GROUPS,
+  migrateSessionDoc,
+  playerMinutes,
+  readSessionDoc,
+  sessionDoc,
+  sessionDocOf,
+  weekChange,
+  weekLoads,
+  weekMdLabels,
+} from "./week";
+export type { GroupKind, SessionDocV1, SessionDocV2, SessionGroup, SessionTeam, WeekEvent } from "./week";
 export { hooper, loadRatio, readiness, READINESS_V1 } from "./readiness";
 export type { Readiness, ReadinessColor, ReadinessReason, WellnessEntry } from "./readiness";
 export { coverage, cycleOf, GAME_PHASES, principlesOf, proposeCycles, seasonDates } from "./season";
@@ -26,3 +39,5 @@ export type { CoverageRow, CycleRef, GamePhase, PrincipleRef } from "./season";
 export { mdOffset, suggestDrills } from "./suggest";
 export type { DrillTags, SuggestContext, SuggestDrill, SuggestReason, Suggestion } from "./suggest";
 export { calendarWeekMd, compressedLoadCap, compressedType, mdFromMatches, overCompressedCap } from "./compressed";
+export { proposeGroups, recoveryReason } from "./groups";
+export type { GroupPlayer, GroupProposal, GroupWarning, RecoveryReason } from "./groups";

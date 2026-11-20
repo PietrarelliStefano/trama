@@ -4,7 +4,7 @@
  * rights; the traffic light itself is `readiness` of @mind/method.
  */
 import type { Consent, Player, Team, Wellness } from "@mind/core-data";
-import { addDays, loadRatio, readiness, type Readiness } from "@mind/method";
+import { addDays, loadRatio, playerMinutes, readSessionDoc, readiness, type Readiness } from "@mind/method";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
 
@@ -28,13 +28,19 @@ export async function loadReadiness(team: Team, day: string): Promise<PlayerRead
     core.listWellness(ids, addDays(day, -27), day),
     core.listEvents(team.id, localIso(addDays(day, -35), "00:00"), localIso(addDays(day, 1), "00:00")),
   ]);
-  const attendance = await Promise.all(events.map((e) => core.listAttendance(e.id)));
+  const [attendance, sessions] = await Promise.all([
+    Promise.all(events.map((e) => core.listAttendance(e.id))),
+    core.listSessions(events.filter((e) => e.kind === "training").map((e) => e.id)),
+  ]);
   const loads = new Map<string, { day: string; load: number }[]>();
   events.forEach((e, k) => {
     const d = localParts(e.startsAt).date;
     for (const a of attendance[k]!) {
       if (a.rpe === null || (a.status !== "present" && a.status !== "late")) continue;
-      const minutes = a.minutes ?? e.durationMin ?? 0;
+      // F7: in a session with groups a player's minutes are those of their group's exercises.
+      const doc = e.kind === "training" ? readSessionDoc(sessions.find((x) => x.eventId === e.id)?.doc) : null;
+      const groupMin = doc && doc.groups.length > 1 ? playerMinutes(doc, a.playerId) : 0;
+      const minutes = a.minutes ?? (groupMin || e.durationMin || 0);
       const list = loads.get(a.playerId) ?? [];
       list.push({ day: d, load: a.rpe * minutes });
       loads.set(a.playerId, list);
