@@ -22,7 +22,9 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
   const [raw, setRaw] = useState<unknown>(null);
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [progress, setProgress] = useState<[number, number] | null>(null);
-  const [result, setResult] = useState<{ teamId: string; cmp: ImportComparison } | null>(null);
+  const [result, setResult] = useState<{ teamId: string; cmp: ImportComparison; warnings: string[] } | null>(
+    null,
+  );
   const [error, setError] = useState("");
 
   const run = async () => {
@@ -30,9 +32,11 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
     setError("");
     onStart?.();
     try {
-      const { teamId, playerIds } = await applyImport(core, orgId, plan, localIso, (d, t) => setProgress([d, t]));
+      const { teamId, playerIds, warnings } = await applyImport(core, orgId, plan, localIso, (d, t) =>
+        setProgress([d, t]),
+      );
       const stored = await readImported(core, teamId, plan, playerIds);
-      setResult({ teamId, cmp: compareImport(raw, stored) });
+      setResult({ teamId, cmp: compareImport(raw, stored), warnings });
       await reload();
     } catch (e) {
       setError((e as Error).message);
@@ -78,6 +82,11 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
               plan.events.filter((e) => e.kind === "training").length,
               plan.attendance.length,
             )}
+            <br />
+            {it.importTm.content(
+              plan.sessions.reduce((a, x) => a + x.exercises.length, 0),
+              plan.drills.length,
+            )}
           </p>
           {plan.warnings.length > 0 && (
             <div className="notice">
@@ -108,6 +117,16 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
       )}
       {result && (
         <>
+          {result.warnings.length > 0 && (
+            <div className="notice">
+              <b>{it.importTm.afterWarnings}</b>
+              <ul>
+                {result.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <h3>{it.importTm.compareTitle}</h3>
           <p className={result.cmp.same ? "notice" : "error"} role="status">
             {result.cmp.same ? it.importTm.compareSame : it.importTm.compareDiff}

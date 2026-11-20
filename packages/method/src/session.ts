@@ -58,12 +58,17 @@ type ClassicDrill = (typeof data.drills)[number] & Record<string, unknown>;
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
+/** An exercise of TrainMind classic (Italian fields: nome, fase, durata…) as an `Exercise` (drillCopy). */
+export function classicExercise(d: Record<string, unknown>): Exercise {
+  return fromClassic(d as ClassicDrill);
+}
+
 /** TrainMind's drillCopy, in English fields. */
 function fromClassic(d: ClassicDrill): Exercise {
   const e: Exercise = {
-    name: d.nome,
-    phase: d.fase,
-    minutes: d.durata,
+    name: String(d.nome ?? ""),
+    phase: String(d.fase ?? ""),
+    minutes: Number(d.durata) || 0,
     space: (d.spazio as string) || "",
     players: (d.giocatori as string) || "",
     description: (d.descrizione as string) || "",

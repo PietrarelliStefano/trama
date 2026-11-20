@@ -5,6 +5,7 @@ export { addDays, daysForSlots, fromIsoWeekday, isoWeek, MD_INFO, mdLabel, monda
 export type { MdInfo, MdLabel, Weekday } from "./md";
 export {
   BASE_DRILLS,
+  classicExercise,
   drillCopy,
   ensureFinalGame,
   finalGame,
