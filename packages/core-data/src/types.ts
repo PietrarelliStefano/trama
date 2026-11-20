@@ -551,3 +551,50 @@ export interface SessionTimer {
   groupId: string;
   seconds: number;
 }
+
+// ── Train F5: shared links ──────────────────────────────────────────────
+
+export interface ShareLink {
+  slug: string;
+  kind: "session" | "week";
+  targetId: string;
+  targetRef: string | null;
+  expiresAt: string;
+  revokedAt: string | null;
+}
+
+/** What a session link shows (publishable fields only). */
+export interface SharedSession {
+  kind: "session";
+  team: string;
+  title: string | null;
+  startsAt: string;
+  durationMin: number | null;
+  location: string | null;
+  focus: string | null;
+  md: string | null;
+  groups: { name: string; items: Record<string, unknown>[] }[];
+}
+
+/** What a week link shows to the sporting director: counts and means, never names. */
+export interface SharedWeek {
+  kind: "week";
+  team: string;
+  monday: string;
+  events: {
+    kind: "training" | "match" | "other";
+    startsAt: string;
+    durationMin: number | null;
+    title: string | null;
+    opponent: string | null;
+    goalsFor: number | null;
+    goalsAgainst: number | null;
+    md: string | null;
+    plannedRpe: number | null;
+    focus: string | null;
+    exercises: { name: string; minutes: number; principle: string | null }[];
+    present: number;
+    taken: number;
+    rpes: number[];
+  }[];
+}

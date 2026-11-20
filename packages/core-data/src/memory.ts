@@ -33,6 +33,9 @@ import type {
   FieldOp,
   FieldOpResult,
   SessionTimer,
+  ShareLink,
+  SharedSession,
+  SharedWeek,
 } from "./types";
 import {
   attendanceInput,
@@ -102,6 +105,7 @@ export class MemoryCoreData implements CoreApi {
   private seenOps = new Set<string>();
   private timers: (SessionTimer & { at: string })[] = [];
   private fieldAt = new Map<string, string>();
+  private shares: (ShareLink & { orgId: string })[] = [];
   private seq = 0;
 
   /**
@@ -732,5 +736,102 @@ export class MemoryCoreData implements CoreApi {
 
   async listTimers(eventId: string): Promise<SessionTimer[]> {
     return this.timers.filter((t) => t.eventId === eventId).map(({ at: _at, ...t }) => ({ ...t }));
+  }
+
+  async createShare(kind: "session" | "week", targetId: string, ref: string | null = null, days = 30): Promise<string> {
+    this.needsTrain();
+    const teamId =
+      kind === "session" ? this.events.find((e) => e.id === targetId && e.kind === "training")?.teamId : targetId;
+    const team = this.teams.find((t) => t.id === teamId);
+    if (!team) throw new Error(it.errors.forbidden);
+    const slug = `m${this.id().replace(/-/g, "")}`;
+    const expires = new Date(Date.parse(this.now()) + days * 86400000).toISOString();
+    this.shares.push({ slug, kind, targetId, targetRef: ref, expiresAt: expires, revokedAt: null, orgId: team.orgId });
+    return slug;
+  }
+
+  async revokeShare(slug: string): Promise<void> {
+    const s = this.shares.find((x) => x.slug === slug && !x.revokedAt);
+    if (!s) throw notFound();
+    s.revokedAt = this.now();
+  }
+
+  async listShares(orgId: string): Promise<ShareLink[]> {
+    return this.shares.filter((s) => s.orgId === orgId).map(({ orgId: _o, ...s }) => ({ ...s }));
+  }
+
+  async getShared(slug: string): Promise<SharedSession | SharedWeek | null> {
+    const l = this.shares.find((s) => s.slug === slug && !s.revokedAt && s.expiresAt > this.now());
+    if (!l) return null;
+    const pick = (i: Record<string, unknown>) => {
+      const out: Record<string, unknown> = {};
+      for (const k of ["name", "phase", "minutes", "space", "players", "description", "coaching", "board", "schema"])
+        if (i[k] !== undefined && i[k] !== null) out[k] = i[k];
+      return out;
+    };
+    const groupsOf = (doc: unknown) => {
+      const d = doc as {
+        schema?: string;
+        items?: unknown[];
+        groups?: { id: string; name: string; items: unknown[] }[];
+      } | null;
+      if (d?.schema === "session/2") return d.groups ?? [];
+      if (d?.schema === "session/1") return [{ id: "main", name: "Principale", items: d.items ?? [] }];
+      return [];
+    };
+    if (l.kind === "session") {
+      const e = this.events.find((x) => x.id === l.targetId)!;
+      const s = this.sessions.find((x) => x.eventId === e.id);
+      return {
+        kind: "session",
+        team: this.teams.find((t) => t.id === e.teamId)?.name ?? "",
+        title: e.title,
+        startsAt: e.startsAt,
+        durationMin: e.durationMin,
+        location: e.location,
+        focus: s?.focus ?? null,
+        md: s?.md ?? null,
+        groups: groupsOf(s?.doc)
+          .filter((g) => !l.targetRef || g.id === l.targetRef)
+          .map((g) => ({ name: g.name, items: (g.items as Record<string, unknown>[]).map(pick) })),
+      };
+    }
+    const from = Date.parse(`${l.targetRef}T00:00:00`);
+    const events = this.events
+      .filter(
+        (e) =>
+          e.teamId === l.targetId && Date.parse(e.startsAt) >= from && Date.parse(e.startsAt) < from + 7 * 86400000,
+      )
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    return {
+      kind: "week",
+      team: this.teams.find((t) => t.id === l.targetId)?.name ?? "",
+      monday: l.targetRef!,
+      events: events.map((e) => {
+        const s = this.sessions.find((x) => x.eventId === e.id);
+        const att = this.attendance.filter((a) => a.eventId === e.id);
+        const here = att.filter((a) => a.status === "present" || a.status === "late");
+        return {
+          kind: e.kind,
+          startsAt: e.startsAt,
+          durationMin: e.durationMin,
+          title: e.title,
+          opponent: e.match?.opponent ?? null,
+          goalsFor: e.match?.goalsFor ?? null,
+          goalsAgainst: e.match?.goalsAgainst ?? null,
+          md: s?.md ?? null,
+          plannedRpe: s?.plannedRpe ?? null,
+          focus: s?.focus ?? null,
+          exercises: ((groupsOf(s?.doc)[0]?.items ?? []) as Record<string, unknown>[]).map((i) => ({
+            name: String(i.name ?? ""),
+            minutes: Number(i.minutes ?? 0),
+            principle: (i.principle as string) ?? null,
+          })),
+          present: here.length,
+          taken: att.length,
+          rpes: here.map((a) => a.rpe).filter((r): r is number => r !== null),
+        };
+      }),
+    };
   }
 }

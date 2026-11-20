@@ -73,6 +73,9 @@ export type {
   FieldOpKind,
   FieldOpResult,
   SessionTimer,
+  ShareLink,
+  SharedSession,
+  SharedWeek,
 } from "./types";
 export {
   attendanceInput,

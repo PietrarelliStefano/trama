@@ -52,6 +52,7 @@ import {
   toDrillInput,
 } from "./exercises";
 import { groupInputs } from "./groups";
+import { ShareButton } from "./ShareButton";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import type { WeekItem } from "./week";
 
@@ -633,6 +634,17 @@ export function SessionPanel({
           {item.event.title ?? t.session}
         </h2>
         <div className="row">
+          {canEdit && (
+            <ShareButton
+              kind="session"
+              targetId={item.event.id}
+              label={it.modules.train.share.shareSession}
+              options={[
+                { value: "", label: it.modules.train.share.allGroups },
+                ...doc.groups.map((g) => ({ value: g.id, label: g.name })),
+              ]}
+            />
+          )}
           <a className="button" href={`#/settimana/campo/${item.event.id}`}>
             {it.modules.train.field.open}
           </a>

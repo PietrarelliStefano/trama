@@ -24,6 +24,7 @@ import { FieldMode } from "./field/FieldMode";
 import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
+import { ShareButton } from "./ShareButton";
 import { GameModel } from "./GameModel";
 import { LibraryPage } from "./LibraryPage";
 import { PlayersPage } from "./PlayersPage";
@@ -281,6 +282,14 @@ export default function TrainPage() {
                 <button className="primary" onClick={() => setTemplating(true)}>
                   {t.template}
                 </button>
+              )}
+              {canEdit && (
+                <ShareButton
+                  kind="week"
+                  targetId={team.id}
+                  label={it.modules.train.share.shareWeek}
+                  options={[{ value: monday, label: "" }]}
+                />
               )}
             </div>
           </header>
