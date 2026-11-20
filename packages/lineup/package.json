@@ -1,0 +1,14 @@
+{
+  "name": "@mind/lineup",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Logica pura di Trama Train e Squad: squadre di seduta equilibrate, formazione e titolari proposti, numeri degli esercizi, presenze (da TrainMind classic)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

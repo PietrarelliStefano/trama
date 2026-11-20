@@ -1,0 +1,2768 @@
+{
+ "squad": [
+  {
+   "id": "g01",
+   "nome": "Giocatore g01",
+   "ruolo": "POR",
+   "pos1": "",
+   "pos2": "",
+   "piede": "destro"
+  },
+  {
+   "id": "g02",
+   "nome": "Giocatore g02",
+   "ruolo": "POR",
+   "pos1": "",
+   "pos2": "",
+   "piede": "destro"
+  },
+  {
+   "id": "g03",
+   "nome": "Giocatore g03",
+   "ruolo": "POR",
+   "pos1": "",
+   "pos2": "",
+   "piede": "sinistro",
+   "stato": "infortunato"
+  },
+  {
+   "id": "d01",
+   "nome": "Giocatore d01",
+   "ruolo": "DIF",
+   "pos1": "Difensore centrale",
+   "pos2": "",
+   "piede": "destro"
+  },
+  {
+   "id": "d02",
+   "nome": "Giocatore d02",
+   "ruolo": "DIF",
+   "pos1": "Difensore centrale",
+   "pos2": "Braccetto (difesa a 3)",
+   "piede": "sinistro"
+  },
+  {
+   "id": "d03",
+   "nome": "Giocatore d03",
+   "ruolo": "DIF",
+   "pos1": "Difensore centrale",
+   "pos2": "",
+   "piede": "destro"
+  },
+  {
+   "id": "d04",
+   "nome": "Giocatore d04",
+   "ruolo": "DIF",
+   "pos1": "Terzino destro",
+   "pos2": "Quinto (tutta fascia)",
+   "piede": "destro"
+  },
+  {
+   "id": "d05",
+   "nome": "Giocatore d05",
+   "ruolo": "DIF",
+   "pos1": "Terzino sinistro",
+   "pos2": "",
+   "piede": "sinistro"
+  },
+  {
+   "id": "d06",
+   "nome": "Giocatore d06",
+   "ruolo": "DIF",
+   "pos1": "Braccetto (difesa a 3)",
+   "pos2": "Difensore centrale",
+   "piede": "ambidestro"
+  },
+  {
+   "id": "d07",
+   "nome": "Giocatore d07",
+   "ruolo": "DIF",
+   "pos1": "",
+   "pos2": "",
+   "piede": "destro",
+   "stato": "squalificato"
+  },
+  {
+   "id": "c01",
+   "nome": "Giocatore c01",
+   "ruolo": "CEN",
+   "pos1": "Mediano",
+   "pos2": "Regista",
+   "piede": "destro"
+  },
+  {
+   "id": "c02",
+   "nome": "Giocatore c02",
+   "ruolo": "CEN",
+   "pos1": "Regista",
+   "pos2": "",
+   "piede": "destro"
+  },
+  {
+   "id": "c03",
+   "nome": "Giocatore c03",
+   "ruolo": "CEN",
+   "pos1": "Mezzala",
+   "pos2": "Trequartista",
+   "piede": "sinistro"
+  },
+  {
+   "id": "c04",
+   "nome": "Giocatore c04",
+   "ruolo": "CEN",
+   "pos1": "Mezzala",
+   "pos2": "",
+   "piede": "destro",
+   "stato": "acciaccato"
+  },
+  {
+   "id": "c05",
+   "nome": "Giocatore c05",
+   "ruolo": "CEN",
+   "pos1": "Mezz'ala/esterno",
+   "pos2": "Ala destra",
+   "piede": "destro"
+  },
+  {
+   "id": "c06",
+   "nome": "Giocatore c06",
+   "ruolo": "CEN",
+   "pos1": "Trequartista",
+   "pos2": "Seconda punta",
+   "piede": "destro"
+  },
+  {
+   "id": "c07",
+   "nome": "Giocatore c07",
+   "ruolo": "CEN",
+   "pos1": "",
+   "pos2": "",
+   "piede": "ambidestro"
+  },
+  {
+   "id": "a01",
+   "nome": "Giocatore a01",
+   "ruolo": "ATT",
+   "pos1": "Attaccante centrale",
+   "pos2": "",
+   "piede": "destro"
+  },
+  {
+   "id": "a02",
+   "nome": "Giocatore a02",
+   "ruolo": "ATT",
+   "pos1": "Attaccante centrale",
+   "pos2": "Seconda punta",
+   "piede": "sinistro"
+  },
+  {
+   "id": "a03",
+   "nome": "Giocatore a03",
+   "ruolo": "ATT",
+   "pos1": "Ala sinistra",
+   "pos2": "Ala",
+   "piede": "sinistro"
+  },
+  {
+   "id": "a04",
+   "nome": "Giocatore a04",
+   "ruolo": "ATT",
+   "pos1": "Ala destra",
+   "pos2": "",
+   "piede": "destro"
+  },
+  {
+   "id": "a05",
+   "nome": "Giocatore a05",
+   "ruolo": "ATT",
+   "pos1": "Seconda punta",
+   "pos2": "Trequartista",
+   "piede": "destro",
+   "stato": "assente"
+  },
+  {
+   "id": "a06",
+   "nome": "Giocatore a06",
+   "ruolo": "ATT",
+   "pos1": "",
+   "pos2": "",
+   "piede": "destro"
+  }
+ ],
+ "needsOf": [
+  {
+   "sys": "1-4-3-3",
+   "out": {
+    "DC": 2,
+    "TER": 2,
+    "PUN": 1,
+    "EST": 2,
+    "MED": 1,
+    "MEZ": 2
+   }
+  },
+  {
+   "sys": "4-4-2",
+   "out": {
+    "DC": 2,
+    "TER": 2,
+    "PUN": 2,
+    "MED": 2,
+    "EST": 2
+   }
+  },
+  {
+   "sys": "1-3-5-2",
+   "out": {
+    "DC": 3,
+    "PUN": 2,
+    "QUI": 2,
+    "MED": 1,
+    "MEZ": 2
+   }
+  },
+  {
+   "sys": "1-4-2-3-1",
+   "out": {
+    "DC": 2,
+    "TER": 2,
+    "PUN": 1,
+    "MED": 2,
+    "EST": 2,
+    "TRQ": 1
+   }
+  },
+  {
+   "sys": "1-3-4-3",
+   "out": {
+    "DC": 3,
+    "PUN": 1,
+    "EST": 4,
+    "MED": 2
+   }
+  },
+  {
+   "sys": "1-5-3-2",
+   "out": {
+    "DC": 3,
+    "QUI": 2,
+    "PUN": 2,
+    "MED": 1,
+    "MEZ": 2
+   }
+  },
+  {
+   "sys": "1-4-3-1-2",
+   "out": {
+    "DC": 2,
+    "TER": 2,
+    "PUN": 2,
+    "MED": 2,
+    "MEZ": 1,
+    "TRQ": 1
+   }
+  },
+  {
+   "sys": "1-3-4-1-2",
+   "out": {
+    "DC": 3,
+    "PUN": 2,
+    "MED": 2,
+    "MEZ": 2,
+    "TRQ": 1
+   }
+  },
+  {
+   "sys": "1-4-1-4-1",
+   "out": {
+    "DC": 2,
+    "TER": 2,
+    "PUN": 1,
+    "MED": 1,
+    "MEZ": 4
+   }
+  },
+  {
+   "sys": "1-4-4-1-1",
+   "out": {
+    "DC": 2,
+    "TER": 2,
+    "PUN": 1,
+    "MED": 2,
+    "MEZ": 2,
+    "TRQ": 1
+   }
+  },
+  {
+   "sys": "2-3-5",
+   "out": {
+    "DC": 2,
+    "PUN": 1,
+    "EST": 4,
+    "MED": 1,
+    "MEZ": 2
+   }
+  },
+  {
+   "sys": "1-4-4",
+   "out": null
+  },
+  {
+   "sys": "abc",
+   "out": null
+  }
+ ],
+ "slotsOf": [
+  {
+   "sys": "1-4-3-3",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "TER",
+    "TER",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "EST",
+    "EST",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "4-4-2",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "TER",
+    "TER",
+    "MED",
+    "MED",
+    "EST",
+    "EST",
+    "PUN",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-3-5-2",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "DC",
+    "QUI",
+    "QUI",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "PUN",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-4-2-3-1",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "TER",
+    "TER",
+    "MED",
+    "MED",
+    "TRQ",
+    "EST",
+    "EST",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-3-4-3",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "DC",
+    "MED",
+    "MED",
+    "EST",
+    "EST",
+    "EST",
+    "EST",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-5-3-2",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "DC",
+    "QUI",
+    "QUI",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "PUN",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-4-3-1-2",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "TER",
+    "TER",
+    "MED",
+    "MED",
+    "MEZ",
+    "TRQ",
+    "PUN",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-3-4-1-2",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "DC",
+    "MED",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "TRQ",
+    "PUN",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-4-1-4-1",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "TER",
+    "TER",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "MEZ",
+    "MEZ",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-4-4-1-1",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "TER",
+    "TER",
+    "MED",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "TRQ",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "2-3-5",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "EST",
+    "EST",
+    "EST",
+    "EST",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "1-4-4",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "TER",
+    "TER",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "EST",
+    "EST",
+    "PUN"
+   ]
+  },
+  {
+   "sys": "abc",
+   "out": [
+    "P",
+    "DC",
+    "DC",
+    "TER",
+    "TER",
+    "MED",
+    "MEZ",
+    "MEZ",
+    "EST",
+    "EST",
+    "PUN"
+   ]
+  }
+ ],
+ "catsOf": [
+  {
+   "id": "g01",
+   "out": {}
+  },
+  {
+   "id": "g02",
+   "out": {}
+  },
+  {
+   "id": "g03",
+   "out": {}
+  },
+  {
+   "id": "d01",
+   "out": {
+    "DC": 1
+   }
+  },
+  {
+   "id": "d02",
+   "out": {
+    "DC": 1,
+    "TER": 0.42
+   }
+  },
+  {
+   "id": "d03",
+   "out": {
+    "DC": 1
+   }
+  },
+  {
+   "id": "d04",
+   "out": {
+    "TER": 1,
+    "QUI": 0.7,
+    "EST": 0.42
+   }
+  },
+  {
+   "id": "d05",
+   "out": {
+    "TER": 1,
+    "QUI": 0.7
+   }
+  },
+  {
+   "id": "d06",
+   "out": {
+    "DC": 1,
+    "TER": 0.7
+   }
+  },
+  {
+   "id": "d07",
+   "out": {
+    "DC": 0.8,
+    "TER": 0.5
+   }
+  },
+  {
+   "id": "c01",
+   "out": {
+    "MED": 1,
+    "MEZ": 0.7
+   }
+  },
+  {
+   "id": "c02",
+   "out": {
+    "MED": 1,
+    "MEZ": 0.7
+   }
+  },
+  {
+   "id": "c03",
+   "out": {
+    "MEZ": 1,
+    "TRQ": 0.7,
+    "EST": 0.42
+   }
+  },
+  {
+   "id": "c04",
+   "out": {
+    "MEZ": 1,
+    "TRQ": 0.7
+   }
+  },
+  {
+   "id": "c05",
+   "out": {
+    "MEZ": 1,
+    "QUI": 0.7,
+    "EST": 0.7
+   }
+  },
+  {
+   "id": "c06",
+   "out": {
+    "TRQ": 1,
+    "MEZ": 0.7,
+    "EST": 0.7,
+    "PUN": 0.6
+   }
+  },
+  {
+   "id": "c07",
+   "out": {
+    "MED": 0.8,
+    "MEZ": 0.5
+   }
+  },
+  {
+   "id": "a01",
+   "out": {
+    "PUN": 1
+   }
+  },
+  {
+   "id": "a02",
+   "out": {
+    "PUN": 1,
+    "TRQ": 0.42
+   }
+  },
+  {
+   "id": "a03",
+   "out": {
+    "EST": 1,
+    "QUI": 0.7,
+    "PUN": 0.42
+   }
+  },
+  {
+   "id": "a04",
+   "out": {
+    "EST": 1,
+    "QUI": 0.7
+   }
+  },
+  {
+   "id": "a05",
+   "out": {
+    "PUN": 1,
+    "TRQ": 0.7,
+    "MEZ": 0.42,
+    "EST": 0.42
+   }
+  },
+  {
+   "id": "a06",
+   "out": {
+    "PUN": 0.8,
+    "EST": 0.5
+   }
+  }
+ ],
+ "coverage": [
+  {
+   "sys": "1-4-3-3",
+   "ids": [
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "c01",
+    "c02",
+    "c03"
+   ],
+   "out": {
+    "score": 0.624,
+    "miss": [
+     "PUN",
+     "MEZ"
+    ]
+   }
+  },
+  {
+   "sys": "1-4-3-3",
+   "ids": [
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06"
+   ],
+   "out": {
+    "score": 0.41200000000000003,
+    "miss": [
+     "PUN",
+     "MED",
+     "MEZ",
+     "MEZ",
+     "EST"
+    ]
+   }
+  },
+  {
+   "sys": "1-3-5-2",
+   "ids": [
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "a01",
+    "a02",
+    "a03",
+    "a04",
+    "a05",
+    "a06"
+   ],
+   "out": {
+    "score": 0.9400000000000001,
+    "miss": []
+   }
+  },
+  {
+   "sys": "1-4-2-3-1",
+   "ids": [
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "a01",
+    "a02",
+    "a03",
+    "a04",
+    "a05",
+    "a06"
+   ],
+   "out": {
+    "score": 0.6,
+    "miss": [
+     "DC",
+     "DC",
+     "TER",
+     "TER"
+    ]
+   }
+  }
+ ],
+ "proposeFormation": [
+  {
+   "sys": "1-4-3-3",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d04",
+    "d05",
+    "c01",
+    "c03",
+    "c04",
+    "a03",
+    "a04",
+    "a01"
+   ]
+  },
+  {
+   "sys": "4-4-2",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d04",
+    "d05",
+    "c01",
+    "c02",
+    "a03",
+    "a04",
+    "a01",
+    "a02"
+   ]
+  },
+  {
+   "sys": "1-3-5-2",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "c01",
+    "c03",
+    "c04",
+    "a01",
+    "a02"
+   ]
+  },
+  {
+   "sys": "1-4-2-3-1",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d04",
+    "d05",
+    "c01",
+    "c02",
+    "c06",
+    "a03",
+    "a04",
+    "a01"
+   ]
+  },
+  {
+   "sys": "1-3-4-3",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d03",
+    "c01",
+    "c02",
+    "a03",
+    "a04",
+    "c05",
+    "c06",
+    "a01"
+   ]
+  },
+  {
+   "sys": "1-5-3-2",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "c01",
+    "c03",
+    "c04",
+    "a01",
+    "a02"
+   ]
+  },
+  {
+   "sys": "1-4-3-1-2",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d04",
+    "d05",
+    "c01",
+    "c02",
+    "c03",
+    "c06",
+    "a01",
+    "a02"
+   ]
+  },
+  {
+   "sys": "1-3-4-1-2",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d03",
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c06",
+    "a01",
+    "a02"
+   ]
+  },
+  {
+   "sys": "1-4-1-4-1",
+   "out": [
+    "g01",
+    "d01",
+    "d02",
+    "d04",
+    "d05",
+    "c01",
+    "c03",
+    "c04",
+    "c05",
+    "c02",
+    "a01"
+   ]
+  }
+ ],
+ "balanceCost": [
+  {
+   "groups": [
+    [
+     "d01",
+     "c01",
+     "a01"
+    ],
+    [
+     "d02",
+     "c02",
+     "a02"
+    ]
+   ],
+   "systems": [],
+   "withSys": false,
+   "out": 36
+  },
+  {
+   "groups": [
+    [
+     "d01",
+     "d02",
+     "d03"
+    ],
+    [
+     "a01",
+     "a02"
+    ]
+   ],
+   "systems": [],
+   "withSys": false,
+   "out": 80
+  },
+  {
+   "groups": [
+    [
+     "d01",
+     "d04",
+     "c01",
+     "c03",
+     "a01"
+    ],
+    [
+     "d02",
+     "d05",
+     "c02",
+     "c05",
+     "a03"
+    ]
+   ],
+   "systems": [
+    "1-4-3-3"
+   ],
+   "withSys": true,
+   "out": 28.92
+  },
+  {
+   "groups": [
+    [
+     "d01",
+     "c01"
+    ],
+    [
+     "d02",
+     "c02"
+    ],
+    [
+     "a01",
+     "a03"
+    ]
+   ],
+   "systems": [
+    "1-3-5-2",
+    "1-4-3-3"
+   ],
+   "withSys": true,
+   "out": 123.6
+  }
+ ],
+ "optimize": [
+  {
+   "seed": 1,
+   "ids": [
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "a01",
+    "a02",
+    "a03",
+    "a04",
+    "a05",
+    "a06"
+   ],
+   "k": 2,
+   "systems": [
+    "1-4-3-3"
+   ],
+   "withSys": true,
+   "out": [
+    [
+     "d05",
+     "d07",
+     "d03",
+     "d01",
+     "c03",
+     "c07",
+     "c05",
+     "a01",
+     "a03",
+     "a06"
+    ],
+    [
+     "c01",
+     "d02",
+     "d06",
+     "d04",
+     "c06",
+     "c02",
+     "c04",
+     "a04",
+     "a05",
+     "a02"
+    ]
+   ]
+  },
+  {
+   "seed": 7,
+   "ids": [
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "a01",
+    "a02",
+    "a03",
+    "a04",
+    "a05",
+    "a06"
+   ],
+   "k": 3,
+   "systems": [
+    "1-4-3-3",
+    "1-3-5-2"
+   ],
+   "withSys": true,
+   "out": [
+    [
+     "d05",
+     "c06",
+     "d01",
+     "c03",
+     "c01",
+     "a06",
+     "a01"
+    ],
+    [
+     "a02",
+     "d02",
+     "c02",
+     "c05",
+     "d03",
+     "d04",
+     "a04"
+    ],
+    [
+     "d06",
+     "d07",
+     "c04",
+     "c07",
+     "a03",
+     "a05"
+    ]
+   ]
+  },
+  {
+   "seed": 42,
+   "ids": [
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "c01",
+    "c02"
+   ],
+   "k": 2,
+   "systems": [],
+   "withSys": false,
+   "out": [
+    [
+     "d01",
+     "d04",
+     "d05",
+     "d07",
+     "c02"
+    ],
+    [
+     "c01",
+     "d02",
+     "d03",
+     "d06"
+    ]
+   ]
+  },
+  {
+   "seed": 3,
+   "ids": [
+    "d01",
+    "c01",
+    "a01"
+   ],
+   "k": 2,
+   "systems": [],
+   "withSys": false,
+   "out": [
+    [
+     "d01"
+    ],
+    [
+     "c01",
+     "a01"
+    ]
+   ]
+  }
+ ],
+ "sessionSystems": [
+  {
+   "s": {
+    "giorno": 3,
+    "presenti": null,
+    "esercizi": [
+     {
+      "nome": "Partita 9c9",
+      "giocatori": "9c9 + portieri",
+      "descrizione": "con il 1-4-3-3"
+     }
+    ],
+    "done": false
+   },
+   "w": {
+    "sistemaPartita": "1-3-5-2"
+   },
+   "team": null,
+   "out": [
+    "1-3-5-2",
+    "1-4-3-3"
+   ]
+  },
+  {
+   "s": {
+    "giorno": 3,
+    "presenti": [
+     "g01",
+     "g02",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "d05",
+     "d06",
+     "d07",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "a01"
+    ],
+    "esercizi": [
+     {
+      "nome": "Possesso 4-4-2 contro 3-5-2",
+      "giocatori": "8c8"
+     }
+    ],
+    "done": false
+   },
+   "w": {},
+   "team": null,
+   "out": [
+    "1-4-4-2",
+    "1-3-5-2"
+   ]
+  },
+  {
+   "s": {
+    "giorno": 3,
+    "presenti": [
+     "g01",
+     "d01",
+     "d02",
+     "c01",
+     "c02",
+     "a01",
+     "a03",
+     "c03"
+    ],
+    "esercizi": [],
+    "done": false
+   },
+   "w": {},
+   "team": {
+    "sistemi": [
+     {
+      "nome": "1-4-4-2"
+     }
+    ]
+   },
+   "out": [
+    "1-4-4-2"
+   ]
+  }
+ ],
+ "proposeSessionTeams": [
+  {
+   "seed": 11,
+   "k": 2,
+   "s": {
+    "giorno": 3,
+    "presenti": null,
+    "esercizi": [
+     {
+      "nome": "Partita 9c9",
+      "giocatori": "9c9 + portieri",
+      "descrizione": "con il 1-4-3-3"
+     }
+    ],
+    "done": false
+   },
+   "w": {
+    "sistemaPartita": "1-3-5-2"
+   },
+   "team": null,
+   "out": {
+    "n": 2,
+    "sistemi": [
+     "1-3-5-2",
+     "1-4-3-3"
+    ],
+    "squadre": [
+     {
+      "nome": "Rossi",
+      "ids": [
+       "d05",
+       "d03",
+       "d02",
+       "a01",
+       "c03",
+       "c06",
+       "c01",
+       "c02",
+       "a03"
+      ],
+      "sub": {
+       "A": [
+        "d03",
+        "c03",
+        "c02",
+        "d05",
+        "a01"
+       ],
+       "B": [
+        "a03",
+        "d02",
+        "c01",
+        "c06"
+       ]
+      },
+      "portieri": [
+       "g01"
+      ]
+     },
+     {
+      "nome": "Blu",
+      "ids": [
+       "d06",
+       "d04",
+       "d01",
+       "a04",
+       "c07",
+       "c04",
+       "c05",
+       "a06",
+       "a02"
+      ],
+      "sub": {
+       "A": [
+        "d04",
+        "c04",
+        "c07",
+        "a06",
+        "a02"
+       ],
+       "B": [
+        "d06",
+        "d01",
+        "c05",
+        "a04"
+       ]
+      },
+      "portieri": [
+       "g02"
+      ]
+     }
+    ],
+    "creato": "2026-11-20"
+   }
+  },
+  {
+   "seed": 5,
+   "k": 3,
+   "s": {
+    "giorno": 3,
+    "presenti": [
+     "g01",
+     "g02",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "d05",
+     "d06",
+     "d07",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "a01"
+    ],
+    "esercizi": [
+     {
+      "nome": "Possesso 4-4-2 contro 3-5-2",
+      "giocatori": "8c8"
+     }
+    ],
+    "done": false
+   },
+   "w": {},
+   "team": null,
+   "out": {
+    "n": 3,
+    "sistemi": [
+     "1-4-4-2",
+     "1-3-5-2"
+    ],
+    "squadre": [
+     {
+      "nome": "Rossi",
+      "ids": [
+       "a01",
+       "d02",
+       "d06",
+       "c06",
+       "c02"
+      ],
+      "sub": {
+       "A": [
+        "d02",
+        "c02",
+        "a01"
+       ],
+       "B": [
+        "d06",
+        "c06"
+       ]
+      },
+      "portieri": [
+       "g01"
+      ]
+     },
+     {
+      "nome": "Blu",
+      "ids": [
+       "d07",
+       "d05",
+       "c03",
+       "c04",
+       "c01"
+      ],
+      "sub": {
+       "A": [
+        "d07",
+        "c03",
+        "c01"
+       ],
+       "B": [
+        "d05",
+        "c04"
+       ]
+      },
+      "portieri": [
+       "g02"
+      ]
+     },
+     {
+      "nome": "Gialli",
+      "ids": [
+       "d04",
+       "d01",
+       "c07",
+       "c05",
+       "d03"
+      ],
+      "sub": {
+       "A": [
+        "d03",
+        "d04",
+        "c07"
+       ],
+       "B": [
+        "c05",
+        "d01"
+       ]
+      }
+     }
+    ],
+    "creato": "2026-11-20"
+   }
+  },
+  {
+   "seed": 9,
+   "k": 2,
+   "s": {
+    "giorno": 3,
+    "presenti": [
+     "g01",
+     "d01",
+     "d02",
+     "c01",
+     "c02",
+     "a01",
+     "a03",
+     "c03"
+    ],
+    "esercizi": [],
+    "done": false
+   },
+   "w": {},
+   "team": {
+    "sistemi": [
+     {
+      "nome": "1-4-4-2"
+     }
+    ]
+   },
+   "out": {
+    "n": 2,
+    "sistemi": [
+     "1-4-4-2"
+    ],
+    "squadre": [
+     {
+      "nome": "Rossi",
+      "ids": [
+       "d02",
+       "a01",
+       "c02"
+      ],
+      "sub": {
+       "A": [
+        "d02"
+       ],
+       "B": [
+        "c02",
+        "a01"
+       ]
+      },
+      "portieri": [
+       "g01"
+      ]
+     },
+     {
+      "nome": "Blu",
+      "ids": [
+       "d01",
+       "c01",
+       "c03",
+       "a03"
+      ],
+      "sub": {
+       "A": [
+        "c01",
+        "a03"
+       ],
+       "B": [
+        "d01",
+        "c03"
+       ]
+      }
+     }
+    ],
+    "creato": "2026-11-20"
+   }
+  }
+ ],
+ "proposeTitolari": [
+  {
+   "seed": 21,
+   "s": {
+    "giorno": 5,
+    "presenti": null,
+    "esercizi": [],
+    "done": false
+   },
+   "w": {
+    "formazione": {
+     "sistema": "1-4-3-3",
+     "slots": [
+      "g01",
+      "d01",
+      "d02",
+      "d04",
+      "d05",
+      "c01",
+      "c03",
+      "c04",
+      "a03",
+      "a04",
+      "a01"
+     ]
+    },
+    "sistemaAvversario": "1-4-4-2"
+   },
+   "out": {
+    "n": 2,
+    "modo": "titolari",
+    "sistemi": [
+     "1-4-3-3",
+     "1-4-4-2"
+    ],
+    "squadre": [
+     {
+      "nome": "Titolari",
+      "ids": [
+       "d01",
+       "d02",
+       "d04",
+       "d05",
+       "c01",
+       "c03",
+       "c04",
+       "a03",
+       "a04",
+       "a01"
+      ],
+      "sub": {
+       "A": [
+        "d04",
+        "d01",
+        "c03",
+        "a03",
+        "a04"
+       ],
+       "B": [
+        "d05",
+        "d02",
+        "c01",
+        "c04",
+        "a01"
+       ]
+      },
+      "portieri": [
+       "g01"
+      ]
+     },
+     {
+      "nome": "Riserve",
+      "ids": [
+       "d03",
+       "d06",
+       "c02",
+       "c05",
+       "c06",
+       "c07",
+       "a02",
+       "a06"
+      ],
+      "sub": {
+       "A": [
+        "d06",
+        "c02",
+        "c06",
+        "a02"
+       ],
+       "B": [
+        "d03",
+        "c05",
+        "c07",
+        "a06"
+       ]
+      },
+      "portieri": [
+       "g02"
+      ]
+     }
+    ],
+    "creato": "2026-11-20"
+   }
+  },
+  {
+   "seed": 4,
+   "s": {
+    "giorno": 5,
+    "presenti": [
+     "g01",
+     "g02",
+     "d01",
+     "d02",
+     "d04",
+     "c01",
+     "c02",
+     "a01",
+     "a02",
+     "a03",
+     "c05",
+     "c06"
+    ],
+    "esercizi": [],
+    "done": false
+   },
+   "w": {
+    "formazione": {
+     "sistema": "1-4-3-3",
+     "slots": [
+      "g01",
+      "d01",
+      "d02",
+      "d04",
+      "d05",
+      "c01",
+      "c03",
+      "c04",
+      "a03",
+      "a04",
+      "a01"
+     ]
+    }
+   },
+   "out": {
+    "n": 2,
+    "modo": "titolari",
+    "sistemi": [
+     "1-4-3-3"
+    ],
+    "squadre": [
+     {
+      "nome": "Titolari",
+      "ids": [
+       "d01",
+       "d02",
+       "d04",
+       "c01",
+       "a03",
+       "a01"
+      ],
+      "sub": {
+       "A": [
+        "d04",
+        "c01",
+        "a03"
+       ],
+       "B": [
+        "d01",
+        "d02",
+        "a01"
+       ]
+      },
+      "portieri": [
+       "g01"
+      ]
+     },
+     {
+      "nome": "Riserve",
+      "ids": [
+       "c02",
+       "a02",
+       "c05",
+       "c06"
+      ],
+      "sub": {
+       "A": [
+        "c06",
+        "a02"
+       ],
+       "B": [
+        "c02",
+        "c05"
+       ]
+      },
+      "portieri": [
+       "g02"
+      ]
+     }
+    ],
+    "creato": "2026-11-20"
+   }
+  }
+ ],
+ "isMatchEve": [
+  {
+   "s": {
+    "giorno": 5
+   },
+   "w": {
+    "sessioni": [
+     {
+      "giorno": 1
+     },
+     {
+      "giorno": 3
+     },
+     {
+      "giorno": 5
+     }
+    ]
+   },
+   "matchDay": 6,
+   "out": true
+  },
+  {
+   "s": {
+    "giorno": 3
+   },
+   "w": {
+    "sessioni": [
+     {
+      "giorno": 1
+     },
+     {
+      "giorno": 3
+     },
+     {
+      "giorno": 5
+     }
+    ]
+   },
+   "matchDay": 6,
+   "out": false
+  },
+  {
+   "s": {
+    "giorno": 1
+   },
+   "w": {
+    "matchDay": 2,
+    "sessioni": [
+     {
+      "giorno": 1
+     },
+     {
+      "giorno": 4
+     }
+    ]
+   },
+   "matchDay": 6,
+   "out": true
+  },
+  {
+   "s": {
+    "giorno": 1
+   },
+   "w": {
+    "matchDay": null,
+    "sessioni": [
+     {
+      "giorno": 1
+     }
+    ]
+   },
+   "matchDay": 6,
+   "out": false
+  },
+  {
+   "s": {
+    "giorno": 0
+   },
+   "w": {
+    "matchDay": 0,
+    "sessioni": [
+     {
+      "giorno": 0
+     }
+    ]
+   },
+   "matchDay": 6,
+   "out": 0
+  }
+ ],
+ "parseTeams": [
+  {
+   "e": {
+    "giocatori": "5c2",
+    "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus."
+   },
+   "out": {
+    "sizes": [
+     5,
+     2
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "A coppie",
+    "descrizione": "Mobilità dinamica, poi trasmissioni a coppie su 15 m con controllo orientato e progressivo aumento del ritmo."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Tutti",
+    "descrizione": "Corsa continua a bassa intensità (RPE 2-3) in gruppo, poi mobilità articolare e lavoro di core a corpo libero."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Tutto il gruppo",
+    "descrizione": "Squadre uguali con tutto il gruppo, porte regolari, 3 blocchi da 6’ con recupero attivo di 2’ (giro palla)."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "4c4+3",
+    "descrizione": "Possesso con jolly sui lati e al centro. 4 blocchi da 3’ con 1’30” di recupero. 8 passaggi = 1 punto."
+   },
+   "out": {
+    "sizes": [
+     4,
+     4
+    ],
+    "J": 3,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "1c1 / 2c2",
+    "descrizione": "Serie da 30” di 1c1 con conclusione in porticine, poi 2c2. Recupero 1’30” fra le serie."
+   },
+   "out": {
+    "sizes": [
+     1,
+     1
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "6c6 + portieri",
+    "descrizione": "Partita con portieri in campo ridotto, massimo 3 tocchi. 3 blocchi da 5’."
+   },
+   "out": {
+    "sizes": [
+     6,
+     6
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "9c9+2",
+    "descrizione": "Possesso in struttura (rispetto delle posizioni del sistema). Punto quando si gioca dentro-fuori-dentro con terzo uomo."
+   },
+   "out": {
+    "sizes": [
+     9,
+     9
+    ],
+    "J": 2,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "10c10 + portieri",
+    "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’."
+   },
+   "out": {
+    "sizes": [
+     10,
+     10
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "8+P c 6",
+    "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano."
+   },
+   "out": {
+    "sizes": [
+     8,
+     6
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "7c7 + portieri",
+    "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla."
+   },
+   "out": {
+    "sizes": [
+     7,
+     7
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "A coppie",
+    "descrizione": "Partenze su segnale colorato del mister, scatti di 5-10 m con cambio di direzione. 6 ripetizioni x 2 serie, recupero completo."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "4c2 + 2 in recupero",
+    "descrizione": "Ripartenza da metà campo: 4 attaccanti contro 2 difensori, altri 2 partono in ritardo di 2”. Conclusione entro 10”."
+   },
+   "out": {
+    "sizes": [
+     4,
+     2
+    ],
+    "J": 2,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "8c8",
+    "descrizione": "3 blocchi da 3’ con 2’ di recupero completo. Massimo due tocchi per giocatore."
+   },
+   "out": {
+    "sizes": [
+     8,
+     8
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Gruppi da 5",
+    "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Gruppi da 3",
+    "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "4c1",
+    "descrizione": "Rondo veloce a un tocco, ritmo alto per 45”, cambio. Volume basso."
+   },
+   "out": {
+    "sizes": [
+     4,
+     1
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "11 + sparring",
+    "descrizione": "Prova delle soluzioni preparate sull’avversario: pressione sui loro punti di uscita e attacco dei loro punti deboli. Ritmo sotto-massimale."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Squadra",
+    "descrizione": "Prova di 2 schemi su corner e 1 su punizione laterale, poi organizzazione difensiva (zona mista) sugli stessi piazzati."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Tutti",
+    "descrizione": "Corsa leggera 3’, allungamento dei principali gruppi muscolari."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Tutti",
+    "descrizione": "Circuito: affondi, salti, partenze contro resistenza leggera, poi 1c1 di contatto con palla. 2 giri."
+   },
+   "out": {
+    "sizes": [
+     1,
+     1
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "11c11",
+    "descrizione": "Partita senza vincoli: il mister interviene solo sui principi del modello allenati nella seduta."
+   },
+   "out": {
+    "sizes": [
+     11,
+     11
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Tutti, a coppie",
+    "descrizione": "A coppie: nordic hamstring 2x5, adduttori Copenhagen 2x6 per lato, polpacci su un piede 2x12, plank frontale e laterale 2x30”, atterraggi da salto 2x5."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "4 squadre da 4-5 + 2 P",
+    "descrizione": "Due squadre giocano 1’ a massima intensità con porte e portieri, le altre due aspettano sul lato pronte a entrare. Al fischio cambio immediato: la squadra che entra parte con palla. 8-10 cambi per squadra."
+   },
+   "out": {
+    "sizes": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Tutti, a coppie",
+    "descrizione": "A coppie: 15” di corsa veloce in conduzione o passandosi la palla per circa 60-70 m, 15” di recupero camminando. 2 serie da 6’ con 2’ di recupero."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Tutti, a coppie",
+    "descrizione": "Coppie una di fronte all’altra: al segnale colorato del mister sprint di 10-20 m verso il cono indicato, a volte con palla da conquistare. 2 serie da 5 ripetizioni, recupero completo (almeno 45”)."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "11 + P nel sistema della partita; gli altri come sagome dell’avversario, cambio ogni 3’",
+    "descrizione": "La squadra parte dalla costruzione con il portiere nel proprio sistema. Sul campo ci sono coni di 4 colori in zone diverse (fasce, mezzi spazi, centro). Il mister chiama un colore: la squadra sviluppa l’azione verso quella zona e conclude in porta entro 20”. Variante: il colore indica dove si è “persa” la palla e la squadra riaggredisce e scala in quella zona."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "10c10 (jolly se dispari) + portieri come jolly esterni",
+    "descrizione": "Primi 6’: possesso, 8 passaggi consecutivi = 1 gol. Poi partita a 6 porticine (3 per lato): si segna in qualsiasi porticina, quindi bisogna leggere il lato libero e cambiare fronte. 3 blocchi da 6’ con 2’ di recupero attivo."
+   },
+   "out": {
+    "sizes": [
+     10,
+     10
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "7c6, ruoli scambiati a ogni blocco",
+    "descrizione": "La squadra da 7 attacca 2 porticine; la squadra da 6 difende e, quando recupera, attacca le 2 porticine opposte entro 8”. Chi perde palla ha 5” per riaggredire. 4 blocchi da 4’, poi si scambiano i ruoli."
+   },
+   "out": {
+    "sizes": [
+     7,
+     6
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "5 + P (linea difensiva e mediano) contro 6 attaccanti, rotazione ogni 3’",
+    "descrizione": "6 attaccanti partono da 30 m e cercano di entrare in area palla al piede o con cross dalle fasce; la linea difensiva con il mediano difende l’ingresso in area con scalate, coperture e uscita sul portatore. Al recupero: passaggio al mister a centrocampo o conduzione oltre la linea dei 30 m. Blocchi da 3’ con rotazione dei gruppi."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Gruppi che ruotano: attaccanti, difensori e quinti dalle due fasce",
+    "descrizione": "Progressione in 3 step sul cross dei quinti e sulla difesa dell’area. Ogni step dura circa 6’, alternando i lati."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Attaccanti e centrocampisti in 3 stazioni (file brevi)",
+    "descrizione": "La punta riceve spalle alla porta, protegge e scarica sul compagno che apre in ampiezza; poi attacca l’area. Progressione in 3 step, cambiando file a ogni ripetizione."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Costruzione dal portiere; progressione fino alla squadra intera",
+    "descrizione": "Progressione in 3 step sull’uscita palla contro la pressione e sulla transizione: si passa allo step successivo quando la squadra esce con continuità."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "9c9 + 2 jolly",
+    "descrizione": "Possesso in struttura con il campo diviso in 3 corridoi verticali: ogni 5 passaggi la palla deve cambiare corridoio con un passaggio diagonale forte e teso. Diagonale riuscita = 1 punto, 3 diagonali di fila = bonus."
+   },
+   "out": {
+    "sizes": [
+     9,
+     9
+    ],
+    "J": 2,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "2 file speculari per lato nelle posizioni reali (centrale, mediano, esterno, punta)",
+    "descrizione": "Sequenza di passaggi tra le posizioni del sistema: centrale → mediano → esterno → punta che viene incontro, scarico e inserimento con conclusione. 2-3 combinazioni da alternare, i giocatori seguono il passaggio."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Le squadre della seduta in file",
+    "descrizione": "Staffette su 10 m con cambi di direzione, slalom e conduzione di palla; 4-5 manche diverse, punteggio per squadra. Clima competitivo e di gruppo."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "3 squadre da 4 (8c4) o da 3 (6c3)",
+    "descrizione": "Due squadre tengono palla insieme (8) contro la terza (4). Chi perde palla va in mezzo con la propria squadra. Punto ogni 10 passaggi. Blocchi da 2’30”."
+   },
+   "out": {
+    "sizes": [
+     4,
+     4,
+     4
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "4 file agli angoli",
+    "descrizione": "4 file agli angoli; il giocatore passa al compagno che viene incontro ai coni centrali, ricezione orientata e passaggio verso la fila in diagonale; si segue il passaggio. Variazioni: 1 tocco, piede debole, combinazione a 3."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "A coppie su 2 spazi affiancati",
+    "descrizione": "Primo spazio: passaggi d’interno attraverso una porticina a 8 m; secondo spazio: passaggi di collo a 12 m. Dopo il passaggio si conduce e si cambia spazio. 3 blocchi da 3’."
+   },
+   "out": {
+    "sizes": [],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "4c4 + 2 jolly su 2 campi"
+   },
+   "out": {
+    "sizes": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "J": 4,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "3 squadre da 6, una in attesa",
+    "descrizione": ""
+   },
+   "out": {
+    "sizes": [
+     6,
+     6,
+     6
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "6 contro 6 + 3",
+    "descrizione": ""
+   },
+   "out": {
+    "sizes": [
+     6,
+     6
+    ],
+    "J": 3,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "8 + p contro 6",
+    "descrizione": ""
+   },
+   "out": {
+    "sizes": [
+     8,
+     6
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "Tutti",
+    "descrizione": "Partita 7 giocatori di movimento + P contro 7 giocatori di movimento + P"
+   },
+   "out": {
+    "sizes": [
+     7,
+     7
+    ],
+    "J": 0,
+    "R": 0
+   }
+  },
+  {
+   "e": {
+    "giocatori": "5c5 + 2 in rotazione",
+    "descrizione": ""
+   },
+   "out": {
+    "sizes": [
+     5,
+     5
+    ],
+    "J": 2,
+    "R": 2
+   }
+  },
+  {
+   "e": {
+    "giocatori": "2 portieri, 10c10",
+    "descrizione": ""
+   },
+   "out": {
+    "sizes": [
+     10,
+     10
+    ],
+    "J": 0,
+    "R": 0
+   }
+  }
+ ],
+ "expectedCounts": [
+  {
+   "g": "5c2",
+   "out": {
+    "A": 5,
+    "B": 2
+   }
+  },
+  {
+   "g": "A coppie",
+   "out": {}
+  },
+  {
+   "g": "Tutti",
+   "out": {}
+  },
+  {
+   "g": "Tutto il gruppo",
+   "out": {}
+  },
+  {
+   "g": "4c4+3",
+   "out": {
+    "A": 4,
+    "B": 4,
+    "J": 3
+   }
+  },
+  {
+   "g": "1c1 / 2c2",
+   "out": {
+    "A": 1,
+    "B": 1
+   }
+  },
+  {
+   "g": "6c6 + portieri",
+   "out": {
+    "A": 6,
+    "B": 6
+   }
+  },
+  {
+   "g": "9c9+2",
+   "out": {
+    "A": 9,
+    "B": 9,
+    "J": 2
+   }
+  },
+  {
+   "g": "10c10 + portieri",
+   "out": {
+    "A": 10,
+    "B": 10
+   }
+  },
+  {
+   "g": "8+P c 6",
+   "out": {
+    "A": 8,
+    "B": 6,
+    "P": 1
+   }
+  },
+  {
+   "g": "7c7 + portieri",
+   "out": {
+    "A": 7,
+    "B": 7
+   }
+  },
+  {
+   "g": "A coppie",
+   "out": {}
+  },
+  {
+   "g": "4c2 + 2 in recupero",
+   "out": {
+    "A": 4,
+    "B": 2,
+    "J": 2
+   }
+  },
+  {
+   "g": "8c8",
+   "out": {
+    "A": 8,
+    "B": 8
+   }
+  },
+  {
+   "g": "Gruppi da 5",
+   "out": {}
+  },
+  {
+   "g": "Gruppi da 3",
+   "out": {}
+  },
+  {
+   "g": "4c1",
+   "out": {
+    "A": 4,
+    "B": 1
+   }
+  },
+  {
+   "g": "11 + sparring",
+   "out": {}
+  },
+  {
+   "g": "Squadra",
+   "out": {}
+  },
+  {
+   "g": "Tutti",
+   "out": {}
+  },
+  {
+   "g": "Tutti",
+   "out": {}
+  },
+  {
+   "g": "11c11",
+   "out": {
+    "A": 11,
+    "B": 11
+   }
+  },
+  {
+   "g": "Tutti, a coppie",
+   "out": {}
+  },
+  {
+   "g": "4 squadre da 4-5 + 2 P",
+   "out": {}
+  },
+  {
+   "g": "Tutti, a coppie",
+   "out": {}
+  },
+  {
+   "g": "Tutti, a coppie",
+   "out": {}
+  },
+  {
+   "g": "11 + P nel sistema della partita; gli altri come sagome dell’avversario, cambio ogni 3’",
+   "out": {
+    "P": 1
+   }
+  },
+  {
+   "g": "10c10 (jolly se dispari) + portieri come jolly esterni",
+   "out": {
+    "A": 10,
+    "B": 10,
+    "J": 0
+   }
+  },
+  {
+   "g": "7c6, ruoli scambiati a ogni blocco",
+   "out": {
+    "A": 7,
+    "B": 6
+   }
+  },
+  {
+   "g": "5 + P (linea difensiva e mediano) contro 6 attaccanti, rotazione ogni 3’",
+   "out": {
+    "P": 1
+   }
+  },
+  {
+   "g": "Gruppi che ruotano: attaccanti, difensori e quinti dalle due fasce",
+   "out": {}
+  },
+  {
+   "g": "Attaccanti e centrocampisti in 3 stazioni (file brevi)",
+   "out": {}
+  },
+  {
+   "g": "Costruzione dal portiere; progressione fino alla squadra intera",
+   "out": {}
+  },
+  {
+   "g": "9c9 + 2 jolly",
+   "out": {
+    "A": 9,
+    "B": 9,
+    "J": 2
+   }
+  },
+  {
+   "g": "2 file speculari per lato nelle posizioni reali (centrale, mediano, esterno, punta)",
+   "out": {}
+  },
+  {
+   "g": "Le squadre della seduta in file",
+   "out": {}
+  },
+  {
+   "g": "3 squadre da 4 (8c4) o da 3 (6c3)",
+   "out": {}
+  },
+  {
+   "g": "4 file agli angoli",
+   "out": {}
+  },
+  {
+   "g": "A coppie su 2 spazi affiancati",
+   "out": {}
+  },
+  {
+   "g": "4c4 + 2 jolly su 2 campi",
+   "out": {}
+  },
+  {
+   "g": "3 squadre da 6, una in attesa",
+   "out": {}
+  },
+  {
+   "g": "6 contro 6 + 3",
+   "out": {
+    "A": 6,
+    "B": 6,
+    "J": 3
+   }
+  },
+  {
+   "g": "8 + p contro 6",
+   "out": {
+    "A": 8,
+    "B": 6,
+    "P": 1
+   }
+  },
+  {
+   "g": "Tutti",
+   "out": {}
+  },
+  {
+   "g": "5c5 + 2 in rotazione",
+   "out": {
+    "A": 5,
+    "B": 5,
+    "J": 2
+   }
+  },
+  {
+   "g": "2 portieri, 10c10",
+   "out": {
+    "A": 10,
+    "B": 10,
+    "P": 2
+   }
+  }
+ ],
+ "attendance": {
+  "weeks": {
+   "2026-11-16": {
+    "sessioni": [
+     {
+      "done": true,
+      "presenti": [
+       "d01",
+       "c01"
+      ]
+     },
+     {
+      "done": true,
+      "presenti": [
+       "d01"
+      ]
+     },
+     {
+      "done": false,
+      "presenti": [
+       "c01"
+      ]
+     }
+    ]
+   },
+   "2026-11-23": {
+    "sessioni": [
+     {
+      "done": true,
+      "presenti": [
+       "d01",
+       "a01"
+      ]
+     },
+     {
+      "done": true,
+      "presenti": null
+     }
+    ]
+   }
+  },
+  "out": [
+   {
+    "id": "d01",
+    "out": {
+     "pct": 100,
+     "pres": 3,
+     "tot": 3
+    }
+   },
+   {
+    "id": "c01",
+    "out": {
+     "pct": 33,
+     "pres": 1,
+     "tot": 3
+    }
+   },
+   {
+    "id": "a01",
+    "out": {
+     "pct": 33,
+     "pres": 1,
+     "tot": 3
+    }
+   },
+   {
+    "id": "zz",
+    "out": {
+     "pct": 0,
+     "pres": 0,
+     "tot": 3
+    }
+   }
+  ]
+ }
+}

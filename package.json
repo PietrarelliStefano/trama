@@ -15,6 +15,7 @@
     "format:check": "prettier --check .",
     "fixtures:trainmind": "node scripts/extract-trainmind-drills.mjs",
     "fixtures:method": "node scripts/extract-trainmind-method.mjs",
+    "fixtures:lineup": "node scripts/extract-trainmind-lineup.mjs",
     "test:db": "bash scripts/test-db.sh",
     "db:push": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-push.mjs"
   },
