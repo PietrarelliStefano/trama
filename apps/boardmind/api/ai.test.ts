@@ -67,7 +67,10 @@ describe("AI function", () => {
 
   it("says when it is not configured", async () => {
     delete process.env.ANTHROPIC_API_KEY;
-    expect((await call({ kind: "week", teamId: TEAM, context })).body).toEqual({ error: "not_configured" });
+    expect((await call({ kind: "week", teamId: TEAM, context })).body).toEqual({
+      error: "not_configured",
+      missing: ["ANTHROPIC_API_KEY"],
+    });
   });
 
   it("refuses a request with a player's name, without calling the model", async () => {

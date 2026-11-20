@@ -66,8 +66,13 @@ function cleanMessages(list: unknown): Anthropic.Beta.BetaMessageParam[] | null 
 
 export default async function handler(req: Req, res: ServerResponse) {
   if (req.method !== "POST") return send(res, 405, { error: "method" });
-  if (!SUPABASE_URL || !SUPABASE_KEY || !process.env.ANTHROPIC_API_KEY)
-    return send(res, 503, { error: "not_configured" });
+  // Which variables are missing (names only, never values), to fix them on Vercel.
+  const missing = [
+    ...(process.env.ANTHROPIC_API_KEY ? [] : ["ANTHROPIC_API_KEY"]),
+    ...(SUPABASE_URL ? [] : ["VITE_SUPABASE_URL"]),
+    ...(SUPABASE_KEY ? [] : ["VITE_SUPABASE_KEY"]),
+  ];
+  if (missing.length) return send(res, 503, { error: "not_configured", missing });
 
   // 1. Who is asking.
   const token = String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
