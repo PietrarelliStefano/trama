@@ -140,11 +140,11 @@ Principio della roadmap: Trama Train sostituisce TrainMind senza perdere nulla. 
 | 3 | Metodo della squadra per l'AI (livello, sistemi con stato, modello di gioco con le parole del mister, struttura della seduta, stile dei giorni, VOGLIO/OGGI per fase con priorità, spazi per giocatore, staff, attivazione e partita finale, allenatore di riferimento) e le 8 regole spegnibili; metodologia e regole di TrainMind nei prompt | ✅ 21/11 (Train › Metodo, `train_profiles`, `api/_ai/method.ts`) |
 | 3b | Campi dell'esercizio che Trama non mostrava: vincoli, organizzazione, condizionale, sistema, step | ✅ 21/11 (scheda esercizio, stampa, AI) |
 | 4 | AI sul singolo pezzo: sostituire un esercizio, generarne uno, disegno di un esercizio esistente, adattare la seduta ai presenti, assistente che applica il piano, cronologia della chat | ✅ 21/11 (richieste `exercise`, `drawing`, `adapt`; «Trasforma in settimana»; `train_chats`) |
-| 5 | Giocatori ospiti nella seduta | da fare |
-| 6 | Stati che cambiano da soli (assente fino al suo allenamento, rientro alla data, «rientrato da meno di 14 giorni») | da verificare e fare |
-| 7 | Classifica del campionato | da fare |
-| 8 | Grafico dei carichi su più settimane | da fare |
-| 9 | PDF scaricabile (oggi stampa del browser); attivazione e partita finale della settimana tipo dal metodo (oggi 10′ e 15′ fissi) | da fare |
+| 5 | Giocatori ospiti nella seduta | ✅ 21/11 (`session_guests`: nome e ruolo, contano in numeri, squadre e AI, mai in rosa né nei voti) |
+| 6 | Stati che cambiano da soli (assente fino al suo allenamento, rientro alla data, «rientrato da meno di 14 giorni») | ✅ 21/11 (`statusOn` con gli allenamenti, `outOn`: «acciaccato» si allena limitato e si convoca, `recentlyBack`; «Limitati oggi» nella seduta, conteggio all'AI) |
+| 7 | Classifica del campionato | ✅ 21/11 (`standings`, Partite › Classifica, importata dal backup, posizione nella Settimana, all'AI) |
+| 8 | Grafico dei carichi su più settimane | ✅ 21/11 (ultime 6 settimane con monotonia) |
+| 9 | PDF scaricabile (oggi stampa del browser); attivazione e partita finale della settimana tipo dal metodo (oggi 10′ e 15′ fissi) | 🟡 attivazione e partita finale dal Metodo fatte (21/11); PDF scaricabile da fare |
 
 Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/dopo-partita delle settimane; minuti per giocatore e note fisiche del feedback restano fuori (nomi, salute). Su una squadra già importata «Completa l'importazione» aggiunge metodo e settimane senza toccare un metodo già scritto.
 

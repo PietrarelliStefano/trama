@@ -54,8 +54,10 @@ export interface AiContext {
   model: { phase: string; name: string }[];
   coverage: { principle: string; minutes: number; weight: number }[];
   library: { id: string; name: string; phase: string; minutes: number; principles: string[]; md: string[] }[];
-  /** Players available today: field players and goalkeepers. */
-  available?: { field: number; goalkeepers: number };
+  /** Players available today: field players and goalkeepers, and how many of them train with a limit. */
+  available?: { field: number; goalkeepers: number; limited?: number };
+  /** The league table: position and points of the team, and the table as text (team names, no people). */
+  standings?: { updated: string; position: number | null; points: number | null; table: string } | null;
   /** The team's method (Train › Metodo), free texts already cleaned of players' names by the app. */
   method?: AiMethod | null;
   /** This week's tactical plan. */

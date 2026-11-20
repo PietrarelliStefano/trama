@@ -17,6 +17,8 @@ import {
 import type {
   TrainWeek,
   ChatMessage,
+  SessionGuest,
+  Standings,
   Attendance,
   Availability,
   CalendarEvent,
@@ -49,7 +51,7 @@ import type {
   InviteInfo,
   StaffFunction,
 } from "./types";
-import { cleanChat } from "./types";
+import { cleanChat, readStandings } from "./types";
 import {
   attendanceInput,
   availabilityInput,
@@ -111,6 +113,8 @@ export class MemoryCoreData implements CoreApi {
   private profiles = new Map<string, TrainProfile>();
   private trainWeeks: TrainWeek[] = [];
   private chats = new Map<string, ChatMessage[]>();
+  private guests: SessionGuest[] = [];
+  private standings = new Map<string, Standings>();
   private callups: Callup[] = [];
   private lineups = new Map<string, LineupDoc>();
   private matchPlayers: MatchPlayer[] = [];
@@ -458,6 +462,34 @@ export class MemoryCoreData implements CoreApi {
 
   private needsTrain() {
     if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
+  }
+
+  async listGuests(eventIds: string[]): Promise<SessionGuest[]> {
+    return this.guests.filter((g) => eventIds.includes(g.eventId)).map((g) => structuredClone(g));
+  }
+
+  async addGuest(eventId: string, guest: { name: string; positions: string[] }): Promise<SessionGuest> {
+    this.needsTrain();
+    const name = guest.name.trim().slice(0, 80);
+    if (!name) throw new Error(it.errors.guestName);
+    const row: SessionGuest = { id: this.id(), eventId, name, positions: guest.positions.slice(0, 3) };
+    this.guests.push(row);
+    return structuredClone(row);
+  }
+
+  async removeGuest(id: string): Promise<void> {
+    this.guests = this.guests.filter((g) => g.id !== id);
+  }
+
+  async getStandings(teamId: string): Promise<Standings | null> {
+    const s = this.standings.get(teamId);
+    return s ? readStandings(s) : null;
+  }
+
+  async saveStandings(teamId: string, standings: Standings): Promise<Standings> {
+    const clean = readStandings(standings);
+    this.standings.set(teamId, clean);
+    return readStandings(clean);
   }
 
   async getChat(teamId: string): Promise<ChatMessage[]> {

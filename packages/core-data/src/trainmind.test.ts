@@ -24,6 +24,13 @@ function backup(): TrainMindBackup {
           priorita: { transNeg: "alta" },
           regole: { spazio: false },
         },
+        classifica: {
+          aggiornata: "Dopo la 10ª giornata",
+          righe: [
+            { squadra: "Squadra Alfa", pt: 22, g: 10, v: 7, n: 1, p: 2, gf: 20, gs: 9 },
+            { squadra: "Juniores Prova", pt: 7, g: 10, v: 2, n: 1, p: 7, gf: 20, gs: 27, nostra: true },
+          ],
+        },
       },
       giocatori: {
         g1: {
@@ -237,6 +244,9 @@ describe("TrainMind classic backup → core", () => {
     expect(week?.plan.idea).toBe("Pressione alta sul loro terzino");
     expect(week?.review).toMatchObject({ idea: "yes", rpe: 8, phases: { non_possession: { vote: 4, note: "" } } });
     expect(JSON.stringify(week)).not.toContain("g1");
+    const table = await core.getStandings(teamId);
+    expect(table?.updated).toBe("Dopo la 10ª giornata");
+    expect(table?.rows[1]).toMatchObject({ team: "Juniores Prova", points: 7, goalsAgainst: 27, ours: true });
     // Content of the sessions and personal drills.
     const tension = events.find((e) => e.title === "Tensione · MD+2")!;
     const [session] = await core.listSessions([tension.id]);

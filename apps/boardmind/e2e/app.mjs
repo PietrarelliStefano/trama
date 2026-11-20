@@ -493,6 +493,18 @@ try {
     () => document.querySelector('button[aria-label="Giocatore Tre: Sopra"]')?.getAttribute("aria-pressed") === "true",
   );
   check(true, "voto rapido dato in seduta");
+  // Parity with TrainMind: a guest for this session only, counted in the teams, not in the squad.
+  await page.getByLabel("Nome dell'ospite").fill("Ospite Under");
+  await page
+    .locator("form", { has: page.getByLabel("Nome dell'ospite") })
+    .locator("select")
+    .selectOption("Terzino destro");
+  await page.getByRole("button", { name: "Aggiungi l'ospite" }).click();
+  await page.locator("ul.guests li", { hasText: "Ospite Under" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.getByRole("button", { name: "Ospite Under: Sopra" }).count()) === 0,
+    "ospite aggiunto alla seduta (senza voto rapido: non è in rosa)",
+  );
   await page.getByRole("tab", { name: "Giocatori" }).click();
   await page.getByRole("link", { name: /Giocatore Tre/ }).click();
   await page.locator(".facts").waitFor({ timeout: 5000 });
@@ -855,6 +867,22 @@ try {
   await susp.getByRole("button", { name: "Registra la squalifica" }).click();
   await page.getByText("Nessuna squalifica da registrare.").waitFor({ timeout: 5000 });
   check(true, "squalifica registrata come disponibilità");
+  // Parity with TrainMind: the league table, copied by the coach, and the position in the week.
+  await page.getByRole("button", { name: "Inserisci la classifica" }).click();
+  await page.getByRole("button", { name: "Aggiungi una squadra" }).click();
+  await page.getByLabel("Squadra 2", { exact: true }).fill("Squadra Alfa");
+  await page.getByLabel("Pt · Squadra Alfa").fill("22");
+  await page.getByLabel("Pt · ", { exact: false }).first().fill("7");
+  await page.getByLabel("Aggiornata").fill("Dopo la 10ª giornata");
+  await page.getByRole("button", { name: "Salva la classifica" }).click();
+  await page.locator("table.standings tr.ours").waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("table.standings tbody tr").first().textContent()).includes("Squadra Alfa"),
+    "classifica salvata e ordinata per punti",
+  );
+  await nav.getByRole("link", { name: "Settimana" }).click();
+  await page.getByText("In classifica: 2ª con 7 punti").waitFor({ timeout: 5000 });
+  check(true, "la posizione in classifica compare nella settimana");
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──

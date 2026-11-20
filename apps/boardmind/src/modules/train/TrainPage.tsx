@@ -7,6 +7,7 @@
 import {
   addDays,
   daysForSlots,
+  DEFAULT_PROFILE,
   isoWeek,
   MD_INFO,
   mondayOf,
@@ -14,8 +15,11 @@ import {
   weekChange,
   weekLoads,
   type MdLabel,
+  type TrainProfile,
   type Weekday,
 } from "@mind/method";
+import type { Team } from "@mind/core-data";
+import { core } from "../../store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { useEntitlement } from "../../rights";
@@ -48,10 +52,13 @@ const shortDate = (date: string) => {
 
 function TemplateDialog({
   week,
+  profile,
   onCreate,
   onClose,
 }: {
   week: WeekData;
+  /** Warm-up and final game from the team's method (Train › Metodo). */
+  profile: TrainProfile;
   onCreate: (o: TemplateOptions) => Promise<void>;
   onClose: () => void;
 }) {
@@ -60,8 +67,8 @@ function TemplateDialog({
   const [days, setDays] = useState<Weekday[]>(md === null ? [1, 3, 4] : daysForSlots(3, md).filter((d) => d !== md));
   const [time, setTime] = useState("18:00");
   const [minutes, setMinutes] = useState("90");
-  const [warmUp, setWarmUp] = useState("10");
-  const [finalGame, setFinalGame] = useState("15");
+  const [warmUp, setWarmUp] = useState(String(profile.rules.activation ? profile.activation : 0));
+  const [finalGame, setFinalGame] = useState(String(profile.rules.finalGame ? profile.finalGame : 0));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -154,6 +161,75 @@ function TemplateDialog({
 }
 
 /** Planned and real load per day: two bars each, from the design tokens (CSS variables). */
+/** Loads of the last weeks (TrainMind's multi-week chart): planned and real UA, monotony. */
+function LoadTrend({ team, monday }: { team: Team; monday: string }) {
+  const [weeks, setWeeks] = useState<{ monday: string; planned: number; real: number; monotony: number | null }[]>([]);
+  useEffect(() => {
+    let live = true;
+    const mondays = Array.from({ length: TREND_WEEKS }, (_, i) => addDays(monday, -7 * (TREND_WEEKS - 1 - i)));
+    void Promise.all(mondays.map((m) => loadWeek(team, m).catch(() => null))).then((list) => {
+      if (!live) return;
+      setWeeks(
+        list.flatMap((w, i) => {
+          if (!w || !w.items.length) return [];
+          const l = weekLoads(toWeekEvents(w.items));
+          return [
+            {
+              monday: mondays[i]!,
+              planned: Math.round(l.plannedWeek.load),
+              real: Math.round(l.realWeek.load),
+              monotony: l.realWeek.monotony,
+            },
+          ];
+        }),
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [team, monday]);
+  if (weeks.length < 2) return null;
+  const max = Math.max(1, ...weeks.flatMap((w) => [w.planned, w.real]));
+  const W = TREND_WEEKS * 56;
+  const H = 110;
+  return (
+    <section className="panel stack" aria-label={t.trend}>
+      <h2>{t.trend}</h2>
+      <svg className="load-chart" viewBox={`0 0 ${W} ${H + 32}`} role="img" aria-label={t.trend}>
+        {weeks.map((w, k) => {
+          const x = (TREND_WEEKS - weeks.length + k) * 56 + 8;
+          const hp = (w.planned / max) * H;
+          const hr = (w.real / max) * H;
+          return (
+            <g key={w.monday}>
+              <rect className="bar-planned" x={x} y={H - hp} width={18} height={hp} rx={2}>
+                <title>{`${t.planned}: ${t.ua(w.planned)}`}</title>
+              </rect>
+              <rect className="bar-real" x={x + 20} y={H - hr} width={18} height={hr} rx={2}>
+                <title>{`${t.real}: ${t.ua(w.real)}`}</title>
+              </rect>
+              <text x={x + 19} y={H + 13} textAnchor="middle" className="bar-label">
+                {shortDate(w.monday)}
+              </text>
+              <text
+                x={x + 19}
+                y={H + 27}
+                textAnchor="middle"
+                className={`bar-label${(w.monotony ?? 0) > 2 ? " warn-text" : ""}`}
+              >
+                {w.monotony ? w.monotony.toFixed(1) : "—"}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <p className="muted small">{t.trendNote}</p>
+    </section>
+  );
+}
+
+const TREND_WEEKS = 6;
+
 function LoadChart({ planned, real }: { planned: number[]; real: number[] }) {
   const max = Math.max(1, ...planned, ...real);
   const W = 7 * 48;
@@ -188,6 +264,7 @@ export default function TrainPage() {
   const [templating, setTemplating] = useState(false);
   const [error, setError] = useState("");
 
+  const tabNowForData = trainTabOf(location.hash);
   const reload = useCallback(async () => {
     if (!team) return;
     setError("");
@@ -206,6 +283,20 @@ export default function TrainPage() {
   }, [reload, hashNow]);
 
   const canEdit = right.active;
+  // The team's method (warm-up, final game) and the league position (TrainMind's «In classifica»).
+  const [profile, setProfile] = useState<TrainProfile>(DEFAULT_PROFILE);
+  const [position, setPosition] = useState<{ pos: number; points: number } | null>(null);
+  useEffect(() => {
+    if (!team || tabNowForData !== "week") return;
+    void core.getTrainProfile(team.id).then(setProfile, () => setProfile(DEFAULT_PROFILE));
+    void core.getStandings(team.id).then(
+      (s) => {
+        const i = s?.rows.findIndex((r) => r.ours) ?? -1;
+        setPosition(s && i >= 0 ? { pos: i + 1, points: s.rows[i]!.points } : null);
+      },
+      () => setPosition(null),
+    );
+  }, [team, tabNowForData]);
   const [seasonData, setSeasonData] = useState<SeasonData | null>(null);
   // Read again when coming back from the season or the game model (same page, other tab).
   const tabNow = trainTabOf(location.hash);
@@ -272,6 +363,7 @@ export default function TrainPage() {
               <h1 className="team-name">{t.title}</h1>
               <span className="muted">
                 {team.name} · {t.weekOf(shortDate(monday), shortDate(addDays(monday, 6)), isoWeek(monday))}
+                {position && ` · ${it.modules.squad.standings.position(position.pos, position.points)}`}
               </span>
             </div>
             <div className="row">
@@ -362,7 +454,12 @@ export default function TrainPage() {
                         className="add-session"
                         onClick={async () => {
                           try {
-                            await addSession(team, week, d, { time: "18:00", minutes: 90, warmUp: 10, finalGame: 15 });
+                            await addSession(team, week, d, {
+                              time: "18:00",
+                              minutes: 90,
+                              warmUp: profile.rules.activation ? profile.activation : 0,
+                              finalGame: profile.rules.finalGame ? profile.finalGame : 0,
+                            });
                             await reload();
                           } catch (e) {
                             setError((e as Error).message);
@@ -407,11 +504,13 @@ export default function TrainPage() {
               </div>
             </section>
           )}
+          <LoadTrend team={team} monday={monday} />
           <ReadinessPanel team={team} canEdit={canEdit} />
           {canEdit && <Assistant team={team} monday={monday} />}
           {templating && week && (
             <TemplateDialog
               week={week}
+              profile={profile}
               onClose={() => setTemplating(false)}
               onCreate={async (o) => {
                 await createTemplateWeek(team, week, o);

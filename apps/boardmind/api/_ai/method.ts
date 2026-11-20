@@ -210,7 +210,7 @@ function numbersRule(ctx: AiContext): string {
   const a = ctx.available;
   if (!a) return "";
   return `NUMERI (vincolo obbligatorio, verifica i conti prima di rispondere):
-- Disponibili oggi: ${a.field} giocatori di movimento + ${a.goalkeepers} portieri (salvo indicazioni diverse del mister).
+- Disponibili oggi: ${a.field} giocatori di movimento + ${a.goalkeepers} portieri (salvo indicazioni diverse del mister)${a.limited ? `, di cui ${a.limited} limitati (acciaccati o rientrati da meno di 14 giorni: carico ridotto, niente contrasti pieni)` : ""}.
 - In ogni esercizio: giocatori in campo + jolly + gruppi in rotazione = giocatori di movimento presenti (nessuno senza compito). Dichiara dove sono i portieri (in porta, come jolly, con il preparatore).
 - I reparti rispettano il sistema dell'esercizio; la squadra avversaria simulata usa il proprio sistema.
 - Nel campo "players" scrivi i numeri esatti e il totale, es. "9c9 + 2 P = 20" oppure "6+P contro 6, 6 in rotazione ogni 3' = 18 + 2 P". Lo schema contiene esattamente quei giocatori.`;
@@ -261,6 +261,10 @@ export function methodPrompt(ctx: AiContext, kind: AiKind): string {
       );
     }
   } else if (planning) parts.push(ideaRule(ctx), groupRule(ctx), numbersRule(ctx));
+  if (ctx.standings)
+    parts.push(
+      `CLASSIFICA${ctx.standings.updated ? ` (${ctx.standings.updated})` : ""}: ${ctx.standings.position ? `la squadra è ${ctx.standings.position}ª con ${ctx.standings.points ?? "?"} punti. ` : ""}${ctx.standings.table}`,
+    );
   const prev = ctx.previousWeek;
   if (prev && planning) {
     parts.push(
