@@ -79,7 +79,7 @@ L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap
 | BoardMind 3a | `board-export`: MP4/WebM, PNG, SVG, JSON; criteri 5 e 6 verificati in Chromium | ✅ |
 | BoardMind 2c | `board/2`, disegno dei nuovi elementi, 9:16 verticale, cornice stadio, ridisegno dell'editor (§16), criteri 12–15 | ✅ |
 | BoardMind 3b | Schema Supabase con RLS (testato su Postgres locale), `board-store` (archivio locale IndexedDB), `<mind-board-player>`, app `apps/boardmind` (lavagne, cartelle, modelli, editor, riproduzione, export, salvataggio automatico) | ✅ (PR #9) |
-| BoardMind 3c | Account e cloud: progetto Supabase `mind` (Francoforte) con le migrazioni applicate, `SupabaseBoardStore`, accesso con Google, spostamento delle lavagne del dispositivo nell'account | ✅ codice; ⏳ da provare con login vero: servono app online e account di prova (vedi Prossimi passi) |
+| BoardMind 3c | Account e cloud: progetto Supabase `mind` (Francoforte) con le migrazioni applicate, `SupabaseBoardStore`, accesso con Google, spostamento delle lavagne del dispositivo nell'account, app online su Vercel | ✅ login vero provato il 20/11; ⏳ test d'integrazione con account di prova |
 | BoardMind 4 | link condiviso (`web-player`), PDF, piani e pagamenti | da fare |
 
 ## Roadmap
@@ -88,7 +88,7 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 | Voce della fase A | Stato |
 |---|---|
-| Trama Board fasi 0–3 (motore, rendering, editor, export, account) | ✅ blocchi 0a–3b; 3c ✅ codice, ⏳ manca la prova con login vero (account di prova, vedi Prossimi passi 1) |
+| Trama Board fasi 0–3 (motore, rendering, editor, export, account) | ✅ blocchi 0a–3c: app online su Vercel con accesso Google, login vero provato da Stefano il 20/11. Restano per l'uscita della voce: una lavagna esportata in 9:16 pubblicata sui social; test d'integrazione con due account di prova (Prossimi passi 1) |
 | Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS (`TRAINMIND_SCORPORO.md` §5) | da fare: nessun pacchetto `core-data` né migrazioni del nucleo |
 | Logica pura di Train (`method`, `lineup`) estratta con test | da fare |
 | App unica con Board e Train sul nucleo, migrazione Cosov | da fare |
@@ -231,6 +231,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 
 ## Errori da non ripetere
 
+- Su Vercel `VITE_SUPABASE_KEY` deve essere la chiave **publishable** (`sb_publishable_…`): le variabili `VITE_` finiscono nel codice pubblico del sito. Il 20/11 c'era la chiave secret: il login tornava senza sessione (`POST /auth/v1/token` → 401) e la chiave è stata esposta, quindi va eliminata su Supabase. Dopo aver cambiato una variabile su Vercel serve un Redeploy.
 - `expectTypeOf(...).toEqualTypeOf` di Vitest (e il classico `Equal<X, Y>`) **non distinguono** `key?: T` da `key?: T | undefined`: con `exactOptionalPropertyTypes` servono righe `@ts-expect-error` che assegnano `undefined` (vedi `types.test.ts`).
 - Per confrontare fotogrammi video con l'anteprima la differenza media è inutile (i giocatori sono pochi pixel e la media resta bassa anche con un istante sbagliato): serve la quota di pixel nettamente diversi.
 - In `@resvg/resvg-js`, `RenderedImage.pixels` è un getter che **copia l'intero buffer a ogni accesso**: leggerlo dentro un ciclo esaurisce la memoria in pochi secondi. Salvarlo prima in una variabile.
