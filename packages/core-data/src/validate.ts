@@ -41,7 +41,17 @@ export const playerInput = z.object({
   number: intIn(f.number, 0, 99, r.number)
     .nullish()
     .transform((v) => v ?? null),
-  positions: z.array(z.string().trim().min(1).max(20)).max(10).default([]),
+  // Position names as TrainMind writes them, e.g. «Braccetto (difesa a 3)».
+  positions: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(40, { error: it.invalid(f.positions, r.tooLong(40)) }),
+    )
+    .max(10, { error: it.invalid(f.positions, r.tooMany(10)) })
+    .default([]),
   foot: z
     .enum(["left", "right", "both"])
     .nullish()

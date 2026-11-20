@@ -27,6 +27,7 @@ export const it = {
   rules: {
     required: "obbligatorio",
     tooLong: (n: number) => `al massimo ${n} caratteri`,
+    tooMany: (n: number) => `al massimo ${n}`,
     season: "scrivi la stagione come 2026/27",
     weekday: "da 1 (lunedì) a 7 (domenica)",
     number: "da 0 a 99",
