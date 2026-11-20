@@ -92,6 +92,7 @@ export const it = {
     cycleOverlap: "il ciclo si sovrappone a un altro ciclo",
     notAMatch: "convocazioni, distinta e statistiche vanno su una partita",
     notInTeam: "il giocatore non è della squadra della partita",
+    inviteGone: "invito scaduto, già usato o revocato",
     noConsent: "Serve il consenso del giocatore (o del genitore) per il benessere.",
     future: "il benessere non si inserisce per un giorno futuro",
     database: (msg: string) => `Operazione non riuscita: ${msg}`,

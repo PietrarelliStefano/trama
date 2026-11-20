@@ -55,6 +55,8 @@ export interface Member {
   userId: string;
   role: Role;
   staffFunction: StaffFunction | null;
+  /** Name to show (the account's email at acceptance of an invitation), or null. */
+  displayName: string | null;
 }
 
 export interface Player {
@@ -141,6 +143,7 @@ export const memberFromRow = (r: Row): Member => ({
   userId: r.user_id as string,
   role: r.role as Role,
   staffFunction: (r.staff_function as StaffFunction | null) ?? null,
+  displayName: (r.display_name as string | null) ?? null,
 });
 
 export const playerFromRow = (r: Row): Player => ({
@@ -597,4 +600,13 @@ export interface SharedWeek {
     taken: number;
     rpes: number[];
   }[];
+}
+
+// ── F11: staff invitations ──────────────────────────────────────────────
+
+export interface InviteInfo {
+  team: string;
+  role: "coach" | "staff" | "viewer";
+  staffFunction: StaffFunction | null;
+  expiresAt: string;
 }

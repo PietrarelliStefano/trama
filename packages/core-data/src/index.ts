@@ -76,6 +76,7 @@ export type {
   ShareLink,
   SharedSession,
   SharedWeek,
+  InviteInfo,
 } from "./types";
 export {
   attendanceInput,

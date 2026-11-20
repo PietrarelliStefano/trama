@@ -9,6 +9,8 @@ import {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  type InviteInfo,
+  type StaffFunction,
   type ShareLink,
   type SharedSession,
   type SharedWeek,
@@ -110,7 +112,7 @@ export function coreError(error: DbError): Error {
   if (/accesso richiesto/.test(msg)) return new Error(it.errors.signIn);
   // Messages raised by the core's triggers are written for people.
   if (
-    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio|partita|link|settimana|permessi insufficienti/.test(
+    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio|partita|link|settimana|permessi insufficienti|invito|ruolo/.test(
       msg,
     )
   )
@@ -126,7 +128,7 @@ function must(r: { data: unknown; error: DbError | null }): unknown {
 }
 
 const TEAM = "id, org_id, name, season, category, match_weekday";
-const MEMBER = "id, org_id, team_id, user_id, role, staff_function";
+const MEMBER = "id, org_id, team_id, user_id, role, staff_function, display_name";
 const PLAYER = "id, team_id, first_name, last_name, number, positions, foot, birth_year, user_id";
 const EVENT = "id, team_id, kind, starts_at, duration_min, title, location, match, source, source_uid";
 const ATTENDANCE = "event_id, player_id, status, rpe, minutes";
@@ -875,5 +877,57 @@ export class CoreData {
     const { data, error } = await this.db.rpc("get_shared", { p_slug: slug });
     if (error) throw coreError(error);
     return (data as SharedSession | SharedWeek | null) ?? null;
+  }
+
+  // ── F11: staff ──────────────────────────────────────────────────────────
+
+  /** An invitation link to join the team with a role and a staff function (owner or coach of the team). */
+  async createInvite(
+    teamId: string,
+    role: "coach" | "staff" | "viewer",
+    staffFunction: StaffFunction | null,
+  ): Promise<string> {
+    const { data, error } = await this.db.rpc("create_invite", {
+      p_team: teamId,
+      p_role: role,
+      p_function: staffFunction,
+    });
+    if (error) throw coreError(error);
+    return data as string;
+  }
+
+  async revokeInvite(slug: string): Promise<void> {
+    const { error } = await this.db.rpc("revoke_invite", { p_slug: slug });
+    if (error) throw coreError(error);
+  }
+
+  async inviteInfo(slug: string): Promise<InviteInfo | null> {
+    const { data, error } = await this.db.rpc("invite_info", { p_slug: slug });
+    if (error) throw coreError(error);
+    return (data as InviteInfo | null) ?? null;
+  }
+
+  /** The signed-in user joins the team of the invitation; returns the team id. */
+  async acceptInvite(slug: string): Promise<string> {
+    const { data, error } = await this.db.rpc("accept_invite", { p_slug: slug });
+    if (error) throw coreError(error);
+    return data as string;
+  }
+
+  /** Changes the role or function of a member (owner, or coach for the non-owners of their team). */
+  async updateMember(
+    id: string,
+    patch: { role?: "coach" | "staff" | "viewer"; staffFunction?: StaffFunction | null },
+  ): Promise<void> {
+    const values: Record<string, unknown> = {};
+    if (patch.role) values.role = patch.role;
+    if (patch.staffFunction !== undefined) values.staff_function = patch.staffFunction;
+    const { error } = await this.db.from("members").update(values).eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  async removeMember(id: string): Promise<void> {
+    const { error } = await this.db.from("members").delete().eq("id", id);
+    if (error) throw coreError(error);
   }
 }
