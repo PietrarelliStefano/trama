@@ -7,12 +7,15 @@
  *
  * What is carried over: team (name, category, match day), squad (name, birth year, positions, foot),
  * availability (injured, suspended, absent, doubtful until the return date), matches, the sessions of the
- * weeks as training events, attendance with the session RPE, match minutes and RPE. Not carried over (yet):
- * the content of the sessions and the drills (Train's `sessions` table, block 5), the players' free notes
- * (they may hold health details: the core never requires them), chat.
+ * weeks as training events, attendance with the session RPE, match minutes and RPE, the content of the
+ * sessions (MD, planned RPE, focus, notes, exercises with their drawing, teams of the day: Train's
+ * `sessions`, when Train is active) and the personal drills (the organisation's library, with Board).
+ * Not carried over: the players' free notes (they may hold health details: the core never requires
+ * them), chat.
  */
-import { dailyLoads, MATCH_MINUTES } from "@mind/method";
+import { classicExercise, dailyLoads, MATCH_MINUTES, sessionDoc, type Exercise, type SessionTeam } from "@mind/method";
 import type { CoreApi } from "./memory";
+import type { SessionInput } from "./validate";
 import type { AttendanceStatus, AvailabilityStatus, CalendarEvent, EventKind, Foot, MatchInfo } from "./types";
 
 type Doc = Record<string, unknown>;
@@ -57,11 +60,35 @@ export interface ImportAttendance {
   minutes: number | null;
 }
 
+/** Train's part of an imported session; team members are backup player keys. */
+export interface ImportSession {
+  eventKey: string;
+  md: string | null;
+  plannedRpe: number | null;
+  focus: string | null;
+  notes: string;
+  exercises: Exercise[];
+  teams: SessionTeam[] | null;
+}
+
+/** A personal drill of TrainMind (its `esercizi`), for the organisation's library. */
+export interface ImportDrill {
+  key: string;
+  name: string;
+  category: string | null;
+  phase: string | null;
+  minutes: number | null;
+  /** Texts of the exercise and TrainMind's drawing (`schema`, converted when shown). */
+  exercise: Record<string, unknown>;
+}
+
 export interface ImportPlan {
   team: { name: string; season: string; category: string | null; matchWeekday: number | null };
   players: ImportPlayer[];
   events: ImportEvent[];
   attendance: ImportAttendance[];
+  sessions: ImportSession[];
+  drills: ImportDrill[];
   /** What could not be carried over, in Italian. */
   warnings: string[];
 }
@@ -99,6 +126,25 @@ function seasonOf(date: string): string {
   const [y, m] = date.split("-").map(Number) as [number, number];
   const start = m >= 7 ? y : y - 1;
   return `${start}/${String((start + 1) % 100).padStart(2, "0")}`;
+}
+
+const MD_LABELS = new Set(["MD+1", "MD+2", "MD+3", "MD-3", "MD-2", "MD-1", "MD"]);
+
+/** TrainMind's exercise without the bookkeeping fields; name, phase and minutes kept apart for drills. */
+function exerciseOf(d: Doc): Exercise {
+  const e = classicExercise(d);
+  return { ...e, name: e.name.slice(0, 120) || "Esercizio" };
+}
+
+/** Teams of a TrainMind session (`squadreSeduta.squadre`), or null. */
+function teamsOf(s: Doc): SessionTeam[] | null {
+  const q = (s.squadreSeduta ?? null) as { squadre?: unknown } | null;
+  if (!q || !Array.isArray(q.squadre)) return null;
+  const ids = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+  return (q.squadre as Doc[]).map((t) => {
+    const sub = (t.sub ?? {}) as Doc;
+    return { ids: ids(t.ids), sub: { A: ids(sub.A), B: ids(sub.B) }, goalkeepers: ids(t.portieri) };
+  });
 }
 
 /** Sessions TrainMind counts for attendance: done, with the attendance taken. */
@@ -169,6 +215,7 @@ export function planImport(raw: unknown): ImportPlan {
   // Matches from the list of matches.
   const events: ImportEvent[] = [];
   const attendance: ImportAttendance[] = [];
+  const sessionsOut: ImportSession[] = [];
   const matchOn = new Map<string, string>();
   for (const [key, m] of Object.entries(cols.partite ?? {})) {
     const date = str(m.data);
@@ -221,6 +268,16 @@ export function planImport(raw: unknown): ImportPlan {
         location: null,
         match: null,
         week,
+      });
+      const rpePlanned = Number(s.rpe);
+      sessionsOut.push({
+        eventKey: key,
+        md: MD_LABELS.has(str(s.md)) ? str(s.md) : null,
+        plannedRpe: Number.isInteger(rpePlanned) && rpePlanned >= 1 && rpePlanned <= 10 ? rpePlanned : null,
+        focus: str(s.focus).slice(0, 500) || null,
+        notes: str(s.note),
+        exercises: (Array.isArray(s.esercizi) ? (s.esercizi as Doc[]) : []).map(exerciseOf),
+        teams: teamsOf(s),
       });
       if (!counted(s)) {
         if (s.done === true && s.rpeReale !== null && s.rpeReale !== undefined && s.rpeReale !== "")
@@ -289,7 +346,22 @@ export function planImport(raw: unknown): ImportPlan {
       `Sedute fatte con RPE ma senza presenze (${rpeWithoutAttendance}): il loro carico non si può ricostruire.`,
     );
 
-  return { team, players, events, attendance, warnings };
+  // Personal drills: the organisation's library.
+  const drills: ImportDrill[] = Object.entries(cols.esercizi ?? {}).map(([key, d]) => {
+    const { name, phase, minutes, ...rest } = exerciseOf(d);
+    const exercise: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(rest)) if (v !== "" && v !== undefined) exercise[k] = v;
+    return {
+      key,
+      name,
+      category: str(d.cat).slice(0, 60) || null,
+      phase: phase.slice(0, 40) || null,
+      minutes: minutes >= 1 && minutes <= 240 ? minutes : null,
+      exercise,
+    };
+  });
+
+  return { team, players, events, attendance, sessions: sessionsOut, drills, warnings };
 }
 
 // ── comparison with TrainMind ────────────────────────────────────────────
@@ -407,13 +479,15 @@ export function compareImport(raw: unknown, plan: Imported): ImportComparison {
 
 /** Writes a plan into a new team of the organisation; returns the team id and the created events. */
 export async function applyImport(
-  core: Pick<CoreApi, "createTeam" | "createPlayer" | "addAvailability" | "createEvent" | "setAttendance">,
+  core: Pick<CoreApi, "createTeam" | "createPlayer" | "addAvailability" | "createEvent" | "setAttendance"> &
+    Partial<Pick<CoreApi, "saveSession" | "saveDrill">>,
   orgId: string,
   plan: ImportPlan,
   toIso: (date: string, time: string) => string,
   onProgress?: (done: number, total: number) => void,
-): Promise<{ teamId: string; events: CalendarEvent[]; playerIds: Map<string, string> }> {
-  const total = plan.players.length + plan.events.length + 1;
+): Promise<{ teamId: string; events: CalendarEvent[]; playerIds: Map<string, string>; warnings: string[] }> {
+  const total = plan.players.length + plan.events.length + plan.drills.length + 1;
+  const warnings: string[] = [];
   let done = 0;
   const step = () => onProgress?.(++done, total);
   const team = await core.createTeam(orgId, plan.team);
@@ -449,9 +523,110 @@ export async function applyImport(
       .filter((a) => a.eventKey === e.key && playerIds.has(a.playerKey))
       .map((a) => ({ playerId: playerIds.get(a.playerKey)!, status: a.status, rpe: a.rpe, minutes: a.minutes }));
     if (rows.length) await core.setAttendance(created.id, rows);
+    const session = plan.sessions.find((x) => x.eventKey === e.key);
+    if (session && core.saveSession) {
+      const id = (k: string) => playerIds.get(k);
+      const known = (ks: string[]) => ks.map(id).filter((x): x is string => !!x);
+      const teams = session.teams?.map((t) => ({
+        ids: known(t.ids),
+        sub: { A: known(t.sub.A), B: known(t.sub.B) },
+        goalkeepers: known(t.goalkeepers),
+      }));
+      try {
+        await core.saveSession(created.id, {
+          md: session.md as SessionInput["md"],
+          plannedRpe: session.plannedRpe,
+          focus: session.focus,
+          doc: sessionDoc(session.exercises, session.notes, teams) as unknown as SessionInput["doc"],
+        });
+      } catch (err) {
+        warnings.push(`Contenuto della seduta «${e.title ?? e.date}» non importato: ${(err as Error).message}`);
+      }
+    }
     step();
   }
-  return { teamId: team.id, events, playerIds };
+  if (core.saveDrill)
+    for (const d of plan.drills) {
+      try {
+        await core.saveDrill(orgId, {
+          name: d.name,
+          category: d.category,
+          phase: d.phase,
+          minutes: d.minutes,
+          exercise: d.exercise,
+        });
+      } catch (err) {
+        warnings.push(`Esercizio «${d.name}» non importato in libreria: ${(err as Error).message}`);
+      }
+      step();
+    }
+  return { teamId: team.id, events, playerIds, warnings };
+}
+
+/**
+ * Completes a team imported before the content was carried over: Train's part of the sessions (events
+ * found by their import key) and the personal drills (skipped when the library already has one with the
+ * same name). Players are matched by name. Nothing else is written.
+ */
+export async function applyContent(
+  core: Pick<CoreApi, "listPlayers" | "listEvents" | "listSessions" | "listDrills" | "saveSession" | "saveDrill">,
+  orgId: string,
+  teamId: string,
+  plan: ImportPlan,
+): Promise<{ sessions: number; drills: number; warnings: string[] }> {
+  const warnings: string[] = [];
+  const stored = await core.listPlayers(teamId);
+  const fullName = (p: { firstName: string | null; lastName: string }) =>
+    `${p.firstName ?? ""} ${p.lastName}`.trim().toLowerCase();
+  const playerIds = new Map<string, string>();
+  for (const p of plan.players) {
+    const found = stored.find((x) => fullName(x) === fullName(p));
+    if (found) playerIds.set(p.key, found.id);
+  }
+  const events = (await core.listEvents(teamId)).filter((e) => e.source === "trainmind" && e.sourceUid);
+  const existing = new Set((await core.listSessions(events.map((e) => e.id))).map((x) => x.eventId));
+  let sessions = 0;
+  for (const session of plan.sessions) {
+    const event = events.find((e) => e.sourceUid === session.eventKey);
+    if (!event || existing.has(event.id)) continue;
+    const known = (ks: string[]) => ks.map((k) => playerIds.get(k)).filter((x): x is string => !!x);
+    const teams = session.teams?.map((t) => ({
+      ids: known(t.ids),
+      sub: { A: known(t.sub.A), B: known(t.sub.B) },
+      goalkeepers: known(t.goalkeepers),
+    }));
+    try {
+      await core.saveSession(event.id, {
+        md: session.md as SessionInput["md"],
+        plannedRpe: session.plannedRpe,
+        focus: session.focus,
+        doc: sessionDoc(session.exercises, session.notes, teams) as unknown as SessionInput["doc"],
+      });
+      sessions++;
+    } catch (err) {
+      warnings.push(
+        `Contenuto della seduta «${event.title ?? event.startsAt.slice(0, 10)}» non importato: ${(err as Error).message}`,
+      );
+    }
+  }
+  const names = new Set((await core.listDrills(orgId)).map((d) => d.name.toLowerCase()));
+  let drills = 0;
+  for (const d of plan.drills) {
+    if (names.has(d.name.toLowerCase())) continue;
+    try {
+      await core.saveDrill(orgId, {
+        name: d.name,
+        category: d.category,
+        phase: d.phase,
+        minutes: d.minutes,
+        exercise: d.exercise,
+      });
+      drills++;
+    } catch (err) {
+      warnings.push(`Esercizio «${d.name}» non importato in libreria: ${(err as Error).message}`);
+    }
+  }
+  return { sessions, drills, warnings };
 }
 
 /**

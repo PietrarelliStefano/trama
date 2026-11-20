@@ -204,10 +204,18 @@ export const it = {
     open: "Importa da TrainMind classic",
     title: "Importa da TrainMind classic",
     intro:
-      "Scegli il backup scaricato da TrainMind classic (Impostazioni › Account › Scarica un backup). Diventa una squadra nuova: rosa, disponibilità, partite, sedute come allenamenti, presenze e RPE. Contenuto delle sedute ed esercizi arriveranno con la settimana di Train.",
+      "Scegli il backup scaricato da TrainMind classic (Impostazioni › Account › Scarica un backup). Diventa una squadra nuova: rosa, disponibilità, partite, sedute con esercizi, disegni e squadre, presenze e RPE; gli esercizi personali vanno nella libreria della società.",
     file: "Backup di TrainMind (.json)",
     summary: (players: number, matches: number, trainings: number, attendance: number) =>
       `${players} giocatori, ${matches} partite, ${trainings} allenamenti, ${attendance} presenze registrate.`,
+    content: (exercises: number, drills: number) =>
+      `${exercises} esercizi nelle sedute, ${drills} esercizi personali per la libreria.`,
+    afterWarnings: "Non importato",
+    already: (name: string) =>
+      `«${name}» è già stata importata: puoi completarla con il contenuto delle sedute, le squadre e gli esercizi personali, senza duplicare nulla.`,
+    complete: "Completa la squadra già importata",
+    completed: (sessions: number, drills: number) =>
+      `Fatto: ${sessions === 1 ? "1 seduta completata" : `${sessions} sedute completate`}, ${drills === 1 ? "1 esercizio aggiunto" : `${drills} esercizi aggiunti`} alla libreria.`,
     warnings: "Da sapere",
     go: "Importa",
     importing: (done: number, total: number) => `Importazione… ${done} di ${total}`,
