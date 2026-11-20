@@ -17,6 +17,7 @@ export interface SessionTeam {
 /**
  * Content of a session, version 1: one main group with its exercises (as in TrainMind classic), the
  * notes and the teams of the day. Exercises may carry their drawing (`board`) and the library origin.
+ * Read only: documents are written as `session/2` and version 1 is migrated when read.
  */
 export interface SessionDocV1 {
   schema: "session/1";
@@ -25,27 +26,140 @@ export interface SessionDocV1 {
   teams?: SessionTeam[];
 }
 
+export type GroupKind = "main" | "recovery" | "goalkeepers" | "individual" | "other";
+
+/** A group of the session (F7): the main one (`id: "main"`) and up to 4 more with their own players and exercises. */
+export interface SessionGroup {
+  id: string;
+  name: string;
+  kind: GroupKind;
+  /** Member of the staff responsible for the group (user id). */
+  ownerUserId?: string;
+  /** Players of the group; "rest" (main only) = everyone present not in another group. */
+  playerIds: string[] | "rest";
+  /** Exercises, each with an `id` unique in the session (for timers in the field). */
+  items: Exercise[];
+}
+
+/** Content of a session, version 2 (docs/TRAIN_STAGIONE_E_GIOCATORI.md §3): groups, notes, teams of the main group. */
+export interface SessionDocV2 {
+  schema: "session/2";
+  groups: SessionGroup[];
+  notes?: string;
+  teams?: SessionTeam[];
+}
+
+export const MAX_EXTRA_GROUPS = 4;
+
+/** Gives every exercise of the document an id unique in the session (kept when it already has one). */
+function withItemIds(groups: SessionGroup[]): SessionGroup[] {
+  const used = new Set(groups.flatMap((g) => g.items.map((e) => e.id).filter((x): x is string => !!x)));
+  let n = 0;
+  const next = () => {
+    let id: string;
+    do id = `e${++n}`;
+    while (used.has(id));
+    used.add(id);
+    return id;
+  };
+  return groups.map((g) => ({ ...g, items: g.items.map((e) => (e.id ? { ...e } : { ...e, id: next() })) }));
+}
+
+const mainGroup = (items: readonly Exercise[]): SessionGroup => ({
+  id: "main",
+  name: "Principale",
+  kind: "main",
+  playerIds: "rest",
+  items: items.map((e) => ({ ...e })),
+});
+
+/** A session document with only the main group (what the template week and the import write). */
 export const sessionDoc = (
   items: readonly Exercise[],
   notes?: string,
   teams?: readonly SessionTeam[],
-): SessionDocV1 => ({
-  schema: "session/1",
-  items: items.map((e) => ({ ...e })),
+): SessionDocV2 => ({
+  schema: "session/2",
+  groups: withItemIds([mainGroup(items)]),
   ...(notes ? { notes } : {}),
   ...(teams?.length ? { teams: teams.map((t) => ({ ...t })) } : {}),
 });
 
-/** A session document read from the database, or null if it is not a version this code knows. */
-export function readSessionDoc(doc: unknown): SessionDocV1 | null {
-  const d = doc as Partial<SessionDocV1> | null;
-  if (!d || typeof d !== "object" || d.schema !== "session/1" || !Array.isArray(d.items)) return null;
+/** A document with these groups (ids given to new exercises; the main group always first). */
+export function sessionDocOf(
+  groups: readonly SessionGroup[],
+  notes?: string,
+  teams?: readonly SessionTeam[],
+): SessionDocV2 {
+  const main = groups.find((g) => g.id === "main") ?? mainGroup([]);
   return {
-    schema: "session/1",
-    items: d.items as Exercise[],
-    ...(typeof d.notes === "string" ? { notes: d.notes } : {}),
-    ...(Array.isArray(d.teams) ? { teams: d.teams as SessionTeam[] } : {}),
+    schema: "session/2",
+    groups: withItemIds([main, ...groups.filter((g) => g.id !== "main").slice(0, MAX_EXTRA_GROUPS)]),
+    ...(notes ? { notes } : {}),
+    ...(teams?.length ? { teams: teams.map((t) => ({ ...t })) } : {}),
   };
+}
+
+/** `session/1` → `session/2`: one main group with the exercises (ids given), notes and teams kept. */
+export function migrateSessionDoc(v1: SessionDocV1): SessionDocV2 {
+  return sessionDoc(v1.items, v1.notes, v1.teams);
+}
+
+/**
+ * A session document read from the database, as `session/2` (version 1 migrated), or null if it is not
+ * a version this code knows.
+ */
+export function readSessionDoc(doc: unknown): SessionDocV2 | null {
+  const d = doc as Record<string, unknown> | null;
+  if (!d || typeof d !== "object") return null;
+  const notes = typeof d.notes === "string" ? d.notes : undefined;
+  const teams = Array.isArray(d.teams) ? (d.teams as SessionTeam[]) : undefined;
+  if (d.schema === "session/1" && Array.isArray(d.items))
+    return migrateSessionDoc({
+      schema: "session/1",
+      items: d.items as Exercise[],
+      ...(notes ? { notes } : {}),
+      ...(teams ? { teams } : {}),
+    });
+  if (d.schema === "session/2" && Array.isArray(d.groups)) {
+    const groups = (d.groups as SessionGroup[]).filter((g) => g && typeof g.id === "string" && Array.isArray(g.items));
+    return sessionDocOf(groups, notes, teams);
+  }
+  return null;
+}
+
+/** The main group of a document. */
+export const mainOf = (doc: SessionDocV2): SessionGroup => doc.groups.find((g) => g.id === "main") ?? doc.groups[0]!;
+
+/** The group of a player among those present: the first extra group listing them, otherwise the main one. */
+export function groupOfPlayer(doc: SessionDocV2, playerId: string): SessionGroup {
+  return (
+    doc.groups.find((g) => g.id !== "main" && Array.isArray(g.playerIds) && g.playerIds.includes(playerId)) ??
+    mainOf(doc)
+  );
+}
+
+/** Planned minutes of a player in the session: the exercises of their group (F7: load on their own group). */
+export const playerMinutes = (doc: SessionDocV2, playerId: string) =>
+  groupOfPlayer(doc, playerId).items.reduce((a, e) => a + (Number(e.minutes) || 0), 0);
+
+/** Players of each group among those present: extra groups first, the main one takes the rest. */
+export function groupMembers(doc: SessionDocV2, present: readonly string[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const taken = new Set<string>();
+  for (const g of doc.groups)
+    if (g.id !== "main") {
+      const ids = (Array.isArray(g.playerIds) ? g.playerIds : []).filter(
+        (id) => present.includes(id) && !taken.has(id),
+      );
+      ids.forEach((id) => taken.add(id));
+      out.set(g.id, ids);
+    }
+  out.set(
+    mainOf(doc).id,
+    present.filter((id) => !taken.has(id)),
+  );
+  return out;
 }
 
 /** An event of the week as the loads need it. */

@@ -1,7 +1,19 @@
 /** The week from the calendar: MD days, session document, loads like TrainMind's. */
 import { describe, expect, it } from "vitest";
 import { templateSession } from "./session";
-import { readSessionDoc, sessionDoc, weekChange, weekLoads, weekMdLabels } from "./week";
+import {
+  groupMembers,
+  groupOfPlayer,
+  mainOf,
+  migrateSessionDoc,
+  playerMinutes,
+  readSessionDoc,
+  sessionDoc,
+  sessionDocOf,
+  weekChange,
+  weekLoads,
+  weekMdLabels,
+} from "./week";
 
 describe("week of Train", () => {
   it("labels the days from the week's match, or from the team's usual match day", () => {
@@ -18,18 +30,48 @@ describe("week of Train", () => {
     expect(weekMdLabels([], null)).toEqual([null, null, null, null, null, null, null]);
   });
 
-  it("keeps the exercises of a template session in a session/1 document", () => {
+  it("writes session/2 with the main group, and reads session/1 migrating it", () => {
     const s = templateSession(3, 6, { minutes: 90 });
     const doc = sessionDoc(s.exercises);
-    expect(doc.schema).toBe("session/1");
-    expect(readSessionDoc(JSON.parse(JSON.stringify(doc)))!.items.map((e) => e.name)).toEqual(
+    expect(doc.schema).toBe("session/2");
+    expect(mainOf(readSessionDoc(JSON.parse(JSON.stringify(doc)))!).items.map((e) => e.name)).toEqual(
       s.exercises.map((e) => e.name),
     );
-    expect(readSessionDoc({ schema: "session/2", groups: [] })).toBeNull();
     const team = { ids: ["a", "b"], sub: { A: ["a"], B: ["b"] }, goalkeepers: ["g"] };
     expect(readSessionDoc(JSON.parse(JSON.stringify(sessionDoc([], "", [team]))))!.teams).toEqual([team]);
-    expect(sessionDoc([])).toEqual({ schema: "session/1", items: [] });
+    expect(sessionDoc([])).toEqual({
+      schema: "session/2",
+      groups: [{ id: "main", name: "Principale", kind: "main", playerIds: "rest", items: [] }],
+    });
     expect(readSessionDoc(null)).toBeNull();
+    expect(readSessionDoc({ schema: "session/3", groups: [] })).toBeNull();
+    // Migration of version 1: one main group, exercises with ids, notes and teams kept.
+    const v1 = { schema: "session/1", items: s.exercises.slice(0, 2), notes: "Campo B", teams: [team] };
+    const v2 = readSessionDoc(JSON.parse(JSON.stringify(v1)))!;
+    expect(v2.groups).toHaveLength(1);
+    expect(mainOf(v2).items.map((e) => e.id)).toEqual(["e1", "e2"]);
+    expect(v2.notes).toBe("Campo B");
+    expect(migrateSessionDoc(v1 as never)).toEqual(v2);
+  });
+
+  it("groups (F7): players of each group, minutes of a player on their own group", () => {
+    const ex = (name: string, minutes: number) => ({ ...templateSession(3, 6).exercises[0]!, name, minutes });
+    const doc = sessionDocOf([
+      { id: "main", name: "Principale", kind: "main", playerIds: "rest", items: [ex("A", 20), ex("B", 40)] },
+      { id: "g1", name: "Recupero", kind: "recovery", playerIds: ["p2", "p9"], items: [ex("Bici", 25)] },
+    ]);
+    expect(doc.groups.flatMap((g) => g.items.map((e) => e.id))).toEqual(["e1", "e2", "e3"]);
+    expect(groupMembers(doc, ["p1", "p2", "p3"])).toEqual(
+      new Map([
+        ["g1", ["p2"]],
+        ["main", ["p1", "p3"]],
+      ]),
+    );
+    expect(playerMinutes(doc, "p2")).toBe(25);
+    expect(playerMinutes(doc, "p1")).toBe(60);
+    expect(groupOfPlayer(doc, "p3").id).toBe("main");
+    // Ids are kept when the document is read again.
+    expect(readSessionDoc(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
   });
 
   it("computes planned and real loads as TrainMind: session RPE × minutes, match 9 × 95 planned", () => {

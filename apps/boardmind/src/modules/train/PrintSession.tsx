@@ -5,7 +5,7 @@
  */
 import type { CalendarEvent, Player, Team, TrainSession } from "@mind/core-data";
 import { playerName } from "@mind/core-data";
-import { readSessionDoc } from "@mind/method";
+import { readSessionDoc, type Exercise } from "@mind/method";
 import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -30,14 +30,15 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
     })().catch((e: Error) => setError(e.message));
   }, [team.id, eventId]);
   const doc = readSessionDoc(data?.session?.doc);
-  const drawings = useMemo(
-    () =>
-      (doc?.items ?? []).map((e) => {
+  const drawings = useMemo(() => {
+    const out = new Map<Exercise, string | null>();
+    for (const g of doc?.groups ?? [])
+      for (const e of g.items) {
         const b = exerciseBoard(e);
-        return b ? boardSvg(b, e.name) : null;
-      }),
-    [doc],
-  );
+        out.set(e, b ? boardSvg(b, e.name) : null);
+      }
+    return out;
+  }, [doc]);
   if (error) return <p className="error pad">{error}</p>;
   if (!data) return <p className="muted pad">{it.modules.loading}</p>;
   const { event, session, players } = data;
@@ -45,7 +46,8 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
     const p = players.find((x) => x.id === id);
     return p ? playerName(p) : "—";
   };
-  const total = (doc?.items ?? []).reduce((a, e) => a + (e.minutes || 0), 0);
+  const main = doc?.groups[0];
+  const total = (main?.items ?? []).reduce((a, e) => a + (e.minutes || 0), 0);
   return (
     <div className="print-page">
       <div className="row between no-print">
@@ -77,31 +79,45 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
           <b>{t.focus}:</b> {session.focus}
         </p>
       )}
-      {(doc?.items ?? []).map((e, k) => (
-        <article key={k} className={`print-exercise${drawings[k] ? "" : " text-only"}`}>
-          {drawings[k] && <div className="print-drawing" dangerouslySetInnerHTML={{ __html: drawings[k] }} />}
-          <div className="stack tight">
-            <h2>
-              {k + 1}. {e.name}
+      {(doc?.groups ?? []).map((g) => (
+        <section key={g.id} className="print-group">
+          {(doc?.groups.length ?? 0) > 1 && (
+            <h2 className="print-group-head">
+              {g.name}
+              {Array.isArray(g.playerIds) && g.playerIds.length > 0 && (
+                <span className="muted small"> · {g.playerIds.map(name).join(", ")}</span>
+              )}
             </h2>
-            <p className="muted">
-              {t.phases[e.phase as keyof typeof t.phases] ?? e.phase} · {t.minutes(e.minutes)}
-              {e.space ? ` · ${e.space}` : ""}
-              {e.players ? ` · ${e.players}` : ""}
-            </p>
-            {e.principle && (
-              <p>
-                <b>{s.principle}:</b> {e.principle}
-              </p>
-            )}
-            {e.description && <p>{e.description}</p>}
-            {e.coaching && (
-              <p>
-                <b>{s.coaching}:</b> {e.coaching}
-              </p>
-            )}
-          </div>
-        </article>
+          )}
+          {g.items.map((e, k) => (
+            <article key={e.id ?? k} className={`print-exercise${drawings.get(e) ? "" : " text-only"}`}>
+              {drawings.get(e) && (
+                <div className="print-drawing" dangerouslySetInnerHTML={{ __html: drawings.get(e)! }} />
+              )}
+              <div className="stack tight">
+                <h2>
+                  {k + 1}. {e.name}
+                </h2>
+                <p className="muted">
+                  {t.phases[e.phase as keyof typeof t.phases] ?? e.phase} · {t.minutes(e.minutes)}
+                  {e.space ? ` · ${e.space}` : ""}
+                  {e.players ? ` · ${e.players}` : ""}
+                </p>
+                {e.principle && (
+                  <p>
+                    <b>{s.principle}:</b> {e.principle}
+                  </p>
+                )}
+                {e.description && <p>{e.description}</p>}
+                {e.coaching && (
+                  <p>
+                    <b>{s.coaching}:</b> {e.coaching}
+                  </p>
+                )}
+              </div>
+            </article>
+          ))}
+        </section>
       ))}
       {doc?.teams && (
         <section className="print-teams">

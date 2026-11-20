@@ -16,7 +16,14 @@ import {
   sessionDoc,
   suggestDrills,
   type Exercise,
-  type SessionDocV1,
+  type SessionDocV2,
+  type SessionGroup,
+  type GroupKind,
+  groupMembers,
+  mainOf,
+  MAX_EXTRA_GROUPS,
+  proposeGroups,
+  sessionDocOf,
   type SessionTeam,
   type SuggestContext,
   type SuggestReason,
@@ -37,6 +44,7 @@ import {
   sessionTeams,
   toDrillInput,
 } from "./exercises";
+import { groupInputs } from "./groups";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import type { WeekItem } from "./week";
 
@@ -461,7 +469,9 @@ export function SessionPanel({
   onChange: () => void;
   onClose: () => void;
 }) {
-  const [doc, setDoc] = useState<SessionDocV1>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
+  const [doc, setDoc] = useState<SessionDocV2>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
+  const [gid, setGid] = useState("main");
+  const [notice, setNotice] = useState("");
   const [focus, setFocus] = useState(item.session?.focus ?? "");
   const [error, setError] = useState("");
   const [drills, setDrills] = useState<Drill[]>([]);
@@ -471,7 +481,14 @@ export function SessionPanel({
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
   const realRpe = mean(item.rpes);
-  const total = doc.items.reduce((a, e) => a + (e.minutes || 0), 0);
+  const group: SessionGroup = doc.groups.find((g) => g.id === gid) ?? mainOf(doc);
+  const items = group.items;
+  const total = items.reduce((a, e) => a + (e.minutes || 0), 0);
+  const members = groupMembers(
+    doc,
+    present.map((p) => p.id),
+  );
+  const mainPlayers = present.filter((p) => (members.get("main") ?? []).includes(p.id));
 
   const loadDrills = useCallback(() => core.listDrills(team.orgId).then(setDrills, () => setDrills([])), [team.orgId]);
   const [suggestBase, setSuggestBase] = useState<
@@ -523,7 +540,7 @@ export function SessionPanel({
     })().catch((e: Error) => setError(e.message));
   }, [team.id, item.event.id, item.event.startsAt, loadDrills]);
 
-  const save = async (next: SessionDocV1, patch: { focus?: string; plannedRpe?: number | null } = {}) => {
+  const save = async (next: SessionDocV2, patch: { focus?: string; plannedRpe?: number | null } = {}) => {
     setError("");
     setDoc(next);
     try {
@@ -538,12 +555,55 @@ export function SessionPanel({
       setError((err as Error).message);
     }
   };
-  const withItems = (items: Exercise[]) => sessionDoc(items, doc.notes, doc.teams);
+  const withGroups = (groups: SessionGroup[]) => sessionDocOf(groups, doc.notes, doc.teams);
+  const withItems = (next: Exercise[]) =>
+    withGroups(doc.groups.map((g) => (g.id === group.id ? { ...g, items: next } : g)));
+  const setGroup = (patch: Partial<SessionGroup>) =>
+    void save(withGroups(doc.groups.map((g) => (g.id === group.id ? { ...g, ...patch } : g))));
   const move = (k: number, by: number) => {
-    const items = [...doc.items];
-    const [x] = items.splice(k, 1);
-    items.splice(k + by, 0, x!);
-    void save(withItems(items));
+    const next = [...items];
+    const [x] = next.splice(k, 1);
+    next.splice(k + by, 0, x!);
+    void save(withItems(next));
+  };
+  const addGroup = (kind: GroupKind) => {
+    const id = `g${Date.now().toString(36)}`;
+    void save(withGroups([...doc.groups, { id, name: s.groupKinds[kind], kind, playerIds: [], items: [] }]));
+    setGid(id);
+  };
+  const propose = async () => {
+    setError("");
+    setNotice("");
+    try {
+      const input = await groupInputs(team, item.event, present);
+      const r = proposeGroups(input.players, input.staff, {
+        recovery: s.groupKinds.recovery,
+        goalkeepers: s.groupKinds.goalkeepers,
+      });
+      // Proposed groups replace those of the same kind; their exercises are kept.
+      const kept = doc.groups.filter((g) => !r.groups.some((x) => x.kind === g.kind));
+      const merged = [
+        ...kept,
+        ...r.groups.map((x) => ({ ...x, items: doc.groups.find((g) => g.kind === x.kind)?.items ?? [] })),
+      ];
+      await save(withGroups(merged));
+      const who = (id: string) => present.find((p) => p.id === id);
+      setNotice(
+        [
+          r.groups.length
+            ? s.proposed(r.groups.map((g) => `${g.name} ${(g.playerIds as string[]).length}`).join(", "))
+            : s.noProposal,
+          ...r.warnings.map((w) =>
+            s.alone(
+              w.group === "recovery" ? s.groupKinds.recovery : s.groupKinds.goalkeepers,
+              who(w.playerId) ? playerName(who(w.playerId)!) : "—",
+            ),
+          ),
+        ].join(" "),
+      );
+    } catch (err) {
+      setError((err as Error).message);
+    }
   };
 
   return (
@@ -597,10 +657,94 @@ export function SessionPanel({
         {t.realRpe}: {realRpe ?? "—"} · {t.present(item.present)} · {s.total(total, item.event.durationMin)}
       </p>
 
+      <div className="row between">
+        <div className="modes" role="tablist" aria-label={s.groupsTab}>
+          {doc.groups.map((g) => (
+            <button
+              key={g.id}
+              role="tab"
+              aria-selected={g.id === group.id}
+              className={g.id === group.id ? "on" : ""}
+              onClick={() => setGid(g.id)}
+            >
+              {g.name} {members.get(g.id)?.length ?? 0}
+            </button>
+          ))}
+        </div>
+        {canEdit && (
+          <div className="row tight">
+            <button onClick={() => void propose()}>{s.proposeGroups}</button>
+            {doc.groups.length <= MAX_EXTRA_GROUPS && (
+              <select
+                aria-label={s.addGroup}
+                value=""
+                onChange={(e) => e.target.value && addGroup(e.target.value as GroupKind)}
+              >
+                <option value="">+ {s.addGroup}</option>
+                {(["recovery", "goalkeepers", "individual", "other"] as const).map((k) => (
+                  <option key={k} value={k}>
+                    {s.groupKinds[k]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        )}
+      </div>
+      {notice && <p className="notice">{notice}</p>}
+      {group.id !== "main" && (
+        <div className="stack tight group-edit">
+          <div className="row">
+            <label className="field grow">
+              <span>{s.groupName}</span>
+              <input
+                disabled={!canEdit}
+                defaultValue={group.name}
+                key={group.id}
+                maxLength={40}
+                onBlur={(e) =>
+                  e.target.value.trim() && e.target.value !== group.name && setGroup({ name: e.target.value.trim() })
+                }
+              />
+            </label>
+            {canEdit && (
+              <button
+                className="ghost danger"
+                onClick={() => {
+                  if (!window.confirm(s.confirmRemoveGroup(group.name))) return;
+                  setGid("main");
+                  void save(withGroups(doc.groups.filter((g) => g.id !== group.id)));
+                }}
+              >
+                {s.removeGroup}
+              </button>
+            )}
+          </div>
+          <fieldset className="days-pick">
+            <legend>{s.groupPlayers}</legend>
+            {present.map((p) => {
+              const ids = Array.isArray(group.playerIds) ? group.playerIds : [];
+              return (
+                <label key={p.id} className="check">
+                  <input
+                    type="checkbox"
+                    disabled={!canEdit}
+                    checked={ids.includes(p.id)}
+                    onChange={(e) =>
+                      setGroup({ playerIds: e.target.checked ? [...ids, p.id] : ids.filter((x) => x !== p.id) })
+                    }
+                  />
+                  {playerName(p)}
+                </label>
+              );
+            })}
+          </fieldset>
+        </div>
+      )}
       <h3>{t.exercises}</h3>
-      {!doc.items.length && <p className="muted">{s.empty}</p>}
+      {!items.length && <p className="muted">{s.empty}</p>}
       <ol className="exercise-list">
-        {doc.items.map((e, k) => (
+        {items.map((e, k) => (
           <li key={k} className="exercise-row">
             <Preview exercise={e} />
             <div className="stack tight grow">
@@ -620,7 +764,7 @@ export function SessionPanel({
                 <button
                   className="ghost"
                   aria-label={s.down}
-                  disabled={k === doc.items.length - 1}
+                  disabled={k === items.length - 1}
                   onClick={() => move(k, 1)}
                 >
                   ↓
@@ -629,7 +773,7 @@ export function SessionPanel({
                 <button
                   className="ghost danger"
                   aria-label={s.remove(e.name)}
-                  onClick={() => void save(withItems(doc.items.filter((_, i) => i !== k)))}
+                  onClick={() => void save(withItems(items.filter((_, i) => i !== k)))}
                 >
                   ✕
                 </button>
@@ -651,13 +795,13 @@ export function SessionPanel({
           disabled={!canEdit}
           defaultValue={doc.notes ?? ""}
           onBlur={(e) =>
-            e.target.value !== (doc.notes ?? "") && void save(sessionDoc(doc.items, e.target.value, doc.teams))
+            e.target.value !== (doc.notes ?? "") && void save(sessionDocOf(doc.groups, e.target.value, doc.teams))
           }
         />
       </label>
 
       <h3>{s.teams}</h3>
-      <p className="muted">{s.teamsHint(present.length)}</p>
+      <p className="muted">{s.teamsHint(mainPlayers.length)}</p>
       {canEdit && (
         <div className="row">
           <label className="field small">
@@ -671,15 +815,21 @@ export function SessionPanel({
             </select>
           </label>
           <button
-            disabled={present.length < 2}
+            disabled={mainPlayers.length < 2}
             onClick={() =>
-              void save(sessionDoc(doc.items, doc.notes, sessionTeams(present, groups, doc.items, Date.now() % 100000)))
+              void save(
+                sessionDocOf(
+                  doc.groups,
+                  doc.notes,
+                  sessionTeams(mainPlayers, groups, mainOf(doc).items, Date.now() % 100000),
+                ),
+              )
             }
           >
             {doc.teams ? s.reshuffle : s.propose}
           </button>
           {doc.teams && (
-            <button className="ghost" onClick={() => void save(sessionDoc(doc.items, doc.notes))}>
+            <button className="ghost" onClick={() => void save(sessionDocOf(doc.groups, doc.notes))}>
               {s.clearTeams}
             </button>
           )}
@@ -721,18 +871,18 @@ export function SessionPanel({
           onClose={() => setPicking(false)}
           onPick={(e) => {
             setPicking(false);
-            void save(withItems([...doc.items, e]));
+            void save(withItems([...items, e]));
           }}
         />
       )}
-      {editing !== null && editing !== "new" && doc.items[editing] && (
+      {editing !== null && editing !== "new" && items[editing] && (
         <ExerciseDialog
-          exercise={doc.items[editing]!}
+          exercise={items[editing]!}
           drills={drills}
           orgId={team.orgId}
           onLibrary={loadDrills}
           onClose={() => setEditing(null)}
-          onSave={(e) => void save(withItems(doc.items.map((x, i) => (i === editing ? e : x))))}
+          onSave={(e) => void save(withItems(items.map((x, i) => (i === editing ? e : x))))}
         />
       )}
     </section>

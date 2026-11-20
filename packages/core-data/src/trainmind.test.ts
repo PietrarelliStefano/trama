@@ -227,9 +227,16 @@ describe("TrainMind classic backup → core", () => {
     const tension = events.find((e) => e.title === "Tensione · MD+2")!;
     const [session] = await core.listSessions([tension.id]);
     expect(session).toMatchObject({ md: "MD+2", plannedRpe: 6, focus: "Riaggressione" });
-    const doc = session!.doc as { items: { name: string; schema?: unknown }[]; notes: string; teams: unknown[] };
-    expect(doc.items.map((e) => e.name)).toEqual(["Rondo 4c2"]);
-    expect(doc.items[0]!.schema).toBeTruthy();
+    const doc = session!.doc as {
+      schema: string;
+      groups: { items: { name: string; schema?: unknown }[] }[];
+      notes: string;
+      teams: unknown[];
+    };
+    expect(doc.schema).toBe("session/2");
+    const items = doc.groups[0]!.items;
+    expect(items.map((e) => e.name)).toEqual(["Rondo 4c2"]);
+    expect(items[0]!.schema).toBeTruthy();
     expect(doc.notes).toBe("Campo B");
     // Teams with the new ids; a goalkeeper no longer in the squad is dropped.
     expect(doc.teams).toEqual([

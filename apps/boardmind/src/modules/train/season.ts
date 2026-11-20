@@ -4,7 +4,7 @@
  * library tags of the exercise when it has them.
  */
 import type { Principle, Season, Team } from "@mind/core-data";
-import { addDays, coverage, cycleOf, readSessionDoc, type Exercise } from "@mind/method";
+import { addDays, coverage, cycleOf, mainOf, readSessionDoc, type Exercise } from "@mind/method";
 import { core } from "../../store";
 import { localIso } from "../../team/dates";
 
@@ -24,11 +24,18 @@ export function seasonAt(data: SeasonData, day: string) {
   return { season, cycle: season ? cycleOf(season.cycles, day) : null };
 }
 
-/** Exercises of the training sessions between two days (inclusive). */
-export async function exercisesBetween(team: Team, from: string, to: string): Promise<Exercise[]> {
+/**
+ * Exercises of the training sessions between two days (inclusive): the main group only (F7: coverage counts
+ * the main group), or every group with `all`.
+ */
+export async function exercisesBetween(team: Team, from: string, to: string, all = false): Promise<Exercise[]> {
   const events = await core.listEvents(team.id, localIso(from, "00:00"), localIso(addDays(to, 1), "00:00"));
   const sessions = await core.listSessions(events.filter((e) => e.kind === "training").map((e) => e.id));
-  return sessions.flatMap((s) => readSessionDoc(s.doc)?.items ?? []);
+  return sessions.flatMap((s) => {
+    const doc = readSessionDoc(s.doc);
+    if (!doc) return [];
+    return all ? doc.groups.flatMap((g) => g.items) : mainOf(doc).items;
+  });
 }
 
 export async function coverageBetween(
