@@ -299,6 +299,12 @@ export const it = {
         saved: "Ciclo salvato.",
         deleteCycle: "Elimina ciclo",
         confirmDelete: (name: string) => `Eliminare «${name}»? Le sedute restano.`,
+        exportTemplate: "Esporta il modello di stagione",
+        importTemplate: "Importa un modello",
+        templateFile: "modello-stagione.json",
+        badTemplate: "Il file non è un modello di stagione di Trama Train.",
+        imported: (n: number) =>
+          n === 1 ? "Modello importato: 1 ciclo aggiunto." : `Modello importato: ${n} cicli aggiunti dopo l'ultimo.`,
         coverage: "Copertura dei principi",
         coverageIntro: (total: number) =>
           `Minuti di esercitazione per principio nelle sedute del ciclo (${total}′ in tutto). Un esercizio con più principi divide i minuti.`,
