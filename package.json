@@ -18,7 +18,9 @@
     "fixtures:lineup": "node scripts/extract-trainmind-lineup.mjs",
     "plans:sync": "pnpm --filter @mind/plans sync",
     "test:db": "bash scripts/test-db.sh",
-    "db:push": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-push.mjs"
+    "db:push": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-push.mjs",
+    "db:dump": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-dump.mjs",
+    "db:restore-check": "bash scripts/db-restore-check.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

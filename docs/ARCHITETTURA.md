@@ -115,7 +115,7 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 | train | stagioni, cicli, principi, sedute (`session/2`), carichi, benessere, valutazioni, `week_reviews` | da fare |
 | squad | convocazioni, distinte, risultati, squalifiche | da fare |
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |
-| billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11; da applicare al progetto) |
+| billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11, applicato al progetto) |
 | privacy | consensi (tipo, chi, quando, revoca), registro delle cancellazioni | da fare |
 
 Storage privato: `session-clips` (URL firmati di 10 minuti), `exports`, `photos`. Conservazione con `pg_cron` secondo
