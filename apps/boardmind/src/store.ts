@@ -3,6 +3,7 @@
  * Without VITE_SUPABASE_URL / VITE_SUPABASE_KEY the app is local only.
  */
 import { browserStore, SupabaseBoardStore, type BoardStore } from "@mind/board-store";
+import { CoreData, MemoryCoreData, type CoreApi } from "@mind/core-data";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -21,3 +22,9 @@ export const supabase: SupabaseClient | null =
 export const localStore: BoardStore = browserStore();
 
 export const cloudStore = (client: SupabaseClient): BoardStore => new SupabaseBoardStore(client);
+
+/**
+ * The suite's core (teams, squad, calendar): on Supabase with an account, in memory without one
+ * (development and browser tests only: in production the app opens only after signing in).
+ */
+export const core: CoreApi = supabase ? new CoreData(supabase) : new MemoryCoreData();

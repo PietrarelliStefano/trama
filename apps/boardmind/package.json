@@ -19,6 +19,8 @@
     "@mind/board-player": "workspace:*",
     "@mind/board-render": "workspace:*",
     "@mind/board-store": "workspace:*",
+    "@mind/core-data": "workspace:*",
+    "@mind/lineup": "workspace:*",
     "@mind/tokens": "workspace:*",
     "@supabase/supabase-js": "^2.119.2",
     "react": "18.3.1",

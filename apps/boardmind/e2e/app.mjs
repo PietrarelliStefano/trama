@@ -40,7 +40,7 @@ try {
     )
   ) {
     // Build with accounts: nothing but the suite's mark and the Google button before signing in.
-    check(await page.getByRole("heading", { name: "Mind XI" }).isVisible(), "pagina d'accesso con il marchio Mind XI");
+    check(await page.getByRole("heading", { name: "Trama Football" }).isVisible(), "pagina d'accesso con il marchio Trama");
     check(!(await page.getByRole("button", { name: "Nuova lavagna" }).isVisible()), "senza accesso non si vede l'app");
     await page.goto(`http://localhost:${PORT}/?code=00000000-0000-0000-0000-000000000000#/`);
     await page.getByRole("alert").waitFor({ timeout: 5000 });
@@ -72,7 +72,7 @@ try {
   check(players === 22, `modello con due squadre schierate: ${players} giocatori (criterio 1)`);
 
   const editor = page.locator("mind-board-editor");
-  await editor.locator("canvas").click({ position: { x: 10, y: 10 } });
+  await editor.focus();
   await page.keyboard.press("n");
   await page.waitForSelector(".status.saved", { timeout: 5000 });
   check(true, "salvataggio automatico dopo la modifica");
@@ -150,6 +150,54 @@ try {
   await page.getByRole("button", { name: "Conferma eliminazione" }).click();
   await page.waitForFunction(() => document.querySelectorAll(".card").length === 1);
   check(true, "eliminata dopo la conferma");
+
+  // ── The suite: Squadra (team, squad, calendar, attendance), in memory without an account ──
+  await page.getByRole("navigation", { name: "Sezioni" }).getByRole("link", { name: "Squadra" }).click();
+  await page.getByRole("heading", { name: "Crea la tua squadra" }).waitFor({ timeout: 5000 });
+  check(true, "dalla barra della suite si va alla squadra, che chiede di crearla");
+  await page.getByLabel("Nome della squadra").fill("Juniores U19");
+  await page.getByRole("button", { name: "Crea la squadra" }).click();
+  await page.getByRole("heading", { name: "Juniores U19" }).waitFor({ timeout: 5000 });
+  check((await page.getByText("Nessun giocatore in rosa").count()) === 1, "squadra creata, rosa vuota");
+  for (const [surname, number, position] of [
+    ["Giocatore Uno", "9", "Attaccante centrale"],
+    ["Giocatore Due", "4", "Difensore"],
+  ]) {
+    await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
+    await page.getByLabel("Cognome").fill(surname);
+    await page.getByLabel("N.", { exact: true }).fill(number);
+    await page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }).selectOption(position);
+    await page.getByRole("button", { name: "Salva" }).click();
+    await page.getByRole("button", { name: surname, exact: true }).waitFor({ timeout: 5000 });
+  }
+  check(
+    (await page.locator("table.list tbody tr td:nth-child(2)").allTextContents()).join() ===
+      "Giocatore Due,Giocatore Uno",
+    "rosa in ordine di numero di maglia",
+  );
+  await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
+  await page.getByLabel("Cognome").fill("Giocatore Tre");
+  await page.getByLabel("Anno di nascita").fill("208");
+  await page.getByRole("button", { name: "Salva" }).click();
+  check(
+    /Anno di nascita/.test(await page.getByRole("alert").textContent()),
+    "anno di nascita sbagliato spiegato in italiano",
+  );
+  await page.getByRole("button", { name: "Annulla" }).click();
+
+  await page.getByRole("tab", { name: "Calendario" }).click();
+  await page.getByRole("button", { name: "Aggiungi evento" }).click();
+  await page.getByRole("button", { name: "Salva" }).click();
+  await page.locator(".event").first().waitFor({ timeout: 5000 });
+  check((await page.locator(".event-title").first().textContent()) === "Allenamento", "allenamento in calendario");
+  await page.locator(".event-main").first().click();
+  await page.getByRole("button", { name: "Tutti presenti" }).click();
+  await page.getByLabel("RPE: Giocatore Uno").fill("7");
+  await page.getByLabel("Presenze: Giocatore Due").selectOption("late");
+  await page.getByRole("button", { name: "Salva presenze" }).click();
+  await page.getByText("Presenze salvate").waitFor({ timeout: 5000 });
+  check(await page.getByText("2 presenti su 2").isVisible(), "presenze e RPE salvati");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-calendario.png`, fullPage: true });
   check(errors.length === 0, `nessun errore nella pagina ${errors.length ? JSON.stringify(errors) : ""}`);
 } finally {
   await browser.close();

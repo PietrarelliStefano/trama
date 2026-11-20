@@ -1,6 +1,8 @@
 /** Trama core (docs/TRAINMIND_SCORPORO.md §5): types, checks and Supabase access with RLS. */
 export { dayOf, statusOn, unavailableOn } from "./availability";
 export { it as coreStrings } from "./it";
+export { MemoryCoreData } from "./memory";
+export type { CoreApi } from "./memory";
 export { CoreData, coreError } from "./supabase";
 export {
   attendanceFromRow,

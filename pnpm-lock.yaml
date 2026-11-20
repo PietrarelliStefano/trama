@@ -87,6 +87,12 @@ importers:
       '@mind/board-store':
         specifier: workspace:*
         version: link:../../packages/board-store
+      '@mind/core-data':
+        specifier: workspace:*
+        version: link:../../packages/core-data
+      '@mind/lineup':
+        specifier: workspace:*
+        version: link:../../packages/lineup
       '@mind/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens

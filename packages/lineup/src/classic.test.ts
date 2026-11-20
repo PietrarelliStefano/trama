@@ -174,3 +174,16 @@ describe("numbers of an exercise and attendance (same as TrainMind)", () => {
     }
   });
 });
+
+describe("core players", () => {
+  it("takes the role from the main position, broad or precise", async () => {
+    const { roleOf, lineupPlayer } = await import("./positions");
+    expect(roleOf(["Portiere"])).toBe("GK");
+    expect(roleOf(["Mezzala", "Trequartista"])).toBe("MID");
+    expect(roleOf([])).toBeNull();
+    // A broad position gives the role only: the categories come from the role, as in TrainMind.
+    const p = lineupPlayer({ id: "x", positions: ["Difensore"], foot: "left" });
+    expect(p).toEqual({ id: "x", role: "DEF", positions: [], foot: "left" });
+    expect(categoriesOf(p)).toEqual({ DC: 0.8, TER: 0.5 });
+  });
+});
