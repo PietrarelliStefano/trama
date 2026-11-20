@@ -8,12 +8,22 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { Plugin } from "vite";
-import { ui } from "@mind/tokens";
 
 const require = createRequire(import.meta.url);
 
 /** What the service worker keeps: code, styles, pictures and the Latin fonts (other alphabets load when needed). */
 const precached = (f: string) => !f.endsWith(".map") && !/\.woff$/.test(f) && !/(cyrillic|greek|vietnamese)/.test(f);
+
+/**
+ * Background of the dark theme from the generated tokens.css (the config is loaded by Node, which cannot
+ * read the TypeScript sources of @mind/tokens): the first `--mind-bg` is the dark one.
+ */
+function darkBackground(): string {
+  const css = readFileSync(require.resolve("@mind/tokens/tokens.css"), "utf8");
+  const m = /--mind-bg:\s*([^;]+);/.exec(css);
+  if (!m) throw new Error("tokens.css senza --mind-bg");
+  return m[1]!.trim();
+}
 
 export function tramaPwa(): Plugin {
   return {
@@ -33,8 +43,8 @@ export function tramaPwa(): Plugin {
             start_url: "./",
             scope: "./",
             display: "standalone",
-            background_color: ui.dark.bg,
-            theme_color: ui.dark.bg,
+            background_color: darkBackground(),
+            theme_color: darkBackground(),
             icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
           },
           null,

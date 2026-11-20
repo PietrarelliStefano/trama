@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const PORT = 4176;
 const SHOTS = process.env.SHOTS;
-const server = spawn("npx", ["vite", "preview", "--configLoader", "runner", "--port", String(PORT), "--strictPort"], {
+const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], {
   stdio: "ignore",
 });
 await new Promise((r) => setTimeout(r, 2500));
