@@ -13,6 +13,12 @@ export interface BoardSummary {
   phases: number;
 }
 
+/** What a shared link shows (§9.1): the title and the board, nothing else. */
+export interface SharedBoard {
+  title: string;
+  doc: BoardDoc;
+}
+
 export interface Folder {
   id: string;
   name: string;
@@ -37,4 +43,12 @@ export interface BoardStore {
   renameFolder(id: string, name: string): Promise<Folder>;
   /** Boards inside stay, outside any folder. */
   deleteFolder(id: string): Promise<void>;
+  /** Creates (or keeps) the read-only link of a board; returns its slug. */
+  shareBoard(id: string): Promise<string>;
+  /** The board becomes private again: the old link stops working at once. */
+  unshareBoard(id: string): Promise<void>;
+  /** The slug of the board's link, or null when it is private. */
+  shareOf(id: string): Promise<string | null>;
+  /** The board behind a link, also without an account; null for unknown or revoked links. */
+  getShared(slug: string): Promise<SharedBoard | null>;
 }

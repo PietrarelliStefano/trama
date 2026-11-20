@@ -104,6 +104,7 @@ function Pages() {
 
 /** With accounts, nothing but the sign-in page until the account is known; without, the local archive. */
 const SharedPage = lazy(() => import("./modules/train/SharedPage"));
+const SharedBoardPage = lazy(() => import("./modules/board/SharedBoardPage"));
 
 function Gate() {
   const { accounts, user, loading } = useSession();
@@ -119,6 +120,14 @@ function Gate() {
     return (
       <Suspense fallback={<Loading />}>
         <SharedPage slug={shared} />
+      </Suspense>
+    );
+  // A shared board (Trama Board v0.2), also without an account.
+  const board = /^#\/lavagna\/([\w-]+)/.exec(hash)?.[1];
+  if (board)
+    return (
+      <Suspense fallback={<Loading />}>
+        <SharedBoardPage slug={board} />
       </Suspense>
     );
   if (loading) return <Loading />;

@@ -90,6 +90,24 @@ describe.each(stores)("archivio locale (%s)", (_name, make) => {
     await expect(s.renameFolder("nessuna", "x")).rejects.toThrow("Cartella non trovata");
   });
 
+  it("shares a board by link, keeps the link across saves, and revokes it at once", async () => {
+    const s = make();
+    await s.createBoard(createBoard({ title: "Pressing alto" }));
+    expect(await s.shareOf("id-1")).toBeNull();
+    const slug = await s.shareBoard("id-1");
+    expect(slug).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    expect(await s.shareBoard("id-1")).toBe(slug);
+    const doc = (await s.getBoard("id-1"))!;
+    await s.saveBoard({ ...doc, title: "Pressing alto, rivisto" });
+    expect(await s.shareOf("id-1")).toBe(slug);
+    expect((await s.getShared(slug))?.title).toBe("Pressing alto, rivisto");
+    const copy = await s.duplicateBoard("id-1");
+    expect(await s.shareOf(copy.id)).toBeNull();
+    await s.unshareBoard("id-1");
+    expect(await s.getShared(slug)).toBeNull();
+    expect(await s.shareOf("id-1")).toBeNull();
+  });
+
   it("deletes boards", async () => {
     const s = make();
     await s.createBoard(createBoard());

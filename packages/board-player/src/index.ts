@@ -1,1 +1,1 @@
-export { BoardPlayerElement, defineBoardPlayer } from "./player";
+export { BoardPlayerElement, defineBoardPlayer, phaseReached, presentationStep } from "./player";

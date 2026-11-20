@@ -98,6 +98,39 @@ try {
   ]);
   check(download.suggestedFilename() === "uscita-dal-basso.json", `export JSON: ${download.suggestedFilename()}`);
 
+  // Shared link and presentation (Board v0.2): read-only page, one phase at a time with the arrows.
+  await page.locator("summary", { hasText: "Condividi" }).click();
+  await page.getByRole("button", { name: "Crea il link" }).click();
+  const boardLink = await page.getByLabel("Link in sola lettura").inputValue();
+  check(/#\/lavagna\/[\w-]{22}$/.test(boardLink), "link condiviso creato");
+  // Without an account the link lives in this browser: open it in the same page, then come back.
+  const editorUrl = page.url();
+  await page.goto(boardLink);
+  await page.getByRole("heading", { name: "Uscita dal basso" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("mind-board-player").isVisible()) && (await page.locator("mind-board-editor").count()) === 0,
+    "il link apre la lavagna nel player, senza editor",
+  );
+  await page.getByRole("button", { name: "Presenta" }).click();
+  await page.locator(".presentation mind-board-player").waitFor();
+  const startedAt = await page.locator(".presentation mind-board-player").evaluate((p) => p.currentTime);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(() => document.querySelector(".presentation mind-board-player").currentTime > 0, null, {
+    timeout: 10_000,
+  });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-presentation.png` });
+  check(startedAt === 0, "la presentazione parte ferma sulla prima fase e → porta alla successiva");
+  await page.getByRole("button", { name: "Esci dalla presentazione" }).click();
+  check((await page.locator(".presentation").count()) === 0, "si esce dalla presentazione");
+  await page.goto(editorUrl);
+  await page.locator("summary", { hasText: "Condividi" }).click();
+  await page.getByRole("button", { name: "Togli il link" }).click();
+  await page.goto(boardLink);
+  await page.getByText("Questo link non esiste").waitFor({ timeout: 5000 });
+  check(true, "tolto il link, la pagina non mostra più la lavagna");
+  await page.goto(editorUrl);
+  await page.locator("mind-board-editor").waitFor();
+
   // Club theme and cards (STATO block B): a crest, the title card, a line-up and the banner in the video.
   const menu = page.locator(".export .menu");
   if (!(await menu.isVisible())) await page.locator("summary", { hasText: "Esporta" }).click();

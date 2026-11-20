@@ -32,13 +32,23 @@ export const EditorHost = forwardRef<BoardEditorElement | null, { doc: BoardDoc;
   },
 );
 
-export function PlayerHost({ doc }: { doc: BoardDoc }) {
-  const ref = useRef<BoardPlayerElement>(null);
-  useEffect(() => {
-    ref.current!.doc = doc;
-  }, [doc]);
-  return <mind-board-player ref={ref} class="player" autoplay="" />;
-}
+export const PlayerHost = forwardRef<BoardPlayerElement | null, { doc: BoardDoc; autoplay?: boolean; fill?: boolean }>(
+  function PlayerHost({ doc, autoplay = true, fill = false }, outer) {
+    const ref = useRef<BoardPlayerElement>(null);
+    useImperativeHandle(outer, () => ref.current!);
+    useEffect(() => {
+      ref.current!.doc = doc;
+    }, [doc]);
+    return (
+      <mind-board-player
+        ref={ref}
+        class="player"
+        {...(autoplay ? { autoplay: "" } : {})}
+        {...(fill ? { fill: "" } : {})}
+      />
+    );
+  },
+);
 
 type Custom<T> = React.DetailedHTMLProps<React.HTMLAttributes<T>, T> & { class?: string };
 declare module "react" {
@@ -46,7 +56,7 @@ declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
       "mind-board-editor": Custom<BoardEditorElement>;
-      "mind-board-player": Custom<BoardPlayerElement> & { autoplay?: string };
+      "mind-board-player": Custom<BoardPlayerElement> & { autoplay?: string; fill?: string };
     }
   }
 }

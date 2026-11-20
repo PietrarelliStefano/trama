@@ -6,7 +6,10 @@
  *   player.doc = board;
  *
  * Attributes: `autoplay`, `loop`, `arrows-before` («frecce prima del movimento», §5.4),
- * `controls="none"` to hide the controls, `theme="light"`.
+ * `controls="none"` to hide the controls, `theme="light"`, `fill` to use all the host's height.
+ *
+ * Arrows → and ← (or `step(1)` / `step(-1)`) move one phase at a time, like slides: forward plays the
+ * movement and stops when the phase is reached, back jumps to the previous phase.
  */
 import { locate, moveDuration, phaseStart, sceneAt, totalDuration, type BoardDoc } from "@mind/board-core";
 import { renderCanvas } from "@mind/board-render";
@@ -14,6 +17,27 @@ import { card, cut, field, font, ui, type UiPalette } from "@mind/tokens";
 import { it } from "./it";
 
 const SPEEDS = [0.5, 1, 1.5, 2];
+
+/** When phase `i` is reached: its movement is over (start of its hold). */
+export const phaseReached = (doc: BoardDoc, i: number): number => phaseStart(doc, i) + moveDuration(doc, i);
+
+/**
+ * One step of the presentation from time `t`: forward to the end of the current movement or to the next
+ * phase (`animate`: play up to `to`), back to the previous phase (a jump). Null when there is nowhere to go.
+ */
+export function presentationStep(doc: BoardDoc, t: number, dir: 1 | -1): { to: number; animate: boolean } | null {
+  const n = doc.phases.length;
+  const eps = 1e-6;
+  // The phase whose movement has started (the last start at or before t).
+  let i = 0;
+  while (i + 1 < n && phaseStart(doc, i + 1) <= t + eps) i++;
+  if (dir === 1) {
+    if (t < phaseReached(doc, i) - eps) return { to: phaseReached(doc, i), animate: true };
+    return i + 1 < n ? { to: phaseReached(doc, i + 1), animate: true } : null;
+  }
+  const back = t > phaseReached(doc, i) + eps ? i : i - 1;
+  return back >= 0 ? { to: phaseReached(doc, back), animate: false } : null;
+}
 
 const d = ui.dark;
 const l = ui.light;
@@ -36,6 +60,9 @@ const STYLES = `
 .wrap { display: flex; flex-direction: column; gap: 8px; height: 100%; }
 .stage { position: relative; flex: 1; min-height: 200px; aspect-ratio: 116 / 79; max-width: 100%; background: var(--_field); border-radius: 8px; overflow: hidden; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* \`fill\`: the stage takes all the height the host gives (presentation, full screen). */
+:host([fill]) .wrap { height: 100%; }
+:host([fill]) .stage { aspect-ratio: auto; min-height: 0; }
 /* «Regia» (BRAND §10): phase box = number on the light block + caption bar; cut bars; one timeline. */
 .caption { min-height: 1.9em; margin: 0; display: flex; align-items: stretch; font-weight: 600; font-size: 1.05em; }
 .caption .num {
@@ -86,6 +113,8 @@ export class BoardPlayerElement extends HTMLElement {
   private speed = 1;
   private t = 0;
   private playing = false;
+  /** Where a presentation step stops playing. */
+  private stopAt: number | null = null;
   private last = 0;
   private frame = 0;
   private resize: ResizeObserver | null = null;
@@ -130,10 +159,17 @@ export class BoardPlayerElement extends HTMLElement {
       this.seek(phaseStart(this.board, Number(i)));
     });
     this.addEventListener("keydown", (e) => {
-      if (e.key === " " && (e.target === this || e.composedPath()[0] === this.canvas)) {
+      const onStage = e.target === this || e.composedPath()[0] === this.canvas;
+      if (e.key === " " && onStage) {
         e.preventDefault();
         if (this.playing) this.pause();
         else this.play();
+      } else if (onStage && (e.key === "ArrowRight" || e.key === "PageDown")) {
+        e.preventDefault();
+        this.step(1);
+      } else if (onStage && (e.key === "ArrowLeft" || e.key === "PageUp")) {
+        e.preventDefault();
+        this.step(-1);
       }
     });
   }
@@ -167,7 +203,26 @@ export class BoardPlayerElement extends HTMLElement {
 
   pause(): void {
     this.playing = false;
+    this.stopAt = null;
     this.update();
+  }
+
+  /** One phase forward (played) or back (jumped), as in a presentation. */
+  step(dir: 1 | -1): void {
+    if (!this.board) return;
+    const next = presentationStep(this.board, this.t, dir);
+    if (!next) return;
+    if (!next.animate) {
+      this.pause();
+      this.seek(next.to);
+      return;
+    }
+    this.pause();
+    this.stopAt = next.to;
+    this.playing = true;
+    this.last = performance.now();
+    this.update();
+    this.schedule();
   }
 
   seek(t: number): void {
@@ -240,7 +295,11 @@ export class BoardPlayerElement extends HTMLElement {
       const total = totalDuration(doc);
       this.t += ((now - this.last) / 1000) * this.speed;
       this.last = now;
-      if (this.t >= total) {
+      if (this.stopAt !== null && this.t >= this.stopAt) {
+        this.t = this.stopAt;
+        this.stopAt = null;
+        this.playing = false;
+      } else if (this.t >= total) {
         if (this.hasAttribute("loop")) this.t = 0;
         else {
           this.t = total;

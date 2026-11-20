@@ -7,7 +7,7 @@ import { assertBoard, migrate, touch, type BoardDoc } from "@mind/board-core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { it } from "./it";
 import { thumbnailOf } from "./local";
-import type { BoardStore, BoardSummary, Folder } from "./types";
+import type { BoardStore, BoardSummary, Folder, SharedBoard } from "./types";
 
 interface BoardRow {
   id: string;
@@ -133,6 +133,31 @@ export class SupabaseBoardStore implements BoardStore {
   async deleteBoard(id: string): Promise<void> {
     const { error } = await this.db.from("boards").delete().eq("id", id);
     if (error) fail(error);
+  }
+
+  async shareBoard(id: string): Promise<string> {
+    const { data, error } = await this.db.rpc("share_board", { board: id });
+    if (error) fail(error);
+    return data as string;
+  }
+
+  async unshareBoard(id: string): Promise<void> {
+    const { error } = await this.db.rpc("unshare_board", { board: id });
+    if (error) fail(error);
+  }
+
+  async shareOf(id: string): Promise<string | null> {
+    const { data, error } = await this.db.from("boards").select("share_slug").eq("id", id).maybeSingle();
+    if (error) fail(error);
+    if (!data) throw new Error(it.errors.notFound);
+    return (data as { share_slug: string | null }).share_slug;
+  }
+
+  async getShared(slug: string): Promise<SharedBoard | null> {
+    const { data, error } = await this.db.rpc("get_shared_board", { slug });
+    if (error) fail(error);
+    const row = (data as { title: string; doc: unknown }[] | null)?.[0];
+    return row ? { title: row.title, doc: migrate(row.doc) } : null;
   }
 
   private static folderName(name: string): string {
