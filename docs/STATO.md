@@ -108,7 +108,7 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 **Coda dei blocchi (dal 20/11/2026, `docs/ARCHITETTURA.md` §6).** Prima di iniziarne uno scrivi qui sotto «in corso: blocco N, data»; a blocco chiuso spostalo nelle decisioni.
 1. `gh` autenticato nelle sessioni cloud; `pnpm db:dump` per la copia dei dati prima delle migrazioni.
-2. `packages/plans` + area billing (senza MoR) + `my_entitlements`.
+2. `packages/plans` + area billing (senza MoR) + `my_entitlements`. **In corso: blocco 2, 20/11/2026** (ramo `billing/plans`).
 3. Moduli e diritti nell'app unica: cartelle `src/modules/<modulo>`, rotte caricate a richiesta e accese da `my_entitlements` (Lavagne e Squadra ci sono già).
 4. Import del backup Cosov nel nucleo, confronto con TrainMind classic.
 5. Train: settimana (calendario MD, carichi, prontezza).
