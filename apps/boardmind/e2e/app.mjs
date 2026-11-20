@@ -354,6 +354,23 @@ try {
     "pagina di stampa con esercizi, disegni e squadre",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-stampa.png`, fullPage: true });
+  // Parity with TrainMind: the session as a downloadable PDF, full and for the pitch.
+  for (const [label, suffix] of [
+    ["Scarica il PDF", ""],
+    ["PDF da campo", " campo"],
+  ]) {
+    const [pdf] = await Promise.all([
+      page.waitForEvent("download", { timeout: 30_000 }),
+      page.getByRole("button", { name: label }).click(),
+    ]);
+    const file = await pdf.path();
+    const head = (await import("node:fs")).readFileSync(file).subarray(0, 4).toString();
+    check(
+      head === "%PDF" && new RegExp(`^Seduta \\d{2}-\\d{2}-\\d{4}.*${suffix}\\.pdf$`).test(pdf.suggestedFilename()),
+      `PDF della seduta scaricato: ${pdf.suggestedFilename()}`,
+    );
+    if (SHOTS) await pdf.saveAs(`${SHOTS}/${pdf.suggestedFilename()}`);
+  }
   await page.getByRole("link", { name: "← Settimana" }).click();
   await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
   // Train F1: game model, season with cycles, highlighted principle and its coverage.
