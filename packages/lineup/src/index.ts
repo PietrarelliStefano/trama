@@ -2,7 +2,18 @@
 export { attendanceRate, expectedCounts, parseTeams } from "./counts";
 export type { TeamSizes } from "./counts";
 export { it as lineupStrings } from "./it";
-export { categoriesOf, coverage, needsOf, needTotal, POSITION_CATEGORIES, slotsOf } from "./positions";
+export {
+  ALL_POSITIONS,
+  categoriesOf,
+  coverage,
+  GENERIC_POSITIONS,
+  lineupPlayer,
+  needsOf,
+  needTotal,
+  POSITION_CATEGORIES,
+  roleOf,
+  slotsOf,
+} from "./positions";
 export type { Category, Foot, LineupPlayer, Need, Role, Slot, Weights } from "./positions";
 export { mulberry32 } from "./random";
 export {

@@ -184,3 +184,54 @@ export function coverage(players: readonly LineupPlayer[], need: Need): { score:
   }
   return { score: total ? got / total : 1, missing };
 }
+
+/** Broad positions, for players without a precise one (same words as TrainMind's roles). */
+export const GENERIC_POSITIONS: Record<string, Role> = {
+  Portiere: "GK",
+  Difensore: "DEF",
+  Centrocampista: "MID",
+  Attaccante: "FWD",
+};
+
+/** Broad role of each precise position (TrainMind keeps both; the core keeps only the positions). */
+const POSITION_ROLE: Record<string, Role> = {
+  "Difensore centrale": "DEF",
+  "Braccetto (difesa a 3)": "DEF",
+  Terzino: "DEF",
+  "Terzino destro": "DEF",
+  "Terzino sinistro": "DEF",
+  "Quinto (tutta fascia)": "DEF",
+  Mediano: "MID",
+  Regista: "MID",
+  "Mezz'ala/esterno": "MID",
+  Mezzala: "MID",
+  Trequartista: "MID",
+  Ala: "FWD",
+  "Ala destra": "FWD",
+  "Ala sinistra": "FWD",
+  "Seconda punta": "FWD",
+  "Attaccante centrale": "FWD",
+};
+
+/** Every position a player can be given, broad ones first. */
+export const ALL_POSITIONS: readonly string[] = [...Object.keys(GENERIC_POSITIONS), ...Object.keys(POSITION_ROLE)];
+
+/** Role from the main position (broad or precise); null if unknown. */
+export function roleOf(positions: readonly string[]): Role | null {
+  const first = positions[0];
+  if (!first) return null;
+  return GENERIC_POSITIONS[first] ?? POSITION_ROLE[first] ?? null;
+}
+
+/**
+ * A core player as the line-up functions see them: role from the main position; broad positions
+ * are left out so that the role gives the categories (as TrainMind does without a position).
+ */
+export function lineupPlayer(p: { id: string; positions: readonly string[]; foot: Foot | null }): LineupPlayer {
+  return {
+    id: p.id,
+    role: roleOf(p.positions),
+    positions: p.positions.filter((x) => !(x in GENERIC_POSITIONS)),
+    foot: p.foot,
+  };
+}

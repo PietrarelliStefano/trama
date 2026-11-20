@@ -1,0 +1,361 @@
+/**
+ * Calendario: trainings and matches of the team, and the attendance of each one (status, RPE,
+ * minutes for matches). From today on by default; past events on request.
+ */
+import type { Attendance, AttendanceStatus, CalendarEvent, EventInput, EventKind, Player, Team } from "@mind/core-data";
+import { playerName } from "@mind/core-data";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { it } from "../it";
+import { core } from "../store";
+import { dayLabel, localIso, localParts, today } from "./dates";
+
+const KINDS: EventKind[] = ["training", "match", "other"];
+const STATUSES: AttendanceStatus[] = ["present", "late", "excused", "absent", "injured"];
+
+const titleOf = (e: CalendarEvent) =>
+  e.title ||
+  (e.kind === "match" && e.match?.opponent
+    ? `${it.calendar.kinds.match} ${it.calendar.vs(e.match.opponent, e.match.home !== false)}`
+    : it.calendar.kinds[e.kind]);
+
+function EventDialog({ onSave, onClose }: { onSave: (e: EventInput) => Promise<void>; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [kind, setKind] = useState<EventKind>("training");
+  const [date, setDate] = useState(today());
+  const [time, setTime] = useState("18:00");
+  const [duration, setDuration] = useState("90");
+  const [opponent, setOpponent] = useState("");
+  const [home, setHome] = useState(true);
+  const [competition, setCompetition] = useState("");
+  const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby="event-title">
+      <form
+        className="stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setError("");
+          try {
+            await onSave({
+              kind,
+              startsAt: localIso(date, time),
+              durationMin: duration ? Number(duration) : null,
+              title,
+              location,
+              match:
+                kind === "match"
+                  ? {
+                      home,
+                      ...(opponent.trim() ? { opponent: opponent.trim() } : {}),
+                      ...(competition.trim() ? { competition: competition.trim() } : {}),
+                    }
+                  : null,
+            });
+            ref.current?.close();
+          } catch (err) {
+            setError((err as Error).message);
+          }
+        }}
+      >
+        <h2 id="event-title">{it.calendar.add}</h2>
+        <div className="radio" role="radiogroup" aria-label={it.calendar.kind}>
+          {KINDS.map((k) => (
+            <label key={k}>
+              <input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} />
+              {it.calendar.kinds[k]}
+            </label>
+          ))}
+        </div>
+        <div className="row">
+          <label className="field grow">
+            <span>{it.calendar.date}</span>
+            <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>{it.calendar.time}</span>
+            <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
+          </label>
+          <label className="field small">
+            <span>{it.calendar.duration}</span>
+            <input
+              inputMode="numeric"
+              value={duration}
+              onChange={(e) => setDuration(e.target.value.replace(/\D/g, ""))}
+            />
+          </label>
+        </div>
+        {kind === "match" && (
+          <div className="row">
+            <label className="field grow">
+              <span>{it.calendar.opponent}</span>
+              <input value={opponent} onChange={(e) => setOpponent(e.target.value)} />
+            </label>
+            <label className="field grow">
+              <span>{it.calendar.competition}</span>
+              <input value={competition} onChange={(e) => setCompetition(e.target.value)} />
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={home} onChange={(e) => setHome(e.target.checked)} />
+              {it.calendar.home}
+            </label>
+          </div>
+        )}
+        <div className="row">
+          <label className="field grow">
+            <span>{it.calendar.title}</span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label className="field grow">
+            <span>{it.calendar.location}</span>
+            <input value={location} onChange={(e) => setLocation(e.target.value)} />
+          </label>
+        </div>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="row end">
+          <button type="button" onClick={() => ref.current?.close()}>
+            {it.cancel}
+          </button>
+          <button type="submit" className="primary">
+            {it.calendar.save}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+type Row = { status: AttendanceStatus | ""; rpe: string; minutes: string };
+
+function AttendancePanel({
+  event,
+  players,
+  onClose,
+}: {
+  event: CalendarEvent;
+  players: Player[];
+  onClose: () => void;
+}) {
+  const [rows, setRows] = useState<Record<string, Row>>({});
+  const [info, setInfo] = useState("");
+  const [error, setError] = useState("");
+  const match = event.kind === "match";
+
+  useEffect(() => {
+    core
+      .listAttendance(event.id)
+      .then((list: Attendance[]) =>
+        setRows(
+          Object.fromEntries(
+            list.map((a) => [
+              a.playerId,
+              { status: a.status, rpe: a.rpe?.toString() ?? "", minutes: a.minutes?.toString() ?? "" },
+            ]),
+          ),
+        ),
+      )
+      .catch((e: Error) => setError(e.message));
+  }, [event.id]);
+
+  const set = (id: string, patch: Partial<Row>) =>
+    setRows((r) => ({ ...r, [id]: { status: "", rpe: "", minutes: "", ...r[id], ...patch } }));
+  const present = Object.values(rows).filter((r) => r.status === "present" || r.status === "late").length;
+
+  return (
+    <section className="panel stack" aria-label={it.calendar.attendanceOf(titleOf(event))}>
+      <div className="row between">
+        <h2>{it.calendar.attendanceOf(titleOf(event))}</h2>
+        <button className="ghost" onClick={onClose}>
+          {it.calendar.close}
+        </button>
+      </div>
+      {!players.length ? (
+        <p className="muted">{it.calendar.noPlayers}</p>
+      ) : (
+        <>
+          <div className="row between">
+            <span className="muted">{it.calendar.summary(present, players.length)}</span>
+            <button onClick={() => players.forEach((p) => !rows[p.id]?.status && set(p.id, { status: "present" }))}>
+              {it.calendar.allPresent}
+            </button>
+          </div>
+          <table className="list">
+            <tbody>
+              {players.map((p) => {
+                const r = rows[p.id] ?? { status: "", rpe: "", minutes: "" };
+                return (
+                  <tr key={p.id}>
+                    <td className="num">{p.number ?? ""}</td>
+                    <td>{playerName(p)}</td>
+                    <td>
+                      <select
+                        aria-label={`${it.calendar.attendance}: ${playerName(p)}`}
+                        value={r.status}
+                        onChange={(e) => set(p.id, { status: e.target.value as AttendanceStatus | "" })}
+                      >
+                        <option value="">—</option>
+                        {STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {it.calendar.statuses[s]}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        className="tiny"
+                        inputMode="numeric"
+                        aria-label={`${it.calendar.rpe}: ${playerName(p)}`}
+                        placeholder={it.calendar.rpe}
+                        value={r.rpe}
+                        onChange={(e) => set(p.id, { rpe: e.target.value.replace(/\D/g, "").slice(0, 2) })}
+                      />
+                    </td>
+                    {match && (
+                      <td>
+                        <input
+                          className="tiny"
+                          inputMode="numeric"
+                          aria-label={`${it.calendar.minutes}: ${playerName(p)}`}
+                          placeholder={it.calendar.minutes}
+                          value={r.minutes}
+                          onChange={(e) => set(p.id, { minutes: e.target.value.replace(/\D/g, "").slice(0, 3) })}
+                        />
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          {info && (
+            <p className="notice" role="status">
+              {info}
+            </p>
+          )}
+          <div className="row end">
+            <button
+              className="primary"
+              onClick={async () => {
+                setError("");
+                setInfo("");
+                try {
+                  const entries = Object.entries(rows)
+                    .filter(([, r]) => r.status)
+                    .map(([playerId, r]) => ({
+                      playerId,
+                      status: r.status as AttendanceStatus,
+                      rpe: r.rpe ? Number(r.rpe) : null,
+                      minutes: r.minutes ? Number(r.minutes) : null,
+                    }));
+                  await core.setAttendance(event.id, entries);
+                  setInfo(it.calendar.savedAttendance);
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              {it.calendar.saveAttendance}
+            </button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function Calendar({ team }: { team: Team }) {
+  const [events, setEvents] = useState<CalendarEvent[] | null>(null);
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [past, setPast] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<CalendarEvent | null>(null);
+  const [error, setError] = useState("");
+
+  const reload = useCallback(
+    () =>
+      Promise.all([core.listEvents(team.id, past ? undefined : localIso(today(), "00:00")), core.listPlayers(team.id)])
+        .then(([e, p]) => {
+          setEvents(e);
+          setPlayers(p);
+        })
+        .catch((e: Error) => setError(e.message)),
+    [team.id, past],
+  );
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  return (
+    <section className="stack">
+      <div className="row between">
+        <label className="check">
+          <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
+          {it.calendar.past}
+        </label>
+        <button className="primary" onClick={() => setAdding(true)}>
+          {it.calendar.add}
+        </button>
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {events && !events.length && <p className="muted">{it.calendar.empty}</p>}
+      {events && events.length > 0 && (
+        <ul className="events">
+          {events.map((e) => (
+            <li key={e.id} className={`event ${e.kind}${open?.id === e.id ? " on" : ""}`}>
+              <button className="event-main" onClick={() => setOpen(open?.id === e.id ? null : e)}>
+                <span className="event-day">{dayLabel(e.startsAt)}</span>
+                <span className="event-time">{localParts(e.startsAt).time}</span>
+                <span className="event-title">{titleOf(e)}</span>
+                {e.location && <span className="muted">{e.location}</span>}
+              </button>
+              <button
+                className="ghost danger"
+                aria-label={`${it.calendar.remove}: ${titleOf(e)}`}
+                onClick={async () => {
+                  if (!window.confirm(it.calendar.confirmRemove)) return;
+                  try {
+                    await core.deleteEvent(e.id);
+                    if (open?.id === e.id) setOpen(null);
+                    await reload();
+                  } catch (err) {
+                    setError((err as Error).message);
+                  }
+                }}
+              >
+                {it.calendar.remove}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {open && <AttendancePanel key={open.id} event={open} players={players} onClose={() => setOpen(null)} />}
+      {adding && (
+        <EventDialog
+          onClose={() => setAdding(false)}
+          onSave={async (input) => {
+            await core.createEvent(team.id, input);
+            await reload();
+          }}
+        />
+      )}
+    </section>
+  );
+}

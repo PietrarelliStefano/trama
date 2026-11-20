@@ -8,6 +8,7 @@ import { NewBoardDialog } from "./NewBoardDialog";
 import { copyArchive } from "@mind/board-store";
 import { useSession } from "./session";
 import { localStore } from "./store";
+import { SuiteNav } from "./SuiteNav";
 
 type Filter = { kind: "all" } | { kind: "none" } | { kind: "folder"; id: string };
 
@@ -64,17 +65,13 @@ export function Home() {
 
   return (
     <div className="home">
+      <SuiteNav current="boards" />
       <header className="top">
         <div className="brand">
           <img src={icon} alt="" width={36} height={36} />
           <h1>{it.app}</h1>
         </div>
         <div className="row">
-          {session.user && (
-            <button className="ghost" onClick={() => void session.signOut()}>
-              {it.signOut}
-            </button>
-          )}
           <button className="primary" onClick={() => setCreating(true)}>
             {it.newBoard}
           </button>

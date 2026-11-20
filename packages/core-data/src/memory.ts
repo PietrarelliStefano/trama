@@ -1,0 +1,221 @@
+/**
+ * The core in memory, for development without an account and for browser tests: same interface,
+ * same checks and same ordering as `CoreData` on Supabase. One user, owner of everything (there is
+ * no one else to protect from); nothing is kept after the page closes.
+ */
+import { it } from "./it";
+import type { CoreData } from "./supabase";
+import type { Attendance, Availability, CalendarEvent, Member, Org, Player, Team } from "./types";
+import {
+  attendanceInput,
+  availabilityInput,
+  check,
+  eventInput,
+  playerInput,
+  teamInput,
+  type AttendanceInput,
+  type AvailabilityInput,
+  type EventInput,
+  type PlayerInput,
+  type TeamInput,
+} from "./validate";
+
+/** What the app needs from the core, on Supabase or in memory. */
+export type CoreApi = Pick<CoreData, keyof CoreData>;
+
+const notFound = () => new Error(it.errors.notFound);
+
+export class MemoryCoreData implements CoreApi {
+  private orgs: Org[] = [];
+  private teams: Team[] = [];
+  private players: Player[] = [];
+  private events: CalendarEvent[] = [];
+  private attendance: Attendance[] = [];
+  private availability: Availability[] = [];
+  private seq = 0;
+
+  constructor(
+    private readonly userId = "local-user",
+    private readonly now: () => string = () => new Date().toISOString(),
+  ) {}
+
+  private id(): string {
+    return `00000000-0000-4000-8000-${(++this.seq).toString(16).padStart(12, "0")}`;
+  }
+
+  async ensurePersonalOrg(name: string = it.personalOrg): Promise<string> {
+    const found = this.orgs.find((o) => o.kind === "personal");
+    if (found) return found.id;
+    const org: Org = { id: this.id(), name, kind: "personal", createdAt: this.now() };
+    this.orgs.push(org);
+    return org.id;
+  }
+
+  async createClub(name: string): Promise<string> {
+    const n = name.trim();
+    if (!n || n.length > 120) throw new Error(it.invalid(it.fields.name, it.rules.tooLong(120)));
+    const org: Org = { id: this.id(), name: n, kind: "club", createdAt: this.now() };
+    this.orgs.push(org);
+    return org.id;
+  }
+
+  async listOrgs(): Promise<Org[]> {
+    return [...this.orgs];
+  }
+
+  async renameOrg(id: string, name: string): Promise<void> {
+    const o = this.orgs.find((x) => x.id === id);
+    if (!o) throw notFound();
+    const n = name.trim();
+    if (!n || n.length > 120) throw new Error(it.invalid(it.fields.name, it.rules.tooLong(120)));
+    o.name = n;
+  }
+
+  async listMembers(orgId: string): Promise<Member[]> {
+    return this.orgs.some((o) => o.id === orgId)
+      ? [{ id: `m-${orgId}`, orgId, teamId: null, userId: this.userId, role: "owner", staffFunction: null }]
+      : [];
+  }
+
+  async listTeams(orgId?: string): Promise<Team[]> {
+    return this.teams.filter((t) => !orgId || t.orgId === orgId).sort((a, b) => a.name.localeCompare(b.name, "it"));
+  }
+
+  async createTeam(orgId: string, input: TeamInput): Promise<Team> {
+    if (!this.orgs.some((o) => o.id === orgId)) throw notFound();
+    const t = check(teamInput, input);
+    const team: Team = { id: this.id(), orgId, ...t };
+    this.teams.push(team);
+    return { ...team };
+  }
+
+  async updateTeam(id: string, input: TeamInput): Promise<Team> {
+    const team = this.teams.find((t) => t.id === id);
+    if (!team) throw notFound();
+    Object.assign(team, check(teamInput, input));
+    return { ...team };
+  }
+
+  async deleteTeam(id: string): Promise<void> {
+    const players = new Set(this.players.filter((p) => p.teamId === id).map((p) => p.id));
+    const events = new Set(this.events.filter((e) => e.teamId === id).map((e) => e.id));
+    this.teams = this.teams.filter((t) => t.id !== id);
+    this.players = this.players.filter((p) => !players.has(p.id));
+    this.events = this.events.filter((e) => !events.has(e.id));
+    this.attendance = this.attendance.filter((a) => !events.has(a.eventId) && !players.has(a.playerId));
+    this.availability = this.availability.filter((a) => !players.has(a.playerId));
+  }
+
+  async listPlayers(teamId: string): Promise<Player[]> {
+    return this.players
+      .filter((p) => p.teamId === teamId)
+      .map((p) => ({ ...p, positions: [...p.positions] }))
+      .sort((a, b) => (a.number ?? 999) - (b.number ?? 999) || a.lastName.localeCompare(b.lastName, "it"));
+  }
+
+  async createPlayer(teamId: string, input: PlayerInput): Promise<Player> {
+    if (!this.teams.some((t) => t.id === teamId)) throw notFound();
+    const p: Player = { id: this.id(), teamId, ...check(playerInput, input) };
+    this.players.push(p);
+    return { ...p };
+  }
+
+  async updatePlayer(id: string, input: PlayerInput): Promise<Player> {
+    const p = this.players.find((x) => x.id === id);
+    if (!p) throw notFound();
+    Object.assign(p, check(playerInput, input));
+    return { ...p };
+  }
+
+  async deletePlayer(id: string): Promise<void> {
+    this.players = this.players.filter((p) => p.id !== id);
+    this.attendance = this.attendance.filter((a) => a.playerId !== id);
+    this.availability = this.availability.filter((a) => a.playerId !== id);
+  }
+
+  async listEvents(teamId: string, from?: string, to?: string): Promise<CalendarEvent[]> {
+    const t = (s: string) => Date.parse(s);
+    return this.events
+      .filter((e) => e.teamId === teamId)
+      .filter((e) => (!from || t(e.startsAt) >= t(from)) && (!to || t(e.startsAt) < t(to)))
+      .sort((a, b) => t(a.startsAt) - t(b.startsAt))
+      .map((e) => ({ ...e }));
+  }
+
+  async createEvent(teamId: string, input: EventInput): Promise<CalendarEvent> {
+    if (!this.teams.some((t) => t.id === teamId)) throw notFound();
+    const e = check(eventInput, input);
+    if (
+      e.source &&
+      this.events.some((x) => x.teamId === teamId && x.source === e.source && x.sourceUid === e.sourceUid)
+    )
+      throw new Error(it.errors.duplicate);
+    // Zod marks absent match fields as `undefined`; the record leaves them out (same data).
+    const event: CalendarEvent = { id: this.id(), teamId, ...e, match: e.match as CalendarEvent["match"] };
+    this.events.push(event);
+    return { ...event };
+  }
+
+  async updateEvent(id: string, input: EventInput): Promise<CalendarEvent> {
+    const e = this.events.find((x) => x.id === id);
+    if (!e) throw notFound();
+    Object.assign(e, check(eventInput, input));
+    return { ...e };
+  }
+
+  async deleteEvent(id: string): Promise<void> {
+    this.events = this.events.filter((e) => e.id !== id);
+    this.attendance = this.attendance.filter((a) => a.eventId !== id);
+  }
+
+  async listAttendance(eventId: string): Promise<Attendance[]> {
+    return this.attendance.filter((a) => a.eventId === eventId).map((a) => ({ ...a }));
+  }
+
+  async setAttendance(eventId: string, entries: AttendanceInput[]): Promise<Attendance[]> {
+    const event = this.events.find((e) => e.id === eventId);
+    if (!event) throw notFound();
+    const out: Attendance[] = [];
+    for (const entry of entries) {
+      const a = check(attendanceInput, entry);
+      const player = this.players.find((p) => p.id === a.playerId);
+      // As the database: player and event of the same team.
+      if (!player || player.teamId !== event.teamId) throw notFound();
+      const row: Attendance = { eventId, ...a };
+      this.attendance = this.attendance.filter((x) => !(x.eventId === eventId && x.playerId === a.playerId));
+      this.attendance.push(row);
+      out.push({ ...row });
+    }
+    return out;
+  }
+
+  async clearAttendance(eventId: string, playerId: string): Promise<void> {
+    this.attendance = this.attendance.filter((a) => !(a.eventId === eventId && a.playerId === playerId));
+  }
+
+  async listAvailability(playerIds: string[]): Promise<Availability[]> {
+    return this.availability
+      .filter((a) => playerIds.includes(a.playerId))
+      .sort((a, b) => (a.fromDate < b.fromDate ? 1 : a.fromDate > b.fromDate ? -1 : 0))
+      .map((a) => ({ ...a }));
+  }
+
+  async addAvailability(input: AvailabilityInput): Promise<Availability> {
+    const a = check(availabilityInput, input);
+    if (!this.players.some((p) => p.id === a.playerId)) throw notFound();
+    const row: Availability = { id: this.id(), ...a };
+    this.availability.push(row);
+    return { ...row };
+  }
+
+  async endAvailability(id: string, toDate: string): Promise<void> {
+    const a = this.availability.find((x) => x.id === id);
+    if (!a) throw notFound();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(toDate)) throw new Error(it.invalid(it.fields.toDate, it.rules.date));
+    a.toDate = toDate;
+  }
+
+  async deleteAvailability(id: string): Promise<void> {
+    this.availability = this.availability.filter((a) => a.id !== id);
+  }
+}
