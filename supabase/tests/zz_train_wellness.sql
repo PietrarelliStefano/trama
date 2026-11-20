@@ -55,7 +55,7 @@ values ((select id from tests.well_ids where key = 'org'), 'train', 'pro', 'acti
 
 :as_coach
 select tests.expect_error('senza consenso il mister non inserisce il benessere',
-  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p2'), current_date, 2, 2, 2, 2, 'staff')$q$,
+  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p2'), (now() at time zone 'Europe/Rome')::date, 2, 2, 2, 2, 'staff')$q$,
   'row-level security');
 with c as (insert into public.consents (player_id, kind, granted_as, policy_version) values ((select id from tests.well_ids where key = 'p2'), 'wellness', 'staff', '2026-11') returning granted_by)
   select tests.ok('il mister registra il consenso raccolto su carta, a suo nome', (select granted_by from c) = '00000000-0000-0000-0000-0000000000c1');
@@ -63,13 +63,13 @@ with w as (insert into public.wellness (player_id, day, sleep, stress, fatigue, 
   values ((select id from tests.well_ids where key = 'p2'), (now() at time zone 'Europe/Rome')::date - 3, 3, 2, 5, 6, 'Fastidio al flessore', 'staff') returning hooper)
   select tests.ok('con il consenso il mister inserisce benessere e nota (anche di giorni passati)', (select hooper from w) = 16);
 select tests.expect_error('niente benessere per un giorno futuro',
-  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p2'), current_date + 3, 2, 2, 2, 2, 'staff')$q$,
+  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p2'), (now() at time zone 'Europe/Rome')::date + 3, 2, 2, 2, 2, 'staff')$q$,
   'futuro');
 select tests.expect_error('voci da 1 a 7',
-  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p2'), current_date - 1, 8, 2, 2, 2, 'staff')$q$,
+  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p2'), (now() at time zone 'Europe/Rome')::date - 1, 8, 2, 2, 2, 'staff')$q$,
   'check');
 select tests.expect_error('il mister non scrive a nome del giocatore',
-  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p2'), current_date - 1, 2, 2, 2, 2, 'player')$q$,
+  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p2'), (now() at time zone 'Europe/Rome')::date - 1, 2, 2, 2, 2, 'player')$q$,
   'row-level security');
 
 :as_fitness
@@ -80,7 +80,7 @@ select tests.ok('l''analista non vede i consensi', (select count(*) from public.
 
 :as_player
 select tests.expect_error('senza consenso il giocatore non scrive',
-  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p1'), current_date, 2, 2, 2, 2, 'player')$q$,
+  $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p1'), (now() at time zone 'Europe/Rome')::date, 2, 2, 2, 2, 'player')$q$,
   'row-level security');
 insert into public.consents (player_id, kind, granted_as, policy_version) values ((select id from tests.well_ids where key = 'p1'), 'wellness', 'player', '2026-11');
 insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p1'), (now() at time zone 'Europe/Rome')::date, 2, 2, 2, 2, 'player');
@@ -102,5 +102,5 @@ select tests.expect_error('un consenso revocato non si riattiva',
 reset role;
 insert into public.consents (player_id, kind, granted_by, granted_as, policy_version)
   values ((select id from tests.well_ids where key = 'p2'), 'wellness', '00000000-0000-0000-0000-0000000000c1', 'staff', '2026-11');
-update public.wellness set day = current_date - 400 where player_id = (select id from tests.well_ids where key = 'p2');
+update public.wellness set day = (now() at time zone 'Europe/Rome')::date - 400 where player_id = (select id from tests.well_ids where key = 'p2');
 select tests.ok('il benessere più vecchio di 12 mesi viene cancellato', private.purge_wellness() = 1);

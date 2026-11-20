@@ -347,6 +347,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 - Linguaggio «Regia» (`docs/BRAND.md` §10) ancora da portare nella demo (export e player fatti nel blocco 7). Riquadro di fase con il numero sul blocco chiaro nell'editor: oggi il sottotitolo è una barra con il filetto, il numero arriverà quando la fase corrente sarà esposta al CSS.
 
 ## Errori da non ripetere
+- Date nei test SQL: le regole del database ragionano nel fuso di Roma (`now() at time zone 'Europe/Rome'`), `current_date` è UTC. Tra mezzanotte e l'una (le due d'estate) i due giorni differiscono e i test con «oggi» o «ieri» falliscono: nei test usare sempre la data di Roma (21/11).
 - Schemi JSON delle risposte AI: sono «strict» (`additionalProperties: false`), quindi un campo che non sta nello schema il modello non lo restituisce mai, anche se il prompt lo chiede. Il disegno degli esercizi (PR #47) mancava dallo schema e le prove e2e con la risposta simulata non lo vedevano: ora un test controlla che ogni schema di esercizio chieda `drawing` (21/11).
 - Testi liberi del mister verso l'AI (metodo, idea tattica, dopo-partita): possono contenere cognomi e la funzione rifiuta la richiesta. L'app li ripulisce prima (`scrubNames` in `ai/context.ts`); ogni campo di testo nuovo che va all'AI passa da lì (21/11).
 - Nelle prove e2e `getByRole("button", { name: "Salva" })` prende anche «Salva la partita della settimana»: usare `exact: true` (21/11).
