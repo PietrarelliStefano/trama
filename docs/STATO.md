@@ -64,6 +64,7 @@ L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap
 | 20/11/2026 | **Nomi e payoff** (`docs/BRAND.md` §1): suite **Mind XI** («Undici in campo. Uno che pensa.»); app **Mind + funzione**: Mind Match («Quello che il campo non ti ha detto.»), Mind Train («Ogni seduta ha un perché.»), Mind Board («Se puoi pensarlo, puoi disegnarlo.»), Mind Squad («Un gruppo WhatsApp in meno.», ex ClubMind, modulo `squad`). «Club» è solo il piano per le società; piani Free, Pro, Coach, Club. Interfaccia, sito e store usano i nomi nuovi; cartelle e pacchetti del codice restano come sono. Da fare: ricerca marchi UIBM/EUIPO e domini `mindxi` prima di comprarli |
 | 20/11/2026 | **Nuovo nome: Trama** (sostituisce Mind XI, `docs/BRAND.md` v2): suite **Trama** (esteso **Trama Football**, «La settimana, la lavagna, la partita. Una trama sola.»); app **Trama + funzione**: Trama Match, Trama Train, Trama Board, Trama Squad, con payoff nuovi orientati al cliente (due da pubblicare solo dopo averli misurati). Motivi: «Mind» nelle ricerche appartiene alla salute mentale e `mindxi.com` è già registrato. Domini scelti `tramafootball.com` + `.app` (liberi al 20/11), difensivi `tramacalcio.com/.app`; `.it`, social e marchio da verificare prima dell'acquisto. Codice invariato: repo `mind`, pacchetti `@mind/*`, `board-*` |
 | 20/11/2026 | Nuovi documenti di progettazione: `docs/TRAIN_STAGIONE_E_GIOCATORI.md` (Train F1–F12 e piano Club), `docs/MATCH_TRAIN_COLLEGAMENTO.md` (dalla partita all'allenamento, tocca anche `matchmind`), `docs/ROADMAP.md` (fasi A–E della suite) |
+| 20/11/2026 | **Nucleo** (`TRAINMIND_SCORPORO.md` §5, migrazione `20261120120000_core.sql`, pacchetto `@mind/core-data`). Scelte oltre il documento: `members` ha un `id` proprio (una chiave primaria non può contenere `team_id` nullo; unicità su organizzazione, utente, squadra con `NULLS NOT DISTINCT`); la funzione dello staff di F11 (`staff_function`) c'è da subito; i genitori si collegano ai figli in `player_guardians`; le organizzazioni nascono solo da `create_org` / `ensure_personal_org`, che rendono proprietario chi chiama; un proprietario vale per tutta l'organizzazione; resta sempre almeno un proprietario (tranne quando si elimina l'organizzazione o l'account del proprietario: diritto alla cancellazione); squadre, giocatori ed eventi non cambiano contenitore; presenze solo tra giocatore ed evento della stessa squadra. Permessi: staff della squadra (owner, coach, staff) legge e scrive rosa, calendario, presenze e disponibilità; `viewer` legge; giocatore e genitore vedono solo i propri dati e il calendario della squadra; i coach di squadra gestiscono i membri non proprietari della loro squadra; nuove squadre solo da proprietari e coach di tutta la società. La regola «scrivibile se l'organizzazione ha almeno un modulo attivo» (§12.4) arriva con gli `entitlements` (fase B). Disponibilità per giornate (`matches`): dura fino all'n-esima partita della squadra dalla data d'inizio (`statusOn`) |
 
 ## Stato
 
@@ -89,12 +90,12 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 | Voce della fase A | Stato |
 |---|---|
 | Trama Board fasi 0–3 (motore, rendering, editor, export, account) | ✅ blocchi 0a–3c: app online su Vercel con accesso Google, login vero provato da Stefano il 20/11. Restano per l'uscita della voce: una lavagna esportata in 9:16 pubblicata sui social; test d'integrazione con due account di prova (Prossimi passi 1) |
-| Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS (`TRAINMIND_SCORPORO.md` §5) | da fare: nessun pacchetto `core-data` né migrazioni del nucleo |
+| Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS (`TRAINMIND_SCORPORO.md` §5) | 🟡 in corso: schema e RLS (`20261120120000_core.sql`, 40 controlli in `supabase/tests/core_rls.sql`, uscita «test RLS verdi» raggiunta in locale), pacchetto `@mind/core-data` (tipi, controlli in italiano, accesso Supabase, disponibilità per giorno). Restano: applicare la migrazione al progetto Supabase, inviti per email (oggi un membro si aggiunge solo conoscendo il suo id utente), import iCal, collegamento `boards.org_id` |
 | Logica pura di Train (`method`, `lineup`) estratta con test | da fare |
 | App unica con Board e Train sul nucleo, migrazione Cosov | da fare |
 | Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | ✅ 20/11: `apps/boardmind` (titolo, `it.ts`, pagina d'accesso con il marchio TRAMA FOOTBALL e il payoff della suite), demo, marchio del video «Fatto con Trama Board»; test `packages/tokens/src/brand-names.test.ts` che fallisce se nei testi visibili (`it.ts`, `index.html`) tornano Mind, BoardMind, MatchMind, ClubMind (TrainMind resta: è l'app da cui si importa). Restano fuori: dominio Vercel `mind-gilt.vercel.app`, icona dell'app (ancora quella di BoardMind), sito |
 
-**Prossimo blocco:** **nucleo** (schema, RLS, `core-data`) progettato con i casi d'uso di Train F1–F12 e Trama Squad già in mente: le tabelle di `TRAIN_STAGIONE_E_GIOCATORI.md` §3 poggiano su `orgs`, `teams`, `members`, `players`, `events`, `attendance`. In parallelo si può estrarre la logica pura di Train (non dipende dal nucleo).
+**Prossimo blocco:** **logica pura di Train** (`packages/method`, `packages/lineup`) estratta da TrainMind classic con test sugli stessi risultati del backup Cosov anonimizzato (serve il repo TrainMind nella sessione). Del nucleo restano gli inviti per email, da fare quando l'app unica avrà la pagina della squadra.
 
 ## Prossimi passi
 
@@ -136,6 +137,17 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
 3. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
 3. Sottotitolo dentro il fotogramma (§12: due righe, poi si riduce) quando arriva l'export: oggi la didascalia la mostra l'app sotto la tela.
+
+## Com'è fatto il nucleo (`core-data`, 20/11)
+
+| Dove | Contenuto |
+|---|---|
+| `supabase/migrations/20261120120000_core.sql` | tabelle `orgs`, `teams`, `members`, `players`, `player_guardians`, `events`, `attendance`, `availability`; funzioni per le policy `is_org_member`, `is_team_member`, `is_own_player`, `player_team`, `event_team`; RPC `create_org`, `ensure_personal_org`; trigger di coerenza; permessi per colonna |
+| `supabase/tests/core_rls.sql` | 40 controlli: proprietario, coach di una squadra, osservatore, giocatore con account, genitore, estraneo, anonimo |
+| `packages/core-data/src/types.ts` | tipi in camelCase e conversione dalle righe |
+| `packages/core-data/src/validate.ts` | controlli Zod uguali a quelli del database, messaggi in italiano con il campo |
+| `packages/core-data/src/supabase.ts` | `CoreData`: organizzazioni, squadre, membri, rosa, calendario, presenze (upsert), disponibilità; errori del database in italiano |
+| `packages/core-data/src/availability.ts` | `statusOn`, `unavailableOn`: chi non è disponibile in un giorno (anche squalifiche per giornate) |
 
 ## Com'è fatto `board-core` (blocco 0a)
 

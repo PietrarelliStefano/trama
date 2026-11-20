@@ -201,6 +201,15 @@ importers:
         specifier: ^6.2.8
         version: 6.2.8
 
+  packages/core-data:
+    dependencies:
+      '@supabase/supabase-js':
+        specifier: ^2.119.2
+        version: 2.119.2
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/tokens:
     dependencies:
       '@fontsource/barlow-condensed':
