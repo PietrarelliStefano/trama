@@ -1,0 +1,108 @@
+/** The catalog, its migration and the database agree (TRAINMIND_SCORPORO §12.9, criterion 7). */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { FREE_GRANTS, LIMITS, MODULES, PRODUCTS, TIERS } from "./catalog";
+import { catalogProblems } from "./check";
+import { isUnlimited, tierRank, withinLimit } from "./rights";
+import { bodyOf, catalogHash, catalogMigration, catalogSql, MIGRATION_SUFFIX, migrationStamp } from "./sql";
+
+const migrations = join(import.meta.dirname, "../../../supabase/migrations");
+
+describe("catalog", () => {
+  it("is consistent", () => {
+    expect(catalogProblems()).toEqual([]);
+  });
+
+  it("has modules board, train, squad, match and tiers free, pro, club (club is never a module)", () => {
+    expect(MODULES).toEqual(["board", "train", "squad", "match"]);
+    expect(TIERS).toEqual(["free", "pro", "club"]);
+  });
+
+  it("gives every organisation board: free, and sells nothing yet", () => {
+    expect(FREE_GRANTS).toEqual([{ module: "board", tier: "free" }]);
+    expect(PRODUCTS).toEqual([]);
+  });
+
+  it("board free as decided on 19/11 (BOARDMIND §9.3): unlimited boards, 1080p with a mark, 3 AI boards a month", () => {
+    expect(LIMITS.board.free).toMatchObject({
+      boards_max: -1,
+      phases_max: 40,
+      export_max_height: 1080,
+      video_watermark: true,
+      svg: false,
+      ai_monthly: 3,
+    });
+  });
+
+  it("finds the mistakes a catalog can have", () => {
+    const problems = catalogProblems({
+      freeGrants: [
+        { module: "board", tier: "free" },
+        { module: "board", tier: "pro" },
+      ],
+      products: [{ id: "p", morVariantIds: [], grants: [{ module: "train", tier: "pro" }] }],
+      limits: { board: { free: { a: 1 }, pro: { b: 1.5 } }, train: {}, squad: {}, match: {} },
+    });
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        "diritti gratuiti: «board» due volte",
+        "limiti mancanti per train/pro, che un piano concede",
+        "board/pro: «b» deve essere un intero ≥ -1",
+        "board: i livelli non hanno le stesse chiavi",
+      ]),
+    );
+  });
+});
+
+describe("generated migration (plans:sync)", () => {
+  it("is the same text for the same catalog, sorted, with values as jsonb", () => {
+    const sql = catalogSql();
+    expect(catalogSql()).toBe(sql);
+    expect(sql).toContain("('board', 'free', 'ai_monthly', '3'::jsonb)");
+    expect(sql).toContain("('board', 'free', 'video_watermark', 'true'::jsonb)");
+    expect(sql).toContain("insert into public.plan_free_grants (module, tier) values\n  ('board', 'free');");
+    expect(sql).toContain("select private.refresh_entitlements(id) from public.orgs;");
+    expect(bodyOf(catalogMigration(sql))).toBe(sql);
+    expect(catalogMigration(sql)).toContain(`catalog-hash: ${catalogHash(sql)}`);
+  });
+
+  it("refuses an inconsistent catalog", () => {
+    expect(() =>
+      catalogSql({
+        freeGrants: [{ module: "train", tier: "pro" }],
+        products: [],
+        limits: { board: {}, train: {}, squad: {}, match: {} },
+      }),
+    ).toThrow("limiti mancanti per train/pro");
+  });
+
+  it("the latest generated migration matches catalog.ts: run pnpm plans:sync after changing it", () => {
+    const files = readdirSync(migrations)
+      .filter((f) => f.endsWith(MIGRATION_SUFFIX))
+      .sort();
+    expect(files.length).toBeGreaterThan(0);
+    expect(bodyOf(readFileSync(join(migrations, files.at(-1)!), "utf8"))).toBe(catalogSql());
+  });
+
+  it("the database accepts exactly the catalog's modules and tiers", () => {
+    const billing = readFileSync(join(migrations, "20261120130500_billing.sql"), "utf8");
+    expect(billing).toContain(`module in (${MODULES.map((m) => `'${m}'`).join(", ")})`);
+    expect(billing).toContain(`tier in (${TIERS.map((t) => `'${t}'`).join(", ")})`);
+  });
+
+  it("names new migrations by UTC time", () => {
+    expect(migrationStamp(new Date("2026-11-20T13:51:53Z"))).toBe("20261120135153");
+  });
+});
+
+describe("rights helpers", () => {
+  it("orders tiers and reads limits", () => {
+    expect(TIERS.map(tierRank)).toEqual([1, 2, 3]);
+    expect(isUnlimited(-1)).toBe(true);
+    expect(withinLimit(3, 2)).toBe(true);
+    expect(withinLimit(3, 3)).toBe(false);
+    expect(withinLimit(-1, 1000)).toBe(true);
+    expect(withinLimit(true, 5)).toBe(true);
+  });
+});

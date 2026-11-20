@@ -86,7 +86,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 | `core-data` | fatto | client e tipi del nucleo |
 | `method`, `lineup` | fatti | le RPC SQL devono dare gli stessi risultati (test di confronto) |
 | `tokens` | fatto | copiato in `matchmind` con `sync:matchmind` |
-| `plans` | da fare | catalogo, diritti, limiti; genera la migrazione di `plan_limits` (`plans:sync`) |
+| `plans` | fatto (20/11) | catalogo (solo il piano gratuito), diritti, limiti; genera la migrazione di `plan_limits` (`plans:sync`) |
 | `contracts` | da fare | schemi Zod di `match-analysis/1`, modello di gioco, licenza di Match; esporta JSON Schema per Python |
 
 Nessun pacchetto dipende da un'app; i pacchetti di logica non dipendono dal DOM né da React.
@@ -115,7 +115,7 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 | train | stagioni, cicli, principi, sedute (`session/2`), carichi, benessere, valutazioni, `week_reviews` | da fare |
 | squad | convocazioni, distinte, risultati, squalifiche | da fare |
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |
-| billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | da fare |
+| billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11; da applicare al progetto) |
 | privacy | consensi (tipo, chi, quando, revoca), registro delle cancellazioni | da fare |
 
 Storage privato: `session-clips` (URL firmati di 10 minuti), `exports`, `photos`. Conservazione con `pg_cron` secondo

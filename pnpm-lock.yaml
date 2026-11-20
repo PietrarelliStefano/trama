@@ -220,6 +220,12 @@ importers:
 
   packages/method: {}
 
+  packages/plans:
+    devDependencies:
+      vite-node:
+        specifier: 3.2.4
+        version: 3.2.4(@types/node@20.19.43)
+
   packages/tokens:
     dependencies:
       '@fontsource/barlow-condensed':

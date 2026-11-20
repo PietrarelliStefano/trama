@@ -1,0 +1,67 @@
+/**
+ * The catalog of Trama (docs/TRAINMIND_SCORPORO.md §12.2, docs/ARCHITETTURA.md A13 and §4.6): the only
+ * place where plans, rights and limits are written. The database receives it through the migration
+ * `pnpm plans:sync` generates (plan_limits, plan_free_grants, plan_products).
+ *
+ * Today only the free plan exists (one user, nothing sold yet: ARCHITETTURA §8). The paid products
+ * (Pro, Coach, Club, Match) are added here when they are sold, with their MoR variant ids.
+ */
+
+export const MODULES = ["board", "train", "squad", "match"] as const;
+export type Module = (typeof MODULES)[number];
+
+/** «club» is a tier (and the name of a plan), never a module (A13). */
+export const TIERS = ["free", "pro", "club"] as const;
+export type Tier = (typeof TIERS)[number];
+
+export interface Grant {
+  module: Module;
+  tier: Tier;
+}
+
+/** What is sold on the Merchant of Record. */
+export interface Product {
+  /** e.g. "trama-coach-monthly". */
+  id: string;
+  /** Variant ids on the MoR (Paddle). */
+  morVariantIds: string[];
+  /** Rights it grants, dependencies already expanded (Coach: train, squad and board). */
+  grants: Grant[];
+  /** Seats included (Club plans). */
+  seats?: number;
+  trialDays?: number;
+}
+
+/** A limit: a number (-1 = unlimited) or a switch. */
+export type LimitValue = number | boolean;
+export type Limits = Record<string, LimitValue>;
+
+/** Rights every organisation has from the start, without buying anything (§4.6: Free = board: free). */
+export const FREE_GRANTS: readonly Grant[] = [{ module: "board", tier: "free" }];
+
+/** Products sold on the MoR: none yet (phase B starts with Trama Board Pro). */
+export const PRODUCTS: readonly Product[] = [];
+
+/**
+ * Limits per module and tier. Only the tiers that some plan grants are written: today board/free
+ * (BOARDMIND_PROGETTAZIONE §9.3, revised 19/11/2026: generous free plan, small mark on the video).
+ * Train (TRAIN_STAGIONE_E_GIOCATORI §7), Squad and Match get theirs with their paid plans.
+ */
+export const LIMITS: Readonly<Record<Module, Partial<Record<Tier, Limits>>>> = {
+  board: {
+    free: {
+      boards_max: -1,
+      phases_max: 40,
+      export_max_height: 1080,
+      video_watermark: true,
+      pdf_watermark: true,
+      svg: false,
+      effects: false,
+      presentation: false,
+      ai_monthly: 3,
+    },
+  },
+  train: {},
+  squad: {},
+  match: {},
+};

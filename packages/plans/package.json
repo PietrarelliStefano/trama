@@ -1,0 +1,18 @@
+{
+  "name": "@mind/plans",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Piani di Trama: catalogo, diritti per modulo e limiti; genera la migrazione di plan_limits (plans:sync)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "sync": "vite-node scripts/sync.ts"
+  },
+  "devDependencies": {
+    "vite-node": "3.2.4"
+  }
+}
