@@ -13,6 +13,7 @@ import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
 import { GameModel } from "./GameModel";
+import { LibraryPage } from "./LibraryPage";
 import { SeasonPage } from "./SeasonPage";
 import { loadSeasonData, seasonAt, type SeasonData } from "./season";
 import { TrainTabs, trainTabOf } from "./TrainTabs";
@@ -211,6 +212,8 @@ export default function TrainPage() {
             <TrainTabs tab={tab} />
             {tab === "model" ? (
               <GameModel team={team} canEdit={canEdit} />
+            ) : tab === "library" ? (
+              <LibraryPage team={team} canEdit={canEdit} />
             ) : (
               <SeasonPage team={team} canEdit={canEdit} />
             )}

@@ -1,6 +1,7 @@
 /**
  * Data of Train F1 for a team: the organisation's game model, the team's seasons with cycles, and the
- * exercises of a period (from the sessions of the calendar) for the coverage of the principles.
+ * exercises of a period (from the sessions of the calendar) for the coverage of the principles, by the
+ * library tags of the exercise when it has them.
  */
 import type { Principle, Season, Team } from "@mind/core-data";
 import { addDays, coverage, cycleOf, readSessionDoc, type Exercise } from "@mind/method";
@@ -37,6 +38,12 @@ export async function coverageBetween(
   principles: readonly Principle[],
   highlighted: readonly { principleId: string; weight: number }[],
 ) {
-  const exercises = await exercisesBetween(team, from, to);
-  return coverage(exercises, principles, highlighted);
+  const [exercises, drills] = await Promise.all([exercisesBetween(team, from, to), core.listDrills(team.orgId)]);
+  // An exercise from the library counts on the principles it is tagged with (F2), otherwise on its text.
+  const tagged = new Map(drills.filter((d) => d.tags?.principleIds.length).map((d) => [d.id, d.tags!.principleIds]));
+  return coverage(
+    exercises.map((e) => (e.drillId && tagged.has(e.drillId) ? { ...e, principleIds: tagged.get(e.drillId)! } : e)),
+    principles,
+    highlighted,
+  );
 }

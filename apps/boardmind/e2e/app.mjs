@@ -349,6 +349,31 @@ try {
     (await page.locator(".cycle-line").textContent()).includes("Riaggressione"),
     "la settimana mostra il ciclo e i suoi principi",
   );
+  // Train F2: tags in the library and suggested exercises in the session.
+  await page.getByRole("tab", { name: "Libreria" }).click();
+  await page.getByRole("button", { name: "Copia in libreria gli esercizi base" }).click();
+  const rondo = page.locator("table.list tr", { hasText: "Rondo 5c2 a due tocchi" });
+  await rondo.waitFor({ timeout: 10000 });
+  check((await page.locator("table.list tr").count()) >= 30, "esercizi base copiati nella libreria della società");
+  await rondo.getByRole("button", { name: "Etichette" }).click();
+  await page.getByLabel("Obiettivo").selectOption("tactical");
+  await page.getByLabel("MD+2").check();
+  await page.locator("dialog.wide").getByLabel("Riaggressione", { exact: true }).check();
+  await page.getByRole("button", { name: "Salva le etichette" }).click();
+  await rondo.getByText("Riaggressione").waitFor({ timeout: 5000 });
+  check(true, "etichette salvate e mostrate in libreria");
+  await page.getByRole("tab", { name: "Settimana" }).click();
+  await page.locator("button.week-card").first().click();
+  await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
+  const sug = page.locator(".suggested li", { hasText: "Rondo 5c2 a due tocchi" });
+  await sug.waitFor({ timeout: 5000 });
+  const why = await sug.textContent();
+  check(
+    why.includes("in evidenza nel ciclo: Riaggressione") && why.includes("adatto al giorno MD"),
+    "«Suggeriti» con i motivi: principio del ciclo e giorno MD",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-suggeriti.png` });
+  await page.locator("dialog.wide").getByRole("button", { name: "Chiudi" }).click();
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──

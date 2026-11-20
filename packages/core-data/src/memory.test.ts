@@ -175,7 +175,13 @@ describe("tags of the library in memory", () => {
     const p = await core.savePrinciple(org, { phase: "possession", name: "Costruzione" });
     const d = await core.saveDrill(org, { name: "Rondo" });
     expect(d.tags).toBeNull();
-    await core.saveDrillTags(d.id, { objective: "tactical", loadLevel: 2, playersMin: 7, mdDays: [-2, -3, -3], principleIds: [p.id] });
+    await core.saveDrillTags(d.id, {
+      objective: "tactical",
+      loadLevel: 2,
+      playersMin: 7,
+      mdDays: [-2, -3, -3],
+      principleIds: [p.id],
+    });
     expect((await core.listDrills(org))[0]!.tags).toEqual({
       objective: "tactical",
       loadLevel: 2,

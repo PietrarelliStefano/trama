@@ -7,7 +7,20 @@ import type { BoardDoc } from "@mind/board-core";
 import type { BoardEditorElement } from "@mind/board-editor";
 import { unavailableOn, type Drill, type Player, type SessionInput, type Team } from "@mind/core-data";
 import { playerName } from "@mind/core-data";
-import { MD_INFO, readSessionDoc, sessionDoc, type Exercise, type SessionDocV1, type SessionTeam } from "@mind/method";
+import {
+  addDays,
+  MD_INFO,
+  mdOffset,
+  mondayOf,
+  readSessionDoc,
+  sessionDoc,
+  suggestDrills,
+  type Exercise,
+  type SessionDocV1,
+  type SessionTeam,
+  type SuggestContext,
+  type SuggestReason,
+} from "@mind/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -24,6 +37,7 @@ import {
   sessionTeams,
   toDrillInput,
 } from "./exercises";
+import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import type { WeekItem } from "./week";
 
 const t = it.modules.train;
@@ -49,12 +63,42 @@ function useDialog() {
   return ref;
 }
 
+function reasonText(r: SuggestReason, principle: (id: string) => string): string {
+  switch (r.kind) {
+    case "cycle":
+      return s.reasons.cycle(principle(r.principleId));
+    case "model":
+      return s.reasons.model(principle(r.principleId));
+    case "match":
+      return s.reasons.match(principle(r.principleId));
+    case "md":
+      return r.fits ? s.reasons.mdFits : s.reasons.mdNot;
+    case "players":
+      return s.reasons.players(r.present);
+    case "category":
+      return s.reasons.category;
+    case "usedRecently":
+      return s.reasons.usedRecently;
+    case "usedThisWeek":
+      return s.reasons.usedThisWeek;
+    case "untagged":
+      return s.reasons.untagged;
+  }
+}
+
+export interface SuggestInput {
+  context: SuggestContext;
+  principleName: (id: string) => string;
+}
+
 function LibraryDialog({
   drills,
+  suggest,
   onPick,
   onClose,
 }: {
   drills: readonly Drill[];
+  suggest: SuggestInput | null;
   onPick: (e: Exercise) => void;
   onClose: () => void;
 }) {
@@ -63,6 +107,16 @@ function LibraryDialog({
   const [phase, setPhase] = useState("");
   const entries = useMemo(() => libraryEntries(drills), [drills]);
   const found = searchLibrary(entries, query, phase).slice(0, 60);
+  const suggested = useMemo(
+    () =>
+      suggest && drills.some((d) => d.tags)
+        ? suggestDrills(
+            drills.map((d) => ({ id: d.id, name: d.name, tags: d.tags })),
+            suggest.context,
+          ).filter((x) => x.reasons[0]?.kind !== "untagged")
+        : [],
+    [drills, suggest],
+  );
   return (
     <dialog ref={ref} onClose={onClose} className="wide" aria-labelledby="library-title">
       <div className="stack">
@@ -107,6 +161,36 @@ function LibraryDialog({
         >
           + {s.blank}
         </button>
+        {!query && !phase && suggested.length > 0 && (
+          <div className="stack tight suggested">
+            <h3>{s.suggested}</h3>
+            <ul className="library">
+              {suggested.map((x) => {
+                const e = entries.find((en) => en.key === `org:${x.id}`)!;
+                return (
+                  <li key={x.id}>
+                    <button
+                      className="library-item"
+                      onClick={() => {
+                        onPick(structuredClone(e.exercise));
+                        ref.current?.close();
+                      }}
+                    >
+                      <Preview exercise={e.exercise} />
+                      <span className="stack tight">
+                        <b>{e.exercise.name}</b>
+                        <span className="muted small">
+                          {x.reasons.map((r) => reasonText(r, suggest!.principleName)).join(" · ") || s.reasons.none}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <h3>{s.all}</h3>
+          </div>
+        )}
         {!found.length && <p className="muted">{s.noResults}</p>}
         <ul className="library">
           {found.map((e) => (
@@ -390,6 +474,40 @@ export function SessionPanel({
   const total = doc.items.reduce((a, e) => a + (e.minutes || 0), 0);
 
   const loadDrills = useCallback(() => core.listDrills(team.orgId).then(setDrills, () => setDrills([])), [team.orgId]);
+  const [suggestBase, setSuggestBase] = useState<
+    | (Omit<SuggestInput["context"], "present" | "md"> & {
+        names: Map<string, string>;
+      })
+    | null
+  >(null);
+  useEffect(() => {
+    const day = localParts(item.event.startsAt).date;
+    void (async () => {
+      const data = await loadSeasonData(team);
+      const { cycle } = seasonAt(data, day);
+      const ids = (xs: Exercise[]) => [...new Set(xs.map((x) => x.drillId).filter((x): x is string => !!x))];
+      const [twoWeeks, week] = await Promise.all([
+        exercisesBetween(team, addDays(day, -14), addDays(day, -1)),
+        exercisesBetween(team, mondayOf(day), addDays(day, -1)),
+      ]);
+      setSuggestBase({
+        cyclePrinciples: cycle?.principles ?? [],
+        modelPrinciples: data.principles.map((p) => p.id),
+        category: team.category,
+        usedLastTwoWeeks: ids(twoWeeks),
+        usedThisWeek: ids(week),
+        names: new Map(data.principles.map((p) => [p.id, p.name])),
+      });
+    })().catch(() => setSuggestBase(null));
+  }, [team, item.event.startsAt]);
+  const suggest = useMemo<SuggestInput | null>(() => {
+    if (!suggestBase) return null;
+    const { names, ...rest } = suggestBase;
+    return {
+      context: { ...rest, md: mdOffset(item.session?.md), present: present.length },
+      principleName: (id) => names.get(id) ?? "—",
+    };
+  }, [suggestBase, item.session?.md, present.length]);
   useEffect(() => {
     void loadDrills();
     void (async () => {
@@ -599,6 +717,7 @@ export function SessionPanel({
       {picking && (
         <LibraryDialog
           drills={drills}
+          suggest={suggest}
           onClose={() => setPicking(false)}
           onPick={(e) => {
             setPicking(false);
