@@ -9,6 +9,9 @@ import {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  type FieldOp,
+  type FieldOpResult,
+  type SessionTimer,
   ratingFromRow,
   templateFromRow,
   evaluationFromRow,
@@ -800,5 +803,30 @@ export class CoreData {
   async deleteEvaluation(id: string): Promise<void> {
     const { error } = await this.db.from("evaluations").delete().eq("id", id);
     if (error) throw coreError(error);
+  }
+
+  // ── Train F6: field mode ────────────────────────────────────────────────
+
+  /** Sends the queued actions of the field mode; each comes back applied, duplicate or rejected (with the reason). */
+  async applyFieldOps(ops: FieldOp[]): Promise<FieldOpResult[]> {
+    if (!ops.length) return [];
+    const { data, error } = await this.db.rpc("apply_field_ops", { p_ops: ops });
+    if (error) throw coreError(error);
+    return (data as FieldOpResult[]) ?? [];
+  }
+
+  async listTimers(eventId: string): Promise<SessionTimer[]> {
+    const rows = must(
+      await this.db
+        .from("session_timers")
+        .select("event_id, item_id, group_id, actual_seconds")
+        .eq("event_id", eventId),
+    );
+    return (rows as Rows).map((r) => ({
+      eventId: r.event_id as string,
+      itemId: r.item_id as string,
+      groupId: r.group_id as string,
+      seconds: r.actual_seconds as number,
+    }));
   }
 }

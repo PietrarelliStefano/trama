@@ -523,3 +523,31 @@ export const evaluationFromRow = (r: Row): Evaluation => ({
   note: (r.note as string | null) ?? null,
   shared: r.shared_with_player === true,
 });
+
+// ── Train F6: field mode ────────────────────────────────────────────────
+
+export type FieldOpKind = "attendance" | "timer" | "group_move" | "rpe" | "rating" | "note";
+
+/** An action taken on the pitch, queued on the device and applied once (`apply_field_ops`). */
+export interface FieldOp {
+  /** Generated on the device (uuid). */
+  opId: string;
+  deviceId: string;
+  /** Device time (ISO): order of the actions; the latest wins on the same attendance. */
+  clientAt: string;
+  kind: FieldOpKind;
+  payload: Record<string, unknown> & { eventId: string };
+}
+
+export interface FieldOpResult {
+  opId: string;
+  result: "applied" | "duplicate" | "rejected";
+  reason?: string | null;
+}
+
+export interface SessionTimer {
+  eventId: string;
+  itemId: string;
+  groupId: string;
+  seconds: number;
+}

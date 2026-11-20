@@ -69,6 +69,10 @@ export type {
   EvaluationTemplate,
   EvaluationCriterion,
   Evaluation,
+  FieldOp,
+  FieldOpKind,
+  FieldOpResult,
+  SessionTimer,
 } from "./types";
 export {
   attendanceInput,

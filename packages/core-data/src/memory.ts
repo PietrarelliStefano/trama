@@ -30,6 +30,9 @@ import type {
   SessionRating,
   EvaluationTemplate,
   Evaluation,
+  FieldOp,
+  FieldOpResult,
+  SessionTimer,
 } from "./types";
 import {
   attendanceInput,
@@ -96,6 +99,9 @@ export class MemoryCoreData implements CoreApi {
   private ratings: SessionRating[] = [];
   private templates: EvaluationTemplate[] = [];
   private evaluations: Evaluation[] = [];
+  private seenOps = new Set<string>();
+  private timers: (SessionTimer & { at: string })[] = [];
+  private fieldAt = new Map<string, string>();
   private seq = 0;
 
   /**
@@ -624,5 +630,107 @@ export class MemoryCoreData implements CoreApi {
 
   async deleteEvaluation(id: string): Promise<void> {
     this.evaluations = this.evaluations.filter((e) => e.id !== id);
+  }
+
+  /** Same rules as `apply_field_ops`: once per op id, latest device time wins on attendance, reasons in Italian. */
+  async applyFieldOps(ops: FieldOp[]): Promise<FieldOpResult[]> {
+    const out: FieldOpResult[] = [];
+    for (const op of [...ops].sort((a, b) => a.clientAt.localeCompare(b.clientAt) || a.opId.localeCompare(b.opId))) {
+      if (this.seenOps.has(op.opId)) {
+        out.push({ opId: op.opId, result: "duplicate" });
+        continue;
+      }
+      this.seenOps.add(op.opId);
+      const reason = this.applyFieldOp(op);
+      out.push({ opId: op.opId, result: reason ? "rejected" : "applied", reason });
+    }
+    return out;
+  }
+
+  private applyFieldOp(op: FieldOp): string | null {
+    const p = op.payload as Record<string, unknown>;
+    const event = this.events.find((e) => e.id === p.eventId);
+    if (!event) return "evento non trovato";
+    if (!this.grants.some((g) => g.module === "train")) return "permessi insufficienti";
+    const playerId = p.playerId as string | undefined;
+    if (playerId && this.players.find((x) => x.id === playerId)?.teamId !== event.teamId)
+      return "giocatore non della squadra";
+    const key = `${event.id}:${playerId}`;
+    switch (op.kind) {
+      case "attendance": {
+        if (this.fieldAt.has(key) && this.fieldAt.get(key)! > op.clientAt) return null;
+        this.fieldAt.set(key, op.clientAt);
+        const old = this.attendance.find((a) => a.eventId === event.id && a.playerId === playerId);
+        const row = {
+          eventId: event.id,
+          playerId: playerId!,
+          status: p.status as Attendance["status"],
+          rpe: old?.rpe ?? null,
+          minutes: old?.minutes ?? null,
+        };
+        this.attendance = [...this.attendance.filter((a) => a !== old), row];
+        return null;
+      }
+      case "rpe": {
+        const a = this.attendance.find((x) => x.eventId === event.id && x.playerId === playerId);
+        if (!a || (a.status !== "present" && a.status !== "late")) return "RPE per un giocatore non presente";
+        a.rpe = Number(p.rpe);
+        return null;
+      }
+      case "timer": {
+        const groupId = (p.groupId as string) ?? "main";
+        const old = this.timers.find((t) => t.eventId === event.id && t.itemId === p.itemId && t.groupId === groupId);
+        if (old && old.at > op.clientAt) return null;
+        this.timers = [
+          ...this.timers.filter((t) => t !== old),
+          {
+            eventId: event.id,
+            itemId: p.itemId as string,
+            groupId,
+            seconds: Math.min(14400, Number(p.seconds)),
+            at: op.clientAt,
+          },
+        ];
+        return null;
+      }
+      case "rating":
+        this.ratings = this.ratings.filter(
+          (r) => !(r.eventId === event.id && r.playerId === playerId && r.rater === this.userId),
+        );
+        if (p.value !== null && p.value !== undefined)
+          this.ratings.push({
+            eventId: event.id,
+            playerId: playerId!,
+            rater: this.userId,
+            value: Number(p.value),
+            principleId: (p.principleId as string) ?? null,
+          });
+        return null;
+      case "note":
+      case "group_move": {
+        const s = this.sessions.find((x) => x.eventId === event.id);
+        const doc = s?.doc as {
+          schema?: string;
+          notes?: string;
+          groups?: { id: string; playerIds: string[] | "rest" }[];
+        } | null;
+        if (!s || !doc || doc.schema !== "session/2") return "seduta non trovata";
+        if (op.kind === "note") doc.notes = String(p.text ?? "").slice(0, 500);
+        else {
+          if (!doc.groups?.some((g) => g.id === p.groupId)) return "gruppo non più nella seduta";
+          for (const g of doc.groups) {
+            if (!Array.isArray(g.playerIds)) continue;
+            g.playerIds = g.playerIds.filter((x) => x !== playerId);
+            if (g.id === p.groupId && g.id !== "main") g.playerIds.push(playerId!);
+          }
+        }
+        return null;
+      }
+    }
+    return "azione sconosciuta";
+  }
+
+  async listTimers(eventId: string): Promise<SessionTimer[]> {
+    return this.timers.filter((t) => t.eventId === eventId).map(({ at: _at, ...t }) => ({ ...t }));
   }
 }

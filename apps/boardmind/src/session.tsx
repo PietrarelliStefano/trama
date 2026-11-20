@@ -94,6 +94,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       async signOut() {
         await supabase?.auth.signOut();
+        // Field mode (Train F6): nothing of the session stays on the device after logout.
+        try {
+          indexedDB.deleteDatabase("trama-field");
+          localStorage.removeItem("trama.field.device");
+        } catch {
+          // Nothing stored.
+        }
       },
     }),
     [user, loading, authError],

@@ -460,6 +460,43 @@ try {
   await page.getByText("Riepilogo senza dati sul benessere né note dello staff.").waitFor({ timeout: 5000 });
   check(!(await page.locator("body").textContent()).includes("Benessere"), "stampa del giocatore senza benessere");
   await page.goBack();
+  // Train F6: field mode, also offline; the queue is sent once when the network is back.
+  await nav.getByRole("link", { name: "Settimana" }).click();
+  await page.locator("button.week-card").first().click();
+  await page.getByRole("link", { name: "In campo" }).click();
+  await page.locator(".tile").first().waitFor({ timeout: 5000 });
+  check(
+    (await page.evaluate(() => document.documentElement.dataset.theme)) === "light",
+    "modalità campo con il tema chiaro",
+  );
+  await page.getByRole("button", { name: /^Giocatore Tre: / }).click();
+  await page.getByRole("button", { name: /^Giocatore Quattro: / }).click();
+  await page.getByRole("button", { name: /^Giocatore Quattro: / }).click();
+  await page.getByText("Tutto salvato").waitFor({ timeout: 5000 });
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: /^Giocatore Cinque: / }).click();
+  await page.getByText("Senza rete · 1 da inviare").waitFor({ timeout: 5000 });
+  check(true, "senza rete l'azione resta in coda");
+  await page.getByRole("tab", { name: "Fine seduta" }).click();
+  await page.getByRole("group", { name: "RPE di Giocatore Tre" }).getByRole("button", { name: "7" }).click();
+  await page.getByText("Senza rete · 2 da inviare").waitFor({ timeout: 5000 });
+  await page.context().setOffline(false);
+  await page.getByText("Tutto salvato").waitFor({ timeout: 5000 });
+  check(true, "tornata la rete la coda si invia e si svuota");
+  await page.getByRole("tab", { name: "Esercizi" }).click();
+  await page.getByRole("button", { name: "Avvia" }).first().click();
+  await page.waitForTimeout(1200);
+  await page.getByRole("button", { name: "Pausa" }).first().click();
+  check(/^0:0[1-9]/.test(await page.locator(".field-clock").first().textContent()), "timer dell'esercizio");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-campo.png` });
+  await page.locator(".field-head a").click();
+  await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
+  await page.locator("button.week-card").first().click();
+  const info = await page.locator(".panel p.muted", { hasText: "RPE reale" }).first().textContent();
+  check(
+    info.includes("RPE reale: 7") && info.includes("3 presenti"),
+    `presenze e RPE del campo nella seduta (${info})`,
+  );
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
   await nav.getByRole("link", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });
