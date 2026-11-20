@@ -8,6 +8,7 @@
  * folder → move → play → export JSON → delete. Not in CI yet (needs a browser).
  */
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -346,6 +347,24 @@ try {
     "copertura: minuti sul principio in evidenza dalle sedute",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-stagione.png`, fullPage: true });
+  // Season template (trama-season/1): exported and imported again (no room left: no cycle added, principles reused).
+  const [dl] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Esporta il modello di stagione" }).click(),
+  ]);
+  const tplPath = await dl.path();
+  const tpl = JSON.parse(readFileSync(tplPath, "utf8"));
+  check(
+    tpl.schema === "trama-season/1" && tpl.cycles.length >= 12 && !JSON.stringify(tpl).includes("Giocatore"),
+    "modello di stagione esportato senza date né giocatori",
+  );
+  const cyclesBefore = await page.locator(".timeline .cycle").count();
+  await page.locator('label.button input[type="file"]').setInputFiles(tplPath);
+  await page.getByText(/Modello importato/).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator(".timeline .cycle").count()) === cyclesBefore,
+    "modello importato: i cicli che non stanno nella stagione non si aggiungono",
+  );
   await page.getByRole("tab", { name: "Settimana" }).click();
   await page.locator(".cycle-line").waitFor({ timeout: 5000 });
   check(

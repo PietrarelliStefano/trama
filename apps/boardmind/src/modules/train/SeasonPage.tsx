@@ -4,7 +4,17 @@
  * the sessions of the calendar, highlighted principles first.
  */
 import type { Cycle, Season, Team } from "@mind/core-data";
-import { addDays, GAME_PHASES, mondayOf, proposeCycles, seasonDates, type CoverageRow } from "@mind/method";
+import {
+  addDays,
+  buildSeasonTemplate,
+  GAME_PHASES,
+  mondayOf,
+  proposeCycles,
+  readSeasonTemplate,
+  seasonDates,
+  templateCycles,
+  type CoverageRow,
+} from "@mind/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -253,10 +263,50 @@ function Coverage({ team, cycle, data }: { team: Team; cycle: Cycle; data: Seaso
   );
 }
 
+/** Imports a `trama-season/1` template into the season: principles reused by phase and name, cycles after the last one. */
+async function importTemplate(team: Team, season: Season, data: SeasonData, raw: unknown): Promise<number> {
+  const tpl = readSeasonTemplate(raw);
+  if (!tpl) throw new Error(t.badTemplate);
+  const ids = new Map<string, string>();
+  const known = [...data.principles];
+  // Parents first, so sub-principles find them.
+  for (const p of [...tpl.principles].sort((a, b) => Number(!!a.parent) - Number(!!b.parent))) {
+    const parentId = p.parent ? (ids.get(p.parent) ?? null) : null;
+    const same = known.find(
+      (x) => x.phase === p.phase && x.name.toLowerCase() === p.name.toLowerCase() && x.parentId === parentId,
+    );
+    if (same) ids.set(p.key, same.id);
+    else {
+      const made = await core.savePrinciple(team.orgId, {
+        phase: p.phase,
+        name: p.name,
+        parentId,
+        description: p.description ?? null,
+      });
+      known.push(made);
+      ids.set(p.key, made.id);
+    }
+  }
+  const last = season.cycles.at(-1);
+  const cycles = templateCycles(tpl, last ? addDays(last.endsOn, 1) : season.startsOn, season.endsOn);
+  for (const c of cycles)
+    await core.saveCycle(season.id, {
+      name: c.name,
+      startsOn: c.startsOn,
+      endsOn: c.endsOn,
+      goals: c.goals,
+      principles: c.principles
+        .filter((x) => ids.has(x.key))
+        .map((x) => ({ principleId: ids.get(x.key)!, weight: x.weight })),
+    });
+  return cycles.length;
+}
+
 export function SeasonPage({ team, canEdit }: { team: Team; canEdit: boolean }) {
   const [data, setData] = useState<SeasonData | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const reload = useCallback(() => loadSeasonData(team).then(setData, (e: Error) => setError(e.message)), [team]);
   useEffect(() => {
     void reload();
@@ -287,6 +337,43 @@ export function SeasonPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
             {shortDate(season.startsOn)} – {shortDate(season.endsOn)}
           </span>
         </div>
+        <div className="row">
+          <button
+            onClick={() => {
+              const tpl = buildSeasonTemplate(`${team.name} ${season.name}`, data.principles, season.cycles);
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(new Blob([JSON.stringify(tpl, null, 2)], { type: "application/json" }));
+              a.download = t.templateFile;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }}
+          >
+            {t.exportTemplate}
+          </button>
+          {canEdit && (
+            <label className="button">
+              {t.importTemplate}
+              <input
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  try {
+                    const n = await importTemplate(team, season, data, JSON.parse(await f.text()));
+                    setNotice(t.imported(n));
+                    await reload();
+                  } catch (err) {
+                    setError(err instanceof SyntaxError ? t.badTemplate : (err as Error).message);
+                  }
+                }}
+              />
+            </label>
+          )}
+        </div>
+        {notice && <p className="notice">{notice}</p>}
         <div className="timeline" role="list">
           {season.cycles.map((c) => (
             <button

@@ -43,3 +43,5 @@ export { proposeGroups, recoveryReason } from "./groups";
 export type { GroupPlayer, GroupProposal, GroupWarning, RecoveryReason } from "./groups";
 export { compareEvaluations, playerSummary } from "./player";
 export type { Criterion, PlayerSummary, SummaryInput } from "./player";
+export { buildSeasonTemplate, readSeasonTemplate, templateCycles } from "./seasonTemplate";
+export type { SeasonTemplateV1 } from "./seasonTemplate";
