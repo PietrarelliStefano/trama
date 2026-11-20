@@ -17,6 +17,8 @@ export interface TeamState {
   teams: Team[];
   team: Team | null;
   choose(id: string): void;
+  /** Reads the teams again (after an import). */
+  reload(): Promise<void>;
   createTeam(input: TeamInput): Promise<Team>;
   updateTeam(input: TeamInput): Promise<void>;
 }
@@ -75,6 +77,9 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       teams,
       team,
       choose,
+      async reload() {
+        if (orgId) setTeams(await core.listTeams(orgId));
+      },
       async createTeam(input) {
         if (!orgId) throw new Error(error || it.team.loading);
         const t = await core.createTeam(orgId, input);

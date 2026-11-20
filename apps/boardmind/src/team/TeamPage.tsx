@@ -5,6 +5,7 @@ import { useSession } from "../session";
 import { SuiteNav } from "../SuiteNav";
 import { Calendar } from "./Calendar";
 import { seasonOf } from "./dates";
+import { ImportTrainMind } from "./ImportTrainMind";
 import { Roster } from "./Roster";
 import { useTeam } from "./team";
 
@@ -82,6 +83,7 @@ function CreateTeam() {
 export function TeamPage({ tab }: { tab: TeamTab }) {
   const { accounts } = useSession();
   const { loading, error, team, teams, choose } = useTeam();
+  const [importing, setImporting] = useState(false);
   return (
     <div className="home">
       <SuiteNav current="team" />
@@ -92,8 +94,11 @@ export function TeamPage({ tab }: { tab: TeamTab }) {
         <p className="error" role="alert">
           {error}
         </p>
-      ) : !team ? (
-        <CreateTeam />
+      ) : !team || importing ? (
+        <div className="stack">
+          {!team && <CreateTeam />}
+          <ImportTrainMind onStart={() => setImporting(true)} onClose={() => setImporting(false)} />
+        </div>
       ) : (
         <>
           <header className="top">
@@ -105,6 +110,9 @@ export function TeamPage({ tab }: { tab: TeamTab }) {
                   .join(" · ")}
               </span>
             </div>
+            <button className="ghost" onClick={() => setImporting(true)}>
+              {it.importTm.open}
+            </button>
             {teams.length > 1 && (
               <label className="row">
                 <span className="muted">{it.team.switchTeam}</span>

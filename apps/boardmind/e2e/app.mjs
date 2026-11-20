@@ -229,6 +229,25 @@ try {
   await page.getByRole("heading", { name: "Settimana" }).waitFor({ timeout: 5000 });
   check(true, "con il diritto su Train la sezione Settimana compare e si apre");
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
+
+  // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──
+  await page.goto(`http://localhost:${PORT}/#/squadra`);
+  await page.reload();
+  await page.getByRole("heading", { name: "Importa da TrainMind classic" }).waitFor({ timeout: 5000 });
+  await page
+    .getByLabel("Backup di TrainMind (.json)")
+    .setInputFiles(new URL("./fixtures/trainmind-backup.json", import.meta.url).pathname);
+  await page.getByText("3 giocatori, 1 partite, 2 allenamenti").waitFor({ timeout: 5000 });
+  check(true, "il backup di TrainMind si legge: riepilogo prima di importare");
+  await page.getByRole("button", { name: "Importa", exact: true }).click();
+  await page.getByText("Presenze e carichi coincidono con quelli di TrainMind classic.").waitFor({ timeout: 10000 });
+  check(
+    (await page.locator("tr.diff").count()) === 0,
+    "dopo l'importazione presenze e carichi coincidono con TrainMind",
+  );
+  await page.getByRole("button", { name: "Vai alla squadra" }).click();
+  await page.getByRole("heading", { name: "Juniores Prova" }).waitFor({ timeout: 5000 });
+  check((await page.locator("table.list tbody tr").count()) === 3, "squadra importata con la sua rosa");
   check(errors.length === 0, `nessun errore nella pagina ${errors.length ? JSON.stringify(errors) : ""}`);
 } finally {
   await browser.close();

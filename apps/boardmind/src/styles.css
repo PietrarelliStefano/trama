@@ -770,3 +770,7 @@ table.list input.tiny:not([type="radio"]):not([type="file"]) {
   font-weight: 500;
   color: var(--muted);
 }
+table.list tr.diff td {
+  color: var(--danger);
+  font-weight: 600;
+}
