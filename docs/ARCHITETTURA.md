@@ -1,7 +1,8 @@
 # Trama: architettura di riferimento
 
 > Stato: **approvata come riferimento** il 20 novembre 2026, dopo l'analisi dei repo `mind` e `matchmind` e dei documenti di
-> progettazione. È lo schema su cui si decidono i prossimi passi: un blocco di lavoro che non ci sta dentro cambia prima questo documento.
+> progettazione. **Assetto attuale: un solo utilizzatore** (Stefano, con la Cosov e la Vis Nova): tutto è impostato per lui, e ciò che serve
+> solo per vendere (secondo ambiente, pagamenti, licenze commerciali) si decide al momento della vendita (§8). È lo schema su cui si decidono i prossimi passi: un blocco di lavoro che non ci sta dentro cambia prima questo documento.
 > Disegno: lavagna «Trama: architettura di riferimento» (https://claude.ai/artifact/FCHRskuNixqpe3TRfvozL2).
 > I dettagli restano nei documenti di funzione (`BOARDMIND_PROGETTAZIONE.md`, `TRAINMIND_SCORPORO.md`, `TRAIN_STAGIONE_E_GIOCATORI.md`,
 > `MATCH_TRAIN_COLLEGAMENTO.md`, `BRAND.md`); qui stanno i confini, i contratti e l'ordine.
@@ -31,7 +32,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 │ interfaccia: board-render,   │   │  video, visione, report    │
 │ -editor, -player, -export,   │   │  trama_link (collegamento) │
 │ -store, tokens               │   └────────────┬───────────────┘
-└──────────────┬───────────────┘   tokens e contracts da GitHub Packages
+└──────────────┬───────────────┘   tokens e contracts copiati da mind
                │                                │ solo RPC, mai tabelle
 ┌──────────────┴────────────────────────────────┴───────────────┐
 │ Funzioni server (Vercel, cartella api/): pagamenti, licenze   │  repo mind
@@ -49,13 +50,13 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 | # | Decisione | Perché | Alternativa scartata |
 |---|---|---|---|
 | A1 | **Due repo**: `mind` (web, pacchetti, backend, funzioni) e `matchmind` (app Mac) | Match è Python + video + modelli locali, gira offline e ha un altro ciclo di rilascio | monorepo unico: CI pesante e due linguaggi in ogni PR, senza nulla di condiviso a runtime |
-| A2 | Tra i repo solo **contratti versionati**: `@mind/contracts` (schemi Zod esportati anche in JSON Schema) e `@mind/tokens`, pubblicati su GitHub Packages privato | il formato dell'invio di Match e quello di Train non possono divergere senza che un test fallisca | copiare i tipi a mano nei due repo |
+| A2 | Tra i repo solo **contratti versionati**: `@mind/contracts` (schemi Zod esportati anche in JSON Schema) e `@mind/tokens`. Oggi arrivano in `matchmind` come **copia generata** (`pnpm sync:matchmind` scrive `vendor/trama/` con versione e hash; un test di `matchmind` controlla che nessuno li abbia toccati a mano). GitHub Packages solo quando ci sarà un secondo sviluppatore o la vendita | il formato dell'invio di Match e quello di Train non possono divergere senza che un test fallisca; nessun token da gestire sul Mac e nelle sessioni cloud | copiare i tipi a mano; GitHub Packages subito (token personale su ogni macchina e in ogni sessione) |
 | A3 | **Un'app web unica** (decisione di Stefano del 20/11: `apps/boardmind` diventa l'app di Trama, la cartella si rinomina solo se servirà) con moduli in `src/modules/<modulo>/`, caricati a richiesta e accesi dai diritti | un login, una navigazione, un deploy; il piano Coach è una lista di diritti, non tre app | un'app per prodotto; moduli come pacchetti separati (troppa cerimonia per codice che usa solo l'app) |
 | A4 | `apps/site` separato: sito, pagine dei piani, lettore delle lavagne condivise, planner di seduta gratuito | SEO e velocità senza caricare l'app; il lettore è `board-player` | pagine pubbliche dentro l'app |
 | A5 | **Area giocatore e genitore nella stessa app**, rotte proprie con un bundle minimo | stesso accesso e stessi consensi; un solo codice per le notifiche | app separata per i giocatori |
 | A6 | **Funzioni server su Vercel** (cartella `api/` del progetto dell'app, TypeScript), che usano i pacchetti puri | coerente con i documenti di funzione e con `api/ai.js` di TrainMind; stessi tipi del client | Supabase Edge Functions (Deno, secondo ambiente da tenere allineato) |
 | A7 | **Job sul database con `pg_cron`**; job che toccano lo Storage con Vercel Cron | la conservazione limitata non deve dipendere da un servizio esterno | tutto da Vercel Cron |
-| A8 | **Un progetto Supabase per ambiente**: `trama-dev` (dati finti, test RLS, anteprime) e `trama-prod` (backup giornalieri, ripristino a un istante prima dei dati dei giocatori) | i dati dei minori non passano mai da un ambiente di prova | un solo progetto con schemi separati |
+| A8 | **Un solo progetto Supabase** (quello attuale, `mind`, Francoforte) finché l'utilizzatore è uno; i test RLS girano sul Postgres locale (`test:db`), le anteprime Vercel usano l'archivio del browser. Copia dei dati con `pnpm db:dump` sul Mac (cifrata, fuori da git) prima di ogni migrazione | niente costi né doppio lavoro adesso; i dati veri (Cosov) sono pochi e di un solo titolare | due progetti subito (rimandato alla vendita, §8) |
 | A9 | **Permessi e limiti nel database** (RLS, trigger, RPC `security definer`); il client controlla solo ciò che avviene nel browser | già deciso in `TRAINMIND_SCORPORO.md` §12.1; vale anche per Match | controlli nell'app |
 | A10 | **Match parla con Trama solo via RPC** (`match_model`, `submit_match_analysis`, `register_session_clip`), mai con le tabelle | si può cambiare lo schema senza rompere le versioni di Match installate | accesso diretto alle tabelle con RLS |
 | A11 | **Il collegamento di Match vive nel motore Python** (`engine/matchmind/trama_link/`): accesso PKCE con ritorno su `http://127.0.0.1:<porta>/auth` (il motore è già un server locale), token nel Portachiavi con `keyring` | i token non entrano nella WebView; niente URL scheme da registrare nell'avviatore | URL scheme `trama-match://` (fragile con l'avviatore attuale); token nell'interfaccia |
@@ -125,13 +126,19 @@ Storage privato: `session-clips` (URL firmati di 10 minuti), `exports`, `photos`
 Com'è oggi: interfaccia React in una finestra nativa (pywebview), motore FastAPI locale con SQLite per progetto, modelli ONNX installati a
 parte, rose e cronaca da ESPN, xG da Understat, report con chiave AI dell'analista, aggiornamento con `git pull`. Va benissimo per uso personale.
 
+**Nessun passo indietro.** L'analisi AI (pre-analisi, visione, proposte tarate, ordine per importanza, metriche), l'editor, l'export e il
+report restano come sono e continuano a crescere nel loro repo. Entrare nella suite vuol dire **aggiungere** un collegamento, non riscrivere né
+spostare: niente di Match passa nel monorepo, niente viene semplificato per somigliare alle app web.
+
 Cosa aggiungere per entrare nella suite:
 1. **`trama_link`** nel motore (A11): accesso, modello di gioco in cache, coda degli invii, clip per le sedute.
 2. **Principi sulle clip** e mappatura dei tag (`MATCH_TRAIN_COLLEGAMENTO.md` R2), con lo schema da `@mind/contracts`.
-3. **Token del marchio** da `@mind/tokens` al posto della copia in `global.css`.
-4. **Licenza** verificata all'avvio (§12.7); senza licenza resta l'uso personale offline.
+3. **Token del marchio** dalla copia generata `vendor/trama/` al posto dei valori scritti in `global.css`.
+4. **Licenza** verificata all'avvio (§12.7): solo quando si vende; fino ad allora Match funziona come oggi.
 
-Cosa serve **prima di venderla** (non prima di collegarla):
+Cosa serve **prima di venderla** (non prima di collegarla, e senza toccare l'uso personale). Per i modelli la strada è riaddestrare
+modelli equivalenti con licenza permissiva sugli stessi dati, o comprare la licenza commerciale: **le prestazioni attuali sono il riferimento
+da non peggiorare**, misurate con gli strumenti di `scripts/eval/`.
 
 | Ostacolo | Oggi | Strada |
 |---|---|---|
@@ -157,8 +164,8 @@ Il catalogo vive solo in `packages/plans`; il database lo riceve da una migrazio
 | Ambiente | App | Database | Uso |
 |---|---|---|---|
 | locale | `pnpm dev`, senza variabili = archivio del browser | Postgres locale per `test:db` | sviluppo e test |
-| anteprima | Vercel, una per PR | `trama-dev` | prove con dati finti |
-| produzione | `app.tramafootball.com`, sito su `tramafootball.com` | `trama-prod` | Cosov, beta, clienti |
+| anteprima | Vercel, una per PR | nessuno (archivio del browser) | prove dell'interfaccia |
+| in uso | l'indirizzo Vercel attuale, poi `app.tramafootball.com` | `mind` | Stefano: Cosov, Vis Nova |
 
 - Un ramo e una PR per blocco, merge solo con la CI verde; nelle sessioni cloud `gh` autenticato.
 - Una worktree per sessione; prima di iniziare un blocco, la riga «in corso» in `docs/STATO.md`.
@@ -180,14 +187,14 @@ sull'app nuova**.
 
 | # | Blocco | Repo | Uscita |
 |---|---|---|---|
-| 1 | Progetti `trama-dev` e `trama-prod`, variabili su Vercel per ambiente, `gh` nelle sessioni | mind | anteprima di una PR collegata a `trama-dev` |
+| 1 | `gh` autenticato nelle sessioni cloud, `pnpm db:dump` per la copia dei dati | mind | una PR aperta e chiusa da una sessione; una copia ripristinata in locale |
 | 2 | `packages/plans` + area billing (senza MoR) + `my_entitlements` | mind | test RLS: un'organizzazione nuova ha solo `board: free` |
 | 3 | Moduli e diritti nell'app unica: `src/modules/<modulo>`, rotte a richiesta, navigazione accesa da `my_entitlements` | mind | un'organizzazione senza `train` non vede Train; le e2e di oggi restano verdi |
 | 4 | Import del backup Cosov nel nucleo, confronto con TrainMind classic | mind | stessi carichi e presenze sul backup reale |
 | 5 | Train: settimana (calendario MD, carichi, prontezza) | mind | la Cosov pianifica una settimana |
 | 6 | Train: seduta con lavagna, stampa per il campo | mind | una seduta stampata e usata in campo |
 | 7 | Regia in `board-export` e `board-player` | mind | cartelli e video con barre tagliate e riquadro di fase |
-| 8 | `@mind/tokens` e `@mind/contracts` su GitHub Packages; `matchmind` usa i token | mind, matchmind | nessun colore copiato in `global.css` |
+| 8 | `pnpm sync:matchmind`: token e contratti copiati in `matchmind/vendor/trama/`; l'interfaccia di Match legge i colori da lì | mind, matchmind | nessun colore scritto a mano in `global.css`; analisi AI e taratura invariate |
 | 9 | Verifica delle licenze di modelli e fonti dati di Match (solo indagine, in parallelo) | matchmind | elenco delle sostituzioni con costi |
 
 Dopo il blocco 6 si chiude la fase A e si apre la B (pagamenti, Board Pro, sito, Train F1) come da `ROADMAP.md`.
@@ -198,4 +205,13 @@ Dopo il blocco 6 si chiude la fase A e si apre la B (pagamenti, Board Pro, sito,
 - Non leggere tabelle da Match: solo RPC.
 - Non aggiungere un terzo backend (funzioni Supabase, server propri) finché Vercel + Supabase bastano.
 - Non vendere Match con modelli o fonti dati senza licenza commerciale.
-- Non portare dati di giocatori reali in `trama-dev`, né nomi verso l'AI.
+- Non mandare nomi di giocatori all'AI, né dati veri nelle anteprime.
+- Non togliere né semplificare nulla di Trama Match per farla entrare nella suite: l'integrazione è solo un'aggiunta (§4.5).
+
+## 8. Quando si vende
+
+Da decidere al primo cliente pagante, non prima:
+- secondo progetto Supabase (`trama-prod` con backup e ripristino a un istante; l'attuale diventa sviluppo) e accordi per il trattamento dei dati;
+- pagamenti con il MoR e licenze di Match (le tabelle di billing e `plans` esistono già dal blocco 2, con i soli piani gratuiti);
+- GitHub Packages al posto della copia generata, se ci sarà un secondo sviluppatore;
+- per Match: modelli e fonti dati con licenza commerciale, chiave AI dal server, `.app` autonoma firmata.
