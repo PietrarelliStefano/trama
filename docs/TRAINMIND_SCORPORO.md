@@ -239,7 +239,7 @@ Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore
 ## 12. Piani, moduli e diritti
 
 ### 12.1 Principi
-- **Il pacchetto non esiste nel database.** Esistono solo diritti per modulo (`board`, `train`, `club`, `match`) con un livello (`free`, `pro`, `club`). Un pacchetto è la lista di diritti che un prodotto del Merchant of Record (MoR) concede.
+- **Il pacchetto non esiste nel database.** Esistono solo diritti per modulo (`board`, `train`, `squad`, `match`) con un livello (`free`, `pro`, `club`). Un pacchetto è la lista di diritti che un prodotto del Merchant of Record (MoR) concede.
 - **Il server decide.** Accesso ai dati e limiti di quantità si controllano in Postgres (RLS, trigger). Nel client si controlla solo ciò che avviene nel browser (marchio sull'export, risoluzione), ed è accettato che sia aggirabile.
 - **Scaduto = sola lettura.** Quando un diritto scade i dati restano leggibili ed esportabili; non si creano e non si modificano contenuti di quel modulo.
 - **Un'app unica**, con pagine di presentazione per prodotto (`boardmind.app`, `trainmind.app`) che portano alla stessa app con il marchio di provenienza. Eccezione: planner di seduta gratuito senza account, build leggera a sé per la SEO.
@@ -292,7 +292,7 @@ create table public.subscriptions (            -- stato grezzo dal MoR
 
 create table public.entitlements (             -- derivati da subscriptions + piani gratuiti
   org_id uuid not null references public.orgs (id) on delete cascade,
-  module text not null check (module in ('board','train','club','match')),
+  module text not null check (module in ('board','train','squad','match')),   -- «Club» è un piano, non un modulo (ARCHITETTURA.md A13)
   tier text not null check (tier in ('free','pro','club')),
   status text not null check (status in ('trialing','active','grace','expired')),
   valid_until timestamptz,                     -- null = senza scadenza (free)

@@ -2,7 +2,7 @@
 
 Suite **Trama** (nome esteso Trama Football) per allenatori e analisti di calcio: Trama Board (lavagna tattica animata, nel codice ancora `board`/BoardMind), Trama Train (programmazione della settimana e della stagione, ex TrainMind/Mind Train), Trama Squad (gestione squadra, ex ClubMind/Mind Squad). Trama Match (analisi video, app Mac, ex MatchMind) vive in un repo separato. Nei testi pubblici e nell'interfaccia si usano solo i nomi Trama (`docs/BRAND.md` §1); nel codice restano i nomi tecnici (repo `mind`, pacchetti `@mind/*`, `board-*`).
 
-Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, errori da non ripetere) e aggiornalo alla fine di ogni blocco di lavoro. L'ordine dei lavori è in `docs/ROADMAP.md`. Le decisioni approvate sono in:
+Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, errori da non ripetere) e aggiornalo alla fine di ogni blocco di lavoro. L'ordine dei lavori è in `docs/ROADMAP.md`; i confini tra app, pacchetti, funzioni server, database e il repo `matchmind` sono in `docs/ARCHITETTURA.md` (un blocco che non ci sta dentro cambia prima quel documento). Le decisioni approvate sono in:
 - `docs/BOARDMIND_PROGETTAZIONE.md`
 - `docs/TRAINMIND_SCORPORO.md` (moduli, nucleo comune, piani e diritti)
 - `docs/TRAIN_STAGIONE_E_GIOCATORI.md` (Train F1–F12: stagione e principi, suggerimenti, RPE e benessere, valutazioni, condivisione, modalità campo offline, gruppi, riepilogo giocatore, voto rapido, settimane con due partite, ruoli dello staff, riepilogo AI; piano Club)
@@ -24,7 +24,7 @@ Rispettale e aggiornale quando una decisione cambia.
 - `packages/`: librerie condivise.
   - `board-core`: TS puro, **nessuna dipendenza dal DOM**. Modello `BoardDoc`, validazione (Zod), migrazioni, interpolazione, `sceneAt(doc, t)`.
   - `board-render`: backend Canvas2D e SVG della scena.
-  - `board-export`, `board-editor` (Web Component), `board-player`, `tokens`, `plans`, `core-data`, `method`, `lineup`: si aggiungono nelle fasi indicate dai documenti.
+  - `board-export`, `board-editor` (Web Component), `board-player`, `tokens`, `plans`, `contracts`, `core-data`, `method`, `lineup`: si aggiungono nelle fasi indicate dai documenti. `contracts` (schemi condivisi con `matchmind`) e `tokens` si pubblicano su GitHub Packages.
   - `method` e `lineup` contengono la logica pura di Train (carichi, prontezza, giorni MD, suggerimenti, proposta dei gruppi): le RPC SQL corrispondenti devono dare gli stessi risultati, con un test di confronto.
 - `apps/`: app (React 18 + TS + Vite). Le app usano i pacchetti, mai il contrario.
 - `supabase/`: migrazioni SQL (si **aggiungono** in coda, non si modificano quelle già applicate), test RLS.
