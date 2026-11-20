@@ -373,6 +373,7 @@ export const it = {
         notes: "Note della seduta",
         teams: "Squadre",
         groupsTab: "Gruppi della seduta",
+        realTime: (m: number) => `reale ${m}′`,
         quickRatings: "Voti rapidi",
         quickRatingsHint: "Facoltativi: segna chi si è distinto o chi ha faticato. Non li vedono i giocatori.",
         rateValues: ["Sotto", "In linea", "Sopra"],

@@ -68,6 +68,11 @@ describe("week of Train", () => {
       ]),
     );
     expect(playerMinutes(doc, "p2")).toBe(25);
+    // Timed in the field: the real length replaces the planned one.
+    expect(playerMinutes(doc, "p1", new Map([["main:e2", 30 * 60]]))).toBe(50);
+    expect(
+      weekLoads([{ day: 1, kind: "training", minutes: 90, realMinutes: 60, plannedRpe: 6, rpes: [7] }]).realWeek.load,
+    ).toBe(420);
     expect(playerMinutes(doc, "p1")).toBe(60);
     expect(groupOfPlayer(doc, "p3").id).toBe("main");
     // Ids are kept when the document is read again.

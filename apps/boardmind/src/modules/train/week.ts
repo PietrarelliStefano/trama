@@ -2,10 +2,12 @@
  * Data of one week of Train for a team: events of the calendar (Monday to Sunday, local time), Train's
  * sessions and the RPE of who was there; plus the actions that create sessions from @mind/method.
  */
-import type { CalendarEvent, SessionInput, Team, TrainSession } from "@mind/core-data";
+import type { CalendarEvent, SessionInput, SessionTimer, Team, TrainSession } from "@mind/core-data";
 import {
   addDays,
   calendarWeekMd,
+  groupMinutes,
+  readSessionDoc,
   compressedType,
   templateSessionFor,
   fromIsoWeekday,
@@ -28,6 +30,8 @@ export interface WeekItem {
   /** RPE of the players who were there (present or late). */
   rpes: number[];
   present: number;
+  /** Minutes really trained by the main group, when the field mode timed the exercises; otherwise null. */
+  realMinutes: number | null;
 }
 
 export interface WeekData {
@@ -46,11 +50,22 @@ export const dayOf = (iso: string): Weekday => {
   return ((new Date(y, m - 1, d).getDay() + 6) % 7) as Weekday;
 };
 
+/** Seconds timed in the field, by "group:item", for one session. */
+export const timersOf = (eventId: string, timers: readonly SessionTimer[]) =>
+  new Map(timers.filter((t) => t.eventId === eventId).map((t) => [`${t.groupId}:${t.itemId}`, t.seconds]));
+
+function realMinutesOf(eventId: string, doc: unknown, timers: readonly SessionTimer[]): number | null {
+  const map = timersOf(eventId, timers);
+  const d = readSessionDoc(doc);
+  return map.size && d ? groupMinutes(d, "main", map) : null;
+}
+
 export const toWeekEvents = (items: readonly WeekItem[]): WeekEvent[] =>
   items.map((i) => ({
     day: i.day,
     kind: i.event.kind,
     minutes: i.event.durationMin,
+    realMinutes: i.realMinutes,
     plannedRpe: i.session?.plannedRpe ?? null,
     rpes: i.rpes,
   }));
@@ -58,9 +73,10 @@ export const toWeekEvents = (items: readonly WeekItem[]): WeekEvent[] =>
 export async function loadWeek(team: Team, monday: string): Promise<WeekData> {
   const events = await core.listEvents(team.id, localIso(monday, "00:00"), localIso(addDays(monday, 7), "00:00"));
   const trainings = events.filter((e) => e.kind === "training").map((e) => e.id);
-  const [sessions, attendance] = await Promise.all([
+  const [sessions, attendance, timers] = await Promise.all([
     core.listSessions(trainings),
     Promise.all(events.map((e) => core.listAttendance(e.id))),
+    Promise.all(trainings.map((id) => core.listTimers(id).catch(() => []))).then((x) => x.flat()),
   ]);
   const items = events.map((event, k) => {
     const here = attendance[k]!.filter((a) => a.status === "present" || a.status === "late");
@@ -70,6 +86,7 @@ export async function loadWeek(team: Team, monday: string): Promise<WeekData> {
       session: sessions.find((s) => s.eventId === event.id) ?? null,
       rpes: here.map((a) => a.rpe).filter((r): r is number => r !== null),
       present: here.length,
+      realMinutes: realMinutesOf(event.id, sessions.find((s) => s.eventId === event.id)?.doc, timers),
     };
   });
   const teamMatchDay = team.matchWeekday ? fromIsoWeekday(team.matchWeekday) : null;

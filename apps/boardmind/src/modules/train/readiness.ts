@@ -7,6 +7,7 @@ import type { Consent, Player, Team, Wellness } from "@mind/core-data";
 import { addDays, loadRatio, playerMinutes, readSessionDoc, readiness, type Readiness } from "@mind/method";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
+import { timersOf } from "./week";
 
 /** Version of the wellness notice the consent refers to (docs/TRAIN_STAGIONE_E_GIOCATORI.md §8). */
 export const WELLNESS_POLICY = "benessere-2026-11";
@@ -28,9 +29,11 @@ export async function loadReadiness(team: Team, day: string): Promise<PlayerRead
     core.listWellness(ids, addDays(day, -27), day),
     core.listEvents(team.id, localIso(addDays(day, -35), "00:00"), localIso(addDays(day, 1), "00:00")),
   ]);
-  const [attendance, sessions] = await Promise.all([
+  const trainingIds = events.filter((e) => e.kind === "training").map((e) => e.id);
+  const [attendance, sessions, timers] = await Promise.all([
     Promise.all(events.map((e) => core.listAttendance(e.id))),
-    core.listSessions(events.filter((e) => e.kind === "training").map((e) => e.id)),
+    core.listSessions(trainingIds),
+    Promise.all(trainingIds.map((id) => core.listTimers(id).catch(() => []))).then((x) => x.flat()),
   ]);
   const loads = new Map<string, { day: string; load: number }[]>();
   events.forEach((e, k) => {
@@ -39,7 +42,9 @@ export async function loadReadiness(team: Team, day: string): Promise<PlayerRead
       if (a.rpe === null || (a.status !== "present" && a.status !== "late")) continue;
       // F7: in a session with groups a player's minutes are those of their group's exercises.
       const doc = e.kind === "training" ? readSessionDoc(sessions.find((x) => x.eventId === e.id)?.doc) : null;
-      const groupMin = doc && doc.groups.length > 1 ? playerMinutes(doc, a.playerId) : 0;
+      // Group minutes, with the real length of the exercises timed in the field (F6, §5.1).
+      const timed = timersOf(e.id, timers);
+      const groupMin = doc && (doc.groups.length > 1 || timed.size) ? playerMinutes(doc, a.playerId, timed) : 0;
       const minutes = a.minutes ?? (groupMin || e.durationMin || 0);
       const list = loads.get(a.playerId) ?? [];
       list.push({ day: d, load: a.rpe * minutes });
