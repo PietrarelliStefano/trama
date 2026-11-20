@@ -38,11 +38,11 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 │ Funzioni server (Vercel, cartella api/): pagamenti, licenze   │  repo mind
 │ di Match, AI senza nomi, lavagne condivise, notifiche, cron   │
 ├───────────────────────────────────────────────────────────────┤
-│ Supabase UE, un progetto per ambiente: Auth · Postgres + RLS  │
+│ Supabase UE, un solo progetto (mind): Auth · Postgres + RLS   │
 │ (nucleo, board, train, squad, match, billing, privacy) ·      │
 │ RPC di calcolo · Storage privato · pg_cron                    │
 └───────────────────────────────────────────────────────────────┘
-  Esterni: Merchant of Record · fornitore AI · Web Push · GitHub (CI, Packages, macOS) · Apple (firma) · fonti dati con licenza
+  Esterni: Merchant of Record · fornitore AI · Web Push · GitHub (CI) · Apple (firma, alla vendita) · fonti dati con licenza
 ```
 
 ## 3. Decisioni
@@ -85,7 +85,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 | `board-core`, `board-render`, `board-editor`, `board-player`, `board-export`, `board-store` | fatti | Regia da portare in export e player |
 | `core-data` | fatto | client e tipi del nucleo |
 | `method`, `lineup` | fatti | le RPC SQL devono dare gli stessi risultati (test di confronto) |
-| `tokens` | fatto | da pubblicare per `matchmind` |
+| `tokens` | fatto | copiato in `matchmind` con `sync:matchmind` |
 | `plans` | da fare | catalogo, diritti, limiti; genera la migrazione di `plan_limits` (`plans:sync`) |
 | `contracts` | da fare | schemi Zod di `match-analysis/1`, modello di gioco, licenza di Match; esporta JSON Schema per Python |
 
