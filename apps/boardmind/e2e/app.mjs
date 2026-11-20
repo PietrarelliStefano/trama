@@ -83,6 +83,7 @@ try {
 
   await page.getByRole("tab", { name: "Riproduci" }).click();
   check(await page.locator("mind-board-player").isVisible(), "modalità Riproduci con il player");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-player.png` });
   await page.getByRole("tab", { name: "Modifica" }).click();
 
   const [download] = await Promise.all([

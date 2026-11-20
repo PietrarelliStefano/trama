@@ -143,6 +143,9 @@ export const card = {
   body: "#B4BFCC",
   /** Labels of credits, «ALLENATORE»… */
   faint: "#7A8A9C",
+  /** Light block of the phase box (BRAND §10 «Regia»): the phase number, and its ink. */
+  phaseBlock: "#F2F4F6",
+  phaseInk: "#0F1215",
   /** Lightening a club colour that would vanish on the dark background. */
   lift: "#FFFFFF",
   rule: "rgba(255, 255, 255, 0.16)",

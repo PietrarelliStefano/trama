@@ -8,9 +8,9 @@
  * Attributes: `autoplay`, `loop`, `arrows-before` («frecce prima del movimento», §5.4),
  * `controls="none"` to hide the controls, `theme="light"`.
  */
-import { locate, phaseStart, sceneAt, totalDuration, type BoardDoc } from "@mind/board-core";
+import { locate, moveDuration, phaseStart, sceneAt, totalDuration, type BoardDoc } from "@mind/board-core";
 import { renderCanvas } from "@mind/board-render";
-import { field, font, ui, type UiPalette } from "@mind/tokens";
+import { card, cut, field, font, ui, type UiPalette } from "@mind/tokens";
 import { it } from "./it";
 
 const SPEEDS = [0.5, 1, 1.5, 2];
@@ -36,7 +36,17 @@ const STYLES = `
 .wrap { display: flex; flex-direction: column; gap: 8px; height: 100%; }
 .stage { position: relative; flex: 1; min-height: 200px; aspect-ratio: 116 / 79; max-width: 100%; background: var(--_field); border-radius: 8px; overflow: hidden; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.caption { min-height: 1.4em; margin: 0; font-weight: 600; font-size: 1.05em; }
+/* «Regia» (BRAND §10): phase box = number on the light block + caption bar; cut bars; one timeline. */
+.caption { min-height: 1.9em; margin: 0; display: flex; align-items: stretch; font-weight: 600; font-size: 1.05em; }
+.caption .num {
+  background: ${card.phaseBlock}; color: ${card.phaseInk}; font: 800 1.1em/1 ${font.display};
+  display: grid; place-items: center; min-width: 2.4em; padding: 0 6px; font-variant-numeric: tabular-nums;
+}
+.caption .text {
+  background: var(--_panel); padding: 4px ${cut.md + 10}px 4px 10px; display: flex; align-items: center;
+  clip-path: polygon(0 0, 100% 0, calc(100% - ${cut.md}px) 100%, 0 100%);
+}
+.caption .text:empty { display: none; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .controls[hidden] { display: none; }
 button, select {
@@ -44,10 +54,22 @@ button, select {
   min-height: 36px; padding: 4px 12px; cursor: pointer; touch-action: manipulation;
 }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
-.play, .phases button[aria-current="step"] { background: var(--_accent); border-color: var(--_accent); color: var(--_accent-ink); }
+.play {
+  background: var(--_accent); border-color: var(--_accent); color: var(--_accent-ink); border-radius: 0; font-weight: 700;
+  padding-right: ${cut.md + 12}px; clip-path: polygon(0 0, 100% 0, calc(100% - ${cut.md}px) 100%, 0 100%);
+}
 input[type="range"] { flex: 1 1 160px; accent-color: var(--_accent); }
-.time { color: var(--_muted); font-variant-numeric: tabular-nums; min-width: 10ch; }
-.phases { display: flex; flex-wrap: wrap; gap: 6px; }
+.time { color: var(--_muted); font: 600 1.05em ${font.display}; font-variant-numeric: tabular-nums; min-width: 10ch; }
+.phases {
+  display: flex; flex: 1 1 100%; gap: 2px; background: var(--_line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - ${cut.md}px) 100%, 0 100%);
+}
+.phases button {
+  border: 0; border-radius: 0; min-width: 0; flex: 1 1 0; padding: 4px 6px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; border-bottom: 3px solid transparent; font: 700 0.95em ${font.display}; text-transform: uppercase;
+}
+.phases button:last-child { padding-right: ${cut.md + 6}px; }
+.phases button[aria-current="step"] { background: ${card.phaseBlock}; color: ${card.phaseInk}; border-bottom-color: var(--_accent); }
 `;
 
 export class BoardPlayerElement extends HTMLElement {
@@ -55,6 +77,7 @@ export class BoardPlayerElement extends HTMLElement {
   private board: BoardDoc | null = null;
   private canvas: HTMLCanvasElement;
   private caption: HTMLElement;
+  private captionNum: HTMLElement;
   private controls: HTMLElement;
   private playButton: HTMLButtonElement;
   private slider: HTMLInputElement;
@@ -73,7 +96,7 @@ export class BoardPlayerElement extends HTMLElement {
     root.innerHTML = `<style>${STYLES}</style>
       <div class="wrap">
         <div class="stage"><canvas role="img"></canvas></div>
-        <p class="caption" aria-live="polite"></p>
+        <p class="caption" aria-live="polite"><span class="num"></span><span class="text"></span></p>
         <div class="controls">
           <button class="play" type="button"></button>
           <button class="restart" type="button">${it.restart}</button>
@@ -84,7 +107,8 @@ export class BoardPlayerElement extends HTMLElement {
         </div>
       </div>`;
     this.canvas = root.querySelector("canvas")!;
-    this.caption = root.querySelector(".caption")!;
+    this.caption = root.querySelector(".caption .text")!;
+    this.captionNum = root.querySelector(".caption .num")!;
     this.controls = root.querySelector(".controls")!;
     this.playButton = root.querySelector(".play")!;
     this.slider = root.querySelector("input")!;
@@ -181,6 +205,8 @@ export class BoardPlayerElement extends HTMLElement {
             b.type = "button";
             b.dataset.i = String(i);
             b.textContent = it.phase(i);
+            // Segments of one timeline, as long as the phases (at least a little for zero-length ones).
+            b.style.flexGrow = String(Math.max(0.4, moveDuration(doc, i) + doc.phases[i]!.hold));
             return b;
           })
         : []),
@@ -225,6 +251,7 @@ export class BoardPlayerElement extends HTMLElement {
     }
     const scene = sceneAt(doc, this.t, { arrowsBeforeMove: this.hasAttribute("arrows-before") });
     this.caption.textContent = scene.caption ?? "";
+    this.captionNum.textContent = String(scene.phaseIndex).padStart(2, "0");
     const rect = this.canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     const width = Math.max(1, Math.round(rect.width * dpr));

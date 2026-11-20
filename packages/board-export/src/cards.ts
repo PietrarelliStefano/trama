@@ -15,7 +15,7 @@ import {
   type Vec,
 } from "@mind/board-core";
 import { luminance, type Ctx2D } from "@mind/board-render";
-import { card, field, font } from "@mind/tokens";
+import { card, cut, field, font } from "@mind/tokens";
 import { fitText, type Measure } from "./caption";
 import { it } from "./it";
 import type { Box } from "./layout";
@@ -37,6 +37,20 @@ const measurer =
     ctx.font = style(size);
     return ctx.measureText(text).width;
   };
+
+/**
+ * A broadcast bar (BRAND §10 «Regia»): a filled block with the right edge cut diagonally by `c`.
+ */
+export function cutBar(ctx: Ctx2D, x: number, y: number, w: number, h: number, c: number): void {
+  const k = Math.max(0, Math.min(c, w));
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w - k, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.closePath();
+  ctx.fill();
+}
 
 /** Letter by letter with a gap (no `ctx.letterSpacing`). Returns where it ends. */
 function fillSpaced(ctx: Ctx2D, text: string, x: number, y: number, gap: number): number {
@@ -125,8 +139,9 @@ export function drawTitleCard(ctx: Ctx2D, info: TitleCardInfo, w: number, h: num
   ctx.globalAlpha = 1;
   ctx.fillStyle = look.background;
   ctx.fillRect(0, 0, w, h);
+  // A cut bar along the bottom edge, not the full width (Regia: one large amber block per screen).
   ctx.fillStyle = look.accent;
-  ctx.fillRect(0, h - 10 * s, w, 10 * s);
+  cutBar(ctx, 0, h - 10 * s, w * 0.62, 10 * s, cut.lg * s);
 
   // Wide: texts in the left column, crest on the right (MatchMind). Stacked: crest on top, texts below.
   // Either way the block of texts (and crest) is centred vertically.
@@ -164,7 +179,7 @@ export function drawTitleCard(ctx: Ctx2D, info: TitleCardInfo, w: number, h: num
   ctx.textBaseline = "alphabetic";
   // Eyebrow: a short bar in the club colour and the spaced heading.
   ctx.fillStyle = look.accent;
-  ctx.fillRect(left, y - 14 * s, 56 * s, 6 * s);
+  cutBar(ctx, left, y - 16 * s, 56 * s, 10 * s, cut.sm * s);
   ctx.fillStyle = card.eyebrow;
   ctx.font = DISPLAY(30 * s);
   fillSpaced(ctx, fitted(ctx, info.eyebrow.toUpperCase(), column - 76 * s), left + 76 * s, y, 5.2 * s);
@@ -410,7 +425,7 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
   ctx.fillStyle = look.background;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = look.accent;
-  ctx.fillRect(0, h - 10 * s, w, 10 * s);
+  cutBar(ctx, 0, h - 10 * s, w * 0.62, 10 * s, cut.lg * s);
 
   // Header: crest, heading and team on the left; the formation on the right, over the pitch's end.
   ctx.textBaseline = "alphabetic";
@@ -421,7 +436,7 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
   const accent = accentText(look);
   const right = p.x + p.w;
   ctx.fillStyle = accent;
-  ctx.fillRect(textX, headerMid - 44 * s, 56 * s, 6 * s);
+  cutBar(ctx, textX, headerMid - 46 * s, 56 * s, 10 * s, cut.sm * s);
   ctx.textAlign = "left";
   ctx.fillStyle = card.eyebrow;
   ctx.font = DISPLAY(30 * s);
@@ -509,44 +524,58 @@ export interface BannerInfo {
   text: string;
   /** Written in the left block when there is no crest. */
   team: string;
+  /** Length of the phase in seconds (movement and pause), shown under the number. */
+  seconds?: number;
 }
 
+/** «4,5 s», Italian decimals. */
+const secondsText = (v: number) => `${(Math.round(v * 10) / 10).toString().replace(".", ",")} s`;
+
 /**
- * The band along the bottom (MatchMind's 120 px at 1080p): crest in the club colour on the left,
- * title and caption, the phase number in the club colour on the right. Sizes follow the band's height.
+ * The band along the bottom (MatchMind's 120 px at 1080p) in the «Regia» language (BRAND §10): crest on a
+ * club-colour bar cut on the right, title and caption on the dark bar, and on the right the phase box,
+ * the number on the light block with the phase length on an amber bar under it. Sizes follow the height.
  */
 export function drawBanner(ctx: Ctx2D, info: BannerInfo, box: Box, look: ExportLook): void {
   const { x, y, w, h } = box;
   const u = h / 120;
   const block = Math.min(162 * u, w * 0.2);
+  const c = cut.lg * u;
+  const box2 = Math.min(150 * u, w * 0.16);
+  const timeH = info.seconds !== undefined ? 30 * u : 0;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.fillStyle = look.background;
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = look.accent;
-  ctx.fillRect(x, y, block, h);
-  ctx.fillRect(x + w - block, y, block, h);
-  ctx.fillRect(x, y + h - 6 * u, w, 6 * u);
+  cutBar(ctx, x, y, block + c, h, c);
+  // Phase box: light block with the number, amber bar with the length.
+  ctx.fillStyle = card.phaseBlock;
+  cutBar(ctx, x + w - box2, y, box2, h - timeH, timeH ? 0 : c);
+  if (timeH) {
+    ctx.fillStyle = look.accent;
+    cutBar(ctx, x + w - box2, y + h - timeH, box2, timeH, c * 0.6);
+  }
 
   ctx.textBaseline = "alphabetic";
-  if (look.logo) drawCrest(ctx, look, x + block / 2, y + h / 2 - 3 * u, block * 0.78, 96 * u, 8 * u);
+  if (look.logo) drawCrest(ctx, look, x + block / 2, y + h / 2, block * 0.78, 96 * u, 8 * u);
   else if (info.team.trim()) {
     // No crest: the name, shrunk to fit and never cut.
     const team = info.team.trim().toUpperCase();
     ctx.textAlign = "center";
     ctx.fillStyle = look.onAccent;
     ctx.font = DISPLAY(sizeToFit(ctx, DISPLAY, [team], 34 * u, block * 0.86));
-    ctx.fillText(team, x + block / 2, y + h - 51 * u);
+    ctx.fillText(team, x + block / 2, y + h - 48 * u);
   }
 
-  const textX = x + block + 48 * u;
-  const textW = Math.max(1, w - 2 * block - 96 * u);
+  const textX = x + block + c + 40 * u;
+  const textW = Math.max(1, w - block - c - box2 - 80 * u);
   ctx.textAlign = "left";
   ctx.fillStyle = card.title;
   // Smaller (down to 70 %) before cutting; with no caption the title sits in the middle of the band.
   const heading = info.title.toUpperCase();
-  ctx.font = DISPLAY(Math.max(52 * u * 0.7, sizeToFit(ctx, DISPLAY, [heading], 52 * u, textW)));
+  ctx.font = HEAVY(Math.max(52 * u * 0.7, sizeToFit(ctx, HEAVY, [heading], 52 * u, textW)));
   ctx.fillText(fitted(ctx, heading, textW), textX, y + h - (info.text ? 56 : 42) * u);
   if (info.text) {
     ctx.fillStyle = card.body;
@@ -555,9 +584,15 @@ export function drawBanner(ctx: Ctx2D, info: BannerInfo, box: Box, look: ExportL
   }
 
   ctx.textAlign = "center";
-  ctx.fillStyle = look.onAccent;
+  ctx.fillStyle = card.phaseInk;
   const digits = String(info.number).padStart(2, "0");
-  ctx.font = HEAVY(sizeToFit(ctx, HEAVY, [digits], 88 * u, block * 0.86));
-  ctx.fillText(digits, x + w - block / 2, y + h - 25 * u);
+  const numberH = h - timeH;
+  ctx.font = HEAVY(sizeToFit(ctx, HEAVY, [digits], (timeH ? 70 : 88) * u, box2 * 0.8));
+  ctx.fillText(digits, x + w - box2 / 2, y + numberH / 2 + (timeH ? 24 : 30) * u);
+  if (timeH) {
+    ctx.fillStyle = look.onAccent;
+    ctx.font = DISPLAY(20 * u);
+    ctx.fillText(secondsText(info.seconds!), x + w - box2 / 2 - c * 0.3, y + h - 8 * u);
+  }
   ctx.restore();
 }
