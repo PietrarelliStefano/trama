@@ -499,6 +499,30 @@ try {
     info.includes("RPE reale: 7") && info.includes("3 presenti"),
     `presenze e RPE del campo nella seduta (${info})`,
   );
+  // Train F5: link of the session for the recovery group and of the week, readable without an account.
+  await page.locator("button.week-card").first().click();
+  await page.getByRole("button", { name: "Condividi", exact: true }).click();
+  await page.getByLabel("Per").selectOption({ label: "Recupero" });
+  await page.getByRole("button", { name: "Crea il link" }).click();
+  const link = await page.getByLabel("Link in sola lettura (30 giorni)").inputValue();
+  check(/#\/condivisa\/[\w-]{10,}$/.test(link), "link della seduta creato");
+  await page.goto(link);
+  await page.locator(".print-group-head, .print-exercise").first().waitFor({ timeout: 5000 });
+  const shared = await page.locator(".print-page").textContent();
+  check(
+    !shared.includes("Rondo 5c2") && !shared.includes("Giocatore") && !shared.includes("Fastidio"),
+    "la seduta condivisa mostra solo il gruppo scelto, senza nomi né note",
+  );
+  await page.goBack();
+  await page.getByRole("button", { name: "Condividi la settimana" }).click();
+  await page.getByRole("button", { name: "Crea il link" }).click();
+  const weekLink = await page.getByLabel("Link in sola lettura (30 giorni)").inputValue();
+  await page.getByRole("button", { name: "Revoca" }).click();
+  await page.goto(weekLink);
+  await page.getByText("Link non disponibile").waitFor({ timeout: 5000 });
+  check(true, "il link revocato non mostra più nulla");
+  await page.goBack();
+  await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
   await nav.getByRole("link", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });

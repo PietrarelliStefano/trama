@@ -1415,3 +1415,8 @@ ul.field-rpe {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+.share-box {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}

@@ -99,8 +99,24 @@ function Pages() {
 }
 
 /** With accounts, nothing but the sign-in page until the account is known; without, the local archive. */
+const SharedPage = lazy(() => import("./modules/train/SharedPage"));
+
 function Gate() {
   const { accounts, user, loading } = useSession();
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  // A shared link (Train F5) opens without an account.
+  const shared = /^#\/condivisa\/([\w-]+)/.exec(hash)?.[1];
+  if (shared)
+    return (
+      <Suspense fallback={<Loading />}>
+        <SharedPage slug={shared} />
+      </Suspense>
+    );
   if (loading) return <Loading />;
   if (accounts && !user) return <Login />;
   return (

@@ -9,6 +9,9 @@ import {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  type ShareLink,
+  type SharedSession,
+  type SharedWeek,
   type FieldOp,
   type FieldOpResult,
   type SessionTimer,
@@ -107,7 +110,7 @@ export function coreError(error: DbError): Error {
   if (/accesso richiesto/.test(msg)) return new Error(it.errors.signIn);
   // Messages raised by the core's triggers are written for people.
   if (
-    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio|partita/.test(
+    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio|partita|link|settimana|permessi insufficienti/.test(
       msg,
     )
   )
@@ -828,5 +831,49 @@ export class CoreData {
       groupId: r.group_id as string,
       seconds: r.actual_seconds as number,
     }));
+  }
+
+  // ── Train F5: shared links ──────────────────────────────────────────────
+
+  /** A read-only link: the session (for one group or all) or the week for the sporting director. */
+  async createShare(kind: "session" | "week", targetId: string, ref: string | null = null, days = 30): Promise<string> {
+    const { data, error } = await this.db.rpc("create_share", {
+      p_kind: kind,
+      p_target: targetId,
+      p_ref: ref,
+      p_days: days,
+    });
+    if (error) throw coreError(error);
+    return data as string;
+  }
+
+  async revokeShare(slug: string): Promise<void> {
+    const { error } = await this.db.rpc("revoke_share", { p_slug: slug });
+    if (error) throw coreError(error);
+  }
+
+  async listShares(orgId: string): Promise<ShareLink[]> {
+    const rows = must(
+      await this.db
+        .from("share_links")
+        .select("slug, kind, target_id, target_ref, expires_at, revoked_at")
+        .eq("org_id", orgId)
+        .order("created_at", { ascending: false }),
+    );
+    return (rows as Rows).map((r) => ({
+      slug: r.slug as string,
+      kind: r.kind as ShareLink["kind"],
+      targetId: r.target_id as string,
+      targetRef: (r.target_ref as string | null) ?? null,
+      expiresAt: r.expires_at as string,
+      revokedAt: (r.revoked_at as string | null) ?? null,
+    }));
+  }
+
+  /** What a link shows, also without an account; null if it does not exist, is expired or revoked. */
+  async getShared(slug: string): Promise<SharedSession | SharedWeek | null> {
+    const { data, error } = await this.db.rpc("get_shared", { p_slug: slug });
+    if (error) throw coreError(error);
+    return (data as SharedSession | SharedWeek | null) ?? null;
   }
 }
