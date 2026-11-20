@@ -323,6 +323,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 - Linguaggio «Regia» (`docs/BRAND.md` §10) ancora da portare nella demo (export e player fatti nel blocco 7). Riquadro di fase con il numero sul blocco chiaro nell'editor: oggi il sottotitolo è una barra con il filetto, il numero arriverà quando la fase corrente sarà esposta al CSS.
 
 ## Errori da non ripetere
+- Funzioni Vercel in TypeScript con `"type": "module"`: gli import relativi vogliono l'estensione `.js` (`./_ai/contract.js`), altrimenti la funzione non parte (500 senza messaggio, `ERR_MODULE_NOT_FOUND`). Vite e Vitest li risolvono lo stesso, quindi i test non se ne accorgono: prova compilando la funzione con `tsc` e importandola con Node (21/11).
 - Modifiche automatiche ai file (script di sostituzione) dopo Prettier: se il testo cercato non c'è più la sostituzione non fa nulla e non lo dice. Controllare sempre che il testo ci sia (`assert`) o rileggere il file.
 
 - `db:restore-check` e `db:push` vanno legati con `&&`, mai con `;`: il 20/11 una prova di ripristino fallita (per un difetto dello script, poi corretto: il catalogo dei piani lo riempiono anche le migrazioni, ora la copia ne sostituisce le righe) non ha fermato la migrazione.
