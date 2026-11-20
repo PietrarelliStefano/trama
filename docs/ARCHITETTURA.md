@@ -98,7 +98,7 @@ Nessun pacchetto dipende da un'app; i pacchetti di logica non dipendono dal DOM 
 |---|---|---|
 | `POST /api/billing/webhook` | eventi del MoR → `subscriptions` → `refresh_entitlements` | `TRAINMIND_SCORPORO.md` §12.5 |
 | `POST /api/licenses/issue`, `/renew` | licenza di Match firmata Ed25519 (chiave privata solo nelle variabili d'ambiente) | §12.7 |
-| `POST /api/ai/*` | esercizio, seduta, riepilogo della settimana, lavagna da testo; pseudonimi al posto dei nomi, limiti dal piano | `TRAIN_STAGIONE_E_GIOCATORI.md` §8 |
+| `POST /api/ai` | fatto (21/11): proposta della settimana (`week`), esercizi della seduta (`session`), assistente (`chat`); la richiesta con un nome della rosa viene rifiutata, limite giornaliero per utente (`ai_usage`). Da fare: lavagna da testo | `TRAIN_STAGIONE_E_GIOCATORI.md` §8 |
 | `GET /api/b/:slug` | lavagna condivisa per il lettore (cache CDN) | `BOARDMIND_PROGETTAZIONE.md` §9.2 |
 | `POST /api/push/*` | iscrizioni e invio delle notifiche Web Push | `TRAIN_STAGIONE_E_GIOCATORI.md` F3 |
 | cron | clip scadute (Storage), solleciti RPE | `MATCH_TRAIN_COLLEGAMENTO.md` §4 |

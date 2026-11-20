@@ -1420,3 +1420,61 @@ ul.field-rpe {
   border-radius: 8px;
   padding: 8px;
 }
+
+/* Trama Train AI: week draft, assistant */
+.ai-button {
+  border-color: var(--focus);
+}
+.ai-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.ai-day {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.ai-day ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.assistant-open {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  box-shadow: var(--mind-shadow-md, none);
+}
+.assistant {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(640px, calc(100vh - 32px));
+  display: flex;
+  flex-direction: column;
+}
+.assistant-log {
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
+}
+.bubble {
+  padding: 8px 10px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+.bubble.from-user {
+  background: var(--raised);
+  align-self: flex-end;
+  max-width: 85%;
+}
+.bubble.from-assistant {
+  border: 1px solid var(--line);
+}
+.suggestion {
+  text-align: left;
+}

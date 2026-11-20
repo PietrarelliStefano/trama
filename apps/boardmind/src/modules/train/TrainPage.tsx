@@ -25,6 +25,8 @@ import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
 import { ShareButton } from "./ShareButton";
+import { Assistant } from "./ai/Assistant";
+import { WeekDraftButton } from "./ai/WeekDraftPanel";
 import { GameModel } from "./GameModel";
 import { LibraryPage } from "./LibraryPage";
 import { PlayersPage } from "./PlayersPage";
@@ -283,6 +285,7 @@ export default function TrainPage() {
                   {t.template}
                 </button>
               )}
+              {canEdit && <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />}
               {canEdit && (
                 <ShareButton
                   kind="week"
@@ -400,6 +403,7 @@ export default function TrainPage() {
             </section>
           )}
           <ReadinessPanel team={team} canEdit={canEdit} />
+          {canEdit && <Assistant team={team} monday={monday} />}
           {templating && week && (
             <TemplateDialog
               week={week}

@@ -93,7 +93,7 @@ export async function loadWeek(team: Team, monday: string): Promise<WeekData> {
 }
 
 /** Writes one planned session: a training event plus Train's part (MD, planned RPE, focus, exercises). */
-async function writeSession(team: Team, monday: string, s: PlannedSession, time: string): Promise<void> {
+export async function writeSession(team: Team, monday: string, s: PlannedSession, time: string): Promise<void> {
   const event = await core.createEvent(team.id, {
     kind: "training",
     startsAt: localIso(addDays(monday, s.day), time),

@@ -53,11 +53,15 @@ import {
 } from "./exercises";
 import { groupInputs } from "./groups";
 import { ShareButton } from "./ShareButton";
+import { proposeSession } from "./ai/aiClient";
+import { aiContext } from "./ai/context";
+import { draftExercise } from "./ai/drafts";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import type { WeekItem } from "./week";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
+const ai = it.modules.train.ai;
 const PHASES = ["attivazione", "iniziale", "centrale", "finale", "condizionale"] as const;
 const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
 const phaseName = (p: string) => t.phases[p as keyof typeof t.phases] ?? p;
@@ -488,6 +492,7 @@ export function SessionPanel({
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
+  const [generating, setGenerating] = useState(false);
   const [ratings, setRatings] = useState<SessionRating[]>([]);
   const loadRatings = useCallback(
     () => core.listRatings([item.event.id]).then(setRatings, () => setRatings([])),
@@ -815,6 +820,38 @@ export function SessionPanel({
       {canEdit && (
         <div className="row">
           <button onClick={() => setPicking(true)}>+ {s.add}</button>
+          <button
+            className="ai-button"
+            disabled={generating}
+            onClick={async () => {
+              setError("");
+              setGenerating(true);
+              try {
+                const day = localParts(item.event.startsAt).date;
+                const [ctx, lib] = await Promise.all([
+                  aiContext(team, mondayOf(day)),
+                  core.listDrills(team.orgId).catch(() => []),
+                ]);
+                const draft = await proposeSession(
+                  team.id,
+                  ctx,
+                  ai.sessionRequest(item.session?.md ?? "", item.event.durationMin ?? 90, focus),
+                );
+                if (items.length && !window.confirm(ai.replaceItems)) return;
+                if (!focus && draft.focus) setFocus(draft.focus);
+                await save(
+                  withItems(draft.exercises.map((e) => draftExercise(e, lib))),
+                  focus ? {} : { focus: draft.focus },
+                );
+              } catch (err) {
+                setError((err as Error).message);
+              } finally {
+                setGenerating(false);
+              }
+            }}
+          >
+            {generating ? ai.thinking : ai.generateSession}
+          </button>
         </div>
       )}
 
