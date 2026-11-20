@@ -208,3 +208,35 @@ describe("availability on a day", () => {
     expect(unavailableOn(list, "2026-12-15").has("q")).toBe(false);
   });
 });
+
+describe("rights from the database", () => {
+  it("reads my_entitlements for one organisation", async () => {
+    const { db, calls } = fakeDb({
+      data: [
+        {
+          org_id: "o",
+          module: "board",
+          tier: "free",
+          status: "active",
+          valid_until: null,
+          seats: null,
+          active: true,
+          limits: { ai_monthly: 3 },
+        },
+      ],
+      error: null,
+    });
+    const [e] = await new CoreData(db).myEntitlements("o");
+    expect(calls).toEqual([["rpc", "my_entitlements", { p_org: "o" }]]);
+    expect(e).toEqual({
+      orgId: "o",
+      module: "board",
+      tier: "free",
+      status: "active",
+      validUntil: null,
+      seats: null,
+      active: true,
+      limits: { ai_monthly: 3 },
+    });
+  });
+});

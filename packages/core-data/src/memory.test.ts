@@ -40,3 +40,19 @@ describe("MemoryCoreData", () => {
     expect(await core.listTeams(org)).toHaveLength(1);
   });
 });
+
+describe("rights in memory", () => {
+  it("gives every organisation the catalog's free grants, or the ones passed for development", async () => {
+    const core = new MemoryCoreData();
+    const org = await core.ensurePersonalOrg();
+    const [board] = await core.myEntitlements(org);
+    expect(board).toMatchObject({ orgId: org, module: "board", tier: "free", active: true });
+    expect(board!.limits.ai_monthly).toBe(3);
+    const dev = new MemoryCoreData("u", undefined, [
+      { module: "board", tier: "free" },
+      { module: "train", tier: "pro" },
+    ]);
+    await dev.ensurePersonalOrg();
+    expect((await dev.myEntitlements()).map((e) => `${e.module}:${e.tier}`)).toEqual(["board:free", "train:pro"]);
+  });
+});

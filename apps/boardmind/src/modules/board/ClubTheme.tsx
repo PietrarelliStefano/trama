@@ -5,7 +5,7 @@
 import type { BoardDoc, BoardSettings } from "@mind/board-core";
 import { dominantColor, lookFrom } from "@mind/board-export";
 import { useState } from "react";
-import { it } from "./it";
+import { it } from "../../it";
 
 type Brand = NonNullable<BoardSettings["brand"]>;
 

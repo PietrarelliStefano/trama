@@ -2,12 +2,12 @@ import type { BoardDoc } from "@mind/board-core";
 import type { BoardEditorElement } from "@mind/board-editor";
 import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName, teamName } from "@mind/board-export";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { goHome } from "./App";
+import { goHome } from "../../App";
 import { ClubTheme } from "./ClubTheme";
 import { formatTime } from "./format";
 import { EditorHost, PlayerHost } from "./hosts";
-import { it } from "./it";
-import { useSession } from "./session";
+import { it } from "../../it";
+import { useSession } from "../../session";
 
 type SaveState =
   { kind: "saved"; at: Date } | { kind: "pending" } | { kind: "saving" } | { kind: "error"; message: string };

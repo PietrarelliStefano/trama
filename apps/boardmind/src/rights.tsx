@@ -1,0 +1,84 @@
+/**
+ * Rights of the active organisation (my_entitlements, docs/TRAINMIND_SCORPORO.md §12.6): which modules
+ * the app shows and with which limits. The database decides; this only reads.
+ */
+import type { Entitlement } from "@mind/core-data";
+import type { LimitValue, Module } from "@mind/plans";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { core } from "./store";
+import { useTeam } from "./team/team";
+
+export interface RightsState {
+  loading: boolean;
+  error: string;
+  entitlements: Entitlement[];
+}
+
+const RightsContext = createContext<RightsState | null>(null);
+
+export function RightsProvider({ children }: { children: ReactNode }) {
+  const { orgId, loading: teamLoading, error: teamError } = useTeam();
+  const [state, setState] = useState<RightsState>({ loading: true, error: "", entitlements: [] });
+
+  useEffect(() => {
+    if (!orgId) {
+      // No organisation (it could not be loaded): no rights, and say why.
+      if (!teamLoading) setState({ loading: false, error: teamError, entitlements: [] });
+      return;
+    }
+    let alive = true;
+    core
+      .myEntitlements(orgId)
+      .then((entitlements) => alive && setState({ loading: false, error: "", entitlements }))
+      .catch((e: Error) => alive && setState({ loading: false, error: e.message, entitlements: [] }));
+    return () => {
+      alive = false;
+    };
+  }, [orgId, teamLoading, teamError]);
+
+  return <RightsContext.Provider value={state}>{children}</RightsContext.Provider>;
+}
+
+export function useRights(): RightsState {
+  const r = useContext(RightsContext);
+  if (!r) throw new Error("useRights fuori da RightsProvider");
+  return r;
+}
+
+export interface ModuleRight {
+  /** The organisation has (or had) the module: it appears in the navigation. */
+  known: boolean;
+  /** Usable now; known but not active = expired, read only. */
+  active: boolean;
+  tier: Entitlement["tier"] | null;
+  status: Entitlement["status"] | null;
+  validUntil: string | null;
+}
+
+/** The right of the active organisation on a module (§12.6 useEntitlement). */
+export function useEntitlement(module: Module): ModuleRight {
+  const { entitlements } = useRights();
+  return useMemo(() => {
+    const e = entitlements.find((x) => x.module === module);
+    return {
+      known: !!e,
+      active: !!e?.active,
+      tier: e?.tier ?? null,
+      status: e?.status ?? null,
+      validUntil: e?.validUntil ?? null,
+    };
+  }, [entitlements, module]);
+}
+
+/** A limit of the module's tier (null when the module is not usable). -1 = unlimited. */
+export function useLimit(module: Module, key: string): LimitValue | null {
+  const { entitlements } = useRights();
+  const e = entitlements.find((x) => x.module === module && x.active);
+  return e?.limits[key] ?? null;
+}
+
+/** The core (squad, calendar, attendance) is visible with any active module (§12.4). */
+export function useCoreActive(): boolean {
+  const { entitlements } = useRights();
+  return entitlements.some((e) => e.active);
+}

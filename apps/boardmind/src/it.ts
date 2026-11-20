@@ -20,6 +20,27 @@ export const it = {
     label: "Sezioni",
     boards: "Lavagne",
     team: "Squadra",
+    week: "Settimana",
+    matchday: "Partite",
+    readOnly: "sola lettura",
+  },
+  /** Modules switched on by the organisation's rights (docs/ARCHITETTURA.md A3, A13). */
+  modules: {
+    loading: "Caricamento…",
+    offTitle: "Sezione non attiva",
+    off: (name: string) => `${name} non è attivo per questa organizzazione.`,
+    offHint: "I piani a pagamento arriveranno più avanti: per ora è attivo il piano gratuito.",
+    readOnly: (name: string) => `${name} è scaduto: i dati si leggono ma non si modificano.`,
+    names: { board: "Trama Board", train: "Trama Train", squad: "Trama Squad", match: "Trama Match" },
+    train: {
+      title: "Settimana",
+      intro: "Qui arriverà la settimana di allenamento: sedute dal calendario, carichi e prontezza.",
+    },
+    squad: {
+      title: "Partite",
+      intro: "Qui arriveranno convocazioni, distinta, risultati e minuti.",
+    },
+    backHome: "Torna alle lavagne",
   },
   team: {
     title: "Squadra",

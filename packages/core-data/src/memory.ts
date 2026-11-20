@@ -5,7 +5,8 @@
  */
 import { it } from "./it";
 import type { CoreData } from "./supabase";
-import type { Attendance, Availability, CalendarEvent, Member, Org, Player, Team } from "./types";
+import { FREE_GRANTS, LIMITS, type Grant } from "@mind/plans";
+import type { Attendance, Availability, CalendarEvent, Entitlement, Member, Org, Player, Team } from "./types";
 import {
   attendanceInput,
   availabilityInput,
@@ -34,10 +35,32 @@ export class MemoryCoreData implements CoreApi {
   private availability: Availability[] = [];
   private seq = 0;
 
+  /**
+   * `grants`: rights of every organisation, as the catalog's free grants by default; development and
+   * browser tests can pass others (e.g. train: pro) to see the modules they switch on.
+   */
   constructor(
     private readonly userId = "local-user",
     private readonly now: () => string = () => new Date().toISOString(),
+    private readonly grants: readonly Grant[] = FREE_GRANTS,
   ) {}
+
+  async myEntitlements(orgId?: string): Promise<Entitlement[]> {
+    return this.orgs
+      .filter((o) => !orgId || o.id === orgId)
+      .flatMap((o) =>
+        this.grants.map((g) => ({
+          orgId: o.id,
+          module: g.module,
+          tier: g.tier,
+          status: "active" as const,
+          validUntil: null,
+          seats: null,
+          active: true,
+          limits: { ...(LIMITS[g.module][g.tier] ?? {}) },
+        })),
+      );
+  }
 
   private id(): string {
     return `00000000-0000-4000-8000-${(++this.seq).toString(16).padStart(12, "0")}`;

@@ -1,3 +1,5 @@
+import type { Limits, Module, Tier } from "@mind/plans";
+
 /**
  * The core's records (docs/TRAINMIND_SCORPORO.md §5, migration 20261120120000_core.sql), as the
  * client sees them: camelCase fields, and the mapping from database rows.
@@ -187,3 +189,30 @@ export const availabilityFromRow = (r: Row): Availability => ({
 /** Display name of a player: "Nome Cognome", or the surname alone. */
 export const playerName = (p: Pick<Player, "firstName" | "lastName">) =>
   p.firstName?.trim() ? `${p.firstName.trim()} ${p.lastName}` : p.lastName;
+
+// ── rights (billing area, my_entitlements) ────────────────────────────────
+
+/** A right of an organisation on a module (docs/TRAINMIND_SCORPORO.md §12). */
+export interface Entitlement {
+  orgId: string;
+  module: Module;
+  tier: Tier;
+  status: "trialing" | "active" | "grace" | "expired";
+  validUntil: string | null;
+  seats: number | null;
+  /** Usable now (trialing, active or in grace, not past its end). Expired = read only. */
+  active: boolean;
+  /** Limits of the tier (-1 = unlimited). */
+  limits: Limits;
+}
+
+export const entitlementFromRow = (r: Row): Entitlement => ({
+  orgId: r.org_id as string,
+  module: r.module as Module,
+  tier: r.tier as Tier,
+  status: r.status as Entitlement["status"],
+  validUntil: (r.valid_until as string | null) ?? null,
+  seats: (r.seats as number | null) ?? null,
+  active: r.active === true,
+  limits: (r.limits as Limits | null) ?? {},
+});

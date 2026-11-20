@@ -1,9 +1,9 @@
 import { FORMATION_KEYS, type FormationKey } from "@mind/board-core";
 import type { Folder } from "@mind/board-store";
 import { useEffect, useRef, useState } from "react";
-import { it } from "./it";
+import { it } from "../../it";
 import { fromTemplate, type Template } from "./templates";
-import { useSession } from "./session";
+import { useSession } from "../../session";
 
 type Kind = Template["kind"];
 

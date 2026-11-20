@@ -764,3 +764,9 @@ table.list input.tiny:not([type="radio"]):not([type="file"]) {
 .event-title {
   font-weight: 600;
 }
+.suite-nav .tag {
+  margin-left: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
