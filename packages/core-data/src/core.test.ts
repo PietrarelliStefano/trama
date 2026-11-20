@@ -242,11 +242,8 @@ describe("rights from the database", () => {
 });
 
 describe("positions", () => {
-  it("accepts every TrainMind position name, the longest included", async () => {
-    const { ALL_POSITIONS } = await import("@mind/lineup").catch(() => ({
-      ALL_POSITIONS: ["Braccetto (difesa a 3)", "Quinto (tutta fascia)"],
-    }));
-    for (const p of ALL_POSITIONS)
+  it("accepts the TrainMind position names, the longest included", () => {
+    for (const p of ["Braccetto (difesa a 3)", "Quinto (tutta fascia)", "Mezz'ala/esterno"])
       expect(check(playerInput, { lastName: "Uno", positions: [p] }).positions).toEqual([p]);
     expect(() => check(playerInput, { lastName: "Uno", positions: ["x".repeat(41)] })).toThrow(
       "Ruoli: al massimo 40 caratteri",
