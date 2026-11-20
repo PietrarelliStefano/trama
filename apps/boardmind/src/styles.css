@@ -1583,23 +1583,221 @@ table.standings tr.ours {
 table.standings.edit input[type="number"] {
   width: 4.2em;
 }
-.plan-names {
+
+/* Trama Squad: match plan, laid out like its PDF */
+.match-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.plan-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  background: var(--panel);
+}
+.plan-top {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .plan-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.plan-pitch {
+  width: 100%;
+  max-width: 520px;
+  display: block;
+  margin: 0 auto;
+}
+.plan-pitch .grass {
+  fill: var(--mind-field-grass);
+}
+.plan-pitch .stripe {
+  fill: var(--mind-field-grass-stripe);
+}
+.plan-pitch .lines * {
+  fill: none;
+  stroke: var(--mind-field-line);
+  stroke-width: 0.35;
+}
+.plan-player {
+  cursor: pointer;
+  outline: none;
+}
+.plan-player .disc {
+  fill: var(--mind-field-team-a);
+  stroke: var(--mind-field-team-a-border);
+  stroke-width: 0.45;
+}
+.plan-player .num {
+  fill: var(--mind-field-paper);
+  font-family: var(--mind-font-display);
+  font-weight: 800;
+  font-size: 3.6px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.plan-player .pill {
+  fill: var(--mind-field-paper);
+}
+.plan-player .name {
+  fill: var(--mind-field-paper-line);
+  font-family: var(--mind-font-text);
+  font-weight: 700;
+  font-size: 2.1px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.plan-player.on .disc,
+.plan-player:focus-visible .disc {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.plan-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.plan-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  background: var(--bg);
+}
+.plan-selected {
+  border-color: var(--accent);
+}
+.plan-title {
+  font-family: var(--mind-font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--accent);
+  align-self: flex-start;
+  padding-bottom: 2px;
+  margin: 0;
+}
+.plan-bench,
+.plan-penalties {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.plan-bench button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-weight: 700;
+}
+.plan-bench button.on {
+  border-color: var(--accent);
+}
+.plan-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--mind-field-team-a);
+  color: var(--mind-field-paper);
+  font-family: var(--mind-font-display);
+  font-weight: 800;
+}
+.plan-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plan-concepts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.plan-concept {
+  position: relative;
+  border-left: 4px solid var(--accent);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.plan-concept-title,
+.plan-diagram-title {
+  font-family: var(--mind-font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 1.05rem;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  margin-right: 28px;
+}
+.plan-concept-title:hover,
+.plan-concept-title:focus,
+.plan-diagram-title:hover,
+.plan-diagram-title:focus {
+  border-color: var(--line);
+}
+.plan-concept textarea,
+.plan-diagram textarea,
+.plan-block > textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+.plan-concept-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
 }
 .plan-diagrams {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
 }
 .plan-diagram {
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg);
 }
-.plan-diagram .drawing svg {
+.plan-diagram-board {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.plan-diagram-board svg {
   width: 100%;
   height: auto;
   display: block;
+  border-radius: 6px;
+}
+.plan-add {
+  border: 1px dashed var(--line);
+  justify-content: center;
+  align-items: center;
+  min-height: 140px;
 }

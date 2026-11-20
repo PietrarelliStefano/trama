@@ -871,17 +871,21 @@ try {
   // Match plan (on the model of the coach's «Piano gara»): names, concepts, a board, penalty taker, PDF.
   await page.getByRole("tab", { name: "Piano gara" }).click();
   await page.getByLabel("Testo del concetto 1").fill("Blocco compatto 4-4-1-1, aggressivi sulla seconda palla.");
-  await page.getByRole("button", { name: "Schema dalla formazione" }).click();
+  await page.getByRole("button", { name: "Dalla formazione" }).first().click();
   await page.locator("dialog.full mind-board-editor").waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: "Usa questo disegno" }).click();
   await page.getByLabel("Titolo dello schema").fill("Non possesso su rinvio dal fondo");
-  await page.getByLabel("Aggiungi un rigorista").selectOption({ index: 1 });
-  await page.getByRole("button", { name: "Salva il piano gara" }).click();
-  await page.getByText("Piano gara salvato.").waitFor({ timeout: 5000 });
+  await page.locator(".plan-player").first().click();
+  await page.getByLabel(/^Nome breve di/).fill("Portierino");
+  await page.getByLabel("Rigorista").check();
+  await page.locator(".plan-bar .status.saved").waitFor({ timeout: 5000 });
   check(
-    (await page.locator(".plan-diagram .drawing svg").count()) === 1,
-    "piano gara salvato con uno schema di Trama Board",
+    (await page.locator(".plan-diagram-board svg").count()) === 1 &&
+      (await page.locator(".plan-pitch").textContent()).includes("PORTIERINO") &&
+      (await page.locator(".plan-penalties li").count()) === 1,
+    "piano gara salvato da solo: schema di Trama Board, nome breve sul campo, rigorista",
   );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-piano-gara.png`, fullPage: true });
   const [planFile] = await Promise.all([
     page.waitForEvent("download", { timeout: 30_000 }),
     page.getByRole("button", { name: "Scarica il PDF" }).click(),
