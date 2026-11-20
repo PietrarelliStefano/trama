@@ -113,6 +113,8 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 **Prossimo blocco:** fase B senza pagamenti (servono account e scelta del Merchant of Record da Stefano): Train F1 (stagione, cicli, principi, copertura), poi F2 (etichette e suggerimenti), F10 (settimane con due partite), F7 (gruppi), F6 (modalità campo); in parallelo Trama Squad base.
 
+**In corso: Train F1, 20/11/2026** (ramo `train/stagione`).
+
 ## Prossimi passi
 
 **Coda dei blocchi (dal 20/11/2026, `docs/ARCHITETTURA.md` §6).** Prima di iniziarne uno scrivi qui sotto «in corso: blocco N, data»; a blocco chiuso spostalo nelle decisioni.
