@@ -7,9 +7,10 @@ import { Calendar } from "./Calendar";
 import { seasonOf } from "./dates";
 import { ImportTrainMind } from "./ImportTrainMind";
 import { Roster } from "./Roster";
+import { Staff } from "./Staff";
 import { useTeam } from "./team";
 
-export type TeamTab = "roster" | "calendar";
+export type TeamTab = "roster" | "calendar" | "staff";
 
 function CreateTeam() {
   const { createTeam } = useTeam();
@@ -138,8 +139,22 @@ export function TeamPage({ tab }: { tab: TeamTab }) {
             >
               {it.team.tabs.calendar}
             </a>
+            <a
+              role="tab"
+              aria-selected={tab === "staff"}
+              className={tab === "staff" ? "on" : ""}
+              href="#/squadra/staff"
+            >
+              {it.team.tabs.staff}
+            </a>
           </div>
-          {tab === "roster" ? <Roster team={team} /> : <Calendar team={team} />}
+          {tab === "roster" ? (
+            <Roster team={team} />
+          ) : tab === "calendar" ? (
+            <Calendar team={team} />
+          ) : (
+            <Staff team={team} />
+          )}
         </>
       )}
     </div>

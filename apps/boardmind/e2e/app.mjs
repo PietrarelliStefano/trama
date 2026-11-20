@@ -523,6 +523,23 @@ try {
   check(true, "il link revocato non mostra più nulla");
   await page.goBack();
   await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
+  // F11: staff invitation by link, accepted, then role and function changed.
+  await nav.getByRole("link", { name: "Squadra" }).click();
+  await page.getByRole("tab", { name: "Staff" }).click();
+  await page.getByRole("button", { name: "Crea l'invito" }).click();
+  const invite = await page.getByLabel("Link dell'invito (7 giorni, una persona)").inputValue();
+  check(/#\/invito\/[\w-]{10,}$/.test(invite), "invito nello staff creato");
+  await page.goto(invite);
+  await page.getByText("Sei invitato nella squadra «U19 Prova» come staff (vice).").waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Entra nella squadra" }).click();
+  await page.getByRole("tab", { name: "Staff" }).waitFor({ timeout: 5000 });
+  await page.locator("table.list tr", { hasText: "staff1@example.test" }).waitFor({ timeout: 5000 });
+  check(true, "accettato l'invito il nuovo membro è nello staff");
+  await page.getByLabel("Funzione di staff1@example.test").selectOption("fitness");
+  check(
+    (await page.getByLabel("Funzione di staff1@example.test").inputValue()) === "fitness",
+    "funzione dello staff cambiata",
+  );
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
   await nav.getByRole("link", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });
