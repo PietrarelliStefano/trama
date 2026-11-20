@@ -18,7 +18,7 @@ import {
   WEEK_SCHEMA,
   type AiContext,
   type AiKind,
-} from "./_ai/contract";
+} from "./_ai/contract.js";
 
 const MODEL = "claude-opus-5-5";
 const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 80);
