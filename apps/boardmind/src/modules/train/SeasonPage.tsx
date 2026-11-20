@@ -1,0 +1,334 @@
+/**
+ * The season of a team (F1): cycles on a timeline, each with goals and up to 6 highlighted principles
+ * (weight 1–3), and the coverage of the principles in the cycle: minutes of exercise per principle from
+ * the sessions of the calendar, highlighted principles first.
+ */
+import type { Cycle, Season, Team } from "@mind/core-data";
+import { addDays, GAME_PHASES, mondayOf, proposeCycles, seasonDates, type CoverageRow } from "@mind/method";
+import { useCallback, useEffect, useState } from "react";
+import { it } from "../../it";
+import { core } from "../../store";
+import { today } from "../../team/dates";
+import { coverageBetween, loadSeasonData, seasonAt, type SeasonData } from "./season";
+
+const t = it.modules.train.season;
+const shortDate = (date: string) => {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return new Date(y, m - 1, d).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+};
+const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
+
+function NewSeason({ team, onDone }: { team: Team; onDone: () => void }) {
+  const dates = seasonDates(team.season) ?? { startsOn: `${today().slice(0, 4)}-07-01`, endsOn: "" };
+  const [name, setName] = useState(team.season);
+  const [startsOn, setStartsOn] = useState(dates.startsOn);
+  const [endsOn, setEndsOn] = useState(dates.endsOn);
+  const [weeks, setWeeks] = useState("4");
+  const [error, setError] = useState("");
+  return (
+    <form
+      className="panel stack narrow"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setError("");
+        try {
+          const s = await core.saveSeason(team.id, { name, startsOn, endsOn });
+          const n = Number(weeks);
+          if (n > 0)
+            for (const [k, c] of proposeCycles(startsOn, endsOn, n).entries())
+              await core.saveCycle(s.id, { name: t.cycleName(k + 1), ...c });
+          onDone();
+        } catch (err) {
+          setError((err as Error).message);
+        }
+      }}
+    >
+      <h2>{t.newTitle}</h2>
+      <p className="muted">{t.newIntro}</p>
+      <div className="row">
+        <label className="field small">
+          <span>{t.name}</span>
+          <input required value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="field small">
+          <span>{t.from}</span>
+          <input type="date" required value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
+        </label>
+        <label className="field small">
+          <span>{t.to}</span>
+          <input type="date" required value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
+        </label>
+        <label className="field small">
+          <span>{t.cycleWeeks}</span>
+          <select value={weeks} onChange={(e) => setWeeks(e.target.value)}>
+            <option value="0">{t.noCycles}</option>
+            {[3, 4, 5, 6].map((n) => (
+              <option key={n} value={n}>
+                {t.weeks(n)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="row end">
+        <button type="submit" className="primary">
+          {t.create}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function CycleEditor({
+  cycle,
+  data,
+  canEdit,
+  onChange,
+}: {
+  cycle: Cycle;
+  data: SeasonData;
+  canEdit: boolean;
+  onChange: () => void;
+}) {
+  const [name, setName] = useState(cycle.name);
+  const [startsOn, setStartsOn] = useState(cycle.startsOn);
+  const [endsOn, setEndsOn] = useState(cycle.endsOn);
+  const [goals, setGoals] = useState(cycle.goals ?? "");
+  const [chosen, setChosen] = useState(cycle.principles);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const toggle = (id: string, on: boolean) =>
+    setChosen(on ? [...chosen, { principleId: id, weight: 2 }] : chosen.filter((c) => c.principleId !== id));
+  return (
+    <section className="panel stack" aria-label={t.cycle}>
+      <h2>{cycle.name}</h2>
+      <div className="row">
+        <label className="field grow">
+          <span>{t.name}</span>
+          <input disabled={!canEdit} value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="field small">
+          <span>{t.from}</span>
+          <input type="date" disabled={!canEdit} value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
+        </label>
+        <label className="field small">
+          <span>{t.to}</span>
+          <input type="date" disabled={!canEdit} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
+        </label>
+      </div>
+      <label className="field">
+        <span>{t.goals}</span>
+        <textarea rows={2} disabled={!canEdit} value={goals} onChange={(e) => setGoals(e.target.value)} />
+      </label>
+      <h3>{t.highlighted(chosen.length)}</h3>
+      {!data.principles.length && (
+        <p className="muted">
+          {t.noModel} <a href="#/settimana/modello">{t.toModel}</a>
+        </p>
+      )}
+      <div className="model">
+        {GAME_PHASES.map((phase) => {
+          const list = data.principles.filter((p) => p.phase === phase);
+          if (!list.length) return null;
+          return (
+            <fieldset key={phase} className="model-phase">
+              <legend>{it.modules.train.model.phases[phase]}</legend>
+              {list.map((p) => {
+                const c = chosen.find((x) => x.principleId === p.id);
+                return (
+                  <div key={p.id} className={`row tight pick${p.parentId ? " sub" : ""}`}>
+                    <label className="check grow">
+                      <input
+                        type="checkbox"
+                        disabled={!canEdit || (!c && chosen.length >= 6)}
+                        checked={!!c}
+                        onChange={(e) => toggle(p.id, e.target.checked)}
+                      />
+                      {p.name}
+                    </label>
+                    {c && (
+                      <select
+                        aria-label={t.weight(p.name)}
+                        disabled={!canEdit}
+                        value={c.weight}
+                        onChange={(e) =>
+                          setChosen(
+                            chosen.map((x) => (x.principleId === p.id ? { ...x, weight: Number(e.target.value) } : x)),
+                          )
+                        }
+                      >
+                        {[1, 2, 3].map((w) => (
+                          <option key={w} value={w}>
+                            {t.weightLabel(w)}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                );
+              })}
+            </fieldset>
+          );
+        })}
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {saved && <p className="muted">{t.saved}</p>}
+      {canEdit && (
+        <div className="row spread">
+          <button
+            className="ghost danger"
+            onClick={async () => {
+              if (!window.confirm(t.confirmDelete(cycle.name))) return;
+              await core.deleteCycle(cycle.id);
+              onChange();
+            }}
+          >
+            {t.deleteCycle}
+          </button>
+          <button
+            className="primary"
+            onClick={async () => {
+              setError("");
+              setSaved(false);
+              try {
+                await core.saveCycle(cycle.seasonId, { name, startsOn, endsOn, goals, principles: chosen }, cycle.id);
+                setSaved(true);
+                onChange();
+              } catch (err) {
+                setError((err as Error).message);
+              }
+            }}
+          >
+            {t.save}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Coverage({ team, cycle, data }: { team: Team; cycle: Cycle; data: SeasonData }) {
+  const [result, setResult] = useState<{ rows: CoverageRow[]; unmatched: number; total: number } | null>(null);
+  useEffect(() => {
+    setResult(null);
+    void coverageBetween(team, cycle.startsOn, cycle.endsOn, data.principles, cycle.principles).then(setResult);
+  }, [team, cycle, data.principles]);
+  if (!result) return null;
+  const name = (id: string) => data.principles.find((p) => p.id === id)?.name ?? "—";
+  const shown = result.rows
+    .filter((r) => r.weight > 0 || r.total > 0)
+    .filter((r) => !data.principles.find((p) => p.id === r.principleId)?.parentId || r.weight > 0)
+    .sort((a, b) => b.weight - a.weight || b.total - a.total);
+  const max = Math.max(1, ...shown.map((r) => r.total));
+  return (
+    <section className="panel stack" aria-label={t.coverage}>
+      <h2>{t.coverage}</h2>
+      <p className="muted">{t.coverageIntro(Math.round(result.total))}</p>
+      {!shown.length && <p className="muted">{t.noCoverage}</p>}
+      <ul className="coverage">
+        {shown.map((r) => (
+          <li key={r.principleId} className={r.weight ? "highlighted" : ""}>
+            <span className="cov-name">
+              {name(r.principleId)}
+              {r.weight > 0 && <span className="badge">{t.weightLabel(r.weight)}</span>}
+            </span>
+            <span className="cov-bar">
+              <i style={{ width: `${(r.total / max) * 100}%` }} />
+            </span>
+            <span className="cov-min">{t.minutes(r.total)}</span>
+          </li>
+        ))}
+      </ul>
+      {result.unmatched > 0 && <p className="muted small">{t.unmatched(Math.round(result.unmatched))}</p>}
+    </section>
+  );
+}
+
+export function SeasonPage({ team, canEdit }: { team: Team; canEdit: boolean }) {
+  const [data, setData] = useState<SeasonData | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const reload = useCallback(() => loadSeasonData(team).then(setData, (e: Error) => setError(e.message)), [team]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  if (error)
+    return (
+      <p className="error pad" role="alert">
+        {error}
+      </p>
+    );
+  if (!data) return <p className="muted pad">{it.modules.loading}</p>;
+  const now = today();
+  const { season: current, cycle: currentCycle } = seasonAt(data, now);
+  const season: Season | undefined = current ?? data.seasons.at(-1);
+  if (!season) return canEdit ? <NewSeason team={team} onDone={reload} /> : <p className="muted pad">{t.none}</p>;
+  const cycle = season.cycles.find((c) => c.id === selected) ?? currentCycle ?? season.cycles[0] ?? null;
+  const total = days(season.startsOn, season.endsOn);
+  const last = season.cycles.at(-1);
+  const nextStart = last ? addDays(last.endsOn, 1) : mondayOf(season.startsOn);
+  return (
+    <>
+      <section className="panel stack" aria-label={t.title}>
+        <div className="row between">
+          <h2>
+            {t.title} {season.name}
+          </h2>
+          <span className="muted">
+            {shortDate(season.startsOn)} – {shortDate(season.endsOn)}
+          </span>
+        </div>
+        <div className="timeline" role="list">
+          {season.cycles.map((c) => (
+            <button
+              key={c.id}
+              role="listitem"
+              className={`cycle${c.id === cycle?.id ? " on" : ""}${c.id === currentCycle?.id ? " now" : ""}`}
+              style={{
+                left: `${((days(season.startsOn, c.startsOn) - 1) / total) * 100}%`,
+                width: `${(days(c.startsOn, c.endsOn) / total) * 100}%`,
+              }}
+              title={`${c.name} · ${shortDate(c.startsOn)} – ${shortDate(c.endsOn)}`}
+              onClick={() => setSelected(c.id)}
+            >
+              {c.name}
+            </button>
+          ))}
+          {now >= season.startsOn && now <= season.endsOn && (
+            <i className="today-mark" style={{ left: `${((days(season.startsOn, now) - 1) / total) * 100}%` }} />
+          )}
+        </div>
+        {canEdit && nextStart <= season.endsOn && (
+          <div className="row">
+            <button
+              onClick={async () => {
+                const [c] = proposeCycles(nextStart, season.endsOn, 4);
+                if (!c) return;
+                const made = await core.saveCycle(season.id, { name: t.cycleName(season.cycles.length + 1), ...c });
+                setSelected(made.id);
+                await reload();
+              }}
+            >
+              + {t.addCycle}
+            </button>
+          </div>
+        )}
+      </section>
+      {cycle && (
+        <>
+          <CycleEditor key={cycle.id} cycle={cycle} data={data} canEdit={canEdit} onChange={reload} />
+          <Coverage team={team} cycle={cycle} data={data} />
+        </>
+      )}
+    </>
+  );
+}

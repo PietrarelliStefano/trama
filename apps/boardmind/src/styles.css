@@ -1136,3 +1136,93 @@ a.button {
 .print-exercise.text-only {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* Train F1: game model, season, coverage */
+.model {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.model-phase h3 {
+  margin: 0;
+}
+.principle input {
+  flex: 1;
+  min-width: 0;
+}
+.subs {
+  margin-left: 14px;
+  border-left: 2px solid var(--line);
+  padding-left: 8px;
+}
+.pick.sub {
+  margin-left: 16px;
+}
+.timeline {
+  position: relative;
+  height: 46px;
+  background: var(--raised);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
+}
+.timeline .cycle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 0;
+  border: 0;
+  border-right: 2px solid var(--bg);
+  border-bottom: 3px solid transparent;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 6px;
+  font-size: 0.8rem;
+}
+.timeline .cycle.now {
+  font-weight: 700;
+}
+.timeline .cycle.on {
+  background: var(--ink);
+  color: var(--bg);
+  border-bottom-color: var(--accent);
+}
+.today-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+ul.coverage {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+ul.coverage li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 4ch;
+  gap: 10px;
+  align-items: center;
+}
+.cov-bar {
+  height: 10px;
+  background: var(--raised);
+}
+.cov-bar i {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+}
+ul.coverage li.highlighted .cov-bar i {
+  background: var(--accent);
+}
+.cov-min {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cycle-line {
+  margin: 0;
+}

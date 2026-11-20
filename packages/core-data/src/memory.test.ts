@@ -130,3 +130,37 @@ describe("library of exercises in memory", () => {
     expect((await core.listDrills(org)).map((x) => x.name)).toEqual(["Rondo 4c2"]);
   });
 });
+
+describe("game model and season in memory (as the database)", () => {
+  it("one level of sub-principles, cycles inside the season and without overlaps", async () => {
+    const core = new MemoryCoreData("u", undefined, [{ module: "train", tier: "pro" }]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    const p = await core.savePrinciple(org, { phase: "possession", name: "Costruzione dal basso" });
+    const sub = await core.savePrinciple(org, { phase: "possession", name: "Terzo uomo", parentId: p.id });
+    await expect(core.savePrinciple(org, { phase: "possession", name: "X", parentId: sub.id })).rejects.toThrow(
+      "sotto-principi",
+    );
+    await expect(core.savePrinciple(org, { phase: "set_pieces", name: "X", parentId: p.id })).rejects.toThrow("fase");
+    const s = await core.saveSeason(team.id, { name: "2026/27", startsOn: "2026-07-01", endsOn: "2027-06-30" });
+    await expect(core.saveSeason(team.id, { name: "B", startsOn: "2027-06-01", endsOn: "2027-12-31" })).rejects.toThrow(
+      "sovrappone",
+    );
+    const c = await core.saveCycle(s.id, {
+      name: "Ciclo 1",
+      startsOn: "2026-11-02",
+      endsOn: "2026-11-29",
+      principles: [{ principleId: p.id, weight: 3 }],
+    });
+    await expect(core.saveCycle(s.id, { name: "C2", startsOn: "2026-11-23", endsOn: "2026-12-20" })).rejects.toThrow(
+      "sovrappone",
+    );
+    await expect(core.saveCycle(s.id, { name: "C3", startsOn: "2027-06-20", endsOn: "2027-07-10" })).rejects.toThrow(
+      "dentro la stagione",
+    );
+    expect((await core.listSeasons(team.id))[0]!.cycles).toEqual([c]);
+    await core.deletePrinciple(p.id);
+    expect(await core.listPrinciples(org)).toEqual([]);
+    expect((await core.listSeasons(team.id))[0]!.cycles[0]!.principles).toEqual([]);
+  });
+});
