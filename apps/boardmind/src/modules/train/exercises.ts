@@ -3,7 +3,7 @@
  * converted), SVG preview, copy from a library exercise and back, teams of the session.
  */
 import { createBoard, fromTrainMind, migrate, stillScene, type BoardDoc } from "@mind/board-core";
-import { renderSvg } from "@mind/board-render";
+import { buildDrawList, renderCanvas, renderSvg } from "@mind/board-render";
 import type { Drill, DrillInput, Player } from "@mind/core-data";
 import { lineupPlayer, mulberry32, proposeSessionTeams, sessionSystems } from "@mind/lineup";
 import { BASE_DRILLS, drillCopy, type Exercise, type SessionTeam } from "@mind/method";
@@ -168,4 +168,24 @@ export function stepsOf(e: { steps?: unknown[] }): ExerciseStep[] {
       description: exerciseText(o.description ?? o.descrizione ?? (typeof x === "string" ? x : "")),
     };
   });
+}
+
+/**
+ * The drawing of an exercise as a PNG for the PDF (board engine on a canvas, with the suite's fonts loaded),
+ * and its height / width; null when the exercise has no drawing.
+ */
+export async function drawingPng(e: Exercise, width = 900): Promise<{ url: string; ratio: number } | null> {
+  const doc = exerciseBoard(e);
+  if (!doc) return null;
+  const scene = stillScene(doc, 0);
+  const { w, h } = buildDrawList(scene).view;
+  const ratio = h / w;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = Math.round(width * ratio);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  await document.fonts?.ready;
+  renderCanvas(ctx, scene, { width: canvas.width, height: canvas.height });
+  return { url: canvas.toDataURL("image/png"), ratio };
 }

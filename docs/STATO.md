@@ -127,9 +127,9 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 | App unica con Board e Train sul nucleo, migrazione Cosov | 🟡 in corso: app unica con barra della suite, squadra, rosa, calendario e presenze sul nucleo (online dopo il merge). Settimana, prontezza, seduta con lavagna, libreria, squadre e stampa fatte (blocchi 5, 5b, 6). Import del backup fatto (blocco 4). Import completo (sedute ed esercizi personali). Resta la prova della Cosov sulla settimana vera |
 | Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | ✅ 20/11: `apps/boardmind` (titolo, `it.ts`, pagina d'accesso con il marchio TRAMA FOOTBALL e il payoff della suite), demo, marchio del video «Fatto con Trama Board»; test `packages/tokens/src/brand-names.test.ts` che fallisce se nei testi visibili (`it.ts`, `index.html`) tornano Mind, BoardMind, MatchMind, ClubMind (TrainMind resta: è l'app da cui si importa). Restano fuori: dominio Vercel `mind-gilt.vercel.app`, icona dell'app (ancora quella di BoardMind), sito |
 
-**Prossimo blocco:** parità con TrainMind, parte 2 (vedi sotto), poi collegamento con Trama Match (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
+**Prossimo blocco:** piano gara in Trama Squad (Stefano manda un esempio), poi collegamento con Trama Match (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
 
-### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11)
+### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11): chiusa il 21/11
 
 Principio della roadmap: Trama Train sostituisce TrainMind senza perdere nulla. Confronto fatto su `trainmind/app/src/app.js`.
 
@@ -144,7 +144,7 @@ Principio della roadmap: Trama Train sostituisce TrainMind senza perdere nulla. 
 | 6 | Stati che cambiano da soli (assente fino al suo allenamento, rientro alla data, «rientrato da meno di 14 giorni») | ✅ 21/11 (`statusOn` con gli allenamenti, `outOn`: «acciaccato» si allena limitato e si convoca, `recentlyBack`; «Limitati oggi» nella seduta, conteggio all'AI) |
 | 7 | Classifica del campionato | ✅ 21/11 (`standings`, Partite › Classifica, importata dal backup, posizione nella Settimana, all'AI) |
 | 8 | Grafico dei carichi su più settimane | ✅ 21/11 (ultime 6 settimane con monotonia) |
-| 9 | PDF scaricabile (oggi stampa del browser); attivazione e partita finale della settimana tipo dal metodo (oggi 10′ e 15′ fissi) | 🟡 attivazione e partita finale dal Metodo fatte (21/11); PDF scaricabile da fare |
+| 9 | PDF scaricabile (oggi stampa del browser); attivazione e partita finale della settimana tipo dal metodo (oggi 10′ e 15′ fissi) | ✅ 21/11: attivazione e partita finale dal Metodo; PDF della seduta completo e «da campo» con gli orari (`modules/train/pdf.ts`, jsPDF con il carattere standard del PDF, disegni dal motore della lavagna come PNG) dalla pagina di stampa |
 
 Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/dopo-partita delle settimane; minuti per giocatore e note fisiche del feedback restano fuori (nomi, salute). Su una squadra già importata «Completa l'importazione» aggiunge metodo e settimane senza toccare un metodo già scritto.
 
@@ -334,6 +334,7 @@ Ordine dei controlli: dimensione → schema → coerenza. Se lo schema fallisce,
 I documenti validati sono copie con le chiavi nell'ordine dello schema: confrontali con `toEqual`, non per identità.
 
 ## Decisioni ancora aperte
+- PDF della seduta con il carattere standard del PDF (Helvetica) invece di Inter: i font della suite sono inclusi come woff2, che jsPDF non legge. Per passare a Inter serve il file TTF nel pacchetto `tokens` (21/11).
 
 - BoardMind §15: Merchant of Record, libreria pubblica (il nome pubblico è deciso: Trama Board).
 - `Phase.camera` (v0.2): §4.2 lo cita ma non definisce `Camera`; per ora non fa parte di `board/1` (un documento con `camera` è rifiutato). Entrerà con `board/2` e una migrazione.

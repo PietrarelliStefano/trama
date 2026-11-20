@@ -1,32 +1,63 @@
 /**
  * Print page of a session for the pitch (block 6): A4, team and day, MD, focus, duration and planned RPE,
  * each exercise with its drawing, texts and coaching points, the teams of the day. Never wellness, loads
- * or notes on players. Opened from the session (`#/settimana/stampa/<event id>`), printed with the browser.
+ * or notes on players. Opened from the session (`#/settimana/stampa/<event id>`), printed with the browser
+ * or downloaded as PDF (full sheet or field version, as in TrainMind: `pdf.ts`).
  */
-import type { CalendarEvent, Player, Team, TrainSession } from "@mind/core-data";
+import type { CalendarEvent, Player, SessionGuest, Team, TrainSession, TrainWeek } from "@mind/core-data";
 import { playerName } from "@mind/core-data";
-import { readSessionDoc, type Exercise } from "@mind/method";
+import { mondayOf, readSessionDoc, type Exercise } from "@mind/method";
 import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
 import { dayLabel, localParts } from "../../team/dates";
-import { boardSvg, exerciseBoard, exerciseText, stepsOf } from "./exercises";
+import { boardSvg, drawingPng, exerciseBoard, exerciseText, stepsOf } from "./exercises";
+import { pdfFileName, sessionPdf, type PdfSession } from "./pdf";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
 
 export function PrintSession({ team, eventId }: { team: Team; eventId: string }) {
-  const [data, setData] = useState<{ event: CalendarEvent; session: TrainSession | null; players: Player[] } | null>(
-    null,
-  );
+  const [data, setData] = useState<{
+    event: CalendarEvent;
+    session: TrainSession | null;
+    players: Player[];
+    guests: SessionGuest[];
+    week: TrainWeek | null;
+    match: CalendarEvent | null;
+    present: number | null;
+  } | null>(null);
   const [error, setError] = useState("");
+  const [making, setMaking] = useState<"full" | "field" | null>(null);
   useEffect(() => {
     void (async () => {
       const events = await core.listEvents(team.id);
       const event = events.find((e) => e.id === eventId);
       if (!event) throw new Error(s.notFound);
-      const [sessions, players] = await Promise.all([core.listSessions([eventId]), core.listPlayers(team.id)]);
-      setData({ event, session: sessions[0] ?? null, players });
+      const day = localParts(event.startsAt).date;
+      const monday = mondayOf(day);
+      const [sessions, players, guests, weeks, attendance] = await Promise.all([
+        core.listSessions([eventId]),
+        core.listPlayers(team.id),
+        core.listGuests([eventId]).catch(() => []),
+        core.listTrainWeeks(team.id, monday, monday).catch(() => []),
+        core.listAttendance(eventId).catch(() => []),
+      ]);
+      // The next match from the session's day (the one the week prepares).
+      const match =
+        events
+          .filter((e) => e.kind === "match" && localParts(e.startsAt).date >= day)
+          .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ?? null;
+      const here = attendance.filter((a) => a.status === "present" || a.status === "late").length;
+      setData({
+        event,
+        session: sessions[0] ?? null,
+        players,
+        guests,
+        week: weeks[0] ?? null,
+        match,
+        present: here ? here + guests.length : null,
+      });
     })().catch((e: Error) => setError(e.message));
   }, [team.id, eventId]);
   const doc = readSessionDoc(data?.session?.doc);
@@ -44,7 +75,52 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
   const { event, session, players } = data;
   const name = (id: string) => {
     const p = players.find((x) => x.id === id);
-    return p ? playerName(p) : "—";
+    return p ? playerName(p) : (data.guests.find((g) => g.id === id)?.name ?? "—");
+  };
+  const download = async (mode: "full" | "field") => {
+    setMaking(mode);
+    setError("");
+    try {
+      const day = localParts(event.startsAt).date;
+      const plan = data.week?.plan;
+      const input: PdfSession = {
+        title: event.title ?? t.session,
+        team: team.name,
+        day: dayLabel(event.startsAt),
+        time: localParts(event.startsAt).time,
+        md: session?.md ?? "",
+        minutes: event.durationMin ?? (doc?.groups[0]?.items ?? []).reduce((a, e) => a + (e.minutes || 0), 0),
+        plannedRpe: session?.plannedRpe ?? null,
+        focus: session?.focus ?? "",
+        weekGoal: plan?.goal ?? "",
+        match: data.match?.match?.opponent
+          ? it.modules.train.pdf.matchLine(
+              dayLabel(data.match.startsAt),
+              data.match.match.opponent,
+              plan?.matchSystem ?? "",
+            )
+          : "",
+        groups: (doc?.groups ?? []).map((g) => ({ name: g.name, items: g.items })),
+        teams: (doc?.teams ?? []).map((tm, k) => ({
+          name: s.teamName(k),
+          goalkeepers: tm.goalkeepers.map(name),
+          a: tm.sub.A.map(name),
+          b: tm.sub.B.map(name),
+        })),
+        notes: doc?.notes ?? "",
+        present: data.present,
+      };
+      const blob = await sessionPdf(input, mode, (e) => drawingPng(e));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = pdfFileName(day, session?.md ?? "", mode);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (e) {
+      setError(it.modules.train.pdf.error((e as Error).message));
+    } finally {
+      setMaking(null);
+    }
   };
   const main = doc?.groups[0];
   const total = (main?.items ?? []).reduce((a, e) => a + (e.minutes || 0), 0);
@@ -52,9 +128,17 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
     <div className="print-page">
       <div className="row between no-print">
         <a href="#/settimana">← {t.title}</a>
-        <button className="primary" onClick={() => window.print()}>
-          {s.printNow}
-        </button>
+        <div className="row">
+          <button disabled={making !== null} onClick={() => void download("full")}>
+            {making === "full" ? it.modules.train.pdf.preparing : it.modules.train.pdf.download}
+          </button>
+          <button disabled={making !== null} onClick={() => void download("field")}>
+            {making === "field" ? it.modules.train.pdf.preparing : it.modules.train.pdf.field}
+          </button>
+          <button className="primary" onClick={() => window.print()}>
+            {s.printNow}
+          </button>
+        </div>
       </div>
       <header className="print-head">
         <div>
