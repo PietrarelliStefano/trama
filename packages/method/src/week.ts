@@ -86,7 +86,11 @@ export const sessionDoc = (
 });
 
 /** A document with these groups (ids given to new exercises; the main group always first). */
-export function sessionDocOf(groups: readonly SessionGroup[], notes?: string, teams?: readonly SessionTeam[]): SessionDocV2 {
+export function sessionDocOf(
+  groups: readonly SessionGroup[],
+  notes?: string,
+  teams?: readonly SessionTeam[],
+): SessionDocV2 {
   const main = groups.find((g) => g.id === "main") ?? mainGroup([]);
   return {
     schema: "session/2",
@@ -129,7 +133,10 @@ export const mainOf = (doc: SessionDocV2): SessionGroup => doc.groups.find((g) =
 
 /** The group of a player among those present: the first extra group listing them, otherwise the main one. */
 export function groupOfPlayer(doc: SessionDocV2, playerId: string): SessionGroup {
-  return doc.groups.find((g) => g.id !== "main" && Array.isArray(g.playerIds) && g.playerIds.includes(playerId)) ?? mainOf(doc);
+  return (
+    doc.groups.find((g) => g.id !== "main" && Array.isArray(g.playerIds) && g.playerIds.includes(playerId)) ??
+    mainOf(doc)
+  );
 }
 
 /** Planned minutes of a player in the session: the exercises of their group (F7: load on their own group). */
@@ -142,11 +149,16 @@ export function groupMembers(doc: SessionDocV2, present: readonly string[]): Map
   const taken = new Set<string>();
   for (const g of doc.groups)
     if (g.id !== "main") {
-      const ids = (Array.isArray(g.playerIds) ? g.playerIds : []).filter((id) => present.includes(id) && !taken.has(id));
+      const ids = (Array.isArray(g.playerIds) ? g.playerIds : []).filter(
+        (id) => present.includes(id) && !taken.has(id),
+      );
       ids.forEach((id) => taken.add(id));
       out.set(g.id, ids);
     }
-  out.set(mainOf(doc).id, present.filter((id) => !taken.has(id)));
+  out.set(
+    mainOf(doc).id,
+    present.filter((id) => !taken.has(id)),
+  );
   return out;
 }
 
