@@ -1,6 +1,6 @@
 /** Italian strings of board-export (file names, watermark, cards, errors). */
 export const it = {
-  watermark: "Fatto con BoardMind",
+  watermark: "Fatto con Mind Board",
   phaseFile: (n: number) => `fase-${n}`,
   defaultName: "lavagna",
   cards: {

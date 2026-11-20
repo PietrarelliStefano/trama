@@ -7,7 +7,6 @@ import { it } from "./it";
 import { NewBoardDialog } from "./NewBoardDialog";
 import { copyArchive } from "@mind/board-store";
 import { useSession } from "./session";
-import { SignInDialog } from "./SignIn";
 import { localStore } from "./store";
 
 type Filter = { kind: "all" } | { kind: "none" } | { kind: "folder"; id: string };
@@ -15,7 +14,6 @@ type Filter = { kind: "all" } | { kind: "none" } | { kind: "folder"; id: string 
 export function Home() {
   const session = useSession();
   const { store } = session;
-  const [signingIn, setSigningIn] = useState(false);
   const [localCount, setLocalCount] = useState(0);
   const [info, setInfo] = useState("");
   const [boards, setBoards] = useState<BoardSummary[] | null>(null);
@@ -72,31 +70,17 @@ export function Home() {
           <h1>{it.app}</h1>
         </div>
         <div className="row">
-          {session.accounts &&
-            (session.user ? (
-              <button className="ghost" onClick={() => void session.signOut()}>
-                {it.signOut}
-              </button>
-            ) : (
-              <button onClick={() => setSigningIn(true)}>{it.signIn}</button>
-            ))}
+          {session.user && (
+            <button className="ghost" onClick={() => void session.signOut()}>
+              {it.signOut}
+            </button>
+          )}
           <button className="primary" onClick={() => setCreating(true)}>
             {it.newBoard}
           </button>
         </div>
       </header>
-      <p className="notice">
-        {session.user
-          ? it.cloudNotice(session.user.email ?? "")
-          : session.accounts
-            ? it.localNoticeAccounts
-            : it.localNotice}
-      </p>
-      {session.authError && !session.user && (
-        <p className="error pad" role="alert">
-          {it.signInError(session.authError)}
-        </p>
-      )}
+      <p className="notice">{session.user ? it.cloudNotice(session.user.email ?? "") : it.localNotice}</p>
       {localCount > 0 && (
         <p className="notice row">
           <span>{it.importLocal(localCount)}</span>
@@ -215,7 +199,6 @@ export function Home() {
           )}
         </main>
       </div>
-      <SignInDialog open={signingIn} onClose={() => setSigningIn(false)} />
       <NewBoardDialog
         open={creating}
         folders={folders}

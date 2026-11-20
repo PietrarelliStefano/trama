@@ -1,6 +1,8 @@
-/** Italian strings of the BoardMind app. */
+/** Italian strings of the Mind Board app (code name: boardmind). */
 /** Supabase and Google answer in English: the usual reasons in Italian, the rest as they come. */
 function signInReason(msg: string): string {
+  if (msg === "sign-in incomplete")
+    return "il ritorno da Google è arrivato in un altro browser o in un'altra app. Apri questa pagina direttamente nel browser (Safari, Chrome…) e riprova da lì.";
   if (/signups? not allowed|not allowed for this instance/i.test(msg)) return "questo account non è abilitato.";
   if (/access[_ ]denied|cancel/i.test(msg)) return "accesso annullato.";
   if (/provider is not enabled|unsupported provider/i.test(msg)) return "l'accesso con Google non è ancora attivo.";
@@ -8,7 +10,11 @@ function signInReason(msg: string): string {
 }
 
 export const it = {
-  app: "BoardMind",
+  app: "Mind Board",
+  suite: "Mind",
+  suiteMark: "XI",
+  payoff: "Undici in campo. Uno che pensa.",
+  loginIntro: "Accedi per aprire le tue lavagne: le ritrovi su ogni dispositivo.",
   boards: "Lavagne",
   allBoards: "Tutte le lavagne",
   noFolder: "Senza cartella",
@@ -26,10 +32,7 @@ export const it = {
   newBoard: "Nuova lavagna",
   empty: "Nessuna lavagna qui. Creane una con «Nuova lavagna».",
   cloudNotice: (email: string) => `Lavagne salvate nel tuo account (${email}): le ritrovi su ogni dispositivo.`,
-  signIn: "Accedi",
   signOut: "Esci",
-  signInIntro:
-    "Entra con il tuo account Google: le lavagne si salvano nel tuo account e le ritrovi su ogni dispositivo.",
   signInGoogle: "Continua con Google",
   signInError: (msg: string) => `Accesso non riuscito: ${signInReason(msg)}`,
   importLocal: (n: number) =>
@@ -38,10 +41,8 @@ export const it = {
       : `Ci sono ${n} lavagne salvate solo su questo dispositivo.`,
   importAction: "Spostale nel tuo account",
   imported: (n: number) => (n === 1 ? "1 lavagna spostata nel tuo account." : `${n} lavagne spostate nel tuo account.`),
-  localNoticeAccounts:
-    "Le lavagne sono salvate in questo browser, su questo dispositivo. Accedi con Google per ritrovarle su ogni dispositivo.",
   localNotice:
-    "Le lavagne sono salvate in questo browser, su questo dispositivo. Con l'account (in arrivo) le ritroverai ovunque: nel frattempo scarica il JSON delle lavagne importanti.",
+    "Le lavagne sono salvate in questo browser, su questo dispositivo: scarica il JSON di quelle importanti.",
   phases: (n: number) => (n === 1 ? "1 fase" : `${n} fasi`),
   edited: (when: string) => `modificata ${when}`,
   today: (time: string) => `oggi alle ${time}`,
@@ -53,7 +54,7 @@ export const it = {
     formations: "Due squadre schierate",
     half: "Metà campo",
     rect: "Spazio delimitato",
-    import: "File JSON (BoardMind o esportato)",
+    import: "File JSON (Mind Board o esportato)",
   },
   teamA: "Squadra A",
   teamB: "Squadra B",

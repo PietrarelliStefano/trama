@@ -23,11 +23,21 @@ const SessionContext = createContext<Session | null>(null);
 /** The route to go back to after Google (the address Google returns to has no hash). */
 const RETURN_KEY = "boardmind.signin.return";
 
-/** Reads and removes what Google left in the address (`?code=`, `?error=`), keeping the hash. */
-function takeAuthResult(): string {
+/**
+ * What Google left in the address, read once when the page loads (before anything rewrites it,
+ * and only once even when React runs effects twice).
+ */
+const callback = (() => {
   const params = new URLSearchParams(location.search);
-  const error = params.get("error_description") ?? params.get("error") ?? "";
-  if (!params.has("code") && !error) return "";
+  return {
+    code: params.has("code"),
+    error: params.get("error_description") ?? params.get("error") ?? "",
+  };
+})();
+
+/** Removes `?code=` / `?error=` from the address and goes back to the route the sign-in started from. */
+function cleanAddress(): void {
+  if (!callback.code && !callback.error) return;
   let back = "";
   try {
     back = sessionStorage.getItem(RETURN_KEY) ?? "";
@@ -36,8 +46,10 @@ function takeAuthResult(): string {
     // Storage blocked: back to the list.
   }
   history.replaceState(null, "", location.pathname + (back || location.hash));
-  return error;
 }
+
+/** Marker for «started elsewhere», turned into words by `it.signInError`. */
+export const INCOMPLETE = "sign-in incomplete";
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -50,7 +62,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
       setLoading(false);
-      setAuthError(takeAuthResult());
+      const signedIn = Boolean(data.session);
+      // Back from Google with a code but no session: the code could not be exchanged, usually because
+      // the sign-in started in another browser or app (the secret half of the exchange stayed there).
+      setAuthError(callback.error || (callback.code && !signedIn ? INCOMPLETE : ""));
+      cleanAddress();
     });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
     return () => data.subscription.unsubscribe();
