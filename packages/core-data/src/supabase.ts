@@ -9,6 +9,11 @@ import {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  consentFromRow,
+  wellnessFromRow,
+  type Consent,
+  type ConsentKind,
+  type Wellness,
   availabilityFromRow,
   eventFromRow,
   memberFromRow,
@@ -32,6 +37,8 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  wellnessInput,
+  type WellnessInput,
   teamInput,
   type AttendanceInput,
   type AvailabilityInput,
@@ -54,7 +61,8 @@ export function coreError(error: DbError): Error {
   if (error.code === "23505") return new Error(it.errors.duplicate);
   if (/accesso richiesto/.test(msg)) return new Error(it.errors.signIn);
   // Messages raised by the core's triggers are written for people.
-  if (/squadra|proprietario|organizzazione|giocatore|allenamento|seduta/.test(msg)) return new Error(msg);
+  if (/squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso/.test(msg))
+    return new Error(msg);
   return new Error(it.errors.database(msg || "errore sconosciuto"));
 }
 
@@ -71,6 +79,8 @@ const PLAYER = "id, team_id, first_name, last_name, number, positions, foot, bir
 const EVENT = "id, team_id, kind, starts_at, duration_min, title, location, match, source, source_uid";
 const ATTENDANCE = "event_id, player_id, status, rpe, minutes";
 const SESSION = "event_id, md, planned_rpe, focus, doc";
+const CONSENT = "id, player_id, kind, granted_as, policy_version, granted_at, revoked_at";
+const WELLNESS = "player_id, day, sleep, stress, fatigue, soreness, note, source";
 const AVAILABILITY = "id, player_id, status, from_date, to_date, matches, note";
 
 const teamRow = (t: ReturnType<typeof teamInput.parse>) => ({
@@ -340,6 +350,92 @@ export class CoreData {
 
   async deleteSession(eventId: string): Promise<void> {
     const { error } = await this.db.from("sessions").delete().eq("event_id", eventId);
+    if (error) throw coreError(error);
+  }
+
+  // ── Train: consents and wellness (F3) ───────────────────────────────────
+
+  /** Consents of the team's players (active and revoked), for the staff who sees wellness. */
+  async listConsents(playerIds: string[]): Promise<Consent[]> {
+    if (!playerIds.length) return [];
+    const rows = must(
+      await this.db
+        .from("consents")
+        .select(CONSENT)
+        .in("player_id", playerIds)
+        .order("granted_at", { ascending: true }),
+    );
+    return (rows as Rows).map(consentFromRow);
+  }
+
+  /**
+   * Records a consent: `staff` = collected on paper by the staff (who and when are saved by the
+   * database); `player`/`guardian` = given in the app by the player or the parent.
+   */
+  async grantConsent(
+    playerId: string,
+    kind: ConsentKind,
+    grantedAs: Consent["grantedAs"],
+    policyVersion: string,
+  ): Promise<Consent> {
+    const row = must(
+      await this.db
+        .from("consents")
+        .insert({ player_id: playerId, kind, granted_as: grantedAs, policy_version: policyVersion })
+        .select(CONSENT)
+        .single(),
+    );
+    return consentFromRow(row as Rows[number]);
+  }
+
+  /** Revokes a consent: from now the staff no longer sees the data it covered. */
+  async revokeConsent(id: string): Promise<void> {
+    const { error } = await this.db.from("consents").update({ revoked_at: new Date().toISOString() }).eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  /** Wellness of the players between two days (inclusive), only where visible (consent). */
+  async listWellness(playerIds: string[], from: string, to: string): Promise<Wellness[]> {
+    if (!playerIds.length) return [];
+    const rows = must(
+      await this.db
+        .from("wellness")
+        .select(WELLNESS)
+        .in("player_id", playerIds)
+        .gte("day", from)
+        .lte("day", to)
+        .order("day", { ascending: true }),
+    );
+    return (rows as Rows).map(wellnessFromRow);
+  }
+
+  /** Wellness entered by the staff for a player (needs the consent and the `train` right). */
+  async saveWellness(input: WellnessInput): Promise<Wellness> {
+    const w = check(wellnessInput, input);
+    const row = must(
+      await this.db
+        .from("wellness")
+        .upsert(
+          {
+            player_id: w.playerId,
+            day: w.day,
+            sleep: w.sleep,
+            stress: w.stress,
+            fatigue: w.fatigue,
+            soreness: w.soreness,
+            note: w.note,
+            source: "staff",
+          },
+          { onConflict: "player_id,day" },
+        )
+        .select(WELLNESS)
+        .single(),
+    );
+    return wellnessFromRow(row as Rows[number]);
+  }
+
+  async deleteWellness(playerId: string, day: string): Promise<void> {
+    const { error } = await this.db.from("wellness").delete().eq("player_id", playerId).eq("day", day);
     if (error) throw coreError(error);
   }
 }

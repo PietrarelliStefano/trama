@@ -85,3 +85,29 @@ describe("Train sessions in memory", () => {
     expect(await train.listSessions([tr.id])).toEqual([]);
   });
 });
+
+describe("wellness in memory (as the database)", () => {
+  it("needs a consent, hides it once revoked, refuses future days", async () => {
+    const core = new MemoryCoreData("u", () => "2026-11-20T08:00:00.000Z", [{ module: "train", tier: "pro" }]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    const p = await core.createPlayer(team.id, { lastName: "Uno" });
+    const w = {
+      playerId: p.id,
+      day: "2026-11-20",
+      sleep: 2,
+      stress: 3,
+      fatigue: 4,
+      soreness: 5,
+      note: "Gambe pesanti",
+    };
+    await expect(core.saveWellness(w)).rejects.toThrow("consenso");
+    const c = await core.grantConsent(p.id, "wellness", "staff", "2026-11");
+    await core.saveWellness(w);
+    await expect(core.saveWellness({ ...w, day: "2026-11-21" })).rejects.toThrow("futuro");
+    await expect(core.saveWellness({ ...w, sleep: 8 })).rejects.toThrow("Sonno: da 1 (ottimo) a 7 (pessimo)");
+    expect(await core.listWellness([p.id], "2026-11-01", "2026-11-30")).toEqual([{ ...w, source: "staff" }]);
+    await core.revokeConsent(c.id);
+    expect(await core.listWellness([p.id], "2026-11-01", "2026-11-30")).toEqual([]);
+  });
+});

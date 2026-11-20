@@ -16,6 +16,9 @@ import type {
   Player,
   Team,
   TrainSession,
+  Consent,
+  ConsentKind,
+  Wellness,
 } from "./types";
 import {
   attendanceInput,
@@ -24,6 +27,8 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  wellnessInput,
+  type WellnessInput,
   teamInput,
   type AttendanceInput,
   type AvailabilityInput,
@@ -46,6 +51,8 @@ export class MemoryCoreData implements CoreApi {
   private attendance: Attendance[] = [];
   private availability: Availability[] = [];
   private sessions: TrainSession[] = [];
+  private consents: Consent[] = [];
+  private wellness: Wellness[] = [];
   private seq = 0;
 
   /**
@@ -167,6 +174,8 @@ export class MemoryCoreData implements CoreApi {
     this.players = this.players.filter((p) => p.id !== id);
     this.attendance = this.attendance.filter((a) => a.playerId !== id);
     this.availability = this.availability.filter((a) => a.playerId !== id);
+    this.consents = this.consents.filter((c) => c.playerId !== id);
+    this.wellness = this.wellness.filter((w) => w.playerId !== id);
   }
 
   async listEvents(teamId: string, from?: string, to?: string): Promise<CalendarEvent[]> {
@@ -273,5 +282,63 @@ export class MemoryCoreData implements CoreApi {
 
   async deleteSession(eventId: string): Promise<void> {
     this.sessions = this.sessions.filter((s) => s.eventId !== eventId);
+  }
+
+  async listConsents(playerIds: string[]): Promise<Consent[]> {
+    return this.consents.filter((c) => playerIds.includes(c.playerId)).map((c) => ({ ...c }));
+  }
+
+  async grantConsent(
+    playerId: string,
+    kind: ConsentKind,
+    grantedAs: Consent["grantedAs"],
+    policyVersion: string,
+  ): Promise<Consent> {
+    if (!this.players.some((p) => p.id === playerId)) throw notFound();
+    if (this.consents.some((c) => c.playerId === playerId && c.kind === kind && !c.revokedAt))
+      throw new Error(it.errors.duplicate);
+    const row: Consent = {
+      id: this.id(),
+      playerId,
+      kind,
+      grantedAs,
+      policyVersion,
+      grantedAt: this.now(),
+      revokedAt: null,
+    };
+    this.consents.push(row);
+    return { ...row };
+  }
+
+  async revokeConsent(id: string): Promise<void> {
+    const c = this.consents.find((x) => x.id === id && !x.revokedAt);
+    if (!c) throw notFound();
+    c.revokedAt = this.now();
+  }
+
+  private consentOf(playerId: string) {
+    return this.consents.some((c) => c.playerId === playerId && c.kind === "wellness" && !c.revokedAt);
+  }
+
+  async listWellness(playerIds: string[], from: string, to: string): Promise<Wellness[]> {
+    return this.wellness
+      .filter((w) => playerIds.includes(w.playerId) && w.day >= from && w.day <= to && this.consentOf(w.playerId))
+      .sort((a, b) => a.day.localeCompare(b.day))
+      .map((w) => ({ ...w }));
+  }
+
+  async saveWellness(input: WellnessInput): Promise<Wellness> {
+    if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
+    const w = check(wellnessInput, input);
+    if (!this.players.some((p) => p.id === w.playerId)) throw notFound();
+    if (!this.consentOf(w.playerId)) throw new Error(it.errors.noConsent);
+    if (w.day > this.now().slice(0, 10)) throw new Error(it.errors.future);
+    const row: Wellness = { ...w, source: "staff" };
+    this.wellness = [...this.wellness.filter((x) => !(x.playerId === w.playerId && x.day === w.day)), row];
+    return { ...row };
+  }
+
+  async deleteWellness(playerId: string, day: string): Promise<void> {
+    this.wellness = this.wellness.filter((w) => !(w.playerId === playerId && w.day === day));
   }
 }

@@ -162,3 +162,17 @@ export const sessionInput = z.object({
 });
 
 export type SessionInput = z.input<typeof sessionInput>;
+
+const hooperItem = (field: string) => intIn(field, 1, 7, r.hooper);
+
+export const wellnessInput = z.object({
+  playerId: z.uuid({ error: it.invalid(it.fields.player, it.rules.required) }),
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: it.invalid(it.fields.day, it.rules.date) }),
+  sleep: hooperItem(it.fields.sleep),
+  stress: hooperItem(it.fields.stress),
+  fatigue: hooperItem(it.fields.fatigue),
+  soreness: hooperItem(it.fields.soreness),
+  note: optionalText(it.fields.healthNote, 300),
+});
+
+export type WellnessInput = z.input<typeof wellnessInput>;
