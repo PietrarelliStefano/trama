@@ -85,7 +85,18 @@ export function Home() {
           </button>
         </div>
       </header>
-      <p className="notice">{session.user ? it.cloudNotice(session.user.email ?? "") : it.localNotice}</p>
+      <p className="notice">
+        {session.user
+          ? it.cloudNotice(session.user.email ?? "")
+          : session.accounts
+            ? it.localNoticeAccounts
+            : it.localNotice}
+      </p>
+      {session.authError && !session.user && (
+        <p className="error pad" role="alert">
+          {it.signInError(session.authError)}
+        </p>
+      )}
       {localCount > 0 && (
         <p className="notice row">
           <span>{it.importLocal(localCount)}</span>

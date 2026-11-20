@@ -39,9 +39,12 @@ try {
     );
   check(empty, "all'inizio l'elenco è vuoto");
   if (await page.getByRole("button", { name: "Accedi" }).isVisible()) {
-    // Accounts configured: the sign-in dialog opens and closes (no email is sent here).
+    // Accounts configured: the sign-in dialog offers Google only, and closes (nobody goes to Google here).
     await page.getByRole("button", { name: "Accedi" }).click();
-    check(await page.getByText("niente password").isVisible(), "finestra di accesso con email e codice");
+    check(
+      await page.getByRole("button", { name: "Continua con Google" }).isVisible(),
+      "finestra di accesso con Google",
+    );
     await page.getByRole("button", { name: "Annulla" }).click();
   }
   await page.getByRole("button", { name: "Nuova lavagna" }).click();

@@ -11,24 +11,46 @@ export interface Session {
   /** True until the saved session has been read. */
   loading: boolean;
   store: BoardStore;
-  /** Sends the sign-in email (link and 6-digit code). */
-  sendCode(email: string): Promise<void>;
-  /** Completes sign-in with the code from the email. */
-  verifyCode(email: string, code: string): Promise<void>;
+  /** Why the last sign-in failed (back from Google with an error), or "". */
+  authError: string;
+  /** Goes to Google to sign in; comes back to the same page. */
+  signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
 }
 
 const SessionContext = createContext<Session | null>(null);
 
+/** The route to go back to after Google (the address Google returns to has no hash). */
+const RETURN_KEY = "boardmind.signin.return";
+
+/** Reads and removes what Google left in the address (`?code=`, `?error=`), keeping the hash. */
+function takeAuthResult(): string {
+  const params = new URLSearchParams(location.search);
+  const error = params.get("error_description") ?? params.get("error") ?? "";
+  if (!params.has("code") && !error) return "";
+  let back = "";
+  try {
+    back = sessionStorage.getItem(RETURN_KEY) ?? "";
+    sessionStorage.removeItem(RETURN_KEY);
+  } catch {
+    // Storage blocked: back to the list.
+  }
+  history.replaceState(null, "", location.pathname + (back || location.hash));
+  return error;
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     if (!supabase) return;
+    // getSession waits for the `?code=` exchange (detectSessionInUrl) before answering.
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
       setLoading(false);
+      setAuthError(takeAuthResult());
     });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
     return () => data.subscription.unsubscribe();
@@ -40,22 +62,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       store: supabase && user ? cloudStore(supabase) : localStore,
-      async sendCode(email) {
-        const { error } = await supabase!.auth.signInWithOtp({
-          email: email.trim(),
-          options: { emailRedirectTo: location.origin + location.pathname },
+      authError,
+      async signInWithGoogle() {
+        try {
+          sessionStorage.setItem(RETURN_KEY, location.hash);
+        } catch {
+          // Storage blocked: after signing in the app opens on the list.
+        }
+        const { error } = await supabase!.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: location.origin + location.pathname },
         });
-        if (error) throw error;
-      },
-      async verifyCode(email, code) {
-        const { error } = await supabase!.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" });
         if (error) throw error;
       },
       async signOut() {
         await supabase?.auth.signOut();
       },
     }),
-    [user, loading],
+    [user, loading, authError],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
