@@ -70,8 +70,9 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 ### 4.1 L'app unica (`apps/boardmind`)
 - **Guscio**: accesso con Google (Apple con le app per iPad), scelta dell'organizzazione e della squadra, rotte per modulo, contesto dei diritti
   (`my_entitlements`, `useEntitlement`, `useLimit`), layout Regia, avvisi, salvataggi, errori in italiano.
-- **Oggi** (PR #22): barra della suite con Lavagne e Squadra (rosa, calendario, presenze con RPE e minuti sul nucleo), spazio personale al
-  primo accesso, `MemoryCoreData` senza account.
+- **Oggi** (PR #22 e blocco 3): barra della suite accesa dai diritti (`my_entitlements`), moduli in `src/modules/` caricati a richiesta
+  (`board` con lavagne ed editor; `train` e `squad` come pagine d'attesa), Squadra del nucleo (rosa, calendario, presenze con RPE e
+  minuti), spazio personale al primo accesso, `MemoryCoreData` senza account.
 - **Moduli**: `board`, `train`, `squad`, `club` (vista del DS e impostazioni della società), `player` (area giocatore e genitore: RPE,
   benessere, convocazioni, consensi). Rosa, calendario e presenze sono **nucleo**: si vedono con qualsiasi modulo attivo.
 - **Offline**: solo la modalità campo di Train (dati della seduta in IndexedDB, coda di operazioni idempotenti, tutto cancellato al logout;

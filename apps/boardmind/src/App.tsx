@@ -1,17 +1,25 @@
-import { useEffect, useState } from "react";
-import { BoardPage } from "./BoardPage";
-import { Home } from "./Home";
+import type { Module } from "@mind/plans";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { it } from "./it";
 import { Login } from "./Login";
+import { moduleOfRoute, type ModuleEntry } from "./modules/registry";
+import { RightsProvider, useEntitlement, useRights } from "./rights";
 import { SessionProvider, useSession } from "./session";
+import { SuiteNav } from "./SuiteNav";
 import { TeamPage, type TeamTab } from "./team/TeamPage";
 import { TeamProvider } from "./team/team";
 
-type Route = { page: "boards" } | { page: "board"; board: string } | { page: "team"; tab: TeamTab };
+const BoardPage = lazy(() => import("./modules/board/BoardPage").then((m) => ({ default: m.BoardPage })));
+
+type Route =
+  | { page: "board"; board: string }
+  | { page: "team"; tab: TeamTab }
+  | { page: "module"; entry: ModuleEntry }
+  | { page: "unknown" };
 
 /**
  * Routes of the one app (hash routing: works from any static host): `#/` the boards, `#/b/<id>` one
- * board, `#/squadra` the squad, `#/squadra/calendario` the calendar.
+ * board, `#/squadra` and `#/squadra/calendario` the core, `#/<route>` the other modules.
  */
 function useRoute(): Route {
   const read = (): Route => {
@@ -20,7 +28,8 @@ function useRoute(): Route {
     if (m) return { page: "board", board: decodeURIComponent(m[1]!) };
     if (h.startsWith("#/squadra"))
       return { page: "team", tab: h.startsWith("#/squadra/calendario") ? "calendar" : "roster" };
-    return { page: "boards" };
+    const entry = moduleOfRoute(h);
+    return entry ? { page: "module", entry } : { page: "unknown" };
   };
   const [route, setRoute] = useState(read);
   useEffect(() => {
@@ -34,21 +43,71 @@ function useRoute(): Route {
 export const openBoard = (id: string) => (location.hash = `#/b/${encodeURIComponent(id)}`);
 export const goHome = () => (location.hash = "#/");
 
+const Loading = () => <p className="muted pad">{it.modules.loading}</p>;
+
+/** A module the organisation has no right on: a short explanation instead of the page. */
+function ModuleOff({ module }: { module: Module }) {
+  return (
+    <div className="home">
+      <SuiteNav current={module} />
+      <section className="panel stack narrow" role="status">
+        <h2>{it.modules.offTitle}</h2>
+        <p>{it.modules.off(it.modules.names[module])}</p>
+        <p className="muted">{it.modules.offHint}</p>
+        <p>
+          <a href="#/">{it.modules.backHome}</a>
+        </p>
+      </section>
+    </div>
+  );
+}
+
+/** Opens a module's page only when the organisation has (or had) a right on it. */
+function ModuleGate({ module, children }: { module: Module; children: ReactNode }) {
+  const { loading } = useRights();
+  const right = useEntitlement(module);
+  if (loading) return <Loading />;
+  if (!right.known) return <ModuleOff module={module} />;
+  return (
+    <>
+      {!right.active && (
+        <p className="notice" role="status">
+          {it.modules.readOnly(it.modules.names[module])}
+        </p>
+      )}
+      <Suspense fallback={<Loading />}>{children}</Suspense>
+    </>
+  );
+}
+
+function Pages() {
+  const route = useRoute();
+  if (route.page === "team") return <TeamPage tab={route.tab} />;
+  if (route.page === "board")
+    return (
+      <ModuleGate module="board">
+        <BoardPage key={route.board} id={route.board} />
+      </ModuleGate>
+    );
+  const entry = route.page === "module" ? route.entry : moduleOfRoute("#/")!;
+  const Page = entry.page;
+  return (
+    <ModuleGate module={entry.module}>
+      <Page />
+    </ModuleGate>
+  );
+}
+
 /** With accounts, nothing but the sign-in page until the account is known; without, the local archive. */
 function Gate() {
-  const route = useRoute();
   const { accounts, user, loading } = useSession();
-  if (loading) return <p className="muted pad">{it.loading}</p>;
+  if (loading) return <Loading />;
   if (accounts && !user) return <Login />;
   return (
     <TeamProvider>
-      {route.page === "board" ? (
-        <BoardPage key={route.board} id={route.board} />
-      ) : route.page === "team" ? (
-        <TeamPage tab={route.tab} />
-      ) : (
-        <Home />
-      )}
+      <RightsProvider>
+        <Pages />
+      </RightsProvider>
     </TeamProvider>
   );
 }

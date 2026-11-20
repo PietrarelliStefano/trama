@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { it } from "./it";
 import {
   attendanceFromRow,
+  entitlementFromRow,
   availabilityFromRow,
   eventFromRow,
   memberFromRow,
@@ -16,6 +17,7 @@ import {
   type Attendance,
   type Availability,
   type CalendarEvent,
+  type Entitlement,
   type Member,
   type Org,
   type Player,
@@ -130,6 +132,12 @@ export class CoreData {
   async listMembers(orgId: string): Promise<Member[]> {
     const rows = must(await this.db.from("members").select(MEMBER).eq("org_id", orgId));
     return (rows as Rows).map(memberFromRow);
+  }
+
+  /** Rights of the user's organisations, or of one of them (my_entitlements: the database decides). */
+  async myEntitlements(orgId?: string): Promise<Entitlement[]> {
+    const rows = must(await this.db.rpc("my_entitlements", orgId ? { p_org: orgId } : {}));
+    return (rows as Rows).map(entitlementFromRow);
   }
 
   // ── teams ───────────────────────────────────────────────────────────────

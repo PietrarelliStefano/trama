@@ -4,6 +4,7 @@
  */
 import { browserStore, SupabaseBoardStore, type BoardStore } from "@mind/board-store";
 import { CoreData, MemoryCoreData, type CoreApi } from "@mind/core-data";
+import type { Grant } from "@mind/plans";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -27,4 +28,18 @@ export const cloudStore = (client: SupabaseClient): BoardStore => new SupabaseBo
  * The suite's core (teams, squad, calendar): on Supabase with an account, in memory without one
  * (development and browser tests only: in production the app opens only after signing in).
  */
-export const core: CoreApi = supabase ? new CoreData(supabase) : new MemoryCoreData();
+export const core: CoreApi = supabase ? new CoreData(supabase) : new MemoryCoreData(undefined, undefined, devGrants());
+
+/**
+ * Without an account only (development, browser tests): rights to pretend, from localStorage
+ * `trama.memory.grants` (e.g. [{"module":"board","tier":"free"},{"module":"train","tier":"pro"}]).
+ * Never read with an account: there the database decides.
+ */
+function devGrants(): Grant[] | undefined {
+  try {
+    const raw = localStorage.getItem("trama.memory.grants");
+    return raw ? (JSON.parse(raw) as Grant[]) : undefined;
+  } catch {
+    return undefined;
+  }
+}

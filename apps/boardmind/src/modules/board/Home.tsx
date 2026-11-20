@@ -1,14 +1,14 @@
 import type { BoardSummary, Folder } from "@mind/board-store";
 import icon from "@mind/tokens/icons/boardmind-icon.svg";
 import { useCallback, useEffect, useState } from "react";
-import { openBoard } from "./App";
+import { openBoard } from "../../App";
 import { formatWhen } from "./format";
-import { it } from "./it";
+import { it } from "../../it";
 import { NewBoardDialog } from "./NewBoardDialog";
 import { copyArchive } from "@mind/board-store";
-import { useSession } from "./session";
-import { localStore } from "./store";
-import { SuiteNav } from "./SuiteNav";
+import { useSession } from "../../session";
+import { localStore } from "../../store";
+import { SuiteNav } from "../../SuiteNav";
 
 type Filter = { kind: "all" } | { kind: "none" } | { kind: "folder"; id: string };
 
@@ -65,7 +65,7 @@ export function Home() {
 
   return (
     <div className="home">
-      <SuiteNav current="boards" />
+      <SuiteNav current="board" />
       <header className="top">
         <div className="brand">
           <img src={icon} alt="" width={36} height={36} />

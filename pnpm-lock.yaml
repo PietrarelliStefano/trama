@@ -93,6 +93,9 @@ importers:
       '@mind/lineup':
         specifier: workspace:*
         version: link:../../packages/lineup
+      '@mind/plans':
+        specifier: workspace:*
+        version: link:../../packages/plans
       '@mind/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -209,6 +212,9 @@ importers:
 
   packages/core-data:
     dependencies:
+      '@mind/plans':
+        specifier: workspace:*
+        version: link:../plans
       '@supabase/supabase-js':
         specifier: ^2.119.2
         version: 2.119.2

@@ -6,6 +6,7 @@ export type { CoreApi } from "./memory";
 export { CoreData, coreError } from "./supabase";
 export {
   attendanceFromRow,
+  entitlementFromRow,
   availabilityFromRow,
   EDITOR_ROLES,
   eventFromRow,
@@ -24,6 +25,7 @@ export type {
   Availability,
   AvailabilityStatus,
   CalendarEvent,
+  Entitlement,
   EventKind,
   Foot,
   MatchInfo,

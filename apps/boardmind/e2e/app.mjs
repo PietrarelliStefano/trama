@@ -201,6 +201,34 @@ try {
   await page.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(await page.getByText("2 presenti su 2").isVisible(), "presenze e RPE salvati");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-calendario.png`, fullPage: true });
+
+  // ── Modules from the rights (block 3): board: free only → no Train ──
+  const nav = page.getByRole("navigation", { name: "Sezioni" });
+  check(
+    (await nav.getByRole("link").allTextContents()).join() === "Lavagne,Squadra",
+    "con il solo piano gratuito la barra mostra Lavagne e Squadra, non Train",
+  );
+  await page.goto(`http://localhost:${PORT}/#/settimana`);
+  await page.getByRole("heading", { name: "Sezione non attiva" }).waitFor({ timeout: 5000 });
+  check(
+    await page.getByText("Trama Train non è attivo").isVisible(),
+    "l'indirizzo diretto di Train spiega che non è attivo",
+  );
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "trama.memory.grants",
+      JSON.stringify([
+        { module: "board", tier: "free" },
+        { module: "train", tier: "pro" },
+      ]),
+    ),
+  );
+  await page.reload();
+  await nav.getByRole("link", { name: "Settimana" }).waitFor({ timeout: 5000 });
+  await nav.getByRole("link", { name: "Settimana" }).click();
+  await page.getByRole("heading", { name: "Settimana" }).waitFor({ timeout: 5000 });
+  check(true, "con il diritto su Train la sezione Settimana compare e si apre");
+  await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
   check(errors.length === 0, `nessun errore nella pagina ${errors.length ? JSON.stringify(errors) : ""}`);
 } finally {
   await browser.close();

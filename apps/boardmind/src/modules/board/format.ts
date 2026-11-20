@@ -1,5 +1,5 @@
 /** Italian dates for lists and save status. */
-import { it } from "./it";
+import { it } from "../../it";
 
 const time = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" });
 const date = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", year: "numeric" });
