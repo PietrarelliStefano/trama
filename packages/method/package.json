@@ -1,0 +1,14 @@
+{
+  "name": "@mind/method",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Logica pura di Trama Train: giorni MD, sedute tipo, durate, carico sRPE e monotonia (da TrainMind classic)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
