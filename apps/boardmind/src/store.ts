@@ -24,6 +24,9 @@ export const localStore: BoardStore = browserStore();
 
 export const cloudStore = (client: SupabaseClient): BoardStore => new SupabaseBoardStore(client);
 
+/** Where shared links are read (also without an account): the database, or this browser without one. */
+export const sharedStore: BoardStore = supabase ? new SupabaseBoardStore(supabase) : localStore;
+
 /**
  * The suite's core (teams, squad, calendar): on Supabase with an account, in memory without one
  * (development and browser tests only: in production the app opens only after signing in).

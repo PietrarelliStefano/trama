@@ -6,6 +6,8 @@ import { goHome } from "../../App";
 import { ClubTheme } from "./ClubTheme";
 import { formatTime } from "./format";
 import { EditorHost, PlayerHost } from "./hosts";
+import { Presentation } from "./Presentation";
+import { ShareBoard } from "./ShareBoard";
 import { it } from "../../it";
 import { useSession } from "../../session";
 
@@ -29,6 +31,7 @@ export function BoardPage({ id }: { id: string }) {
   const [save, setSave] = useState<SaveState>({ kind: "saved", at: new Date() });
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  const [presenting, setPresenting] = useState(false);
   // What the video adds to the board (STATO block B): cards before it, numbered banner per phase.
   const [cards, setCards] = useState({ intro: false, lineupA: false, lineupB: false, banner: false });
   const editor = useRef<BoardEditorElement | null>(null);
@@ -164,7 +167,9 @@ export function BoardPage({ id }: { id: string }) {
             {it.play}
           </button>
         </div>
-        <details className="export">
+        <button onClick={() => setPresenting(true)}>{it.present}</button>
+        <ShareBoard store={store} boardId={doc.id} flush={flush} />
+        <details className="export" name="board-menu">
           <summary>{it.export}</summary>
           <div className="menu">
             <button onClick={video} disabled={progress !== null}>
@@ -226,6 +231,7 @@ export function BoardPage({ id }: { id: string }) {
           <PlayerHost doc={doc} />
         </div>
       )}
+      {presenting && <Presentation doc={doc} onClose={() => setPresenting(false)} />}
     </div>
   );
 }

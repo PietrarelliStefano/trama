@@ -134,6 +134,20 @@ describe.skipIf(!url || !key || accounts.some((a) => !a))(
       expect((await anon.rpc("get_shared_board", { slug })).data).toEqual([]);
     });
 
+    it("shares through the archive: slug kept, read without an account, revoked", async () => {
+      const [a, b] = users;
+      const [mine] = await a!.store.listBoards();
+      expect(await a!.store.shareOf(mine!.id)).toBeNull();
+      const slug = await a!.store.shareBoard(mine!.id);
+      expect(await a!.store.shareBoard(mine!.id)).toBe(slug);
+      expect(await a!.store.shareOf(mine!.id)).toBe(slug);
+      await expect(b!.store.shareBoard(mine!.id)).rejects.toThrow();
+      const anonStore = new SupabaseBoardStore(anon);
+      expect((await anonStore.getShared(slug))?.doc.id).toBe(mine!.id);
+      await a!.store.unshareBoard(mine!.id);
+      expect(await anonStore.getShared(slug)).toBeNull();
+    });
+
     it("copies the boards of this device into the account", async () => {
       const [, b] = users;
       const local = memoryStore();

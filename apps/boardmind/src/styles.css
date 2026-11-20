@@ -325,18 +325,22 @@ input[type="checkbox"] {
   display: flex;
   gap: 4px;
 }
-.export {
+.export,
+.share {
   position: relative;
 }
-.export summary {
+.export summary,
+.share summary {
   list-style: none;
   display: flex;
   align-items: center;
 }
-.export summary::-webkit-details-marker {
+.export summary::-webkit-details-marker,
+.share summary::-webkit-details-marker {
   display: none;
 }
-.export .menu {
+.export .menu,
+.share .menu {
   position: absolute;
   right: 0;
   top: calc(100% + 4px);
@@ -355,7 +359,8 @@ input[type="checkbox"] {
     inset 0 4px 0 var(--accent),
     var(--mind-shadow-panel);
 }
-.export .menu button {
+.export .menu button,
+.share .menu button {
   text-align: left;
 }
 .progress {
@@ -1477,4 +1482,35 @@ ul.field-rpe {
 }
 .suggestion {
   text-align: left;
+}
+
+/* Trama Board v0.2: shared link, presentation */
+.share .menu .field input {
+  width: 100%;
+}
+.presentation {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--bg);
+}
+.presentation .player {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+}
+.presentation-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shared-board {
+  max-width: 1140px;
+  margin: 0 auto;
 }

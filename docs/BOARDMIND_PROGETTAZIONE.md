@@ -48,7 +48,7 @@ BoardMind è sia un **prodotto a sé** (venduto da solo, con un piano gratuito) 
 - Modelli: 10 moduli di base per la squadra e l'avversario.
 
 ### v0.2
-- Link condiviso in sola lettura con player (`/b/<slug>`), modalità presentazione a schermo intero.
+- Link condiviso in sola lettura con player (`#/lavagna/<slug>`: `#/b/<id>` è l'editor), modalità presentazione a schermo intero (frecce ← → una fase alla volta).
 - PDF A4 (una pagina per fase o striscia di fasi), SVG vettoriale per gli ebook.
 - Percorsi curvi (punto di controllo per giocatore e fase), telecamera che segue la palla o un riquadro.
 - Formati 1:1 e 4:5, 1080p60, marchio e colori del club, sottotitolo per fase.

@@ -6,12 +6,21 @@ import { assertBoard, migrate, serializeBoard, stillScene, touch, type BoardDoc 
 import { renderSvg } from "@mind/board-render";
 import { IndexedDbBackend, MemoryBackend, type KeyValueBackend } from "./backend";
 import { it } from "./it";
-import type { BoardStore, BoardSummary, Folder } from "./types";
+import type { BoardStore, BoardSummary, Folder, SharedBoard } from "./types";
 
 interface BoardRecord {
   summary: BoardSummary;
   /** Serialized BoardDoc (JSON), so the stored shape is the format itself. */
   doc: string;
+  /** Slug of the read-only link (only valid on this device). */
+  share?: string;
+}
+
+/** 22 URL-safe characters from 16 random bytes, like `share_board` in the database. */
+function randomSlug(): string {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const b64 = btoa(String.fromCharCode(...bytes));
+  return b64.replace(/\+/g, "-").replace(/\//g, "_").slice(0, 22);
 }
 
 export interface LocalStoreOptions {
@@ -58,10 +67,19 @@ export class LocalBoardStore implements BoardStore {
     };
   }
 
-  private async write(doc: BoardDoc, folderId: string | null, createdAt: string): Promise<BoardSummary> {
+  private async write(
+    doc: BoardDoc,
+    folderId: string | null,
+    createdAt: string,
+    share?: string,
+  ): Promise<BoardSummary> {
     const valid = assertBoard(touch(doc, this.now()));
     const summary = this.summarize(valid, folderId, createdAt);
-    await this.backend.put<BoardRecord>("boards", valid.id, { summary, doc: serializeBoard(valid) });
+    await this.backend.put<BoardRecord>("boards", valid.id, {
+      summary,
+      doc: serializeBoard(valid),
+      ...(share ? { share } : {}),
+    });
     return summary;
   }
 
@@ -95,7 +113,7 @@ export class LocalBoardStore implements BoardStore {
 
   async saveBoard(doc: BoardDoc): Promise<BoardSummary> {
     const r = await this.record(doc.id);
-    return this.write(doc, r.summary.folderId, r.summary.createdAt);
+    return this.write(doc, r.summary.folderId, r.summary.createdAt, r.share);
   }
 
   async duplicateBoard(id: string): Promise<BoardSummary> {
@@ -114,6 +132,30 @@ export class LocalBoardStore implements BoardStore {
 
   async deleteBoard(id: string): Promise<void> {
     await this.backend.delete("boards", id);
+  }
+
+  async shareBoard(id: string): Promise<string> {
+    const r = await this.record(id);
+    if (r.share) return r.share;
+    const share = randomSlug();
+    await this.backend.put<BoardRecord>("boards", id, { ...r, share });
+    return share;
+  }
+
+  async unshareBoard(id: string): Promise<void> {
+    const { share: _, ...rest } = await this.record(id);
+    await this.backend.put<BoardRecord>("boards", id, rest);
+  }
+
+  async shareOf(id: string): Promise<string | null> {
+    return (await this.record(id)).share ?? null;
+  }
+
+  async getShared(slug: string): Promise<SharedBoard | null> {
+    const r = (await this.backend.getAll<BoardRecord>("boards")).find((b) => b.share === slug);
+    if (!r) return null;
+    const doc = migrate(JSON.parse(r.doc));
+    return { title: doc.title, doc };
   }
 
   private static name(name: string): string {

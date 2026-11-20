@@ -112,7 +112,8 @@ L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap
 | BoardMind 2c | `board/2`, disegno dei nuovi elementi, 9:16 verticale, cornice stadio, ridisegno dell'editor (§16), criteri 12–15 | ✅ |
 | BoardMind 3b | Schema Supabase con RLS (testato su Postgres locale), `board-store` (archivio locale IndexedDB), `<mind-board-player>`, app `apps/boardmind` (lavagne, cartelle, modelli, editor, riproduzione, export, salvataggio automatico) | ✅ (PR #9) |
 | BoardMind 3c | Account e cloud: progetto Supabase `mind` (Francoforte) con le migrazioni applicate, `SupabaseBoardStore`, accesso con Google, spostamento delle lavagne del dispositivo nell'account, app online su Vercel | ✅ login vero provato il 20/11; ⏳ test d'integrazione con account di prova |
-| BoardMind 4 | link condiviso (`web-player`), PDF, piani e pagamenti | da fare |
+| BoardMind 4 | link condiviso in sola lettura e modalità presentazione | ✅ 20/11 (Board v0.2, primo pezzo) |
+| BoardMind 4b | PDF A4, formati 1:1 e 4:5, percorsi curvi, telecamera; piani e pagamenti | da fare |
 
 ## Roadmap
 
@@ -174,7 +175,7 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
    - **Google**: in Google Cloud Console un ID client OAuth «Applicazione web» con URI di reindirizzamento `https://ixlkssjompsffngpelxg.supabase.co/auth/v1/callback`; ID e chiave segreta in Supabase → Authentication → Providers → Google (mai in chat né nel repo).
    - **App online: fatto** (20/11): Vercel, progetto collegato al repo, Root Directory `apps/boardmind`, variabili `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` (chiave publishable). Indirizzo `https://mind-gilt.vercel.app`, impostato su Supabase come Site URL e tra gli URL di ritorno (con `http://localhost:5173/**` e `http://localhost:4173/**`). Ogni merge su `main` pubblica; le anteprime delle PR hanno indirizzi diversi e per il login andranno aggiunte agli URL di ritorno.
    - **Test con login vero** (`supabase.integration.test.ts`): due account di prova creati a mano (Authentication → Users → Add user, conferma automatica) e passati come `SUPABASE_TEST_USER_A/B`. La parte anonima è già verificata sul progetto.
-   - Dopo: miniature in Storage invece che dal documento, pagina `web-player` per i link (`get_shared_board`).
+   - Dopo: miniature in Storage invece che dal documento. Pagina dei link **fatta** il 20/11: `#/lavagna/<slug>` (`SharedBoardPage.tsx`, legge con `BoardStore.getShared`, anche senza account).
 2. PDF A4 (svg2pdf.js + jsPDF, v0.2) ed export in un worker (oggi gira nel thread principale, ~3 s per 12 s di video a 1080p30 in Chromium headless).
 3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
 3. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
@@ -295,14 +296,15 @@ Verifica nel browser: `pnpm --filter board-demo build && pnpm --filter board-dem
 | `apps/boardmind/src/session.tsx`, `SignIn.tsx` | sessione, scelta dell'archivio, accesso con email |
 | `scripts/test-db.sh` | `pnpm test:db`: Postgres usa e getta, migrazioni, test. In CI e in locale, senza Supabase né Docker |
 | `packages/board-store` | `BoardStore`, `LocalBoardStore` (IndexedDB o memoria), test di contratto |
-| `packages/board-player` | `<mind-board-player>`: riproduzione in sola lettura (attributi `autoplay`, `loop`, `arrows-before`, `controls="none"`) |
+| `packages/board-player` | `<mind-board-player>`: riproduzione in sola lettura (attributi `autoplay`, `loop`, `arrows-before`, `controls="none"`, `fill`; `step(±1)` e frecce per la presentazione) |
 | `apps/boardmind/src/modules/` | moduli dell'app: `registry.ts`, `board/` (lavagne, editor, export, tema del club), `train/`, `squad/` |
 | `apps/boardmind/src/modules/train/` | `TrainTabs.tsx`, `GameModel.tsx`, `SeasonPage.tsx` + `season.ts` (F1), `LibraryPage.tsx` (F2), `groups.ts` (dati per la proposta dei gruppi, F7), `PlayersPage.tsx` + `players.ts` (F8, F4), `field/` (modalità campo F6: `FieldMode.tsx`, `queue.ts`), `ShareButton.tsx` + `SharedPage.tsx` (F5), `ai/` (contesto anonimo, client della funzione, proposta della settimana, assistente); Settimana: `week.ts` (dati della settimana, sedute dalla settimana tipo), `TrainPage.tsx` (giorni MD, sedute, carico), `readiness.ts` + `Readiness.tsx` (prontezza, consenso e benessere dal mister), `SessionPanel.tsx` + `exercises.ts` (seduta, libreria, disegno, squadre), `PrintSession.tsx` (stampa) |
 | `apps/boardmind/src/modules/squad/` | Trama Squad base: `SquadPage.tsx` (partite, convocazione, distinta, risultato, squalifiche, stampa della distinta) |
 | `apps/boardmind/api/` | funzioni Vercel: `ai.ts` (AI di Train) e `_ai/contract.ts` (schemi, prompt, controllo dei nomi; usato anche dall'app) |
 | `apps/boardmind/src/rights.tsx` | diritti dell'organizzazione attiva (`my_entitlements`), `useEntitlement`, `useLimit` |
 | `apps/boardmind/src/team/` | sezione Squadra (nucleo): `team.tsx` (squadra attiva), `TeamPage.tsx`, `Roster.tsx`, `Calendar.tsx` (con le presenze), `Staff.tsx` (staff e inviti, F11), `dates.ts` |
-| `apps/boardmind` | l'app: `#/` lavagne e cartelle, `#/b/<id>` lavagna (Modifica/Riproduci/Esporta, salvataggio automatico dopo 700 ms). `pnpm --filter boardmind e2e` percorre tutto in Chromium |
+| `apps/boardmind` | l'app: `#/` lavagne e cartelle, `#/b/<id>` lavagna (Modifica/Riproduci/Presenta/Condividi/Esporta, salvataggio automatico dopo 700 ms), `#/lavagna/<slug>` lavagna condivisa in sola lettura (player e presentazione). `pnpm --filter boardmind e2e` percorre tutto in Chromium |
+| Link e presentazione (Board v0.2, 20/11) | `BoardStore.shareBoard / unshareBoard / shareOf / getShared` (cloud: RPC `share_board`, `unshare_board`, `get_shared_board`; locale: slug nel record, valido solo sul dispositivo). `ShareBoard.tsx` (crea, copia, apri, togli; salva prima l'ultima modifica), `Presentation.tsx` (schermo intero, player con `fill`, frecce ← → una fase alla volta: `presentationStep` in `board-player`). I menu Condividi ed Esporta sono `<details name="board-menu">`: uno solo aperto alla volta |
 
 Convenzione delle porte: `rotation` 0 = bocca verso +x, rete dietro verso −x.
 Demo: `pnpm --filter board-demo dev` (la lavagna «Uscita dal basso» in 4 fasi e tutta la libreria TrainMind convertita).
@@ -324,6 +326,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 - Linguaggio «Regia» (`docs/BRAND.md` §10) ancora da portare nella demo (export e player fatti nel blocco 7). Riquadro di fase con il numero sul blocco chiaro nell'editor: oggi il sottotitolo è una barra con il filetto, il numero arriverà quando la fase corrente sarà esposta al CSS.
 
 ## Errori da non ripetere
+- Rotte dell'app: `#/b/<id>` è l'editor della lavagna. Prima di aggiungere una rotta controlla che il prefisso non sia già usato (il link condiviso è `#/lavagna/<slug>`, non `#/b/<slug>` come diceva la progettazione) (20/11).
 - Funzioni Vercel in TypeScript con `"type": "module"`: gli import relativi vogliono l'estensione `.js` (`./_ai/contract.js`), altrimenti la funzione non parte (500 senza messaggio, `ERR_MODULE_NOT_FOUND`). Vite e Vitest li risolvono lo stesso, quindi i test non se ne accorgono: prova compilando la funzione con `tsc` e importandola con Node (21/11).
 - Modifiche automatiche ai file (script di sostituzione) dopo Prettier: se il testo cercato non c'è più la sostituzione non fa nulla e non lo dice. Controllare sempre che il testo ci sia (`assert`) o rileggere il file.
 

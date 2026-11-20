@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { boardWithFormations, totalDuration, type BoardDoc } from "@mind/board-core";
 import { beforeAll, describe, expect, it } from "vitest";
-import { defineBoardPlayer } from "./player";
+import { defineBoardPlayer, phaseReached, presentationStep } from "./player";
 
 beforeAll(() => defineBoardPlayer());
 
@@ -70,5 +70,34 @@ describe("<mind-board-player>", () => {
     const { el, $$ } = mount();
     el.doc = boardWithFormations("4-4-2", "4-4-2");
     expect($$(".phases button")).toHaveLength(0);
+  });
+});
+
+describe("presentationStep", () => {
+  it("goes forward one phase at a time and back by jumps", () => {
+    const doc = board();
+    const h0 = doc.phases[0]!.hold;
+    const reached1 = phaseReached(doc, 1);
+    expect(reached1).toBeCloseTo(h0 + 2);
+    // At the start: phase 0 is already reached, forward plays into phase 1.
+    expect(presentationStep(doc, 0, 1)).toEqual({ to: reached1, animate: true });
+    expect(presentationStep(doc, 0, -1)).toBeNull();
+    // Halfway through the movement: forward finishes it, back jumps to phase 0.
+    expect(presentationStep(doc, h0 + 1, 1)).toEqual({ to: reached1, animate: true });
+    expect(presentationStep(doc, h0 + 1, -1)).toEqual({ to: 0, animate: false });
+    // At the last phase: nowhere to go forward.
+    expect(presentationStep(doc, reached1, 1)).toBeNull();
+    expect(presentationStep(doc, totalDuration(doc), -1)).toEqual({ to: reached1, animate: false });
+  });
+
+  it("steps with the arrows and stops on the phase", async () => {
+    const { el } = mount();
+    el.doc = board();
+    el.focus();
+    el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    expect(el.currentTime).toBe(0);
+    el.step(1);
+    el.step(-1);
+    expect(el.currentTime).toBe(0);
   });
 });
