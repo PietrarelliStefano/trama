@@ -564,6 +564,72 @@ export async function applyImport(
 }
 
 /**
+ * Completes a team imported before the content was carried over: Train's part of the sessions (events
+ * found by their import key) and the personal drills (skipped when the library already has one with the
+ * same name). Players are matched by name. Nothing else is written.
+ */
+export async function applyContent(
+  core: Pick<CoreApi, "listPlayers" | "listEvents" | "listSessions" | "listDrills" | "saveSession" | "saveDrill">,
+  orgId: string,
+  teamId: string,
+  plan: ImportPlan,
+): Promise<{ sessions: number; drills: number; warnings: string[] }> {
+  const warnings: string[] = [];
+  const stored = await core.listPlayers(teamId);
+  const fullName = (p: { firstName: string | null; lastName: string }) =>
+    `${p.firstName ?? ""} ${p.lastName}`.trim().toLowerCase();
+  const playerIds = new Map<string, string>();
+  for (const p of plan.players) {
+    const found = stored.find((x) => fullName(x) === fullName(p));
+    if (found) playerIds.set(p.key, found.id);
+  }
+  const events = (await core.listEvents(teamId)).filter((e) => e.source === "trainmind" && e.sourceUid);
+  const existing = new Set((await core.listSessions(events.map((e) => e.id))).map((x) => x.eventId));
+  let sessions = 0;
+  for (const session of plan.sessions) {
+    const event = events.find((e) => e.sourceUid === session.eventKey);
+    if (!event || existing.has(event.id)) continue;
+    const known = (ks: string[]) => ks.map((k) => playerIds.get(k)).filter((x): x is string => !!x);
+    const teams = session.teams?.map((t) => ({
+      ids: known(t.ids),
+      sub: { A: known(t.sub.A), B: known(t.sub.B) },
+      goalkeepers: known(t.goalkeepers),
+    }));
+    try {
+      await core.saveSession(event.id, {
+        md: session.md as SessionInput["md"],
+        plannedRpe: session.plannedRpe,
+        focus: session.focus,
+        doc: sessionDoc(session.exercises, session.notes, teams) as unknown as SessionInput["doc"],
+      });
+      sessions++;
+    } catch (err) {
+      warnings.push(
+        `Contenuto della seduta «${event.title ?? event.startsAt.slice(0, 10)}» non importato: ${(err as Error).message}`,
+      );
+    }
+  }
+  const names = new Set((await core.listDrills(orgId)).map((d) => d.name.toLowerCase()));
+  let drills = 0;
+  for (const d of plan.drills) {
+    if (names.has(d.name.toLowerCase())) continue;
+    try {
+      await core.saveDrill(orgId, {
+        name: d.name,
+        category: d.category,
+        phase: d.phase,
+        minutes: d.minutes,
+        exercise: d.exercise,
+      });
+      drills++;
+    } catch (err) {
+      warnings.push(`Esercizio «${d.name}» non importato in libreria: ${(err as Error).message}`);
+    }
+  }
+  return { sessions, drills, warnings };
+}
+
+/**
  * Reads back from the core what an import wrote (events by their import key, players by the backup's
  * ids), so that `compareImport` checks the stored data and not the plan.
  */

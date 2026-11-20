@@ -211,6 +211,11 @@ export const it = {
     content: (exercises: number, drills: number) =>
       `${exercises} esercizi nelle sedute, ${drills} esercizi personali per la libreria.`,
     afterWarnings: "Non importato",
+    already: (name: string) =>
+      `«${name}» è già stata importata: puoi completarla con il contenuto delle sedute, le squadre e gli esercizi personali, senza duplicare nulla.`,
+    complete: "Completa la squadra già importata",
+    completed: (sessions: number, drills: number) =>
+      `Fatto: ${sessions === 1 ? "1 seduta completata" : `${sessions} sedute completate`}, ${drills === 1 ? "1 esercizio aggiunto" : `${drills} esercizi aggiunti`} alla libreria.`,
     warnings: "Da sapere",
     go: "Importa",
     importing: (done: number, total: number) => `Importazione… ${done} di ${total}`,

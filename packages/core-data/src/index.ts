@@ -4,7 +4,7 @@ export { it as coreStrings } from "./it";
 export { MemoryCoreData } from "./memory";
 export type { CoreApi } from "./memory";
 export { CoreData, coreError } from "./supabase";
-export { applyImport, compareImport, planImport, readImported } from "./trainmind";
+export { applyContent, applyImport, compareImport, planImport, readImported } from "./trainmind";
 export type { ImportComparison, Imported, ImportPlan, TrainMindBackup } from "./trainmind";
 export {
   attendanceFromRow,

@@ -3,6 +3,7 @@
  * before writing, then the comparison with TrainMind's own numbers read back from the core.
  */
 import {
+  applyContent,
   applyImport,
   compareImport,
   planImport,
@@ -18,13 +19,12 @@ import { useTeam } from "./team";
 
 /** `onStart`: the import began (the page keeps showing this panel until `onClose`, for the comparison). */
 export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; onStart?: () => void }) {
-  const { orgId, reload, choose } = useTeam();
+  const { orgId, reload, choose, teams } = useTeam();
+  const [completed, setCompleted] = useState<{ sessions: number; drills: number; warnings: string[] } | null>(null);
   const [raw, setRaw] = useState<unknown>(null);
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [progress, setProgress] = useState<[number, number] | null>(null);
-  const [result, setResult] = useState<{ teamId: string; cmp: ImportComparison; warnings: string[] } | null>(
-    null,
-  );
+  const [result, setResult] = useState<{ teamId: string; cmp: ImportComparison; warnings: string[] } | null>(null);
   const [error, setError] = useState("");
 
   const run = async () => {
@@ -42,6 +42,18 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
       setError((e as Error).message);
     } finally {
       setProgress(null);
+    }
+  };
+
+  // A team imported before the content was carried over (block 4): same name as the backup's.
+  const previous = plan ? teams.find((x) => x.name === plan.team.name) : undefined;
+  const complete = async () => {
+    if (!plan || !orgId || !previous) return;
+    setError("");
+    try {
+      setCompleted(await applyContent(core, orgId, previous.id, plan));
+    } catch (e) {
+      setError((e as Error).message);
     }
   };
 
@@ -96,6 +108,26 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
                   <li key={w}>{w}</li>
                 ))}
               </ul>
+            </div>
+          )}
+          {previous && !completed && (
+            <div className="notice stack">
+              <span>{it.importTm.already(previous.name)}</span>
+              <div className="row">
+                <button onClick={complete}>{it.importTm.complete}</button>
+              </div>
+            </div>
+          )}
+          {completed && (
+            <div className="notice" role="status">
+              {it.importTm.completed(completed.sessions, completed.drills)}
+              {completed.warnings.length > 0 && (
+                <ul>
+                  {completed.warnings.map((w) => (
+                    <li key={w}>{w}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
           <div className="row end">
