@@ -63,8 +63,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setUser(data.session?.user ?? null);
       setLoading(false);
       const signedIn = Boolean(data.session);
-      // Back from Google with a code but no session: the code could not be exchanged, usually because
-      // the sign-in started in another browser or app (the secret half of the exchange stayed there).
+      // Back from Google with a code but no session: the code could not be exchanged. Seen causes: the
+      // sign-in started in another browser or app (the PKCE verifier stayed there), or a wrong
+      // publishable key in the deployment (the token request gets 401).
       setAuthError(callback.error || (callback.code && !signedIn ? INCOMPLETE : ""));
       cleanAddress();
     });

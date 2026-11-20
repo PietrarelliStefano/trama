@@ -45,7 +45,7 @@ try {
     await page.goto(`http://localhost:${PORT}/?code=00000000-0000-0000-0000-000000000000#/`);
     await page.getByRole("alert").waitFor({ timeout: 5000 });
     check(
-      /altro browser/.test(await page.getByRole("alert").textContent()),
+      /non si è completato/.test(await page.getByRole("alert").textContent()),
       "ritorno da Google senza sessione spiegato",
     );
     check(!page.url().includes("code="), "indirizzo ripulito dal codice");
