@@ -114,7 +114,7 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 1. ~~`gh` autenticato nelle sessioni cloud; `pnpm db:dump` per la copia dei dati prima delle migrazioni~~ **fatto** il 20/11 (vedi Decisioni). Prima di ogni `db:push`: `db:dump`, poi `db:restore-check` sulla copia.
 2. ~~`packages/plans` + area billing (senza MoR) + `my_entitlements`~~ **fatto** il 20/11 (vedi Decisioni), migrazioni applicate al progetto il 20/11 dopo la copia.
 3. ~~Moduli e diritti nell'app unica~~ **fatto** il 20/11 (vedi Decisioni).
-4. Import del backup Cosov nel nucleo, confronto con TrainMind classic: **codice fatto** il 20/11 (vedi Decisioni), provato su un backup inventato. **Manca l'uscita**: lo stesso confronto sul backup reale della Cosov (serve il file da Stefano; nel repo entra solo una versione anonimizzata).
+4. Import del backup Cosov nel nucleo, confronto con TrainMind classic: **codice fatto** il 20/11 (vedi Decisioni), provato su un backup inventato. Prova sul **backup reale** della Cosov il 20/11, importato in memoria: 24 giocatori, 33 partite, 6 allenamenti, 72 presenze; presenze per giocatore e carichi delle 2 settimane (a zero: RPE reale non registrato) **uguali a TrainMind**. Manca solo l'importazione di Stefano dall'app (bloccata fino alla correzione della policy di `teams` e del limite dei ruoli, vedi Errori da non ripetere). Il file reale resta fuori dal repo.
 5. Train: settimana (calendario MD, carichi, prontezza).
 6. Train: seduta con lavagna e stampa per il campo.
 7. Regia in `board-export` e `board-player`.
@@ -302,6 +302,8 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 
 ## Errori da non ripetere
 
+- I test RLS devono scrivere **come il client**: `@mind/core-data` inserisce con `RETURNING` (`insert … select … single`), quindi la riga nuova deve passare anche la policy di SELECT nello stesso comando. Una policy che rilegge la stessa tabella (es. `is_team_member(id)` su `teams`) non vede la riga appena inserita e rifiuta: il 20/11 sul sito non si poteva creare una squadra. Le policy di SELECT decidono dalle colonne della riga stessa; `supabase/tests/zz_client_returning.sql` scrive come l'app.
+- I limiti dei controlli Zod vanno provati con i dati veri: i ruoli di TrainMind arrivano a 22 caratteri («Braccetto (difesa a 3)») e il limite di 20 bloccava rosa e importazione, con un messaggio in inglese.
 - Su Vercel `VITE_SUPABASE_KEY` deve essere la chiave **publishable** (`sb_publishable_…`): le variabili `VITE_` finiscono nel codice pubblico del sito. Il 20/11 c'era la chiave secret: il login tornava senza sessione (`POST /auth/v1/token` → 401) e la chiave è stata esposta, quindi va eliminata su Supabase. Dopo aver cambiato una variabile su Vercel serve un Redeploy.
 - `expectTypeOf(...).toEqualTypeOf` di Vitest (e il classico `Equal<X, Y>`) **non distinguono** `key?: T` da `key?: T | undefined`: con `exactOptionalPropertyTypes` servono righe `@ts-expect-error` che assegnano `undefined` (vedi `types.test.ts`).
 - Per confrontare fotogrammi video con l'anteprima la differenza media è inutile (i giocatori sono pochi pixel e la media resta bassa anche con un istante sbagliato): serve la quota di pixel nettamente diversi.
