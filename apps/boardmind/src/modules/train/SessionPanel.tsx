@@ -633,6 +633,9 @@ export function SessionPanel({
           {item.event.title ?? t.session}
         </h2>
         <div className="row">
+          <a className="button" href={`#/settimana/campo/${item.event.id}`}>
+            {it.modules.train.field.open}
+          </a>
           <a className="button" href={`#/settimana/stampa/${item.event.id}`}>
             {s.print}
           </a>

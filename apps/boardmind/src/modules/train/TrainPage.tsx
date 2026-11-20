@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { useEntitlement } from "../../rights";
 import { SuiteNav } from "../../SuiteNav";
+import { FieldMode } from "./field/FieldMode";
 import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
@@ -193,9 +194,11 @@ export default function TrainPage() {
       setError((e as Error).message);
     }
   }, [team, monday]);
+  // Read the week again when coming back from the field mode, a print page or another tab.
+  const hashNow = location.hash;
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (!/^#\/settimana\/(campo|stampa|stagione|modello|libreria|giocatori)/.test(hashNow)) void reload();
+  }, [reload, hashNow]);
 
   const canEdit = right.active;
   const [seasonData, setSeasonData] = useState<SeasonData | null>(null);
@@ -211,6 +214,8 @@ export default function TrainPage() {
 
   const print = /^#\/settimana\/stampa\/([\w-]+)/.exec(location.hash)?.[1];
   if (print && team) return <PrintSession team={team} eventId={print} />;
+  const field = /^#\/settimana\/campo\/([\w-]+)/.exec(location.hash)?.[1];
+  if (field && team) return <FieldMode team={team} eventId={field} />;
   const tab = tabNow;
   if (tab === "players" && team && /\/stampa$/.test(location.hash))
     return <PlayersPage team={team} canEdit={canEdit} />;

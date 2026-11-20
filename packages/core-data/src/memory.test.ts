@@ -247,3 +247,45 @@ describe("quick ratings and evaluations in memory", () => {
     expect((await core.listEvaluations(p.id))[0]).toMatchObject({ scores: { pass: 4 }, shared: false });
   });
 });
+
+describe("field mode in memory (as apply_field_ops)", () => {
+  it("applies once, latest device time wins, RPE only for who was there", async () => {
+    const core = new MemoryCoreData("u", undefined, [{ module: "train", tier: "pro" }]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    const a = await core.createPlayer(team.id, { lastName: "Uno" });
+    const b = await core.createPlayer(team.id, { lastName: "Due" });
+    const ev = await core.createEvent(team.id, { kind: "training", startsAt: "2026-11-24T18:00:00+01:00" });
+    const op = (
+      opId: string,
+      clientAt: string,
+      kind: "attendance" | "rpe" | "timer",
+      payload: Record<string, unknown>,
+    ) => ({
+      opId,
+      deviceId: "tel",
+      clientAt,
+      kind,
+      payload: { eventId: ev.id, ...payload },
+    });
+    const r = await core.applyFieldOps([
+      op("1", "2026-11-24T18:05:00Z", "attendance", { playerId: a.id, status: "late" }),
+      op("2", "2026-11-24T19:30:00Z", "rpe", { playerId: a.id, rpe: 7 }),
+      op("3", "2026-11-24T19:30:00Z", "rpe", { playerId: b.id, rpe: 7 }),
+      op("4", "2026-11-24T18:20:00Z", "timer", { itemId: "e1", groupId: "main", seconds: 900 }),
+    ]);
+    // Sorted by device time: 1, 4, 2, 3.
+    expect(r.map((x) => [x.opId, x.result])).toEqual([
+      ["1", "applied"],
+      ["4", "applied"],
+      ["2", "applied"],
+      ["3", "rejected"],
+    ]);
+    expect(
+      await core.applyFieldOps([op("1", "2026-11-24T18:05:00Z", "attendance", { playerId: a.id, status: "absent" })]),
+    ).toEqual([{ opId: "1", result: "duplicate" }]);
+    await core.applyFieldOps([op("5", "2026-11-24T18:01:00Z", "attendance", { playerId: a.id, status: "absent" })]);
+    expect((await core.listAttendance(ev.id))[0]).toMatchObject({ status: "late", rpe: 7 });
+    expect(await core.listTimers(ev.id)).toEqual([{ eventId: ev.id, itemId: "e1", groupId: "main", seconds: 900 }]);
+  });
+});
