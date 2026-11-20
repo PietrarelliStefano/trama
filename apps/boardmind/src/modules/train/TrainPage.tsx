@@ -32,6 +32,8 @@ import { LibraryPage } from "./LibraryPage";
 import { PlayersPage } from "./PlayersPage";
 import { SeasonPage } from "./SeasonPage";
 import { loadSeasonData, seasonAt, type SeasonData } from "./season";
+import { MethodPage } from "./MethodPage";
+import { WeekPlanPanel } from "./WeekPlan";
 import { TrainTabs, trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
@@ -200,7 +202,7 @@ export default function TrainPage() {
   // Read the week again when coming back from the field mode, a print page or another tab.
   const hashNow = location.hash;
   useEffect(() => {
-    if (!/^#\/settimana\/(campo|stampa|stagione|modello|libreria|giocatori)/.test(hashNow)) void reload();
+    if (!/^#\/settimana\/(campo|stampa|stagione|modello|metodo|libreria|giocatori)/.test(hashNow)) void reload();
   }, [reload, hashNow]);
 
   const canEdit = right.active;
@@ -238,6 +240,8 @@ export default function TrainPage() {
               <LibraryPage team={team} canEdit={canEdit} />
             ) : tab === "players" ? (
               <PlayersPage team={team} canEdit={canEdit} />
+            ) : tab === "method" ? (
+              <MethodPage team={team} canEdit={canEdit} />
             ) : (
               <SeasonPage team={team} canEdit={canEdit} />
             )}
@@ -373,6 +377,7 @@ export default function TrainPage() {
               })}
             </div>
           )}
+          {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} />}
           {opened && (
             <SessionPanel
               key={opened.event.id}

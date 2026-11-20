@@ -2,7 +2,7 @@
  * Calls the AI function (`/api/ai`) with the user's access token; errors come back as Italian messages.
  * The answer of the assistant is streamed: `onText` gets the text as it arrives.
  */
-import type { AiContext, AiKind, SessionDraft, WeekDraft } from "../../../../api/_ai/contract";
+import type { AiContext, AiKind, ReviewAnalysis, SessionDraft, WeekDraft } from "../../../../api/_ai/contract";
 import { it } from "../../../it";
 import { supabase } from "../../../store";
 
@@ -48,6 +48,11 @@ export async function proposeWeek(teamId: string, context: AiContext): Promise<W
 
 export async function proposeSession(teamId: string, context: AiContext, request: string): Promise<SessionDraft> {
   return (await (await call("session", teamId, context, { request })).json()) as SessionDraft;
+}
+
+/** What to train next week, from the coach's post-match review (TrainMind's «Com'è andata?»). */
+export async function analyzeReview(teamId: string, context: AiContext): Promise<ReviewAnalysis> {
+  return (await (await call("review", teamId, context, {})).json()) as ReviewAnalysis;
 }
 
 export async function askAssistant(

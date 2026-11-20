@@ -13,7 +13,20 @@
  * Not carried over: the players' free notes (they may hold health details: the core never requires
  * them), chat.
  */
-import { classicExercise, dailyLoads, MATCH_MINUTES, sessionDoc, type Exercise, type SessionTeam } from "@mind/method";
+import {
+  classicExercise,
+  dailyLoads,
+  DEFAULT_PROFILE,
+  MATCH_MINUTES,
+  profileFromTrainMind,
+  sessionDoc,
+  weekFromTrainMind,
+  type Exercise,
+  type MatchReview,
+  type SessionTeam,
+  type TrainProfile,
+  type WeekPlan,
+} from "@mind/method";
 import type { CoreApi } from "./memory";
 import type { SessionInput } from "./validate";
 import type { AttendanceStatus, AvailabilityStatus, CalendarEvent, EventKind, Foot, MatchInfo } from "./types";
@@ -89,6 +102,9 @@ export interface ImportPlan {
   attendance: ImportAttendance[];
   sessions: ImportSession[];
   drills: ImportDrill[];
+  /** The team's method (TrainMind's team settings) and each week's plan and review. */
+  profile: TrainProfile;
+  weeks: { weekStart: string; plan: WeekPlan; review: MatchReview | null }[];
   /** What could not be carried over, in Italian. */
   warnings: string[];
 }
@@ -361,7 +377,13 @@ export function planImport(raw: unknown): ImportPlan {
     };
   });
 
-  return { team, players, events, attendance, sessions: sessionsOut, drills, warnings };
+  const profile = profileFromTrainMind(info as Record<string, unknown>);
+  const weeks = Object.entries(cols.settimane ?? {})
+    .filter(([key]) => isDate(key) && new Date(`${key}T12:00:00Z`).getUTCDay() === 1)
+    .map(([weekStart, w]) => ({ weekStart, ...weekFromTrainMind(w as Record<string, unknown>) }))
+    .filter((w) => w.review || Object.values(w.plan).some((v) => (Array.isArray(v) ? true : !!v)));
+
+  return { team, players, events, attendance, sessions: sessionsOut, drills, profile, weeks, warnings };
 }
 
 // ── comparison with TrainMind ────────────────────────────────────────────
@@ -480,7 +502,7 @@ export function compareImport(raw: unknown, plan: Imported): ImportComparison {
 /** Writes a plan into a new team of the organisation; returns the team id and the created events. */
 export async function applyImport(
   core: Pick<CoreApi, "createTeam" | "createPlayer" | "addAvailability" | "createEvent" | "setAttendance"> &
-    Partial<Pick<CoreApi, "saveSession" | "saveDrill">>,
+    Partial<Pick<CoreApi, "saveSession" | "saveDrill" | "saveTrainProfile" | "saveTrainWeek">>,
   orgId: string,
   plan: ImportPlan,
   toIso: (date: string, time: string) => string,
@@ -560,7 +582,42 @@ export async function applyImport(
       }
       step();
     }
+  warnings.push(...(await importMethod(core, team.id, plan, true)));
   return { teamId: team.id, events, playerIds, warnings };
+}
+
+/** Writes the team's method and weeks; on a team imported earlier (`fresh` false) it keeps a method already set and stored weeks. */
+async function importMethod(
+  core: Partial<Pick<CoreApi, "saveTrainProfile" | "saveTrainWeek" | "getTrainProfile" | "listTrainWeeks">>,
+  teamId: string,
+  plan: ImportPlan,
+  fresh: boolean,
+): Promise<string[]> {
+  const warnings: string[] = [];
+  if (!plan.profile || !core.saveTrainProfile || !core.saveTrainWeek) return warnings;
+  try {
+    const current = fresh || !core.getTrainProfile ? null : await core.getTrainProfile(teamId);
+    if (!current || JSON.stringify(current) === JSON.stringify(DEFAULT_PROFILE))
+      await core.saveTrainProfile(teamId, plan.profile);
+  } catch (err) {
+    warnings.push(`Metodo della squadra non importato: ${(err as Error).message}`);
+  }
+  const weeks = plan.weeks ?? [];
+  const stored =
+    fresh || !core.listTrainWeeks || !weeks.length
+      ? new Set<string>()
+      : new Set(
+          (await core.listTrainWeeks(teamId, weeks[0]!.weekStart, weeks.at(-1)!.weekStart)).map((w) => w.weekStart),
+        );
+  for (const w of weeks) {
+    if (stored.has(w.weekStart)) continue;
+    try {
+      await core.saveTrainWeek(teamId, w.weekStart, { plan: w.plan, review: w.review });
+    } catch (err) {
+      warnings.push(`Settimana del ${w.weekStart} (piano e dopo-partita) non importata: ${(err as Error).message}`);
+    }
+  }
+  return warnings;
 }
 
 /**
@@ -569,7 +626,8 @@ export async function applyImport(
  * same name). Players are matched by name. Nothing else is written.
  */
 export async function applyContent(
-  core: Pick<CoreApi, "listPlayers" | "listEvents" | "listSessions" | "listDrills" | "saveSession" | "saveDrill">,
+  core: Pick<CoreApi, "listPlayers" | "listEvents" | "listSessions" | "listDrills" | "saveSession" | "saveDrill"> &
+    Partial<Pick<CoreApi, "saveTrainProfile" | "saveTrainWeek" | "getTrainProfile" | "listTrainWeeks">>,
   orgId: string,
   teamId: string,
   plan: ImportPlan,
@@ -626,6 +684,7 @@ export async function applyContent(
       warnings.push(`Esercizio «${d.name}» non importato in libreria: ${(err as Error).message}`);
     }
   }
+  warnings.push(...(await importMethod(core, teamId, plan, false)));
   return { sessions, drills, warnings };
 }
 

@@ -66,6 +66,7 @@ export type {
   MatchPlayer,
   DisciplineRuleRow,
   SessionRating,
+  TrainWeek,
   EvaluationTemplate,
   EvaluationCriterion,
   Evaluation,

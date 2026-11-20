@@ -44,12 +44,15 @@ import {
   blankBoard,
   boardSvg,
   exerciseBoard,
+  exerciseText,
   fromDrill,
   libraryEntries,
   newerInLibrary,
   searchLibrary,
   sessionTeams,
+  stepsOf,
   toDrillInput,
+  type ExerciseStep,
 } from "./exercises";
 import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
@@ -392,6 +395,69 @@ function ExerciseDialog({
               <span>{s.coaching}</span>
               <textarea rows={2} value={e.coaching} onChange={(x) => set({ coaching: x.target.value })} />
             </label>
+            <label className="field">
+              <span>{s.system}</span>
+              <input value={e.system ?? ""} onChange={(x) => set({ system: x.target.value })} />
+            </label>
+            {(
+              [
+                ["constraints", s.constraints],
+                ["setup", s.setup],
+                ["conditional", s.conditional],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="field">
+                <span>{label}</span>
+                <textarea rows={2} value={exerciseText(e[key])} onChange={(x) => set({ [key]: x.target.value })} />
+              </label>
+            ))}
+            <fieldset className="stack tight">
+              <legend className="muted small">{s.steps}</legend>
+              {stepsOf(e).map((st, i, all) => {
+                const put = (patch: Partial<ExerciseStep>) =>
+                  set({ steps: all.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+                return (
+                  <div key={i} className="stack tight">
+                    <div className="row tight">
+                      <input
+                        aria-label={s.stepTitle(i + 1)}
+                        placeholder={s.stepTitle(i + 1)}
+                        value={st.title}
+                        onChange={(x) => put({ title: x.target.value })}
+                      />
+                      <input
+                        aria-label={s.stepPlayers(i + 1)}
+                        placeholder={s.stepPlayers(i + 1)}
+                        value={st.players}
+                        onChange={(x) => put({ players: x.target.value })}
+                      />
+                      <button
+                        type="button"
+                        className="ghost danger"
+                        aria-label={s.removeStep(i + 1)}
+                        onClick={() => set({ steps: all.filter((_, k) => k !== i) })}
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <textarea
+                      rows={2}
+                      aria-label={s.stepDescription(i + 1)}
+                      value={st.description}
+                      onChange={(x) => put({ description: x.target.value })}
+                    />
+                  </div>
+                );
+              })}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => set({ steps: [...stepsOf(e), { title: "", players: "", description: "" }] })}
+                >
+                  + {s.addStep}
+                </button>
+              </div>
+            </fieldset>
           </div>
         </div>
         {error && (

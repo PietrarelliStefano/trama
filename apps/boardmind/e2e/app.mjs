@@ -207,7 +207,7 @@ try {
     await page.getByLabel("Cognome").fill(surname);
     await page.getByLabel("N.", { exact: true }).fill(number);
     await page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }).selectOption(position);
-    await page.getByRole("button", { name: "Salva" }).click();
+    await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByRole("button", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
   check(
@@ -218,7 +218,7 @@ try {
   await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
   await page.getByLabel("Cognome").fill("Giocatore Tre");
   await page.getByLabel("Anno di nascita").fill("208");
-  await page.getByRole("button", { name: "Salva" }).click();
+  await page.getByRole("button", { name: "Salva", exact: true }).click();
   check(
     /Anno di nascita/.test(await page.getByRole("alert").textContent()),
     "anno di nascita sbagliato spiegato in italiano",
@@ -227,7 +227,7 @@ try {
 
   await page.getByRole("tab", { name: "Calendario" }).click();
   await page.getByRole("button", { name: "Aggiungi evento" }).click();
-  await page.getByRole("button", { name: "Salva" }).click();
+  await page.getByRole("button", { name: "Salva", exact: true }).click();
   await page.locator(".event").first().waitFor({ timeout: 5000 });
   check((await page.locator(".event-title").first().textContent()) === "Allenamento", "allenamento in calendario");
   await page.locator(".event-main").first().click();
@@ -274,7 +274,7 @@ try {
   await page.getByRole("heading", { name: "U19 Prova" }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
   await page.getByLabel("Cognome").fill("Giocatore Tre");
-  await page.getByRole("button", { name: "Salva" }).click();
+  await page.getByRole("button", { name: "Salva", exact: true }).click();
   await page.getByRole("button", { name: "Giocatore Tre", exact: true }).waitFor({ timeout: 5000 });
   for (const [surname, position] of [
     ["Giocatore Quattro", "Difensore"],
@@ -284,7 +284,7 @@ try {
     await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
     await page.getByLabel("Cognome").fill(surname);
     await page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }).selectOption(position);
-    await page.getByRole("button", { name: "Salva" }).click();
+    await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByRole("button", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
   await nav.getByRole("link", { name: "Settimana" }).click();
@@ -312,7 +312,7 @@ try {
   await ready.getByRole("button", { name: "Benessere" }).click();
   await page.getByLabel("Dolori muscolari").selectOption("6");
   await page.getByLabel("Nota sullo stato fisico (facoltativa)").fill("Fastidio al polpaccio");
-  await page.getByRole("button", { name: "Salva" }).click();
+  await page.getByRole("button", { name: "Salva", exact: true }).click();
   await ready.getByText("Fastidio al polpaccio").waitFor({ timeout: 5000 });
   const txt = await ready.textContent();
   check(
@@ -446,7 +446,7 @@ try {
     await page.getByRole("radio", { name: "Partita" }).check();
     await page.getByLabel("Data").fill(day);
     await page.getByLabel("Avversario").fill(`Avversaria ${day}`);
-    await page.getByRole("button", { name: "Salva" }).click();
+    await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByText(`Avversaria ${day}`).first().waitFor({ timeout: 5000 });
   }
   await nav.getByRole("link", { name: "Settimana" }).click();
@@ -558,7 +558,7 @@ try {
   // Train F5: link of the session for the recovery group and of the week, readable without an account.
   await page.locator("button.week-card").first().click();
   await page.getByRole("button", { name: "Condividi", exact: true }).click();
-  await page.getByLabel("Per").selectOption({ label: "Recupero" });
+  await page.locator(".share-box select").selectOption({ label: "Recupero" });
   await page.getByRole("button", { name: "Crea il link" }).click();
   const link = await page.getByLabel("Link in sola lettura (30 giorni)").inputValue();
   check(/#\/condivisa\/[\w-]{10,}$/.test(link), "link della seduta creato");
@@ -653,6 +653,16 @@ try {
           ],
         },
       });
+    if (body.kind === "review")
+      return route.fulfill({
+        json: {
+          summary: "Partita persa nelle transizioni.",
+          priorities: ["Riaggressione dopo la perdita", "Coperture preventive", "Uscita a 3"],
+          goal: "Riaggressione nei 5 secondi",
+          load: "Ripresa leggera per chi ha giocato tanto.",
+          guidance: "Tensione sulle transizioni negative.",
+        },
+      });
     if (body.kind === "session")
       return route.fulfill({
         json: {
@@ -666,6 +676,23 @@ try {
     });
   });
   await nav.getByRole("link", { name: "Settimana" }).click();
+  // Parity with TrainMind: the team's method and the week's match go to the AI, without names.
+  await page.getByRole("tab", { name: "Metodo" }).click();
+  await page.getByLabel("Livello").fill("Juniores regionali");
+  await page.getByRole("button", { name: "Aggiungi un sistema" }).click();
+  await page.getByLabel("Sistema", { exact: true }).fill("1-4-3-3");
+  await page.getByLabel("Note per l'AI").fill("Giocatore Tre para tutto, Quattro meno");
+  await page.getByLabel("Spazio per giocatore in base al tipo di esercizio").uncheck();
+  await page.getByRole("button", { name: "Salva il metodo" }).click();
+  await page.getByText("Metodo salvato").waitFor({ timeout: 5000 });
+  check(true, "metodo della squadra salvato");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-metodo.png` });
+  await page.getByRole("tab", { name: "Settimana" }).click();
+  await page.getByLabel("Sistema per la partita").selectOption("1-4-3-3");
+  await page.getByLabel("Idea tattica della partita").fill("Pressione alta sul loro terzino");
+  await page.locator(".week-plan").getByRole("button", { name: "Salva la partita della settimana" }).click();
+  await page.locator(".week-plan").getByText("Salvato").waitFor({ timeout: 5000 });
+  check(true, "partita della settimana salvata (sistema e idea tattica)");
   await page.getByRole("button", { name: "Proponi la prossima settimana con l'AI" }).click();
   await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Crea tutte le sedute" }).click();
@@ -674,6 +701,15 @@ try {
   check(
     aiBodies[0].kind === "week" && !/Giocatore (Tre|Quattro|Cinque|Sei)/.test(sent) && !sent.includes("Fastidio"),
     "all'AI arriva la settimana senza nomi né note sulla salute",
+  );
+  const c0 = aiBodies[0].context;
+  check(
+    c0.method?.level === "Juniores regionali" &&
+      c0.method.rules.space === false &&
+      c0.plan?.idea === "Pressione alta sul loro terzino" &&
+      c0.plan.matchSystem === "1-4-3-3" &&
+      !/Giocatore|Tre para/.test(c0.method.notes),
+    `all'AI arrivano metodo, regole e idea tattica, con i nomi tolti dalle note («${c0.method?.notes}»)`,
   );
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.locator("button.week-card", { hasText: "Ripresa AI" }).waitFor({ timeout: 5000 });
@@ -700,6 +736,36 @@ try {
   check(true, "l'assistente risponde");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-ai.png` });
   await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
+  // «Com'è andata?» after the match, with the AI's analysis for the next week.
+  await page.getByRole("button", { name: "Questa settimana" }).click();
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.getByRole("button", { name: "Com'è andata?" }).click();
+  await page.getByLabel("Gol fatti", { exact: true }).fill("1");
+  await page.getByLabel("Gol subiti", { exact: true }).fill("3");
+  await page.getByLabel("L'idea tattica ha funzionato?").selectOption("partly");
+  await page.getByLabel("Voto: Transizione negativa").selectOption("2");
+  await page.getByLabel("Cosa hai visto: Transizione negativa").fill("gol presi in ripartenza");
+  await page.getByRole("button", { name: "Analizza con l'AI" }).click();
+  await page.getByText("Riaggressione nei 5 secondi").waitFor({ timeout: 5000 });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-dopo-partita.png` });
+  const review = aiBodies.find((b) => b.kind === "review");
+  check(
+    review?.context.review?.goalsAgainst === 3 && review.context.review.phases.transition_neg.vote === 2,
+    "il dopo-partita arriva all'AI e l'analisi torna nella scheda",
+  );
+  await page.locator("#review-title").locator("xpath=ancestor::dialog").getByRole("button", { name: "Chiudi" }).click();
+  check(
+    await page.getByRole("button", { name: "Partita valutata · 1-3" }).isVisible(),
+    "partita valutata nella settimana",
+  );
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.getByText("Dall'ultima partita").waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Usa come obiettivo" }).click();
+  check(
+    (await page.getByLabel("Obiettivo della settimana").inputValue()) === "Riaggressione nei 5 secondi",
+    "la settimana dopo propone l'obiettivo dell'analisi",
+  );
   await page.getByRole("button", { name: "Questa settimana" }).click();
   await page.unroute("**/api/ai");
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.

@@ -127,7 +127,26 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 | App unica con Board e Train sul nucleo, migrazione Cosov | 🟡 in corso: app unica con barra della suite, squadra, rosa, calendario e presenze sul nucleo (online dopo il merge). Settimana, prontezza, seduta con lavagna, libreria, squadre e stampa fatte (blocchi 5, 5b, 6). Import del backup fatto (blocco 4). Import completo (sedute ed esercizi personali). Resta la prova della Cosov sulla settimana vera |
 | Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | ✅ 20/11: `apps/boardmind` (titolo, `it.ts`, pagina d'accesso con il marchio TRAMA FOOTBALL e il payoff della suite), demo, marchio del video «Fatto con Trama Board»; test `packages/tokens/src/brand-names.test.ts` che fallisce se nei testi visibili (`it.ts`, `index.html`) tornano Mind, BoardMind, MatchMind, ClubMind (TrainMind resta: è l'app da cui si importa). Restano fuori: dominio Vercel `mind-gilt.vercel.app`, icona dell'app (ancora quella di BoardMind), sito |
 
-**Prossimo blocco:** collegamento con Trama Match (`sync:matchmind`, principi in Match, «visti in partita»), Trama Board v0.2, rifiniture di Train (timer nel carico, minuti divisi tra gruppi). Pagamenti e sito aspettano Stefano.
+**Prossimo blocco:** parità con TrainMind, parte 2 (vedi sotto), poi collegamento con Trama Match (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
+
+### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11)
+
+Principio della roadmap: Trama Train sostituisce TrainMind senza perdere nulla. Confronto fatto su `trainmind/app/src/app.js`.
+
+| # | Funzione di TrainMind | Stato |
+|---|---|---|
+| 1 | «Com'è andata?» dopo la partita (gol, RPE, stato del gruppo, idea tattica, voto per fase, cosa ha funzionato) + analisi AI che guida la settimana dopo | ✅ 21/11 (`WeekPlan.tsx`, `train_weeks.review`, AI `kind: "review"`) |
+| 2 | Dati tattici della settimana (sistema per la partita e dell'avversario, idea tattica, obiettivo, stato e obiettivo del gruppo, preparatore dei portieri) | ✅ 21/11 (`train_weeks.plan`) |
+| 3 | Metodo della squadra per l'AI (livello, sistemi con stato, modello di gioco con le parole del mister, struttura della seduta, stile dei giorni, VOGLIO/OGGI per fase con priorità, spazi per giocatore, staff, attivazione e partita finale, allenatore di riferimento) e le 8 regole spegnibili; metodologia e regole di TrainMind nei prompt | ✅ 21/11 (Train › Metodo, `train_profiles`, `api/_ai/method.ts`) |
+| 3b | Campi dell'esercizio che Trama non mostrava: vincoli, organizzazione, condizionale, sistema, step | ✅ 21/11 (scheda esercizio, stampa, AI) |
+| 4 | AI sul singolo pezzo: sostituire un esercizio, generarne uno, disegno di un esercizio esistente, adattare la seduta ai presenti, assistente che applica il piano, cronologia della chat | da fare |
+| 5 | Giocatori ospiti nella seduta | da fare |
+| 6 | Stati che cambiano da soli (assente fino al suo allenamento, rientro alla data, «rientrato da meno di 14 giorni») | da verificare e fare |
+| 7 | Classifica del campionato | da fare |
+| 8 | Grafico dei carichi su più settimane | da fare |
+| 9 | PDF scaricabile (oggi stampa del browser); attivazione e partita finale della settimana tipo dal metodo (oggi 10′ e 15′ fissi) | da fare |
+
+Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/dopo-partita delle settimane; minuti per giocatore e note fisiche del feedback restano fuori (nomi, salute). Su una squadra già importata «Completa l'importazione» aggiunge metodo e settimane senza toccare un metodo già scritto.
 
 ## Prossimi passi
 
@@ -298,7 +317,7 @@ Verifica nel browser: `pnpm --filter board-demo build && pnpm --filter board-dem
 | `packages/board-store` | `BoardStore`, `LocalBoardStore` (IndexedDB o memoria), test di contratto |
 | `packages/board-player` | `<mind-board-player>`: riproduzione in sola lettura (attributi `autoplay`, `loop`, `arrows-before`, `controls="none"`, `fill`; `step(±1)` e frecce per la presentazione) |
 | `apps/boardmind/src/modules/` | moduli dell'app: `registry.ts`, `board/` (lavagne, editor, export, tema del club), `train/`, `squad/` |
-| `apps/boardmind/src/modules/train/` | `TrainTabs.tsx`, `GameModel.tsx`, `SeasonPage.tsx` + `season.ts` (F1), `LibraryPage.tsx` (F2), `groups.ts` (dati per la proposta dei gruppi, F7), `PlayersPage.tsx` + `players.ts` (F8, F4), `field/` (modalità campo F6: `FieldMode.tsx`, `queue.ts`), `ShareButton.tsx` + `SharedPage.tsx` (F5), `ai/` (contesto anonimo, client della funzione, proposta della settimana, assistente); Settimana: `week.ts` (dati della settimana, sedute dalla settimana tipo), `TrainPage.tsx` (giorni MD, sedute, carico), `readiness.ts` + `Readiness.tsx` (prontezza, consenso e benessere dal mister), `SessionPanel.tsx` + `exercises.ts` (seduta, libreria, disegno, squadre), `PrintSession.tsx` (stampa) |
+| `apps/boardmind/src/modules/train/` | `TrainTabs.tsx`, `GameModel.tsx`, `SeasonPage.tsx` + `season.ts` (F1), `LibraryPage.tsx` (F2), `groups.ts` (dati per la proposta dei gruppi, F7), `PlayersPage.tsx` + `players.ts` (F8, F4), `field/` (modalità campo F6: `FieldMode.tsx`, `queue.ts`), `ShareButton.tsx` + `SharedPage.tsx` (F5), `ai/` (contesto anonimo, client della funzione, proposta della settimana, assistente); Settimana: `week.ts` (dati della settimana, sedute dalla settimana tipo), `TrainPage.tsx` (giorni MD, sedute, carico), `readiness.ts` + `Readiness.tsx` (prontezza, consenso e benessere dal mister), `SessionPanel.tsx` + `exercises.ts` (seduta, libreria, disegno, squadre), `PrintSession.tsx` (stampa); `MethodPage.tsx` (metodo della squadra per l'AI), `WeekPlan.tsx` (partita della settimana e «Com'è andata?») |
 | `apps/boardmind/src/modules/squad/` | Trama Squad base: `SquadPage.tsx` (partite, convocazione, distinta, risultato, squalifiche, stampa della distinta) |
 | `apps/boardmind/api/` | funzioni Vercel: `ai.ts` (AI di Train) e `_ai/contract.ts` (schemi, prompt, controllo dei nomi; usato anche dall'app) |
 | `apps/boardmind/src/rights.tsx` | diritti dell'organizzazione attiva (`my_entitlements`), `useEntitlement`, `useLimit` |
@@ -326,6 +345,8 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 - Linguaggio «Regia» (`docs/BRAND.md` §10) ancora da portare nella demo (export e player fatti nel blocco 7). Riquadro di fase con il numero sul blocco chiaro nell'editor: oggi il sottotitolo è una barra con il filetto, il numero arriverà quando la fase corrente sarà esposta al CSS.
 
 ## Errori da non ripetere
+- Testi liberi del mister verso l'AI (metodo, idea tattica, dopo-partita): possono contenere cognomi e la funzione rifiuta la richiesta. L'app li ripulisce prima (`scrubNames` in `ai/context.ts`); ogni campo di testo nuovo che va all'AI passa da lì (21/11).
+- Nelle prove e2e `getByRole("button", { name: "Salva" })` prende anche «Salva la partita della settimana»: usare `exact: true` (21/11).
 - Rotte dell'app: `#/b/<id>` è l'editor della lavagna. Prima di aggiungere una rotta controlla che il prefisso non sia già usato (il link condiviso è `#/lavagna/<slug>`, non `#/b/<slug>` come diceva la progettazione) (20/11).
 - Funzioni Vercel in TypeScript con `"type": "module"`: gli import relativi vogliono l'estensione `.js` (`./_ai/contract.js`), altrimenti la funzione non parte (500 senza messaggio, `ERR_MODULE_NOT_FOUND`). Vite e Vitest li risolvono lo stesso, quindi i test non se ne accorgono: prova compilando la funzione con `tsc` e importandola con Node (21/11).
 - Modifiche automatiche ai file (script di sostituzione) dopo Prettier: se il testo cercato non c'è più la sostituzione non fa nulla e non lo dice. Controllare sempre che il testo ci sia (`assert`) o rileggere il file.

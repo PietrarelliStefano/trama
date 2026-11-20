@@ -6,7 +6,7 @@
  * function on Vercel and by the app; no dependency.
  */
 
-export type AiKind = "week" | "session" | "chat";
+export type AiKind = "week" | "session" | "chat" | "review";
 
 export const PHASES = ["attivazione", "iniziale", "centrale", "finale", "condizionale"] as const;
 
@@ -51,6 +51,74 @@ export interface AiContext {
   model: { phase: string; name: string }[];
   coverage: { principle: string; minutes: number; weight: number }[];
   library: { id: string; name: string; phase: string; minutes: number; principles: string[]; md: string[] }[];
+  /** Players available today: field players and goalkeepers. */
+  available?: { field: number; goalkeepers: number };
+  /** The team's method (Train › Metodo), free texts already cleaned of players' names by the app. */
+  method?: AiMethod | null;
+  /** This week's tactical plan. */
+  plan?: AiWeekPlan | null;
+  /** This week's post-match review (for the analysis), and last week's plan and review (for the next week). */
+  review?: AiReview | null;
+  previousWeek?: { goal: string; idea: string; review: AiReview | null } | null;
+}
+
+/** Same shape as `TrainProfile` of `@mind/method` (kept here: the function has no dependency). */
+export interface AiMethod {
+  level: string;
+  systems: { name: string; use: string; stage: "introduction" | "building" | "consolidated" }[];
+  gameModel: string;
+  sessionStructure: string;
+  dayStyles: Partial<Record<string, string>>;
+  phases: Partial<Record<string, { want: string; today: string; priority: "high" | "medium" | "low" }>>;
+  spaces: Record<string, [number, number]>;
+  fitnessCoach: boolean;
+  goalkeeperCoach: "never" | "sometimes" | "always";
+  goalkeeperDays: number[];
+  coachAlone: boolean;
+  activation: number;
+  finalGame: number;
+  facilities: string;
+  referenceCoach: string;
+  referencePrinciples: string;
+  notes: string;
+  rules: Record<string, boolean>;
+}
+
+export interface AiWeekPlan {
+  matchSystem: string;
+  opponentSystem: string;
+  idea: string;
+  goal: string;
+  groupState: string;
+  groupGoal: string;
+  goalkeeperDays: number[] | null;
+  notes: string;
+}
+
+export interface AiReview {
+  goalsFor: number | null;
+  goalsAgainst: number | null;
+  rpe: number | null;
+  groupState: string;
+  idea: "yes" | "partly" | "no" | null;
+  ideaNote: string;
+  phases: Partial<Record<string, { vote: number | null; note: string }>>;
+  worked: string;
+  failed: string;
+  goals: string;
+  notes: string;
+  /** Minutes in the match as counts (heavy = 75' or more, little = under 45'), never names. */
+  minutes?: { heavy: number; little: number; none: number } | null;
+  ai?: ReviewAnalysis | null;
+}
+
+/** What the AI says after the match (TrainMind's `feedback.ai`). */
+export interface ReviewAnalysis {
+  summary: string;
+  priorities: string[];
+  goal: string;
+  load: string;
+  guidance: string;
 }
 
 /** Drawing of an exercise in TrainMind's schema (metres, origin top-left, x along the length), converted to a board by the app. */
@@ -73,6 +141,16 @@ export interface AiDraftExercise {
   description: string;
   coaching: string;
   principle: string;
+  /** Rules used and expected effect on the pitch. */
+  constraints: string;
+  /** How to set up the pitch, balls, where the coach stands, how to move to the next exercise. */
+  setup: string;
+  /** Physical goal and parameters, when there is one. */
+  conditional: string;
+  /** System the exercise is played with, or «entrambi». */
+  system: string;
+  /** Progression steps (2–3) for progressive exercises, otherwise empty. */
+  steps: { title: string; players: string; description: string }[];
 }
 
 export interface WeekDraft {
@@ -97,7 +175,22 @@ export interface SessionDraft {
 const exerciseSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["libraryId", "name", "phase", "minutes", "space", "players", "description", "coaching", "principle"],
+  required: [
+    "libraryId",
+    "name",
+    "phase",
+    "minutes",
+    "space",
+    "players",
+    "description",
+    "coaching",
+    "principle",
+    "constraints",
+    "setup",
+    "conditional",
+    "system",
+    "steps",
+  ],
   properties: {
     libraryId: {
       anyOf: [{ type: "string" }, { type: "null" }],
@@ -111,6 +204,22 @@ const exerciseSchema = {
     description: { type: "string" },
     coaching: { type: "string" },
     principle: { type: "string" },
+    constraints: { type: "string", description: "vincoli usati e effetto atteso in campo" },
+    setup: {
+      type: "string",
+      description: "organizzazione: campo, palloni, posizione dell'allenatore, passaggio al successivo",
+    },
+    conditional: { type: "string", description: "obiettivo fisico e parametri, o stringa vuota" },
+    system: { type: "string", description: "sistema dell'esercizio, «entrambi» o stringa vuota" },
+    steps: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["title", "players", "description"],
+        properties: { title: { type: "string" }, players: { type: "string" }, description: { type: "string" } },
+      },
+    },
   },
 } as const;
 
@@ -141,6 +250,23 @@ export const WEEK_SCHEMA = {
   },
 } as const;
 
+export const REVIEW_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["summary", "priorities", "goal", "load", "guidance"],
+  properties: {
+    summary: { type: "string", description: "2-3 frasi su com'è andata" },
+    priorities: {
+      type: "array",
+      items: { type: "string" },
+      description: "3 priorità concrete e allenabili, in ordine",
+    },
+    goal: { type: "string", description: "obiettivo tattico della prossima settimana in una frase" },
+    load: { type: "string", description: "indicazione sul carico dei primi giorni" },
+    guidance: { type: "string", description: "3-5 righe di indicazioni per progettare la settimana" },
+  },
+} as const;
+
 export const SESSION_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -161,6 +287,8 @@ Elementi "el": "A" e "B" i giocatori delle due squadre (rossi e blu), "J" i joll
 Frecce: "corsa", "passaggio", "conduzione" da (x, y) a (x2, y2), al massimo 3-4 per spiegare il movimento chiave.
 Metti tutti i giocatori indicati in "players" (es. 4c4+3 = 4 A, 4 B, 3 J) in posizioni realistiche dentro lo spazio, e una palla.`;
 
+export { methodPrompt, reviewText } from "./method.js";
+
 export const SYSTEM: Record<AiKind, string> = {
   week: `${METHOD}
 Proponi la settimana successiva: per ogni giorno di allenamento il tipo di seduta (giorno MD), obiettivo, RPE previsto, minuti ed esercizi.
@@ -171,6 +299,10 @@ ${DRAWING}`,
 Costruisci una seduta per il giorno indicato: attivazione, esercizi centrali coerenti con il giorno MD e con i principi del ciclo, partita finale.
 Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano. I minuti devono sommare la durata richiesta.
 ${DRAWING}`,
+  review: `${METHOD}
+La partita è finita: leggi il feedback del mister e indica cosa allenare la settimana prossima.
+Collega le priorità al modello di gioco (VOGLIO/OGGI) e alle fasi con voto più basso; tieni conto dei minuti giocati per il carico dei primi giorni.
+Rispondi con una sintesi di 2-3 frasi, 3 priorità concrete e allenabili in ordine, l'obiettivo tattico della prossima settimana in una frase, un'indicazione sul carico dei primi giorni e 3-5 righe di indicazioni per progettare la settimana. Non usare nomi di giocatori.`,
   chat: `${METHOD}
 Rispondi alle domande dell'allenatore sulla sua settimana, sui carichi, sui principi e sugli esercizi, usando i dati della squadra che ricevi. Se proponi esercizi, descrivili in modo che si possano fare in campo (spazio, giocatori, regole, punti di coaching).`,
 };
@@ -182,8 +314,16 @@ export function userPrompt(kind: AiKind, context: AiContext, request: string): s
       ? "Proponi la settimana successiva a questa."
       : kind === "session"
         ? `Costruisci la seduta richiesta: ${request}`
-        : request;
-  return `Dati della squadra (anonimi):\n${JSON.stringify(context)}\n\n${ask}`;
+        : kind === "review"
+          ? "Analizza la partita e indica cosa allenare la settimana prossima."
+          : request;
+  return `Dati della squadra (anonimi):\n${JSON.stringify(dataOf(context))}\n\n${ask}`;
+}
+
+/** The numbers of the context, without the method and the week's texts (those go in `methodPrompt`). */
+export function dataOf(context: AiContext): Omit<AiContext, "method" | "plan" | "review" | "previousWeek"> {
+  const { method: _m, plan: _p, review: _r, previousWeek: _w, ...rest } = context;
+  return rest;
 }
 
 const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -217,6 +357,18 @@ export function readWeekDraft(raw: unknown): WeekDraft | null {
   };
 }
 
+export function readReviewAnalysis(raw: unknown): ReviewAnalysis | null {
+  const d = raw as Partial<ReviewAnalysis> | null;
+  if (!d || typeof d.summary !== "string") return null;
+  return {
+    summary: d.summary.slice(0, 2000),
+    priorities: (Array.isArray(d.priorities) ? d.priorities : []).map(String).slice(0, 5),
+    goal: String(d.goal ?? "").slice(0, 500),
+    load: String(d.load ?? "").slice(0, 1500),
+    guidance: String(d.guidance ?? "").slice(0, 3000),
+  };
+}
+
 export function readSessionDraft(raw: unknown): SessionDraft | null {
   const d = raw as SessionDraft | null;
   if (!d || !Array.isArray(d.exercises)) return null;
@@ -231,6 +383,15 @@ function cleanExercise(e: AiDraftExercise): AiDraftExercise {
       !e.libraryId && d && Array.isArray(d.el)
         ? { campo: d.campo, w: Number(d.w) || 0, h: Number(d.h) || 0, el: d.el.slice(0, 60) }
         : null,
+    constraints: String(e.constraints ?? ""),
+    setup: String(e.setup ?? ""),
+    conditional: String(e.conditional ?? ""),
+    system: String(e.system ?? ""),
+    steps: (Array.isArray(e.steps) ? e.steps : []).slice(0, 4).map((s) => ({
+      title: String(s?.title ?? ""),
+      players: String(s?.players ?? ""),
+      description: String(s?.description ?? ""),
+    })),
     phase: (PHASES as readonly string[]).includes(e.phase) ? e.phase : "centrale",
     minutes: Math.min(120, Math.max(1, Math.round(Number(e.minutes) || 10))),
   };

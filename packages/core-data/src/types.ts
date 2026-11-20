@@ -1,3 +1,4 @@
+import type { MatchReview, WeekPlan } from "@mind/method";
 import type { Limits, Module, Tier } from "@mind/plans";
 
 /**
@@ -609,4 +610,15 @@ export interface InviteInfo {
   role: "coach" | "staff" | "viewer";
   staffFunction: StaffFunction | null;
   expiresAt: string;
+}
+
+// ── Parity with TrainMind: the team's method, week plan and post-match review ──
+
+/** A week of Train: the tactical plan and, after the match, the review (documents of `@mind/method`). */
+export interface TrainWeek {
+  teamId: string;
+  /** The Monday, ISO date. */
+  weekStart: string;
+  plan: WeekPlan;
+  review: MatchReview | null;
 }

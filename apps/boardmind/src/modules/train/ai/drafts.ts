@@ -18,6 +18,11 @@ export function draftExercise(d: AiDraftExercise, drills: readonly Drill[]): Exe
     principle: d.principle,
     coaching: d.coaching,
   };
+  if (d.constraints) e.constraints = d.constraints;
+  if (d.setup) e.setup = d.setup;
+  if (d.conditional) e.conditional = d.conditional;
+  if (d.system) e.system = d.system;
+  if (d.steps?.length) e.steps = d.steps;
   // The drawing in TrainMind's schema: the app converts it to a board (fromTrainMind) when shown or edited.
   if (d.drawing?.el.length)
     e.schema = {

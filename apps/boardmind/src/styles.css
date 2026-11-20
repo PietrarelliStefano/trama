@@ -1514,3 +1514,48 @@ ul.field-rpe {
   max-width: 1140px;
   margin: 0 auto;
 }
+
+/* Trama Train: method of the team, week plan, post-match review */
+.field textarea {
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  resize: vertical;
+  width: 100%;
+}
+.method-phase,
+.review-phases fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.method-space .grow {
+  flex: 1;
+  min-width: 160px;
+}
+.method-save {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background: var(--bg);
+}
+.week-plan .callout,
+.review-analysis {
+  border-left: 3px solid var(--accent);
+  padding: 6px 10px;
+  background: var(--panel);
+}
+.review-phases .row {
+  flex-wrap: nowrap;
+}
+.review-phase-name {
+  flex: 0 0 170px;
+}
+.review-phases input.grow {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,5 +1,6 @@
 /** The in-memory core behaves like the Supabase one for the app: checks, ordering, cascades. */
 import { describe, expect, it } from "vitest";
+import { EMPTY_WEEK_PLAN } from "@mind/method";
 import { MemoryCoreData } from "./memory";
 
 describe("MemoryCoreData", () => {
@@ -287,5 +288,25 @@ describe("field mode in memory (as apply_field_ops)", () => {
     await core.applyFieldOps([op("5", "2026-11-24T18:01:00Z", "attendance", { playerId: a.id, status: "absent" })]);
     expect((await core.listAttendance(ev.id))[0]).toMatchObject({ status: "late", rpe: 7 });
     expect(await core.listTimers(ev.id)).toEqual([{ eventId: ev.id, itemId: "e1", groupId: "main", seconds: 900 }]);
+  });
+});
+
+describe("method and weeks in memory", () => {
+  it("keeps the method and the week, Monday only, with Train", async () => {
+    const core = new MemoryCoreData("u", undefined, [{ module: "train", tier: "pro" }]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    expect((await core.getTrainProfile(team.id)).finalGame).toBe(15);
+    const profile = await core.getTrainProfile(team.id);
+    await core.saveTrainProfile(team.id, { ...profile, level: "Dilettanti", finalGame: 20 });
+    expect(await core.getTrainProfile(team.id)).toMatchObject({ level: "Dilettanti", finalGame: 20 });
+    const week = await core.saveTrainWeek(team.id, "2026-11-16", { plan: { ...EMPTY_WEEK_PLAN, idea: "Uscita a 3" } });
+    expect(week.plan.idea).toBe("Uscita a 3");
+    await core.saveTrainWeek(team.id, "2026-11-16", { review: { goalsFor: 2, rpe: 7 } as never });
+    const [stored] = await core.listTrainWeeks(team.id, "2026-11-09", "2026-11-23");
+    expect(stored).toMatchObject({ plan: { idea: "Uscita a 3" }, review: { goalsFor: 2, rpe: 7 } });
+    await expect(core.saveTrainWeek(team.id, "2026-11-17", {})).rejects.toThrow("lunedì");
+    const noTrain = new MemoryCoreData("v");
+    await expect(noTrain.saveTrainProfile(team.id, profile)).rejects.toThrow("Train");
   });
 });

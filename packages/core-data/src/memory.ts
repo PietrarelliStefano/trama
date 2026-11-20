@@ -6,7 +6,16 @@
 import { it } from "./it";
 import type { CoreData } from "./supabase";
 import { FREE_GRANTS, LIMITS, type Grant } from "@mind/plans";
+import {
+  readProfile,
+  readReview,
+  readWeekPlan,
+  type MatchReview,
+  type TrainProfile,
+  type WeekPlan,
+} from "@mind/method";
 import type {
+  TrainWeek,
   Attendance,
   Availability,
   CalendarEvent,
@@ -97,6 +106,8 @@ export class MemoryCoreData implements CoreApi {
   private drills: Drill[] = [];
   private principles: Principle[] = [];
   private seasons: Season[] = [];
+  private profiles = new Map<string, TrainProfile>();
+  private trainWeeks: TrainWeek[] = [];
   private callups: Callup[] = [];
   private lineups = new Map<string, LineupDoc>();
   private matchPlayers: MatchPlayer[] = [];
@@ -444,6 +455,43 @@ export class MemoryCoreData implements CoreApi {
 
   private needsTrain() {
     if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
+  }
+
+  async getTrainProfile(teamId: string): Promise<TrainProfile> {
+    return readProfile(this.profiles.get(teamId));
+  }
+
+  async saveTrainProfile(teamId: string, profile: TrainProfile): Promise<TrainProfile> {
+    this.needsTrain();
+    const clean = readProfile(profile);
+    this.profiles.set(teamId, clean);
+    return readProfile(clean);
+  }
+
+  async listTrainWeeks(teamId: string, from: string, to: string): Promise<TrainWeek[]> {
+    return this.trainWeeks
+      .filter((w) => w.teamId === teamId && w.weekStart >= from && w.weekStart <= to)
+      .sort((a, b) => (a.weekStart < b.weekStart ? -1 : 1))
+      .map((w) => structuredClone(w));
+  }
+
+  async saveTrainWeek(
+    teamId: string,
+    weekStart: string,
+    change: { plan?: WeekPlan; review?: MatchReview | null },
+  ): Promise<TrainWeek> {
+    this.needsTrain();
+    const d = new Date(`${weekStart}T12:00:00Z`);
+    if (Number.isNaN(d.getTime()) || d.getUTCDay() !== 1) throw new Error(it.errors.weekStart);
+    const old = this.trainWeeks.find((w) => w.teamId === teamId && w.weekStart === weekStart);
+    const row: TrainWeek = {
+      teamId,
+      weekStart,
+      plan: readWeekPlan(change.plan ?? old?.plan),
+      review: change.review === undefined ? (old?.review ?? null) : readReview(change.review),
+    };
+    this.trainWeeks = [...this.trainWeeks.filter((w) => w !== old), row];
+    return structuredClone(row);
   }
 
   async listPrinciples(orgId: string): Promise<Principle[]> {

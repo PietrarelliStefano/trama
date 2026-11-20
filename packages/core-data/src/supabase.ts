@@ -4,6 +4,14 @@
  * database errors into Italian messages.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  readProfile,
+  readReview,
+  readWeekPlan,
+  type MatchReview,
+  type TrainProfile,
+  type WeekPlan,
+} from "@mind/method";
 import { it } from "./it";
 import {
   attendanceFromRow,
@@ -33,6 +41,7 @@ import {
   seasonFromRow,
   cycleFromRow,
   type Principle,
+  type TrainWeek,
   type Season,
   type Cycle,
   drillFromRow,
@@ -531,6 +540,59 @@ export class CoreData {
   async deleteDrill(id: string): Promise<void> {
     const { error } = await this.db.from("drills").delete().eq("id", id);
     if (error) throw coreError(error);
+  }
+
+  // ── Parity with TrainMind: method of the team, week plan and review ──────
+
+  /** The team's method, completed with the defaults (also when nothing is stored yet). */
+  async getTrainProfile(teamId: string): Promise<TrainProfile> {
+    const row = must(await this.db.from("train_profiles").select("profile").eq("team_id", teamId).maybeSingle()) as {
+      profile: unknown;
+    } | null;
+    return readProfile(row?.profile);
+  }
+
+  async saveTrainProfile(teamId: string, profile: TrainProfile): Promise<TrainProfile> {
+    const clean = readProfile(profile);
+    must(await this.db.from("train_profiles").upsert({ team_id: teamId, profile: clean }).select("team_id"));
+    return clean;
+  }
+
+  /** Weeks with a plan or a review between two Mondays (included), oldest first. */
+  async listTrainWeeks(teamId: string, from: string, to: string): Promise<TrainWeek[]> {
+    const rows = must(
+      await this.db
+        .from("train_weeks")
+        .select("team_id, week_start, plan, review")
+        .eq("team_id", teamId)
+        .gte("week_start", from)
+        .lte("week_start", to)
+        .order("week_start", { ascending: true }),
+    ) as { team_id: string; week_start: string; plan: unknown; review: unknown }[];
+    return rows.map((r) => ({
+      teamId: r.team_id,
+      weekStart: r.week_start,
+      plan: readWeekPlan(r.plan),
+      review: readReview(r.review),
+    }));
+  }
+
+  /** Changes the plan and/or the review of a week (null review = removed). */
+  async saveTrainWeek(
+    teamId: string,
+    weekStart: string,
+    change: { plan?: WeekPlan; review?: MatchReview | null },
+  ): Promise<TrainWeek> {
+    const [old] = await this.listTrainWeeks(teamId, weekStart, weekStart);
+    const plan = readWeekPlan(change.plan ?? old?.plan);
+    const review = change.review === undefined ? (old?.review ?? null) : readReview(change.review);
+    must(
+      await this.db
+        .from("train_weeks")
+        .upsert({ team_id: teamId, week_start: weekStart, plan, review })
+        .select("team_id"),
+    );
+    return { teamId, weekStart, plan, review };
   }
 
   // ── Train F1: game model, season, cycles ───────────────────────────────

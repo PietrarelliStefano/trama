@@ -46,3 +46,32 @@ export { compareEvaluations, playerSummary } from "./player";
 export type { Criterion, PlayerSummary, SummaryInput } from "./player";
 export { buildSeasonTemplate, readSeasonTemplate, templateCycles } from "./seasonTemplate";
 export type { SeasonTemplateV1 } from "./seasonTemplate";
+export {
+  AI_RULES,
+  DEFAULT_PROFILE,
+  DEFAULT_SPACES,
+  EMPTY_WEEK_PLAN,
+  IDEA_OUTCOMES,
+  phasesByPriority,
+  PRIORITIES,
+  profileFromTrainMind,
+  readProfile,
+  readReview,
+  readWeekPlan,
+  SPACE_TYPES,
+  SYSTEM_STAGES,
+  weekFromTrainMind,
+} from "./profile";
+export type {
+  AiRule,
+  GameSystem,
+  IdeaOutcome,
+  MatchReview,
+  PhaseIntent,
+  Priority,
+  ReviewAnalysis,
+  SpaceType,
+  SystemStage,
+  TrainProfile,
+  WeekPlan,
+} from "./profile";

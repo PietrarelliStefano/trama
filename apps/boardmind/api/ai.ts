@@ -9,9 +9,13 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import Anthropic from "@anthropic-ai/sdk";
 import {
+  dataOf,
   findNames,
+  methodPrompt,
+  readReviewAnalysis,
   readSessionDraft,
   readWeekDraft,
+  REVIEW_SCHEMA,
   SESSION_SCHEMA,
   SYSTEM,
   userPrompt,
@@ -87,7 +91,8 @@ export default async function handler(req: Req, res: ServerResponse) {
     return send(res, 400, { error: "bad_request" });
   }
   const kind = body.kind as AiKind;
-  if (kind !== "week" && kind !== "session" && kind !== "chat") return send(res, 400, { error: "bad_request" });
+  if (kind !== "week" && kind !== "session" && kind !== "chat" && kind !== "review")
+    return send(res, 400, { error: "bad_request" });
   const teamId = String(body.teamId ?? "");
   const context = body.context as AiContext | undefined;
   const request = typeof body.request === "string" ? body.request.slice(0, 2000) : "";
@@ -148,7 +153,8 @@ export default async function handler(req: Req, res: ServerResponse) {
         fallbacks: "default",
         system: [
           { type: "text", text: SYSTEM.chat, cache_control: { type: "ephemeral" } },
-          { type: "text", text: `Dati della squadra (anonimi):\n${JSON.stringify(context)}` },
+          { type: "text", text: methodPrompt(context, "chat") },
+          { type: "text", text: `Dati della squadra (anonimi):\n${JSON.stringify(dataOf(context))}` },
         ],
         messages: messages!,
       });
@@ -168,25 +174,35 @@ export default async function handler(req: Req, res: ServerResponse) {
       return;
     }
 
-    // 5b. Week or session: JSON with the schema of the answer.
+    // 5b. Week, session or post-match analysis: JSON with the schema of the answer.
+    const schema = kind === "week" ? WEEK_SCHEMA : kind === "session" ? SESSION_SCHEMA : REVIEW_SCHEMA;
     const final = await client.beta.messages
       .stream({
         model: MODEL,
         max_tokens: 32000,
         output_config: {
           effort: "medium",
-          format: { type: "json_schema", schema: kind === "week" ? WEEK_SCHEMA : SESSION_SCHEMA },
+          format: { type: "json_schema", schema },
         },
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        system: [{ type: "text", text: SYSTEM[kind], cache_control: { type: "ephemeral" } }],
+        system: [
+          { type: "text", text: SYSTEM[kind], cache_control: { type: "ephemeral" } },
+          { type: "text", text: methodPrompt(context, kind) },
+        ],
         messages: [{ role: "user", content: userPrompt(kind, context, request) }],
       })
       .finalMessage();
     if (final.stop_reason === "refusal") return send(res, 422, { error: "refusal" });
     if (final.stop_reason === "max_tokens") return send(res, 502, { error: "max_tokens" });
     const json = final.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-    const draft = kind === "week" ? readWeekDraft(JSON.parse(json)) : readSessionDraft(JSON.parse(json));
+    const parsed: unknown = JSON.parse(json);
+    const draft =
+      kind === "week"
+        ? readWeekDraft(parsed)
+        : kind === "session"
+          ? readSessionDraft(parsed)
+          : readReviewAnalysis(parsed);
     if (!draft) return send(res, 502, { error: "bad_answer" });
     return send(res, 200, draft);
   } catch (error) {
