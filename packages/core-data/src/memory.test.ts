@@ -325,3 +325,32 @@ describe("assistant's conversation in memory", () => {
     expect(chat.at(-1)).toEqual({ role: "assistant", content: "m69" });
   });
 });
+
+describe("match plan in memory", () => {
+  it("keeps the plan of a match only, in range", async () => {
+    const core = new MemoryCoreData("u", undefined, [{ module: "squad", tier: "pro" }]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    const m = await core.createEvent(team.id, { kind: "match", startsAt: "2026-11-28T15:30:00+01:00" });
+    const t = await core.createEvent(team.id, { kind: "training", startsAt: "2026-11-26T18:00:00+01:00" });
+    expect(await core.getMatchPlan(m.id)).toBeNull();
+    await core.saveMatchPlan(m.id, {
+      schema: "match-plan/1",
+      labels: { p1: "  Nico  ", p2: "" },
+      concepts: [{ title: "Quando non abbiamo la palla", text: "Blocco compatto" }],
+      diagrams: [
+        { id: "d1", title: "Rinvio", section: "play", note: "", board: { schema: "board/2" } },
+        { id: "d2" } as never,
+      ],
+      penalties: ["p6", "p7"],
+      notes: "",
+      junk: 1,
+    } as never);
+    const plan = (await core.getMatchPlan(m.id))!;
+    expect(plan.labels).toEqual({ p1: "Nico" });
+    expect(plan.diagrams.map((d) => d.id)).toEqual(["d1"]);
+    expect(plan.penalties).toEqual(["p6", "p7"]);
+    expect("junk" in plan).toBe(false);
+    await expect(core.saveMatchPlan(t.id, plan)).rejects.toThrow();
+  });
+});

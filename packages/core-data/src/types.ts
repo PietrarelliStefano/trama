@@ -723,3 +723,71 @@ export function standingsFromTrainMind(raw: unknown): Standings {
     })),
   });
 }
+
+// ── Trama Squad: match plan (docs/SQUAD_BASE.md §4) ─────────────────────
+
+export interface PlanConcept {
+  title: string;
+  text: string;
+}
+
+export interface PlanDiagram {
+  id: string;
+  title: string;
+  section: "play" | "setPieces";
+  note: string;
+  /** A Trama Board document (`board/n`), read with `migrate` of board-core. */
+  board: unknown;
+}
+
+/** `match-plan/1`: what the coach gives the players before a match, on top of the line-up. */
+export interface MatchPlan {
+  schema: "match-plan/1";
+  viceCaptain?: string;
+  /** Short names on the pitch («Nico», «Preso»), by player id. */
+  labels: Record<string, string>;
+  concepts: PlanConcept[];
+  diagrams: PlanDiagram[];
+  /** Penalty takers in order. */
+  penalties: string[];
+  notes: string;
+}
+
+export const MAX_PLAN_DIAGRAMS = 12;
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+
+/** A stored plan, kept in range (unknown keys dropped); a new plan when `raw` is not one. */
+export function readMatchPlan(raw: unknown, defaults: PlanConcept[] = []): MatchPlan {
+  const d = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const labels: Record<string, string> = {};
+  for (const [k, v] of Object.entries((d.labels && typeof d.labels === "object" ? d.labels : {}) as object))
+    if (typeof v === "string" && v.trim()) labels[k] = v.trim().slice(0, 24);
+  const concepts = Array.isArray(d.concepts)
+    ? d.concepts
+        .map((c: Record<string, unknown>) => ({ title: str(c?.title, 120), text: str(c?.text, 2000) }))
+        .filter((c) => c.title || c.text)
+        .slice(0, 12)
+    : defaults;
+  const diagrams = (Array.isArray(d.diagrams) ? d.diagrams : [])
+    .filter((x: Record<string, unknown>) => x && typeof x === "object" && x.board && typeof x.id === "string")
+    .map((x: Record<string, unknown>) => ({
+      id: String(x.id).slice(0, 40),
+      title: str(x.title, 120),
+      section: x.section === "setPieces" ? ("setPieces" as const) : ("play" as const),
+      note: str(x.note, 1500),
+      board: x.board,
+    }))
+    .slice(0, MAX_PLAN_DIAGRAMS);
+  return {
+    schema: "match-plan/1",
+    ...(typeof d.viceCaptain === "string" && d.viceCaptain ? { viceCaptain: d.viceCaptain } : {}),
+    labels,
+    concepts,
+    diagrams,
+    penalties: (Array.isArray(d.penalties) ? d.penalties : [])
+      .filter((x): x is string => typeof x === "string")
+      .slice(0, 11),
+    notes: str(d.notes, 3000),
+  };
+}

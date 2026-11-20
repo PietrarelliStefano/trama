@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./tokens.css": "./tokens.css",
     "./fonts.css": "./fonts.css",
-    "./icons/*": "./icons/*"
+    "./icons/*": "./icons/*",
+    "./fonts/pdf/*": "./fonts/pdf/*"
   },
   "scripts": {
     "test": "vitest run",

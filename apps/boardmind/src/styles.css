@@ -1583,3 +1583,23 @@ table.standings tr.ours {
 table.standings.edit input[type="number"] {
   width: 4.2em;
 }
+.plan-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.plan-diagrams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.plan-diagram {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.plan-diagram .drawing svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}

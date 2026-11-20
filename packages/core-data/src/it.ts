@@ -87,6 +87,7 @@ export const it = {
     needsTrain: "Serve Trama Train attivo per modificare le sedute.",
     weekStart: "La settimana deve iniziare di lunedì.",
     guestName: "Scrivi il nome dell'ospite.",
+    planTooLarge: "Il piano gara è troppo grande: togli qualche schema.",
     subLevel: "un sotto-principio non può avere a sua volta sotto-principi",
     subPhase: "un sotto-principio sta nella stessa fase del principio",
     seasonOverlap: "la stagione si sovrappone a un'altra stagione della squadra",
