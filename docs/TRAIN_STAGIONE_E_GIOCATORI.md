@@ -157,6 +157,10 @@ partita diventano principi da allenare.
 
 ### F12. Riepilogo della settimana con l'AI
 
+- Decisione del 21/11/2026 (Stefano: «fondamentale l'AI per la programmazione e per l'assistente»): oltre alla proposta della
+  settimana, l'AI genera gli esercizi di una seduta e c'è un **assistente** in Train che risponde sulla settimana, i carichi, i
+  principi e gli esercizi. Stesse regole: contesto anonimo, richiesta rifiutata se contiene un nome della rosa.
+
 - A fine settimana (o su richiesta) l'AI riceve un **contesto aggregato**: carichi giornalieri e monotonia della squadra, numero di giocatori per
   colore del semaforo, copertura dei principi rispetto al ciclo, problemi principali dell'ultima partita (se c'è Trama Match),
   calendario della settimana successiva con i giorni MD.

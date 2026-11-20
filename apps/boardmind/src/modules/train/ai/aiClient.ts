@@ -1,0 +1,68 @@
+/**
+ * Calls the AI function (`/api/ai`) with the user's access token; errors come back as Italian messages.
+ * The answer of the assistant is streamed: `onText` gets the text as it arrives.
+ */
+import type { AiContext, AiKind, SessionDraft, WeekDraft } from "../../../../api/_ai/contract";
+import { it } from "../../../it";
+import { supabase } from "../../../store";
+
+const t = it.modules.train.ai;
+
+async function headers(): Promise<Record<string, string>> {
+  const token = supabase ? (await supabase.auth.getSession()).data.session?.access_token : undefined;
+  return { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) };
+}
+
+const endpoint = () => new URL("api/ai", `${location.origin}${location.pathname}`).toString();
+
+function errorOf(code: string | undefined, status: number): Error {
+  const known = code && code !== "generic" && code in t.errors ? t.errors[code as keyof typeof t.errors] : null;
+  return new Error(typeof known === "string" ? known : t.errors.generic(status));
+}
+
+async function call(kind: AiKind, teamId: string, context: AiContext, extra: Record<string, unknown>) {
+  let res: Response;
+  try {
+    res = await fetch(endpoint(), {
+      method: "POST",
+      headers: await headers(),
+      body: JSON.stringify({ kind, teamId, context, ...extra }),
+    });
+  } catch {
+    throw new Error(t.errors.offline);
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw errorOf(body.error, res.status);
+  }
+  return res;
+}
+
+export async function proposeWeek(teamId: string, context: AiContext): Promise<WeekDraft> {
+  return (await (await call("week", teamId, context, {})).json()) as WeekDraft;
+}
+
+export async function proposeSession(teamId: string, context: AiContext, request: string): Promise<SessionDraft> {
+  return (await (await call("session", teamId, context, { request })).json()) as SessionDraft;
+}
+
+export async function askAssistant(
+  teamId: string,
+  context: AiContext,
+  messages: { role: "user" | "assistant"; content: string }[],
+  onText: (text: string) => void,
+): Promise<string> {
+  const res = await call("chat", teamId, context, { messages });
+  const reader = res.body!.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    text += decoder.decode(value, { stream: true });
+    const err = /\n\[\[TRAMA_ERROR:(\w+)\]\]$/.exec(text);
+    onText(err ? text.slice(0, err.index) : text);
+    if (err) throw errorOf(err[1], 200);
+  }
+  return text;
+}

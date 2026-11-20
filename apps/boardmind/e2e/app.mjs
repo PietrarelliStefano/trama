@@ -559,6 +559,94 @@ try {
     (await page.getByLabel("Funzione di staff1@example.test").inputValue()) === "fitness",
     "funzione dello staff cambiata",
   );
+  // Train AI (function simulated): week proposed and accepted, exercises generated, the assistant answers.
+  const aiBodies = [];
+  await page.route("**/api/ai", async (route) => {
+    const body = JSON.parse(route.request().postData() ?? "{}");
+    aiBodies.push(body);
+    const ex = (name, phase, minutes) => ({
+      libraryId: null,
+      name,
+      phase,
+      minutes,
+      space: "30×20",
+      players: "8c8",
+      description: "Descrizione",
+      coaching: "Coaching",
+      principle: "Riaggressione",
+    });
+    if (body.kind === "week")
+      return route.fulfill({
+        json: {
+          observations: ["Carico in linea con la settimana scorsa.", "Più lavoro sulla riaggressione."],
+          principles: ["Riaggressione"],
+          days: [
+            {
+              day: 1,
+              md: "MD+2",
+              title: "Ripresa AI",
+              focus: "Riaggressione",
+              plannedRpe: 6,
+              minutes: 80,
+              exercises: [ex("Rondo AI", "iniziale", 15), ex("Partita AI", "finale", 20)],
+            },
+            {
+              day: 3,
+              md: "MD-3",
+              title: "Durata AI",
+              focus: "Possesso",
+              plannedRpe: 8,
+              minutes: 90,
+              exercises: [ex("Possesso AI", "centrale", 30)],
+            },
+          ],
+        },
+      });
+    if (body.kind === "session")
+      return route.fulfill({
+        json: {
+          focus: "Obiettivo AI",
+          exercises: [ex("Attivazione AI", "attivazione", 10), ex("Centrale AI", "centrale", 30)],
+        },
+      });
+    return route.fulfill({
+      contentType: "text/plain; charset=utf-8",
+      body: "Il carico è in linea con la settimana scorsa.",
+    });
+  });
+  await nav.getByRole("link", { name: "Settimana" }).click();
+  await page.getByRole("button", { name: "Proponi la prossima settimana con l'AI" }).click();
+  await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Crea tutte le sedute" }).click();
+  await page.getByRole("button", { name: "Creata" }).nth(1).waitFor({ timeout: 5000 });
+  const sent = JSON.stringify(aiBodies[0]);
+  check(
+    aiBodies[0].kind === "week" && !/Giocatore (Tre|Quattro|Cinque|Sei)/.test(sent) && !sent.includes("Fastidio"),
+    "all'AI arriva la settimana senza nomi né note sulla salute",
+  );
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.locator("button.week-card", { hasText: "Ripresa AI" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("button.week-card", { hasText: "Durata AI" }).count()) === 1,
+    "settimana proposta dall'AI creata come sedute",
+  );
+  await page.locator("button.week-card", { hasText: "Ripresa AI" }).click();
+  check(
+    (await page.locator("li.exercise-row", { hasText: "Rondo AI" }).count()) === 1,
+    "gli esercizi della proposta sono nella seduta",
+  );
+  await page.getByRole("button", { name: "Genera gli esercizi con l'AI" }).click();
+  await page.locator("li.exercise-row", { hasText: "Centrale AI" }).waitFor({ timeout: 5000 });
+  check((await page.locator("li.exercise-row").count()) === 2, "esercizi della seduta generati dall'AI");
+  await page.getByRole("button", { name: "Assistente" }).click();
+  await page.getByLabel("Domanda all'assistente").fill("Come va il carico?");
+  await page.getByRole("button", { name: "Invia" }).click();
+  await page.locator(".bubble.from-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
+  check(true, "l'assistente risponde");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-ai.png` });
+  await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
+  await page.getByRole("button", { name: "Questa settimana" }).click();
+  await page.unroute("**/api/ai");
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
   await nav.getByRole("link", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });
