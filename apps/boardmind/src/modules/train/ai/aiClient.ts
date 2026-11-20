@@ -15,8 +15,12 @@ async function headers(): Promise<Record<string, string>> {
 
 const endpoint = () => new URL("api/ai", `${location.origin}${location.pathname}`).toString();
 
-function errorOf(code: string | undefined, status: number): Error {
-  const known = code && code !== "generic" && code in t.errors ? t.errors[code as keyof typeof t.errors] : null;
+function errorOf(code: string | undefined, status: number, missing?: string[]): Error {
+  if (code === "not_configured" && missing?.length) return new Error(t.errors.missing(missing.join(", ")));
+  const known =
+    code && code !== "generic" && code !== "missing" && code in t.errors
+      ? t.errors[code as keyof typeof t.errors]
+      : null;
   return new Error(typeof known === "string" ? known : t.errors.generic(status));
 }
 
@@ -32,8 +36,8 @@ async function call(kind: AiKind, teamId: string, context: AiContext, extra: Rec
     throw new Error(t.errors.offline);
   }
   if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as { error?: string };
-    throw errorOf(body.error, res.status);
+    const body = (await res.json().catch(() => ({}))) as { error?: string; missing?: string[] };
+    throw errorOf(body.error, res.status, body.missing);
   }
   return res;
 }

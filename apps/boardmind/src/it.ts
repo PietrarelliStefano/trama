@@ -163,6 +163,8 @@ export const it = {
           server_key: "La chiave dell'AI sul server non è valida: controllala su Vercel.",
           bad_request: "Richiesta non valida.",
           generic: (status: number) => `L'AI non ha risposto (errore ${status}): riprova.`,
+          missing: (names: string) =>
+            `Sul server Vercel manca la variabile ${names}: aggiungila in Settings › Environment Variables (Production) e rifai il Redeploy.`,
         },
       },
       share: {
