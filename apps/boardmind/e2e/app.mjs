@@ -40,7 +40,10 @@ try {
     )
   ) {
     // Build with accounts: nothing but the suite's mark and the Google button before signing in.
-    check(await page.getByRole("heading", { name: "Trama Football" }).isVisible(), "pagina d'accesso con il marchio Trama");
+    check(
+      await page.getByRole("heading", { name: "Trama Football" }).isVisible(),
+      "pagina d'accesso con il marchio Trama",
+    );
     check(!(await page.getByRole("button", { name: "Nuova lavagna" }).isVisible()), "senza accesso non si vede l'app");
     await page.goto(`http://localhost:${PORT}/?code=00000000-0000-0000-0000-000000000000#/`);
     await page.getByRole("alert").waitFor({ timeout: 5000 });
