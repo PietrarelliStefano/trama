@@ -1,16 +1,18 @@
-# Mind: note per lo sviluppo
+# Trama: note per lo sviluppo
 
-Suite **Mind XI** per allenatori di calcio: Mind Board (lavagna tattica animata, nel codice ancora `board`/BoardMind), Mind Train (programmazione della settimana, ex TrainMind), Mind Squad (gestione squadra, ex ClubMind). Mind Match (analisi video, app Mac, ex MatchMind) vive in un repo separato. Nei testi pubblici e nell'interfaccia si usano solo i nomi nuovi (`docs/BRAND.md` §1).
+Suite **Trama** (nome esteso Trama Football) per allenatori e analisti di calcio: Trama Board (lavagna tattica animata, nel codice ancora `board`/BoardMind), Trama Train (programmazione della settimana e della stagione, ex TrainMind/Mind Train), Trama Squad (gestione squadra, ex ClubMind/Mind Squad). Trama Match (analisi video, app Mac, ex MatchMind) vive in un repo separato. Nei testi pubblici e nell'interfaccia si usano solo i nomi Trama (`docs/BRAND.md` §1); nel codice restano i nomi tecnici (repo `mind`, pacchetti `@mind/*`, `board-*`).
 
-Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, errori da non ripetere) e aggiornalo alla fine di ogni blocco di lavoro. Le decisioni approvate sono in:
+Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, errori da non ripetere) e aggiornalo alla fine di ogni blocco di lavoro. L'ordine dei lavori è in `docs/ROADMAP.md`. Le decisioni approvate sono in:
 - `docs/BOARDMIND_PROGETTAZIONE.md`
 - `docs/TRAINMIND_SCORPORO.md` (moduli, nucleo comune, piani e diritti)
-- `docs/BRAND.md` (marchio e design system: colori per ruolo, caratteri Inter + Barlow Condensed, regole del campo)
+- `docs/TRAIN_STAGIONE_E_GIOCATORI.md` (Train F1–F12: stagione e principi, suggerimenti, RPE e benessere, valutazioni, condivisione, modalità campo offline, gruppi, riepilogo giocatore, voto rapido, settimane con due partite, ruoli dello staff, riepilogo AI; piano Club)
+- `docs/MATCH_TRAIN_COLLEGAMENTO.md` (dalla partita all'allenamento: principi in Trama Match, riepilogo per principi, clip nelle sedute; tocca anche il repo `matchmind`)
+- `docs/BRAND.md` (marchio e design system: nomi, colori per ruolo, caratteri Inter + Barlow Condensed, regole del campo, domini)
 
 Rispettale e aggiornale quando una decisione cambia.
 
 ## Lingua
-- Interfaccia, messaggi d'errore e documenti: **solo italiano**. Le stringhe dell'interfaccia stanno in un file per app/pacchetto (`it.ts`), mai scritte dentro i componenti.
+- Interfaccia, messaggi d'errore e documenti: **solo italiano**. Le stringhe dell'interfaccia stanno in un file per app/pacchetto (`it.ts`), mai scritte dentro i componenti. I nomi delle app (Trama Match, Trama Train, Trama Board, Trama Squad) sono nomi propri e restano così.
 - Codice, nomi di variabili e commenti: inglese.
 
 ## Design system
@@ -23,13 +25,14 @@ Rispettale e aggiornale quando una decisione cambia.
   - `board-core`: TS puro, **nessuna dipendenza dal DOM**. Modello `BoardDoc`, validazione (Zod), migrazioni, interpolazione, `sceneAt(doc, t)`.
   - `board-render`: backend Canvas2D e SVG della scena.
   - `board-export`, `board-editor` (Web Component), `board-player`, `tokens`, `plans`, `core-data`, `method`, `lineup`: si aggiungono nelle fasi indicate dai documenti.
+  - `method` e `lineup` contengono la logica pura di Train (carichi, prontezza, giorni MD, suggerimenti, proposta dei gruppi): le RPC SQL corrispondenti devono dare gli stessi risultati, con un test di confronto.
 - `apps/`: app (React 18 + TS + Vite). Le app usano i pacchetti, mai il contrario.
 - `supabase/`: migrazioni SQL (si **aggiungono** in coda, non si modificano quelle già applicate), test RLS.
 
 ## Regole del motore della lavagna
 - Coordinate sempre in **metri**, origine in alto a sinistra, `x` lungo la lunghezza.
 - `sceneAt` è una funzione pura: stesso input, stessa scena. Anteprima, export e test passano da lì.
-- Il formato `BoardDoc` cambia solo con una nuova versione `board/n` e una migrazione in `migrate.ts`, con test.
+- Il formato `BoardDoc` cambia solo con una nuova versione `board/n` e una migrazione in `migrate.ts`, con test. Stessa regola per il documento della seduta (`session/n`).
 - Niente `ctx.filter` né `ctx.letterSpacing` (mancano in Safari/WKWebView).
 - Font della suite inclusi nei pacchetti, mai da CDN.
 
@@ -37,6 +40,9 @@ Rispettale e aggiornale quando una decisione cambia.
 - Accesso ai dati e limiti dei piani si controllano nel database (RLS, trigger), mai solo nel client.
 - Nessun segreto nel repo: chiavi solo nelle variabili d'ambiente (Vercel, Supabase).
 - Dati di giocatori minorenni: solo anno di nascita, nessuna diagnosi obbligatoria nelle note.
+- Benessere e RPE inseriti dai giocatori: consenso registrato (del genitore per i minori), conservazione limitata, mai nomi verso l'AI (`docs/TRAIN_STAGIONE_E_GIOCATORI.md` §8).
+- Modalità campo: sul dispositivo solo i dati della seduta, mai i valori di benessere, tutto cancellato al logout.
+- Clip video: bucket privato, URL firmati brevi, visibili ai giocatori solo con liberatorie della società e consenso `video` per i minori (`docs/MATCH_TRAIN_COLLEGAMENTO.md` §6).
 - Fixture di test sempre anonime (niente cognomi veri).
 
 ## Comandi

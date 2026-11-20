@@ -1,46 +1,58 @@
-# Mind XI: marchio e design system v1
+# Trama Football: marchio e design system v2
 
-> Stato: **approvato** il 19 novembre 2026. Fonte unica per tutte le app della suite: sostituisce come riferimento
-> `brand/BRAND.md` del repo TrainMind (che resta per le icone di TrainMind classic).
-> I valori diventano codice nel pacchetto `@mind/tokens` (vedi `docs/STATO.md`).
-> Nomi e payoff decisi il 20 novembre 2026 (§1): la suite si chiama **Mind XI**, le app **Mind + funzione**.
+> Stato: **approvato**. Design system del 19 novembre 2026; nome, payoff e domini decisi il 20 novembre 2026 (§1, §9).
+> Fonte unica per tutte le app della suite: sostituisce come riferimento `brand/BRAND.md` del repo TrainMind
+> (che resta per le icone di TrainMind classic). I valori diventano codice nel pacchetto `@mind/tokens` (vedi `docs/STATO.md`).
+> Storia dei nomi: Mind → Mind XI (20/11 mattina) → **Trama** (20/11). «Mind» abbandonato perché nelle ricerche e sugli store
+> appartiene alla salute mentale e `mindxi.com` è già registrato da terzi (giugno 2026).
 
 ---
 
 ## 1. Nomi e payoff
 
-**Mind XI è la suite per chi allena e analizza il calcio**, e solo quella. Si legge «Mind undici» (in inglese «Mind eleven»);
-nei domini e nei profili social si scrive `mindxi`. Ogni app è un oggetto del lavoro dello staff e tutte girano intorno alla **partita**.
+**Trama è la suite per chi allena e analizza il calcio**, e solo quella. Nome per esteso (marchio, dominio, store, documenti
+legali): **Trama Football**. Nell'uso di tutti i giorni, nell'interfaccia e nei testi: **Trama**.
+
+Perché Trama: le «trame di gioco» sono il linguaggio di chi allena, e la trama è il filo che lega settimana, lavagna e partita.
+È italiano, ma finisce in vocale e si lega bene ai nomi inglesi delle app.
 
 | Nome | Oggetto | Payoff | Colore dell'app | Prima |
 |---|---|---|---|---|
-| **Mind XI** (suite) | lo staff | «Undici in campo. Uno che pensa.» | ambra `#E6AD46` | Mind |
-| **Mind Match** | la partita, il video | «Quello che il campo non ti ha detto.» | ambra `#E6AD46` | MatchMind |
-| **Mind Train** | la settimana | «Ogni seduta ha un perché.» | verde campo `#4DB582` | TrainMind |
-| **Mind Board** | la lavagna | «Se puoi pensarlo, puoi disegnarlo.» | gesso `#E5E8EC` | BoardMind |
-| **Mind Squad** | la squadra | «Un gruppo WhatsApp in meno.» | lilla `#C98BD9` | ClubMind |
+| **Trama** (suite) | lo staff | «La settimana, la lavagna, la partita. Una trama sola.» | ambra `#E6AD46` | Mind XI |
+| **Trama Match** | la partita, il video | «Novanta minuti di partita. Dieci per analizzarla.» ⚠️ | ambra `#E6AD46` | MatchMind / Mind Match |
+| **Trama Train** | la settimana | «Il tuo metodo, non una stagione preconfezionata.» | verde campo `#4DB582` | TrainMind / Mind Train |
+| **Trama Board** | la lavagna | «Dalla lavagna al video per la squadra in un minuto.» ⚠️ | gesso `#E5E8EC` | BoardMind / Mind Board |
+| **Trama Squad** | la squadra | «Sai chi c'è prima di venerdì.» | lilla `#C98BD9` | ClubMind / Mind Squad |
+
+⚠️ I payoff con un tempo (dieci minuti, un minuto) si pubblicano **solo dopo averlo misurato** sul prodotto vero; fino ad
+allora sul sito si usa la versione senza numero («La partita analizzata, non solo guardata.», «Dalla lavagna al video per la squadra.»).
+
+Frase di supporto per sito e presentazioni (non payoff): «Undici in campo. Uno che pensa.»
+
+Perché questi payoff: dicono cosa ci guadagna l'allenatore, non cosa fa il software. Train attacca le stagioni preconfezionate
+a pagamento dei concorrenti senza nominarli; Squad evita la promessa «niente più WhatsApp», già usata da altri.
 
 Regole:
-- le app si chiamano sempre **Mind + funzione**, mai «MatchMind» o «BoardMind» nei testi pubblici, nell'interfaccia e negli store;
+- le app si chiamano sempre **Trama + funzione** (funzione in inglese), mai «Mind Match», «MatchMind», «BoardMind» nei testi
+  pubblici, nell'interfaccia e negli store;
 - **«Club» è solo il nome del piano** per le società (piani: Free, Pro, Coach, Club), mai di un'app;
-- i nomi vecchi restano dove servono nel codice e nei documenti storici (cartelle, pacchetti `board-*`, repo `matchmind`);
-  nei testi nuovi si usano quelli nuovi;
-- un'eventuale app per lo scouting seguirebbe la stessa regola (Mind Scout, blu `#5B97FF`);
-- prima di registrare domini e marchio serve una ricerca su UIBM/EUIPO: nel Regno Unito «Mind 11» è il nome della
-  partnership tra l'associazione Mind e la English Football League.
+- i nomi vecchi restano dove servono nel codice e nei documenti storici: repo `mind` e `matchmind`, pacchetti `@mind/*` e
+  `board-*`, cartelle. Rinominarli non porta nulla all'utente: si valuta solo se un giorno il codice diventa pubblico;
+- un'eventuale app per lo scouting seguirebbe la stessa regola (Trama Scout, blu `#5B97FF`);
+- prima di comprare domini e depositare il marchio serve la ricerca su UIBM/EUIPO (§9).
 
 Gli altri progetti di Stefano (BuroMind, HDRCasa, Campaign Studio) **non** fanno parte del marchio: possono usare la
 stessa base tecnica (token, componenti, caratteri) con identità propria. BuroMind va rinominato senza «Mind».
 
 ## 2. Principio dei colori
 
-**L'ambra è Mind.** È il colore della partita, l'unico che passa da un'app all'altra, ed è il colore dell'azione principale
+**L'ambra è Trama.** È il colore della partita, l'unico che passa da un'app all'altra, ed è il colore dell'azione principale
 in tutte le app. Il colore dell'app compare solo nell'icona, nel logo e in piccoli segni di riconoscimento.
 
 Perché l'ambra (decisione del 19/11/2026):
 - sul campo i colori sono già presi (prato verde, squadra A blu, squadra B rossa): un'azione blu si confonde con la squadra A,
   una verde col prato; l'ambra si stacca da entrambi e dai pannelli scuri;
-- è già di Mind (cursore e selezione di MatchMind, la partita nell'icona di TrainMind, l'editor di BoardMind);
+- è già della suite (cursore e selezione di MatchMind, la partita nell'icona di TrainMind, l'editor di BoardMind);
 - distingue dal blu generico del software e dal rosso dei concorrenti; su scuro richiama trofeo e riflettori;
 - sui social campo verde + cartelli ambra è riconoscibile a colpo d'occhio.
 
@@ -67,7 +79,7 @@ Perché l'ambra (decisione del 19/11/2026):
 | Elemento | Valore |
 |---|---|
 | Prato (disegno della lavagna) | `#3D8A4B`, strisce/scacchi `#44934F` / `#46964F` |
-| Prato (sfondo di MatchMind) | `#14281A` |
+| Prato (sfondo di Trama Match) | `#14281A` |
 | Linee del campo | bianco gesso al 88–90% |
 | Squadra A / B / jolly (predefiniti) | blu `#2F6FDB` / rosso `#E4572E` / giallo `#F2C230` |
 | Pastiglia dell'etichetta sopra il giocatore | `#F2C230`, testo scuro |
@@ -95,31 +107,59 @@ caricati prima di disegnare.
 - Bersagli di tocco ≥ 44 px su iPad.
 - Tema scuro predefinito per editor e analisi; chiaro disponibile ovunque (in campo, al sole, su iPad serve).
 
-## 6. Icone delle app
+## 6. Icone e marchio
 
-Invariate rispetto al `BRAND.md` di TrainMind:
+Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - riquadro `#161A1F`, griglia 64, raggio 14, linee 3,5;
-- dentro una forma presa dal campo: Mind Match il campo intero, Mind Train il cerchio di centrocampo come settimana a 7 spicchi
-  (lunedì in alto), Mind Board la lavagnetta con la freccia curva, Mind Squad tre pallini collegati a triangolo (il gruppo),
-  Mind Scout una lente;
-- nome `MIND [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app; il marchio della suite è
-  `MIND XI` con «XI» in ambra;
+- dentro una forma presa dal campo: Trama Match il campo intero, Trama Train il cerchio di centrocampo come settimana a 7 spicchi
+  (lunedì in alto), Trama Board la lavagnetta con la freccia curva, Trama Squad tre pallini collegati a triangolo (il gruppo),
+  Trama Scout una lente;
+- nome `TRAMA [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app;
 - versione a un colore con `currentColor`.
+
+Marchio della suite: `TRAMA` in Barlow Condensed 800 maiuscolo con un **filetto ambra** che attraversa le lettere come un filo
+(la trama); nella versione estesa `TRAMA FOOTBALL`, con `FOOTBALL` più piccolo e spaziato sotto. Il disegno del filetto si
+definisce con una prova visiva nell'artifact del design system.
 
 ## 7. Video e social
 
 - Cartello iniziale: nome della lavagna in Barlow Condensed 800 maiuscolo su fondo Lavagna, filetto ambra, stemma del club
-  (Pro) o marchio Mind.
+  (Pro) o marchio Trama.
 - Sottotitolo della fase in pillola scura, Inter 600.
-- Banner numerato (da MatchMind): blocco del colore della squadra con il logo, numero a due cifre.
+- Banner numerato (da Trama Match): blocco del colore della squadra con il logo, numero a due cifre.
 - Marchio piccolo in basso a destra nel piano gratuito.
 - Verticale 9:16 con il campo ruotato (squadra A verso l'alto).
+- Profili social: `@tramafootball` (da verificare su Instagram, TikTok, YouTube prima dell'apertura).
 
 ## 8. Da fare per allinearsi
 
 | Progetto | Cosa cambia |
 |---|---|
-| `mind` (BoardMind e futuri) | pacchetto `@mind/tokens` (variabili CSS, costanti TS, font, temi scuro/chiaro); editor e demo passano a Inter e ai token |
-| MatchMind | azioni da blu `--primary` ad ambra con testo scuro (verificare il contrasto); `--warn` ad arancio `#F08A3C`; usare i token di `@mind/tokens` quando pubblicato |
+| `mind` (Trama Board e futuri) | pacchetto `@mind/tokens` (variabili CSS, costanti TS, font, temi scuro/chiaro); editor e demo passano a Inter e ai token; stringhe dell'interfaccia (`it.ts`) con i nomi Trama |
+| MatchMind | azioni da blu `--primary` ad ambra con testo scuro (verificare il contrasto); `--warn` ad arancio `#F08A3C`; usare i token di `@mind/tokens` quando pubblicato; nome visibile «Trama Match» |
 | TrainMind classic | `tokens.css` aggiornato (Inter, ambra per l'azione principale); allineamento completo con lo scorporo |
-| Sito ed ebook | stessi token; riferimento visivo nell'artifact «Mind» (Design System, https://claude.ai/artifact/2XNKoaVqnJEfNTXRkAUY2T); i valori del tema chiaro sono verificati sul contrasto AA |
+| Sito ed ebook | stessi token; riferimento visivo nell'artifact «Mind» (Design System, https://claude.ai/artifact/2XNKoaVqnJEfNTXRkAUY2T), da rinominare in «Trama»; i valori del tema chiaro sono verificati sul contrasto AA |
+
+## 9. Domini e marchio
+
+Verifica del 20/11/2026 sui registri (RDAP Verisign per `.com`, Google Registry per `.app`):
+
+| Dominio | Stato | Uso |
+|---|---|---|
+| **tramafootball.com** | libero | **dominio principale** (sito, email) |
+| **tramafootball.app** | libero | app web (`tramafootball.app` o `app.tramafootball.com`) |
+| tramacalcio.com, tramacalcio.app | liberi | difensivi, redirect al principale; utili per le ricerche in italiano («trama calcio») |
+| tramacoach.com, tramacoach.app | liberi | difensivi, facoltativi |
+| trama.com, trama.app, trama.dev, tramaapp.com, gettrama.com | occupati | `trama.app` è uno strumento per storie interattive, altro settore |
+| `.it` | **non verificati** (registro non raggiungibile) | controllare tramafootball.it e tramacalcio.it su nic.it |
+
+Perché «Trama Football» e non «Trama Coach»: copre tutto lo staff (anche analisti e società, non solo l'allenatore), sta bene con
+i nomi inglesi delle app, e «coach» è già in mezzo a molti concorrenti (YouCoach, easy2coach…). «Trama Coach» si leggerebbe come
+il nome di un'app in più.
+
+Prima di comprare e di pubblicare:
+1. ricerca di anteriorità su UIBM ed EUIPO per «Trama» e «Trama Football» nelle classi 9 (software), 41 (formazione, servizi
+   sportivi), 42 (SaaS). «Trama» da solo è una parola comune e potrebbe avere precedenti nel software: il deposito si fa sul
+   marchio composto o figurativo;
+2. verifica dei `.it` e dei profili social `@tramafootball`;
+3. acquisto in blocco di tramafootball.com/.app + tramacalcio.com/.app (+ `.it` se liberi).

@@ -2,7 +2,8 @@
 
 Il punto della situazione per chi riprende il progetto (una nuova sessione di Claude o Stefano).
 `CLAUDE.md` dice com'è fatto il repo, i documenti di progettazione perché; qui: a che punto siamo, cosa resta aperto,
-errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato alla fine di ogni blocco di lavoro.
+errori da non ripetere. Aggiornato al **20 novembre 2026**: tienilo aggiornato alla fine di ogni blocco di lavoro.
+L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap» qui sotto per lo stato della fase in corso).
 
 ## Decisioni prese
 
@@ -61,6 +62,8 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | 19/11/2026 | Cartelli e banner del video (blocco B), dal montaggio di MatchMind: cartello iniziale 2,5 s (titolo della lavagna, squadre se hanno un nome, numero di fasi, stemma), cartello formazione 5 s per squadra (dalle posizioni della fase 0, modulo riconosciuto tra quelli di BoardMind con tolleranza 3 m, altrimenti per linee), banner numerato in basso (numero della fase come nell'editor, «Fase 0» = 00; titolo della lavagna, didascalia della fase; sostituisce la fascia del sottotitolo). In 16:9 le misure di MatchMind; in 1:1 il campo della formazione è orizzontale, in 4:5 e 9:16 verticale (si attacca in alto). Tema del club in `BoardSettings.brand`: colore (lo stemma scelto porta il suo colore dominante, poi modificabile), stemma salvato nella lavagna come PNG ≤ 256 px, «stemma nell'angolo del campo» = `watermark`. Colori troppo scuri schiariti mantenendo la tinta, sfondo quasi nero con una punta del colore del club. Tutto facoltativo, spento di default; il limite Pro arriverà con gli `entitlements` |
 | 19/11/2026 | Marchio e design system v1 in `docs/BRAND.md`: Mind = solo la suite calcio; ambra = marca e azione principale in tutte le app (testo scuro sopra); verde campo = selezione; blu solo per il focus; avvisi arancio con icona; caratteri Barlow Condensed (titoli) + **Inter** (tutto il resto) |
 | 20/11/2026 | **Nomi e payoff** (`docs/BRAND.md` §1): suite **Mind XI** («Undici in campo. Uno che pensa.»); app **Mind + funzione**: Mind Match («Quello che il campo non ti ha detto.»), Mind Train («Ogni seduta ha un perché.»), Mind Board («Se puoi pensarlo, puoi disegnarlo.»), Mind Squad («Un gruppo WhatsApp in meno.», ex ClubMind, modulo `squad`). «Club» è solo il piano per le società; piani Free, Pro, Coach, Club. Interfaccia, sito e store usano i nomi nuovi; cartelle e pacchetti del codice restano come sono. Da fare: ricerca marchi UIBM/EUIPO e domini `mindxi` prima di comprarli |
+| 20/11/2026 | **Nuovo nome: Trama** (sostituisce Mind XI, `docs/BRAND.md` v2): suite **Trama** (esteso **Trama Football**, «La settimana, la lavagna, la partita. Una trama sola.»); app **Trama + funzione**: Trama Match, Trama Train, Trama Board, Trama Squad, con payoff nuovi orientati al cliente (due da pubblicare solo dopo averli misurati). Motivi: «Mind» nelle ricerche appartiene alla salute mentale e `mindxi.com` è già registrato. Domini scelti `tramafootball.com` + `.app` (liberi al 20/11), difensivi `tramacalcio.com/.app`; `.it`, social e marchio da verificare prima dell'acquisto. Codice invariato: repo `mind`, pacchetti `@mind/*`, `board-*` |
+| 20/11/2026 | Nuovi documenti di progettazione: `docs/TRAIN_STAGIONE_E_GIOCATORI.md` (Train F1–F12 e piano Club), `docs/MATCH_TRAIN_COLLEGAMENTO.md` (dalla partita all'allenamento, tocca anche `matchmind`), `docs/ROADMAP.md` (fasi A–E della suite) |
 
 ## Stato
 
@@ -78,6 +81,20 @@ errori da non ripetere. Aggiornato al **19 novembre 2026**: tienilo aggiornato a
 | BoardMind 3b | Schema Supabase con RLS (testato su Postgres locale), `board-store` (archivio locale IndexedDB), `<mind-board-player>`, app `apps/boardmind` (lavagne, cartelle, modelli, editor, riproduzione, export, salvataggio automatico) | ✅ (PR #9) |
 | BoardMind 3c | Account e cloud: progetto Supabase `mind` (Francoforte) con le migrazioni applicate, `SupabaseBoardStore`, accesso con Google, spostamento delle lavagne del dispositivo nell'account | ✅ codice; ⏳ da provare con login vero: servono app online e account di prova (vedi Prossimi passi) |
 | BoardMind 4 | link condiviso (`web-player`), PDF, piani e pagamenti | da fare |
+
+## Roadmap
+
+Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026, ricavato dal codice:
+
+| Voce della fase A | Stato |
+|---|---|
+| Trama Board fasi 0–3 (motore, rendering, editor, export, account) | ✅ blocchi 0a–3b; 3c ✅ codice, ⏳ manca la prova con login vero (account di prova, vedi Prossimi passi 1) |
+| Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS (`TRAINMIND_SCORPORO.md` §5) | da fare: nessun pacchetto `core-data` né migrazioni del nucleo |
+| Logica pura di Train (`method`, `lineup`) estratta con test | da fare |
+| App unica con Board e Train sul nucleo, migrazione Cosov | da fare |
+| Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | da fare: «Mind Board» / «Mind XI» ancora in `apps/boardmind` (`index.html`, `it.ts`, pagina d'accesso) e in `board-export` («Fatto con Mind Board») |
+
+**Prossimo blocco:** rinomina visibile in Trama (piccolo, sblocca sito e social). Poi **nucleo** (schema, RLS, `core-data`) progettato con i casi d'uso di Train F1–F12 e Trama Squad già in mente: le tabelle di `TRAIN_STAGIONE_E_GIOCATORI.md` §3 poggiano su `orgs`, `teams`, `members`, `players`, `events`, `attendance`. In parallelo si può estrarre la logica pura di Train (non dipende dal nucleo).
 
 ## Prossimi passi
 
@@ -203,14 +220,14 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 
 ## Decisioni ancora aperte
 
-- BoardMind §15: Merchant of Record, libreria pubblica (il nome pubblico è deciso: Mind Board).
+- BoardMind §15: Merchant of Record, libreria pubblica (il nome pubblico è deciso: Trama Board).
 - `Phase.camera` (v0.2): §4.2 lo cita ma non definisce `Camera`; per ora non fa parte di `board/1` (un documento con `camera` è rifiutato). Entrerà con `board/2` e una migrazione.
 - Marchio nel video gratuito: oggi il testo «Fatto con BoardMind»; quando ci saranno logo e piani (§9.3), immagine del logo e niente marchio per i piani a pagamento.
 - «Frecce prima del movimento» (§5.4) è per ora un'opzione di `sceneAt`, non un campo del documento: §4.4 non la prevede. Se deve valere per lavagna (e quindi anche per link ed export), va in `BoardSettings` con `board/2`.
 - Dimensioni del campo: §4.1 indica 105×68, 52,5×68, 36×44 per `full`/`half`/`box`, ma la validazione non le impone (campi giovanili). Decidere se servono un avviso o un vincolo.
-- Scorporo §11: esercizi nelle sedute (riferimento + copia consigliato), accesso giocatori/genitori (proposta: link personale senza account nella prima versione). Il nome del modulo squadra è deciso (Mind Squad).
+- Scorporo §11: esercizi nelle sedute (riferimento + copia consigliato), accesso giocatori/genitori (proposta: link personale senza account nella prima versione). Il nome del modulo squadra è deciso (Trama Squad).
 - Proposte del 20/11 in attesa di Stefano: Merchant of Record Paddle (Lemon Squeezy sta passando a Stripe Managed Payments), libreria pubblica curata all'inizio, nome tecnico di BoardMind invariato.
-- Interfaccia dell'app `apps/boardmind`: passare al nome «Mind Board» (titolo, `it.ts`, icona, marchio nel video «Fatto con Mind Board»).
+- Interfaccia dell'app `apps/boardmind`: passare al nome «Trama Board» (titolo, `it.ts`, icona, marchio nel video «Fatto con Trama Board»): è il prossimo blocco (sezione Roadmap).
 
 ## Errori da non ripetere
 
