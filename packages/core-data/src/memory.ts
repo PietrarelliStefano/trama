@@ -16,6 +16,7 @@ import {
 } from "@mind/method";
 import type {
   TrainWeek,
+  MatchPlan,
   ChatMessage,
   SessionGuest,
   Standings,
@@ -51,7 +52,7 @@ import type {
   InviteInfo,
   StaffFunction,
 } from "./types";
-import { cleanChat, readStandings } from "./types";
+import { cleanChat, readMatchPlan, readStandings } from "./types";
 import {
   attendanceInput,
   availabilityInput,
@@ -114,6 +115,7 @@ export class MemoryCoreData implements CoreApi {
   private trainWeeks: TrainWeek[] = [];
   private chats = new Map<string, ChatMessage[]>();
   private guests: SessionGuest[] = [];
+  private plans = new Map<string, MatchPlan>();
   private standings = new Map<string, Standings>();
   private callups: Callup[] = [];
   private lineups = new Map<string, LineupDoc>();
@@ -664,6 +666,20 @@ export class MemoryCoreData implements CoreApi {
     this.needsSquad();
     this.matchOf(eventId);
     this.lineups.set(eventId, structuredClone(check(lineupInput, input)) as LineupDoc);
+  }
+
+  async getMatchPlan(eventId: string): Promise<MatchPlan | null> {
+    const p = this.plans.get(eventId);
+    return p ? readMatchPlan(structuredClone(p)) : null;
+  }
+
+  async saveMatchPlan(eventId: string, plan: MatchPlan): Promise<MatchPlan> {
+    this.needsSquad();
+    this.matchOf(eventId);
+    const doc = readMatchPlan(plan);
+    if (JSON.stringify(doc).length > 512 * 1024) throw new Error(it.errors.planTooLarge);
+    this.plans.set(eventId, structuredClone(doc));
+    return structuredClone(doc);
   }
 
   async listMatchPlayers(eventIds: string[]): Promise<MatchPlayer[]> {

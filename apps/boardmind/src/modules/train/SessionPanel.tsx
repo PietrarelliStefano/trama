@@ -261,7 +261,7 @@ function LibraryDialog({
   );
 }
 
-function DrawDialog({
+export function DrawDialog({
   board,
   onSave,
   onClose,

@@ -2,7 +2,8 @@
  * PDF of a session, downloadable (parity with TrainMind's «Esporta PDF» and «PDF da campo»): A4, header
  * with team, day, MD, minutes and RPE, the week's goal and match, the teams of the day, then each exercise
  * with its drawing and texts. The field version is compact, with the clock time of each exercise.
- * Built with jsPDF and its standard font (no font downloaded); drawings come as PNG from the board engine.
+ * Built with jsPDF in the suite's fonts (`pdfFonts.ts`, standard font as fallback); drawings come as PNG from
+ * the board engine.
  * Never wellness, loads or notes on players.
  */
 import { ui } from "@mind/tokens";
@@ -10,6 +11,7 @@ import { jsPDF } from "jspdf";
 import type { Exercise } from "@mind/method";
 import { exerciseText, stepsOf } from "./exercises";
 import { it } from "../../it";
+import { addSuiteFonts, type PdfFonts } from "./pdfFonts";
 
 const s = it.modules.train.pdf;
 
@@ -42,17 +44,22 @@ export interface PdfSession {
 
 export type Drawing = { url: string; ratio: number } | null;
 
-/** Text the standard PDF font can write (Latin-1): typographic signs replaced, the rest dropped. */
-export const pdfText = (v: unknown): string =>
-  String(v ?? "")
-    .replace(/[′’‘]/g, "'")
-    .replace(/[″”“]/g, '"')
-    .replace(/[–—]/g, "-")
-    .replace(/…/g, "...")
-    .replace(/×/g, "x")
-    .replace(/→/g, "->")
-    .replace(/·/g, "-")
-    .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "");
+/**
+ * Text the PDF's fonts can write: with the suite's fonts the Latin set and the typographic signs of their
+ * subset (`@mind/tokens/fonts/pdf/README.md`), with the standard font Latin-1 only (signs replaced).
+ */
+export const pdfText = (v: unknown, suite = false): string =>
+  suite
+    ? String(v ?? "").replace(/[^\x20-\x7E\xA0-\xFF\n‘’“”–—…′″←↑→↓×€•]/g, "")
+    : String(v ?? "")
+        .replace(/[′’‘]/g, "'")
+        .replace(/[″”“]/g, '"')
+        .replace(/[–—]/g, "-")
+        .replace(/…/g, "...")
+        .replace(/×/g, "x")
+        .replace(/→/g, "->")
+        .replace(/·/g, "-")
+        .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "");
 
 const shorten = (text: string, n: number) => {
   const t = text.replace(/\s+/g, " ").trim();
@@ -72,6 +79,8 @@ export async function sessionPdf(
   drawingOf: (e: Exercise) => Promise<Drawing>,
 ): Promise<Blob> {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const F: PdfFonts = await addSuiteFonts(doc);
+  const T = (v: unknown) => pdfText(v, F.suite);
   const W = 210;
   const M = mode === "full" ? 14 : 12;
   const bottom = mode === "full" ? 287 : 290;
@@ -85,7 +94,7 @@ export async function sessionPdf(
   const lh = (size: number) => size * (mode === "full" ? 0.42 : 0.4);
   const lines = (text: string, size: number, width: number) => {
     doc.setFontSize(size);
-    return doc.splitTextToSize(pdfText(text), width) as string[];
+    return doc.splitTextToSize(T(text), width) as string[];
   };
   const write = (
     text: string,
@@ -96,7 +105,7 @@ export async function sessionPdf(
     color: string = ui.light.text,
   ) => {
     if (!text) return 0;
-    doc.setFont("helvetica", style);
+    doc.setFont(F.text, style);
     doc.setTextColor(color);
     const ls = lines(text, size, width);
     doc.text(ls, x, y);
@@ -114,25 +123,21 @@ export async function sessionPdf(
   doc.setFillColor(ui.dark.bg);
   doc.rect(0, 0, W, band, "F");
   doc.setTextColor(ui.dark.text);
-  doc.setFont("helvetica", "bold");
+  doc.setFont(F.displayExtra, "bold");
   const facts = [data.md, `${data.minutes}'`, data.plannedRpe ? `RPE ${data.plannedRpe}` : ""].filter(Boolean);
   if (mode === "full") {
-    doc.setFontSize(16);
-    doc.text(pdfText(data.title), M, 11);
-    doc.setFont("helvetica", "normal");
+    doc.setFontSize(F.suite ? 19 : 16);
+    doc.text(T(data.title), M, 11);
+    doc.setFont(F.text, "normal");
     doc.setFontSize(9.5);
-    doc.text(
-      pdfText([data.team, `${data.day}${data.time ? ` ${s.at} ${data.time}` : ""}`, ...facts].join(" - ")),
-      M,
-      18,
-    );
+    doc.text(T([data.team, `${data.day}${data.time ? ` ${s.at} ${data.time}` : ""}`, ...facts].join(" · ")), M, 18);
     y = 31;
   } else {
     doc.setFontSize(13);
-    doc.text(pdfText([`${data.day}${data.time ? ` - ${s.at} ${data.time}` : ""}`, ...facts].join(" - ")), M, 8);
-    doc.setFont("helvetica", "normal");
+    doc.text(T([`${data.day}${data.time ? ` - ${s.at} ${data.time}` : ""}`, ...facts].join(" · ")), M, 8);
+    doc.setFont(F.text, "normal");
     doc.setFontSize(8.5);
-    doc.text(pdfText([data.team, data.match].filter(Boolean).join(" - ")), M, 13.5);
+    doc.text(T([data.team, data.match].filter(Boolean).join(" · ")), M, 13.5);
     y = 22;
   }
   const full = W - 2 * M;
@@ -191,11 +196,11 @@ export async function sessionPdf(
         y += 4;
         const y0 = y;
         if (img) doc.addImage(img.url, "PNG", M, y, ih / img.ratio, ih, undefined, "FAST");
-        doc.setFont("helvetica", "bold");
+        doc.setFont(F.text, "bold");
         doc.setFontSize(7.5);
         doc.setTextColor(ui.light.textMuted);
         doc.text(
-          pdfText(
+          T(
             [String(e.phase).toUpperCase(), `${e.minutes}'`, e.system && e.system !== "entrambi" ? e.system : ""]
               .filter(Boolean)
               .join("  -  "),
@@ -205,7 +210,7 @@ export async function sessionPdf(
         );
         y += 6;
         y += write(e.name, 11, "bold", tx, tw);
-        y += write([e.space, e.players].filter(Boolean).join(" - "), 8.5, "normal", tx, tw, ui.light.textMuted);
+        y += write([e.space, e.players].filter(Boolean).join(" · "), 8.5, "normal", tx, tw, ui.light.textMuted);
         for (const [x, size] of parts) y += write(x, size, "normal", tx, tw);
         y = Math.max(y, y0 + ih) + 4;
       } else {
@@ -213,7 +218,7 @@ export async function sessionPdf(
         const ih = img ? Math.min(28, iw * img.ratio) : 0;
         const tx = M + 20 + iw + 4;
         const tw = W - M - tx;
-        const meta = [String(e.phase), `${e.minutes}'`, e.space, e.players].filter(Boolean).join(" - ");
+        const meta = [String(e.phase), `${e.minutes}'`, e.space, e.players].filter(Boolean).join(" · ");
         const stepLine = steps.length
           ? `${s.steps}: ${steps.map((x, k) => `${k + 1}) ${x.title || shorten(x.description, 40)}`).join("  ->  ")}`
           : "";
@@ -229,12 +234,12 @@ export async function sessionPdf(
         doc.setDrawColor(ui.light.line);
         doc.line(M, y - 1, W - M, y - 1);
         const y0 = y + 1;
-        doc.setFont("helvetica", "bold");
+        doc.setFont(F.text, "bold");
         doc.setFontSize(9);
         doc.setTextColor(ui.light.text);
         if (minute !== null) {
           doc.text(clock(minute), M, y0 + 3);
-          doc.setFont("helvetica", "normal");
+          doc.setFont(F.text, "normal");
           doc.setFontSize(7.5);
           doc.setTextColor(ui.light.textMuted);
           doc.text(clock(minute + (e.minutes || 0)), M, y0 + 7);

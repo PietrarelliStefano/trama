@@ -127,7 +127,9 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 | App unica con Board e Train sul nucleo, migrazione Cosov | 🟡 in corso: app unica con barra della suite, squadra, rosa, calendario e presenze sul nucleo (online dopo il merge). Settimana, prontezza, seduta con lavagna, libreria, squadre e stampa fatte (blocchi 5, 5b, 6). Import del backup fatto (blocco 4). Import completo (sedute ed esercizi personali). Resta la prova della Cosov sulla settimana vera |
 | Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | ✅ 20/11: `apps/boardmind` (titolo, `it.ts`, pagina d'accesso con il marchio TRAMA FOOTBALL e il payoff della suite), demo, marchio del video «Fatto con Trama Board»; test `packages/tokens/src/brand-names.test.ts` che fallisce se nei testi visibili (`it.ts`, `index.html`) tornano Mind, BoardMind, MatchMind, ClubMind (TrainMind resta: è l'app da cui si importa). Restano fuori: dominio Vercel `mind-gilt.vercel.app`, icona dell'app (ancora quella di BoardMind), sito |
 
-**Prossimo blocco:** piano gara in Trama Squad (Stefano manda un esempio), poi collegamento con Trama Match (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
+**Piano gara (21/11):** fatto in Partite › Piano gara sul modello del PDF «Piano gara Cosov» di Stefano (`docs/SQUAD_BASE.md` §4): formazione dalla distinta su campo verticale con nomi brevi, capitano e vice, panchina, rigoristi, concetti chiave, schemi di Trama Board nelle sezioni «Fasi di gioco» e «Palle inattive», PDF A4 (`modules/squad/planPdf.ts`). I PDF (seduta e piano gara) usano Inter e Barlow Condensed in TTF ridotti ai caratteri latini (`packages/tokens/fonts/pdf/`, licenza OFL; `pdfFonts.ts`, Helvetica se non si caricano).
+
+**Prossimo blocco:** collegamento con Trama Match (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
 
 ### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11): chiusa il 21/11
 
@@ -334,7 +336,6 @@ Ordine dei controlli: dimensione → schema → coerenza. Se lo schema fallisce,
 I documenti validati sono copie con le chiavi nell'ordine dello schema: confrontali con `toEqual`, non per identità.
 
 ## Decisioni ancora aperte
-- PDF della seduta con il carattere standard del PDF (Helvetica) invece di Inter: i font della suite sono inclusi come woff2, che jsPDF non legge. Per passare a Inter serve il file TTF nel pacchetto `tokens` (21/11).
 
 - BoardMind §15: Merchant of Record, libreria pubblica (il nome pubblico è deciso: Trama Board).
 - `Phase.camera` (v0.2): §4.2 lo cita ma non definisce `Camera`; per ora non fa parte di `board/1` (un documento con `camera` è rifiutato). Entrerà con `board/2` e una migrazione.

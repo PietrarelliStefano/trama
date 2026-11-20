@@ -22,13 +22,14 @@ import { it } from "../../it";
 import { useEntitlement } from "../../rights";
 import { core } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
+import { MatchPlanTab } from "./MatchPlan";
 import { Standings } from "./Standings";
 import { dayLabel, localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
 
 const t = it.modules.squad;
 const SYSTEMS = ["1-4-3-3", "1-4-4-2", "1-4-2-3-1", "1-3-5-2", "1-3-4-3", "1-4-3-1-2", "1-5-3-2"];
-type Tab = "callup" | "lineup" | "result";
+type Tab = "callup" | "lineup" | "result" | "plan";
 
 interface MatchData {
   players: Player[];
@@ -802,7 +803,7 @@ export default function SquadPage() {
                 </button>
               </div>
               <div className="modes" role="tablist">
-                {(["callup", "lineup", "result"] as const).map((x) => (
+                {(["callup", "lineup", "result", "plan"] as const).map((x) => (
                   <button
                     key={x}
                     role="tab"
@@ -820,6 +821,15 @@ export default function SquadPage() {
                 <Callups key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
               ) : tab === "lineup" ? (
                 <Lineup key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+              ) : tab === "plan" ? (
+                <MatchPlanTab
+                  key={match.id}
+                  team={team}
+                  match={match}
+                  players={data.players}
+                  lineup={data.lineup}
+                  canEdit={canEdit}
+                />
               ) : (
                 <Result key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
               )}

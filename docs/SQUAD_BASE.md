@@ -35,7 +35,26 @@ né le note.
 In `@mind/lineup`: `suspensionsDue(matches, rule)` dà, partita dopo partita, le squalifiche maturate (ogni `yellow_limit`
 ammonizioni sommate nella stagione, o un'espulsione), con il motivo; le squalifiche già registrate non si ripropongono.
 
-## 4. Fuori da questo blocco
+## 4. Piano gara (aggiunto il 21/11/2026)
+
+Richiesto da Stefano sul modello del suo «Piano gara Cosov» (3 pagine: formazione con panchina e concetti chiave, schemi
+della fase di non possesso, palle inattive con i rigoristi), da rendere graficamente migliore.
+
+| Parte | Come |
+|---|---|
+| Formazione | presa dalla distinta (`lineup/1`): titolari sul campo verticale con numero di maglia e nome breve, capitano (C) e vice (VC), panchina con i numeri. Il nome breve («Nico», «Preso») si scrive nel piano |
+| Concetti chiave | blocchi titolo + testo; di base «Quando non abbiamo la palla», «Quando abbiamo la palla», «Rinvio del portiere», «Calcio d'inizio» |
+| Schemi | lavagne di Trama Board dentro il piano, ognuna con titolo e nota, in due sezioni: «Fasi di gioco» e «Palle inattive»; si parte dalla formazione della distinta (contro un 4-4-2) o da un campo vuoto e si modificano con l'editor |
+| Rigoristi | elenco ordinato dei titolari e della panchina |
+| PDF | A4 con i colori e i caratteri della suite (Inter, Barlow Condensed): prima pagina formazione, panchina e concetti; poi due schemi per pagina; in fondo i rigoristi |
+
+Dati: tabella `match_plans` (chiave `event_id` → `events`, solo partite; `doc` jsonb in formato `match-plan/1`, al massimo 512 KB; `updated_at`), stessa RLS
+della distinta. `match-plan/1` = `{ schema, viceCaptain?, labels: { id giocatore: nome breve }, concepts: { title, text }[],
+diagrams: { id, title, section: "play" | "setPieces", note, board: BoardDoc }[] (al massimo 12), penalties: string[],
+notes }`. Le lavagne sono copie dentro il piano (lo staff non vede le lavagne personali degli altri) e si leggono con
+`migrate` di `board-core`.
+
+## 5. Fuori da questo blocco
 
 Risposta dei giocatori dall'app e notifiche (fase C), classifica e report partita (Squad completa, fase E), statistiche di
 squadra nel tempo (arrivano con il riepilogo giocatore F8).

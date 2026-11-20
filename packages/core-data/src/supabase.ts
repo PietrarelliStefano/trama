@@ -46,6 +46,8 @@ import {
   cleanChat,
   readStandings,
   type SessionGuest,
+  type MatchPlan,
+  readMatchPlan,
   type Standings,
   type Season,
   type Cycle,
@@ -809,6 +811,25 @@ export class CoreData {
     const doc = check(lineupInput, input);
     const { error } = await this.db.from("lineups").upsert({ event_id: eventId, doc }, { onConflict: "event_id" });
     if (error) throw coreError(error);
+  }
+
+  /** The match plan, or null when none was written. */
+  async getMatchPlan(eventId: string): Promise<MatchPlan | null> {
+    const row = must(await this.db.from("match_plans").select("doc").eq("event_id", eventId).maybeSingle()) as {
+      doc: unknown;
+    } | null;
+    return row ? readMatchPlan(row.doc) : null;
+  }
+
+  async saveMatchPlan(eventId: string, plan: MatchPlan): Promise<MatchPlan> {
+    const doc = readMatchPlan(plan);
+    const { error } = await this.db.from("match_plans").upsert({ event_id: eventId, doc }, { onConflict: "event_id" });
+    if (error) {
+      if (/match_plans_doc_check|value too long|pg_column_size/.test(error.message))
+        throw new Error(it.errors.planTooLarge);
+      throw coreError(error);
+    }
+    return doc;
   }
 
   async listMatchPlayers(eventIds: string[]): Promise<MatchPlayer[]> {
