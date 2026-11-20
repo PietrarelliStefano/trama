@@ -9,6 +9,12 @@ import {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  ratingFromRow,
+  templateFromRow,
+  evaluationFromRow,
+  type SessionRating,
+  type EvaluationTemplate,
+  type Evaluation,
   callupFromRow,
   matchPlayerFromRow,
   type Callup,
@@ -51,6 +57,10 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  templateInput,
+  evaluationInput,
+  type TemplateInput,
+  type EvaluationInput,
   callupInput,
   lineupInput,
   matchPlayerInput,
@@ -124,6 +134,8 @@ const CYCLE = "id, season_id, name, starts_on, ends_on, goals, cycle_principles(
 const SEASON = `id, team_id, name, starts_on, ends_on, cycles(${CYCLE})`;
 const CALLUP = "event_id, player_id, response, note, responded_at";
 const MATCH_PLAYER = "event_id, player_id, goals, assists, yellow, red";
+const RATING = "event_id, player_id, rater, value, principle_id";
+const EVALUATION = "id, player_id, template_id, template_snapshot, evaluated_on, scores, note, shared_with_player";
 const AVAILABILITY = "id, player_id, status, from_date, to_date, matches, note";
 
 const teamRow = (t: ReturnType<typeof teamInput.parse>) => ({
@@ -705,6 +717,88 @@ export class CoreData {
     const { error } = await this.db
       .from("discipline_rules")
       .upsert({ team_id: teamId, yellow_limit: r.yellowLimit, red_matches: r.redMatches }, { onConflict: "team_id" });
+    if (error) throw coreError(error);
+  }
+
+  // ── Train F9 and F4 ─────────────────────────────────────────────────────
+
+  async listRatings(eventIds: string[]): Promise<SessionRating[]> {
+    if (!eventIds.length) return [];
+    const rows = must(await this.db.from("session_ratings").select(RATING).in("event_id", eventIds));
+    return (rows as Rows).map(ratingFromRow);
+  }
+
+  /** The signed-in rater's quick rating of a player in a session; null removes it. */
+  async rate(
+    eventId: string,
+    playerId: string,
+    value: 1 | 2 | 3 | null,
+    principleId: string | null = null,
+  ): Promise<void> {
+    const me = (await this.db.auth.getUser()).data.user?.id;
+    if (!me) throw new Error(it.errors.signIn);
+    if (value === null) {
+      const { error } = await this.db
+        .from("session_ratings")
+        .delete()
+        .eq("event_id", eventId)
+        .eq("player_id", playerId)
+        .eq("rater", me);
+      if (error) throw coreError(error);
+      return;
+    }
+    const { error } = await this.db
+      .from("session_ratings")
+      .upsert(
+        { event_id: eventId, player_id: playerId, rater: me, value, principle_id: principleId },
+        { onConflict: "event_id,player_id,rater" },
+      );
+    if (error) throw coreError(error);
+  }
+
+  async listTemplates(orgId: string): Promise<EvaluationTemplate[]> {
+    const rows = must(
+      await this.db.from("evaluation_templates").select("id, org_id, name, criteria").eq("org_id", orgId),
+    );
+    return (rows as Rows).map(templateFromRow);
+  }
+
+  async saveTemplate(orgId: string, input: TemplateInput, id?: string): Promise<EvaluationTemplate> {
+    const t = check(templateInput, input);
+    const q = id
+      ? this.db.from("evaluation_templates").update(t).eq("id", id)
+      : this.db.from("evaluation_templates").insert({ org_id: orgId, ...t });
+    return templateFromRow(must(await q.select("id, org_id, name, criteria").single()) as Rows[number]);
+  }
+
+  async listEvaluations(playerId: string): Promise<Evaluation[]> {
+    const rows = must(
+      await this.db
+        .from("evaluations")
+        .select(EVALUATION)
+        .eq("player_id", playerId)
+        .order("evaluated_on", { ascending: true }),
+    );
+    return (rows as Rows).map(evaluationFromRow);
+  }
+
+  async saveEvaluation(input: EvaluationInput, id?: string): Promise<Evaluation> {
+    const e = check(evaluationInput, input);
+    const values = {
+      player_id: e.playerId,
+      template_id: e.templateId,
+      template_snapshot: e.criteria,
+      evaluated_on: e.evaluatedOn,
+      scores: e.scores,
+      note: e.note,
+      shared_with_player: e.shared,
+    };
+    const q = id ? this.db.from("evaluations").update(values).eq("id", id) : this.db.from("evaluations").insert(values);
+    return evaluationFromRow(must(await q.select(EVALUATION).single()) as Rows[number]);
+  }
+
+  async deleteEvaluation(id: string): Promise<void> {
+    const { error } = await this.db.from("evaluations").delete().eq("id", id);
     if (error) throw coreError(error);
   }
 }

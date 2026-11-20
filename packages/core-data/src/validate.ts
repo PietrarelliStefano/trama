@@ -327,3 +327,33 @@ export const disciplineInput = z.object({
   redMatches: intIn(it.fields.redMatches, 1, 10, it.rules.redMatches),
 });
 export type DisciplineInput = z.input<typeof disciplineInput>;
+
+const criterion = z.object({
+  id: z.string().regex(/^[a-z0-9_]{1,40}$/),
+  label: z.string().trim().min(1).max(80),
+  group: z.enum(["technical", "tactical", "physical", "attitude"]),
+});
+
+export const templateInput = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: it.invalid(it.fields.name, it.rules.required) })
+    .max(80, { error: it.invalid(it.fields.name, it.rules.tooLong(80)) }),
+  criteria: z.array(criterion).min(1).max(40),
+});
+export type TemplateInput = z.input<typeof templateInput>;
+
+export const evaluationInput = z.object({
+  playerId: z.uuid(),
+  templateId: z
+    .uuid()
+    .nullish()
+    .transform((v) => v ?? null),
+  criteria: z.array(criterion).min(1).max(40),
+  evaluatedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: it.invalid(it.fields.day, it.rules.date) }),
+  scores: z.record(z.string(), intIn(it.fields.score, 1, 5, it.rules.score)),
+  note: optionalText(it.fields.note, 2000),
+  shared: z.boolean().default(false),
+});
+export type EvaluationInput = z.input<typeof evaluationInput>;

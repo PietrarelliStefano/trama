@@ -5,7 +5,14 @@
  */
 import type { BoardDoc } from "@mind/board-core";
 import type { BoardEditorElement } from "@mind/board-editor";
-import { unavailableOn, type Drill, type Player, type SessionInput, type Team } from "@mind/core-data";
+import {
+  unavailableOn,
+  type Drill,
+  type Player,
+  type SessionInput,
+  type SessionRating,
+  type Team,
+} from "@mind/core-data";
 import { playerName } from "@mind/core-data";
 import {
   addDays,
@@ -480,6 +487,14 @@ export function SessionPanel({
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
+  const [ratings, setRatings] = useState<SessionRating[]>([]);
+  const loadRatings = useCallback(
+    () => core.listRatings([item.event.id]).then(setRatings, () => setRatings([])),
+    [item.event.id],
+  );
+  useEffect(() => {
+    void loadRatings();
+  }, [loadRatings]);
   const realRpe = mean(item.rpes);
   const group: SessionGroup = doc.groups.find((g) => g.id === gid) ?? mainOf(doc);
   const items = group.items;
@@ -799,6 +814,56 @@ export function SessionPanel({
           }
         />
       </label>
+
+      <h3>{s.quickRatings}</h3>
+      <p className="muted">{s.quickRatingsHint}</p>
+      <ul className="ratings">
+        {present.map((p) => {
+          const mine = ratings.find((r) => r.playerId === p.id);
+          return (
+            <li key={p.id} className="row tight">
+              <span className="grow">{playerName(p)}</span>
+              {([1, 2, 3] as const).map((v) => (
+                <button
+                  key={v}
+                  className={mine?.value === v ? "on" : ""}
+                  aria-pressed={mine?.value === v}
+                  aria-label={s.rateAs(playerName(p), s.rateValues[v - 1]!)}
+                  disabled={!canEdit}
+                  onClick={async () => {
+                    try {
+                      await core.rate(item.event.id, p.id, mine?.value === v ? null : v, mine?.principleId ?? null);
+                      await loadRatings();
+                    } catch (err) {
+                      setError((err as Error).message);
+                    }
+                  }}
+                >
+                  {s.rateValues[v - 1]}
+                </button>
+              ))}
+              {mine && suggestBase && suggestBase.names.size > 0 && (
+                <select
+                  aria-label={s.ratePrinciple(playerName(p))}
+                  disabled={!canEdit}
+                  value={mine.principleId ?? ""}
+                  onChange={async (e) => {
+                    await core.rate(item.event.id, p.id, mine.value as 1 | 2 | 3, e.target.value || null);
+                    await loadRatings();
+                  }}
+                >
+                  <option value="">{s.noPrinciple}</option>
+                  {[...suggestBase.names].map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </li>
+          );
+        })}
+      </ul>
 
       <h3>{s.teams}</h3>
       <p className="muted">{s.teamsHint(mainPlayers.length)}</p>

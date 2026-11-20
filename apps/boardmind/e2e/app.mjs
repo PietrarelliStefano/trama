@@ -431,6 +431,35 @@ try {
   check(true, "la stampa divide la seduta per gruppi");
   await page.getByRole("link", { name: "← Settimana" }).click();
   await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
+  // Train F9, F4, F8: quick rating in the session, player summary, two evaluations compared, print page.
+  await nav.getByRole("link", { name: "Settimana" }).click();
+  await page.locator("button.week-card").first().click();
+  await page.getByRole("button", { name: "Giocatore Tre: Sopra" }).click();
+  await page.waitForFunction(
+    () => document.querySelector('button[aria-label="Giocatore Tre: Sopra"]')?.getAttribute("aria-pressed") === "true",
+  );
+  check(true, "voto rapido dato in seduta");
+  await page.getByRole("tab", { name: "Giocatori" }).click();
+  await page.getByRole("link", { name: /Giocatore Tre/ }).click();
+  await page.locator(".facts").waitFor({ timeout: 5000 });
+  check((await page.locator(".facts").textContent()).includes("su 1 voti rapidi"), "il riepilogo conta i voti rapidi");
+  for (const score of ["3", "4"]) {
+    await page.getByRole("button", { name: "+ Nuova valutazione" }).click();
+    await page.getByLabel("Passaggio", { exact: true }).selectOption(score);
+    await page.getByLabel("Impegno").selectOption("4");
+    await page.getByRole("button", { name: "Salva la valutazione" }).click();
+    await page.getByRole("button", { name: "+ Nuova valutazione" }).waitFor({ timeout: 5000 });
+  }
+  check((await page.locator("ul.evaluations li").count()) === 2, "due valutazioni salvate");
+  check(
+    (await page.locator("table.compare td.up").first().textContent()) === "+1",
+    "confronto: il passaggio migliora di 1",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-giocatore.png`, fullPage: true });
+  await page.getByRole("link", { name: "Stampa il riepilogo" }).click();
+  await page.getByText("Riepilogo senza dati sul benessere né note dello staff.").waitFor({ timeout: 5000 });
+  check(!(await page.locator("body").textContent()).includes("Benessere"), "stampa del giocatore senza benessere");
+  await page.goBack();
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
   await nav.getByRole("link", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });

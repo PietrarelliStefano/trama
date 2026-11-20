@@ -1250,3 +1250,57 @@ tr.unavailable td {
 .library-item.on {
   border-color: var(--accent);
 }
+ul.ratings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+ul.ratings button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.facts > div {
+  display: flex;
+  flex-direction: column;
+  border-left: 3px solid var(--accent);
+  padding-left: 8px;
+}
+.facts b {
+  font: 800 1.6rem/1.1 var(--mind-font-display, sans-serif);
+}
+.facts span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 80px;
+  border-bottom: 1px solid var(--line);
+}
+.spark i {
+  flex: 1;
+  background: var(--muted);
+  min-height: 1px;
+}
+table.compare td.up {
+  color: var(--select);
+  font-weight: 700;
+}
+table.compare td.down {
+  color: var(--danger);
+  font-weight: 700;
+}
+ul.evaluations {
+  margin: 0;
+  padding-left: 18px;
+}

@@ -10,6 +10,9 @@ export {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  ratingFromRow,
+  templateFromRow,
+  evaluationFromRow,
   callupFromRow,
   matchPlayerFromRow,
   principleFromRow,
@@ -62,6 +65,10 @@ export type {
   LineupDoc,
   MatchPlayer,
   DisciplineRuleRow,
+  SessionRating,
+  EvaluationTemplate,
+  EvaluationCriterion,
+  Evaluation,
 } from "./types";
 export {
   attendanceInput,
@@ -81,6 +88,8 @@ export {
   lineupInput,
   matchPlayerInput,
   disciplineInput,
+  templateInput,
+  evaluationInput,
 } from "./validate";
 export type {
   AttendanceInput,
@@ -99,4 +108,6 @@ export type {
   LineupInput,
   MatchPlayerInput,
   DisciplineInput,
+  TemplateInput,
+  EvaluationInput,
 } from "./validate";
