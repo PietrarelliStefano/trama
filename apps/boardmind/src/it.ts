@@ -17,11 +17,29 @@ export const it = {
   loginIntro: "Accedi per aprire le tue lavagne: le ritrovi su ogni dispositivo.",
   /** Navigation of the suite: one app, a section per module. */
   nav: {
-    label: "Sezioni",
+    label: "Prodotti della suite",
+    products: { board: "Board", train: "Train", squad: "Squad" },
+    tabsOf: (product: string) => `Sezioni di ${product}`,
     boards: "Lavagne",
     team: "Squadra",
     week: "Settimana",
     matchday: "Partite",
+    train: {
+      week: "Settimana",
+      season: "Stagione",
+      model: "Modello di gioco",
+      method: "Metodo",
+      players: "Giocatori",
+      library: "Libreria",
+    },
+    squad: {
+      matches: "Partite",
+      standings: "Classifica",
+      suspensions: "Squalifiche",
+      roster: "Rosa",
+      calendar: "Calendario",
+      staff: "Staff",
+    },
     readOnly: "sola lettura",
   },
   /** Modules switched on by the organisation's rights (docs/ARCHITETTURA.md A3, A13). */

@@ -192,7 +192,7 @@ try {
   check(true, "eliminata dopo la conferma");
 
   // ── The suite: Squadra (team, squad, calendar, attendance), in memory without an account ──
-  await page.getByRole("navigation", { name: "Sezioni" }).getByRole("link", { name: "Squadra" }).click();
+  await page.getByRole("navigation", { name: "Prodotti della suite" }).getByRole("link", { name: "Squad" }).click();
   await page.getByRole("heading", { name: "Crea la tua squadra" }).waitFor({ timeout: 5000 });
   check(true, "dalla barra della suite si va alla squadra, che chiede di crearla");
   await page.getByLabel("Nome della squadra").fill("Juniores U19");
@@ -240,10 +240,10 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-calendario.png`, fullPage: true });
 
   // ── Modules from the rights (block 3): board: free only → no Train ──
-  const nav = page.getByRole("navigation", { name: "Sezioni" });
+  const nav = page.getByRole("navigation", { name: "Prodotti della suite" });
   check(
-    (await nav.getByRole("link").allTextContents()).join() === "Lavagne,Squadra",
-    "con il solo piano gratuito la barra mostra Lavagne e Squadra, non Train",
+    (await nav.locator("a.suite-product").allTextContents()).join() === "Board,Squad",
+    "con il solo piano gratuito la barra mostra Board e Squad (rosa e calendario), non Train",
   );
   await page.goto(`http://localhost:${PORT}/#/settimana`);
   await page.getByRole("heading", { name: "Sezione non attiva" }).waitFor({ timeout: 5000 });
@@ -262,13 +262,14 @@ try {
     ),
   );
   await page.reload();
-  await nav.getByRole("link", { name: "Settimana" }).waitFor({ timeout: 5000 });
-  await nav.getByRole("link", { name: "Settimana" }).click();
+  await nav.getByRole("link", { name: "Train" }).waitFor({ timeout: 5000 });
+  await nav.getByRole("link", { name: "Train" }).click();
   await page.getByRole("heading", { name: "Settimana" }).waitFor({ timeout: 5000 });
   check(true, "con il diritto su Train la sezione Settimana compare e si apre");
   // Week of Train (block 5): team, template week, a session, planned load.
   check(await page.getByText("Prima crea la squadra").isVisible(), "senza squadra la Settimana rimanda alla Squadra");
-  await nav.getByRole("link", { name: "Squadra" }).click();
+  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("tab", { name: "Rosa" }).click();
   await page.getByLabel("Nome della squadra").fill("U19 Prova");
   await page.getByRole("button", { name: "Crea la squadra" }).click();
   await page.getByRole("heading", { name: "U19 Prova" }).waitFor({ timeout: 5000 });
@@ -287,7 +288,7 @@ try {
     await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByRole("button", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
-  await nav.getByRole("link", { name: "Settimana" }).click();
+  await nav.getByRole("link", { name: "Train" }).click();
   await page.getByRole("button", { name: "Settimana tipo" }).click();
   await page.getByRole("button", { name: "Crea le sedute" }).click();
   await page.locator(".week-card").first().waitFor({ timeout: 5000 });
@@ -456,7 +457,8 @@ try {
     d.setDate(d.getDate() + n);
     return iso(d);
   };
-  await nav.getByRole("link", { name: "Squadra" }).click();
+  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("tab", { name: "Rosa" }).click();
   await page.getByRole("tab", { name: "Calendario" }).click();
   for (const day of [at(-2), at(2), at(5)]) {
     await page.getByRole("button", { name: "Aggiungi evento" }).click();
@@ -466,7 +468,7 @@ try {
     await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByText(`Avversaria ${day}`).first().waitFor({ timeout: 5000 });
   }
-  await nav.getByRole("link", { name: "Settimana" }).click();
+  await nav.getByRole("link", { name: "Train" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByText("Settimana compressa").waitFor({ timeout: 5000 });
@@ -503,7 +505,7 @@ try {
   await page.getByRole("link", { name: "← Settimana" }).click();
   await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
   // Train F9, F4, F8: quick rating in the session, player summary, two evaluations compared, print page.
-  await nav.getByRole("link", { name: "Settimana" }).click();
+  await nav.getByRole("link", { name: "Train" }).click();
   await page.locator("button.week-card").first().click();
   await page.getByRole("button", { name: "Giocatore Tre: Sopra" }).click();
   await page.waitForFunction(
@@ -544,7 +546,7 @@ try {
   check(!(await page.locator("body").textContent()).includes("Benessere"), "stampa del giocatore senza benessere");
   await page.goBack();
   // Train F6: field mode, also offline; the queue is sent once when the network is back.
-  await nav.getByRole("link", { name: "Settimana" }).click();
+  await nav.getByRole("link", { name: "Train" }).click();
   await page.locator("button.week-card").first().click();
   await page.getByRole("link", { name: "In campo" }).click();
   await page.locator(".tile").first().waitFor({ timeout: 5000 });
@@ -609,7 +611,8 @@ try {
   await page.goBack();
   await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
   // F11: staff invitation by link, accepted, then role and function changed.
-  await nav.getByRole("link", { name: "Squadra" }).click();
+  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("tab", { name: "Rosa" }).click();
   await page.getByRole("tab", { name: "Staff" }).click();
   await page.getByRole("button", { name: "Crea l'invito" }).click();
   const invite = await page.getByLabel("Link dell'invito (7 giorni, una persona)").inputValue();
@@ -715,7 +718,7 @@ try {
       body: "Il carico è in linea con la settimana scorsa.",
     });
   });
-  await nav.getByRole("link", { name: "Settimana" }).click();
+  await nav.getByRole("link", { name: "Train" }).click();
   // Parity with TrainMind: the team's method and the week's match go to the AI, without names.
   await page.getByRole("tab", { name: "Metodo" }).click();
   await page.getByLabel("Livello").fill("Juniores regionali");
@@ -845,7 +848,8 @@ try {
   await page.getByRole("button", { name: "Questa settimana" }).click();
   await page.unroute("**/api/ai");
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
-  await nav.getByRole("link", { name: "Partite" }).click();
+  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("tab", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });
   check((await page.locator(".library-item").count()) === 3, "le partite del calendario in Partite");
   await page.locator(".library-item").first().click();
@@ -906,15 +910,18 @@ try {
   await page.getByLabel("Espulsione di Giocatore Sei").check();
   await page.getByRole("button", { name: "Salva il risultato" }).click();
   await page.getByText("Salvato.").waitFor({ timeout: 5000 });
+  await page.locator(".library-item", { hasText: "2–1" }).first().waitFor({ timeout: 5000 });
+  check(true, "risultato sulla partita");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-partite.png`, fullPage: true });
+  await nav.getByRole("tab", { name: "Squalifiche" }).click();
   const susp = page.locator(".readiness li", { hasText: "Giocatore Sei" });
   await susp.waitFor({ timeout: 5000 });
   check((await susp.textContent()).includes("espulsione"), "squalifica proposta dopo l'espulsione");
-  check((await page.locator(".library-item").first().textContent()).includes("2–1"), "risultato sulla partita");
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-partite.png`, fullPage: true });
   await susp.getByRole("button", { name: "Registra la squalifica" }).click();
   await page.getByText("Nessuna squalifica da registrare.").waitFor({ timeout: 5000 });
   check(true, "squalifica registrata come disponibilità");
   // Parity with TrainMind: the league table, copied by the coach, and the position in the week.
+  await nav.getByRole("tab", { name: "Classifica" }).click();
   await page.getByRole("button", { name: "Inserisci la classifica" }).click();
   await page.getByRole("button", { name: "Aggiungi una squadra" }).click();
   await page.getByLabel("Squadra 2", { exact: true }).fill("Squadra Alfa");
@@ -927,7 +934,7 @@ try {
     (await page.locator("table.standings tbody tr").first().textContent()).includes("Squadra Alfa"),
     "classifica salvata e ordinata per punti",
   );
-  await nav.getByRole("link", { name: "Settimana" }).click();
+  await nav.getByRole("link", { name: "Train" }).click();
   await page.getByText("In classifica: 2ª con 7 punti").waitFor({ timeout: 5000 });
   check(true, "la posizione in classifica compare nella settimana");
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));

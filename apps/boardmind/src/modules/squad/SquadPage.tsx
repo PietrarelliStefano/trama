@@ -709,6 +709,14 @@ export default function SquadPage() {
   const [past, setPast] = useState(false);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
+  // Tabs of Squad in the suite bar: matches, league table, suspensions.
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  const sub = /^#\/partite\/(classifica|squalifiche)/.exec(hash)?.[1] ?? null;
   const reload = useCallback(async () => {
     if (!team) return;
     try {
@@ -743,7 +751,9 @@ export default function SquadPage() {
     <div className="home">
       <SuiteNav current="squad" />
       <header className="top">
-        <h1 className="team-name">{t.title}</h1>
+        <h1 className="team-name">
+          {sub === "classifica" ? it.nav.squad.standings : sub === "squalifiche" ? it.nav.squad.suspensions : t.title}
+        </h1>
         {team && <span className="muted">{team.name}</span>}
       </header>
       {loading ? (
@@ -760,83 +770,89 @@ export default function SquadPage() {
               {error}
             </p>
           )}
-          <section className="panel stack" aria-label={t.matches}>
-            <div className="row between">
-              <h2>{t.matches}</h2>
-              <label className="check">
-                <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
-                {t.showPast}
-              </label>
-            </div>
-            {!shown.length && (
-              <p className="muted">
-                {t.noMatches} <a href="#/squadra/calendario">{t.toCalendar}</a>
-              </p>
-            )}
-            <ul className="library">
-              {shown.map((m) => (
-                <li key={m.id}>
-                  <button className={`library-item${m.id === open ? " on" : ""}`} onClick={() => setOpen(m.id)}>
-                    <span className="stack tight">
-                      <b>
-                        {m.match?.opponent ? t.vs(m.match.opponent, m.match.home !== false) : t.match}
-                        {m.match?.goalsFor !== undefined &&
-                          m.match.goalsAgainst !== undefined &&
-                          ` · ${m.match.goalsFor}–${m.match.goalsAgainst}`}
-                      </b>
-                      <span className="muted">
-                        {dayLabel(m.startsAt)} · {localParts(m.startsAt).time}
-                        {m.match?.competition ? ` · ${m.match.competition}` : ""}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-          {match && (
-            <section className="panel stack" aria-label={t.match}>
-              <div className="row between">
-                <h2>{match.match?.opponent ? t.vs(match.match.opponent, match.match.home !== false) : t.match}</h2>
-                <button className="ghost" onClick={() => setOpen(null)}>
-                  {it.modules.train.close}
-                </button>
-              </div>
-              <div className="modes" role="tablist">
-                {(["callup", "lineup", "result", "plan"] as const).map((x) => (
-                  <button
-                    key={x}
-                    role="tab"
-                    aria-selected={tab === x}
-                    className={tab === x ? "on" : ""}
-                    onClick={() => setTab(x)}
-                  >
-                    {t.tabs[x]}
-                  </button>
-                ))}
-              </div>
-              {!data ? (
-                <p className="muted">{it.modules.loading}</p>
-              ) : tab === "callup" ? (
-                <Callups key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
-              ) : tab === "lineup" ? (
-                <Lineup key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
-              ) : tab === "plan" ? (
-                <MatchPlanTab
-                  key={match.id}
-                  team={team}
-                  match={match}
-                  players={data.players}
-                  lineup={data.lineup}
-                  canEdit={canEdit}
-                />
-              ) : (
-                <Result key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+          {sub === "classifica" ? (
+            <Standings team={team} canEdit={canEdit} />
+          ) : sub === "squalifiche" ? (
+            <Suspensions team={team} canEdit={canEdit} version={version} />
+          ) : (
+            <>
+              <section className="panel stack" aria-label={t.matches}>
+                <div className="row between">
+                  <h2>{t.matches}</h2>
+                  <label className="check">
+                    <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
+                    {t.showPast}
+                  </label>
+                </div>
+                {!shown.length && (
+                  <p className="muted">
+                    {t.noMatches} <a href="#/squadra/calendario">{t.toCalendar}</a>
+                  </p>
+                )}
+                <ul className="library">
+                  {shown.map((m) => (
+                    <li key={m.id}>
+                      <button className={`library-item${m.id === open ? " on" : ""}`} onClick={() => setOpen(m.id)}>
+                        <span className="stack tight">
+                          <b>
+                            {m.match?.opponent ? t.vs(m.match.opponent, m.match.home !== false) : t.match}
+                            {m.match?.goalsFor !== undefined &&
+                              m.match.goalsAgainst !== undefined &&
+                              ` · ${m.match.goalsFor}–${m.match.goalsAgainst}`}
+                          </b>
+                          <span className="muted">
+                            {dayLabel(m.startsAt)} · {localParts(m.startsAt).time}
+                            {m.match?.competition ? ` · ${m.match.competition}` : ""}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              {match && (
+                <section className="panel stack" aria-label={t.match}>
+                  <div className="row between">
+                    <h2>{match.match?.opponent ? t.vs(match.match.opponent, match.match.home !== false) : t.match}</h2>
+                    <button className="ghost" onClick={() => setOpen(null)}>
+                      {it.modules.train.close}
+                    </button>
+                  </div>
+                  <div className="modes" role="tablist">
+                    {(["callup", "lineup", "result", "plan"] as const).map((x) => (
+                      <button
+                        key={x}
+                        role="tab"
+                        aria-selected={tab === x}
+                        className={tab === x ? "on" : ""}
+                        onClick={() => setTab(x)}
+                      >
+                        {t.tabs[x]}
+                      </button>
+                    ))}
+                  </div>
+                  {!data ? (
+                    <p className="muted">{it.modules.loading}</p>
+                  ) : tab === "callup" ? (
+                    <Callups key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+                  ) : tab === "lineup" ? (
+                    <Lineup key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+                  ) : tab === "plan" ? (
+                    <MatchPlanTab
+                      key={match.id}
+                      team={team}
+                      match={match}
+                      players={data.players}
+                      lineup={data.lineup}
+                      canEdit={canEdit}
+                    />
+                  ) : (
+                    <Result key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+                  )}
+                </section>
               )}
-            </section>
+            </>
           )}
-          <Suspensions team={team} canEdit={canEdit} version={version} />
-          <Standings team={team} canEdit={canEdit} />
         </>
       )}
     </div>

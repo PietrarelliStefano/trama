@@ -605,10 +605,33 @@ input[type="checkbox"] {
 /* ── The suite: navigation between sections, squad and calendar (20/11/2026) ── */
 .suite-nav {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  flex-direction: column;
+  gap: 8px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
+}
+.suite-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.suite-nav a.suite-mark {
+  color: var(--ink);
+  padding-left: 0;
+}
+.suite-nav a.suite-product {
+  font-family: var(--mind-font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+}
+.suite-nav a.suite-product.on {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.suite-tabs {
+  flex-wrap: wrap;
 }
 .suite-nav a {
   padding: 8px 12px;
@@ -1800,4 +1823,9 @@ table.standings.edit input[type="number"] {
   justify-content: center;
   align-items: center;
   min-height: 140px;
+}
+.suite-nav .suite-tabs a.on {
+  color: var(--ink);
+  background: var(--raised);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
