@@ -2,7 +2,7 @@
  * What the proposal of the groups (F7, §5.5) needs for a session: who is present, who played 60+ minutes in
  * a match ended less than 48 hours before, red lights, gradual returns, the goalkeeping and fitness coaches.
  */
-import type { CalendarEvent, Player, Team } from "@mind/core-data";
+import type { CalendarEvent, Member, Player, Team } from "@mind/core-data";
 import { roleOf } from "@mind/lineup";
 import { addDays, type GroupPlayer } from "@mind/method";
 import { core } from "../../store";
@@ -59,4 +59,35 @@ export async function groupInputs(
     })),
     staff: { goalkeepingCoach: staffOf("goalkeeping"), fitnessCoach: staffOf("fitness") },
   };
+}
+
+/**
+ * Group kinds a member may change on the team's sessions (F11, same rule as `private.session_scope`):
+ * null = everything (owner, coach, staff head coach, assistant or without function); the fitness coach the
+ * recovery groups, the goalkeeping coach the goalkeepers groups.
+ */
+export function sessionScope(members: readonly Member[], teamId: string, userId: string): string[] | null {
+  const mine = members.filter((m) => m.userId === userId && (m.teamId === null || m.teamId === teamId));
+  if (
+    !mine.length ||
+    mine.some(
+      (m) =>
+        m.role === "owner" ||
+        m.role === "coach" ||
+        (m.role === "staff" &&
+          (m.staffFunction === null || m.staffFunction === "head_coach" || m.staffFunction === "assistant")),
+    )
+  )
+    return null;
+  return [
+    ...new Set(
+      mine.flatMap((m) =>
+        m.role === "staff" && m.staffFunction === "fitness"
+          ? ["recovery"]
+          : m.role === "staff" && m.staffFunction === "goalkeeping"
+            ? ["goalkeepers"]
+            : [],
+      ),
+    ),
+  ];
 }

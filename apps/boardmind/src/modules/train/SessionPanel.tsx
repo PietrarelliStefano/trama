@@ -51,7 +51,8 @@ import {
   sessionTeams,
   toDrillInput,
 } from "./exercises";
-import { groupInputs } from "./groups";
+import { useSession } from "../../session";
+import { groupInputs, sessionScope } from "./groups";
 import { ShareButton } from "./ShareButton";
 import { proposeSession } from "./ai/aiClient";
 import { aiContext } from "./ai/context";
@@ -493,6 +494,15 @@ export function SessionPanel({
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
   const [generating, setGenerating] = useState(false);
+  // F11: with the fitness or goalkeeping function only their group (the database checks it too).
+  const { user } = useSession();
+  const [scope, setScope] = useState<string[] | null>(null);
+  useEffect(() => {
+    void core
+      .listMembers(team.orgId)
+      .then((ms) => setScope(sessionScope(ms, team.id, user?.id ?? "local-user")))
+      .catch(() => setScope(null));
+  }, [team.orgId, team.id, user?.id]);
   const [ratings, setRatings] = useState<SessionRating[]>([]);
   const loadRatings = useCallback(
     () => core.listRatings([item.event.id]).then(setRatings, () => setRatings([])),
@@ -504,6 +514,9 @@ export function SessionPanel({
   const realRpe = mean(item.rpes);
   const group: SessionGroup = doc.groups.find((g) => g.id === gid) ?? mainOf(doc);
   const items = group.items;
+  const canPlanAll = canEdit && scope === null;
+  const canPlanRpe = canEdit && (scope === null || scope.includes("recovery"));
+  const canEditGroup = canEdit && (scope === null || scope.includes(group.kind));
   const total = items.reduce((a, e) => a + (e.minutes || 0), 0);
   const members = groupMembers(
     doc,
@@ -639,7 +652,7 @@ export function SessionPanel({
           {item.event.title ?? t.session}
         </h2>
         <div className="row">
-          {canEdit && (
+          {canPlanAll && (
             <ShareButton
               kind="session"
               targetId={item.event.id}
@@ -667,7 +680,7 @@ export function SessionPanel({
           <input
             value={focus}
             maxLength={500}
-            disabled={!canEdit}
+            disabled={!canPlanAll}
             onChange={(e) => setFocus(e.target.value)}
             onBlur={() => focus !== (item.session?.focus ?? "") && void save(doc, { focus })}
           />
@@ -676,7 +689,7 @@ export function SessionPanel({
           <span>{t.plannedRpe}</span>
           <select
             value={item.session?.plannedRpe ?? ""}
-            disabled={!canEdit}
+            disabled={!canPlanRpe}
             onChange={(e) => void save(doc, { plannedRpe: e.target.value ? Number(e.target.value) : null })}
           >
             <option value="">—</option>
@@ -706,7 +719,7 @@ export function SessionPanel({
             </button>
           ))}
         </div>
-        {canEdit && (
+        {canPlanAll && (
           <div className="row tight">
             <button onClick={() => void propose()}>{s.proposeGroups}</button>
             {doc.groups.length <= MAX_EXTRA_GROUPS && (
@@ -733,7 +746,7 @@ export function SessionPanel({
             <label className="field grow">
               <span>{s.groupName}</span>
               <input
-                disabled={!canEdit}
+                disabled={!canEditGroup}
                 defaultValue={group.name}
                 key={group.id}
                 maxLength={40}
@@ -742,7 +755,7 @@ export function SessionPanel({
                 }
               />
             </label>
-            {canEdit && (
+            {canEditGroup && (
               <button
                 className="ghost danger"
                 onClick={() => {
@@ -763,7 +776,7 @@ export function SessionPanel({
                 <label key={p.id} className="check">
                   <input
                     type="checkbox"
-                    disabled={!canEdit}
+                    disabled={!canEditGroup}
                     checked={ids.includes(p.id)}
                     onChange={(e) =>
                       setGroup({ playerIds: e.target.checked ? [...ids, p.id] : ids.filter((x) => x !== p.id) })
@@ -791,7 +804,7 @@ export function SessionPanel({
               {e.players && <span className="muted small">{e.players}</span>}
               {e.description && <span className="small clamp">{e.description}</span>}
             </div>
-            {canEdit && (
+            {canEditGroup && (
               <div className="row tight">
                 <button className="ghost" aria-label={s.up} disabled={k === 0} onClick={() => move(k, -1)}>
                   ↑
@@ -817,7 +830,7 @@ export function SessionPanel({
           </li>
         ))}
       </ol>
-      {canEdit && (
+      {canEditGroup && (
         <div className="row">
           <button onClick={() => setPicking(true)}>+ {s.add}</button>
           <button
@@ -859,7 +872,7 @@ export function SessionPanel({
         <span>{s.notes}</span>
         <textarea
           rows={2}
-          disabled={!canEdit}
+          disabled={!canPlanAll}
           defaultValue={doc.notes ?? ""}
           onBlur={(e) =>
             e.target.value !== (doc.notes ?? "") && void save(sessionDocOf(doc.groups, e.target.value, doc.teams))
@@ -919,7 +932,7 @@ export function SessionPanel({
 
       <h3>{s.teams}</h3>
       <p className="muted">{s.teamsHint(mainPlayers.length)}</p>
-      {canEdit && (
+      {canPlanAll && (
         <div className="row">
           <label className="field small">
             <span>{s.groups}</span>
@@ -962,7 +975,7 @@ export function SessionPanel({
           {error}
         </p>
       )}
-      {canEdit && (
+      {canPlanAll && (
         <div className="row end">
           <button
             className="ghost danger"

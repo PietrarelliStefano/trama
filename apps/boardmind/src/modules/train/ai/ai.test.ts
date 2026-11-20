@@ -63,3 +63,16 @@ describe("drafts of the AI", () => {
     expect(readWeekDraft({})).toBeNull();
   });
 });
+
+describe("groups by staff function (F11)", () => {
+  it("the fitness coach changes the recovery groups, the goalkeeping coach the goalkeepers, the assistant all", async () => {
+    const { sessionScope } = await import("../groups");
+    const m = (staffFunction: string | null, role = "staff") =>
+      ({ id: "m", orgId: "o", teamId: "t", userId: "u", role, staffFunction, displayName: null }) as never;
+    expect(sessionScope([m("fitness")], "t", "u")).toEqual(["recovery"]);
+    expect(sessionScope([m("goalkeeping")], "t", "u")).toEqual(["goalkeepers"]);
+    expect(sessionScope([m("assistant")], "t", "u")).toBeNull();
+    expect(sessionScope([m(null, "owner")], "t", "u")).toBeNull();
+    expect(sessionScope([m("analyst")], "t", "u")).toEqual([]);
+  });
+});
