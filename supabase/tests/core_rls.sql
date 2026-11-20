@@ -210,3 +210,9 @@ select tests.ok('eliminare la società elimina squadre, rosa, calendario e prese
   (select count(*) from public.teams) = 0 and (select count(*) from public.players) = 0
   and (select count(*) from public.events) = 0 and (select count(*) from public.attendance) = 0
   and (select count(*) from public.members where org_id = (select id from tests.ids where key = 'club')) = 0);
+
+-- ── helpers out of the API (migration 20261120130000) ──────────────────
+select tests.ok('le funzioni delle policy non sono nello schema esposto dall''API',
+  not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname = 'public' and p.proname in ('is_org_member', 'is_team_member', 'is_own_player', 'player_team', 'event_team'))
+  and not has_schema_privilege('anon', 'private', 'usage'));
