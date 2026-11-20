@@ -53,8 +53,18 @@ export interface AiContext {
   library: { id: string; name: string; phase: string; minutes: number; principles: string[]; md: string[] }[];
 }
 
+/** Drawing of an exercise in TrainMind's schema (metres, origin top-left, x along the length), converted to a board by the app. */
+export interface AiDrawing {
+  campo: "intero" | "meta" | "area" | "rett";
+  w: number;
+  h: number;
+  el: { k: string; x: number; y: number; x2: number | null; y2: number | null }[];
+}
+
 export interface AiDraftExercise {
   libraryId: string | null;
+  /** Only for a new exercise (libraryId null): the drawing. */
+  drawing: AiDrawing | null;
   name: string;
   phase: (typeof PHASES)[number];
   minutes: number;
@@ -145,14 +155,22 @@ Ricevi solo dati anonimi: numeri, giorni MD, principi ed esercizi. Non chiedere 
 Non dai indicazioni mediche: prontezza e carichi sono segnali per l'allenatore, non diagnosi.
 Scrivi in italiano, in modo concreto e breve, come un collega esperto.`;
 
+const DRAWING = `Per ogni esercizio nuovo (libraryId null) disegna lo schema in "drawing"; per quelli della libreria metti null.
+Regole del disegno: misure in metri, origine in alto a sinistra, x lungo il lato lungo. "campo": "intero" (105×68), "meta" (52,5×68), "area" (36×44) oppure "rett" con w e h dello spazio dell'esercizio (es. 30×20).
+Elementi "el": "A" e "B" i giocatori delle due squadre (rossi e blu), "J" i jolly, "P" i portieri, "palla", "cono" (delimita lo spazio, di solito ai quattro angoli), "porta" e "porticina" sui lati corti; x2 e y2 null.
+Frecce: "corsa", "passaggio", "conduzione" da (x, y) a (x2, y2), al massimo 3-4 per spiegare il movimento chiave.
+Metti tutti i giocatori indicati in "players" (es. 4c4+3 = 4 A, 4 B, 3 J) in posizioni realistiche dentro lo spazio, e una palla.`;
+
 export const SYSTEM: Record<AiKind, string> = {
   week: `${METHOD}
 Proponi la settimana successiva: per ogni giorno di allenamento il tipo di seduta (giorno MD), obiettivo, RPE previsto, minuti ed esercizi.
 Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano, con libraryId null e descrizione completa.
-Le osservazioni (da 3 a 5) spiegano le scelte partendo da carichi, prontezza, copertura dei principi e partita.`,
+Le osservazioni (da 3 a 5) spiegano le scelte partendo da carichi, prontezza, copertura dei principi e partita.
+${DRAWING}`,
   session: `${METHOD}
 Costruisci una seduta per il giorno indicato: attivazione, esercizi centrali coerenti con il giorno MD e con i principi del ciclo, partita finale.
-Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano. I minuti devono sommare la durata richiesta.`,
+Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano. I minuti devono sommare la durata richiesta.
+${DRAWING}`,
   chat: `${METHOD}
 Rispondi alle domande dell'allenatore sulla sua settimana, sui carichi, sui principi e sugli esercizi, usando i dati della squadra che ricevi. Se proponi esercizi, descrivili in modo che si possano fare in campo (spazio, giocatori, regole, punti di coaching).`,
 };
@@ -206,8 +224,13 @@ export function readSessionDraft(raw: unknown): SessionDraft | null {
 }
 
 function cleanExercise(e: AiDraftExercise): AiDraftExercise {
+  const d = e.drawing;
   return {
     ...e,
+    drawing:
+      !e.libraryId && d && Array.isArray(d.el)
+        ? { campo: d.campo, w: Number(d.w) || 0, h: Number(d.h) || 0, el: d.el.slice(0, 60) }
+        : null,
     phase: (PHASES as readonly string[]).includes(e.phase) ? e.phase : "centrale",
     minutes: Math.min(120, Math.max(1, Math.round(Number(e.minutes) || 10))),
   };
