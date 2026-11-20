@@ -1,0 +1,189 @@
+/**
+ * The core's records (docs/TRAINMIND_SCORPORO.md §5, migration 20261120120000_core.sql), as the
+ * client sees them: camelCase fields, and the mapping from database rows.
+ */
+
+export const ROLES = ["owner", "coach", "staff", "viewer", "player", "guardian"] as const;
+export type Role = (typeof ROLES)[number];
+
+/** Roles that see the whole squad and calendar of a team; the first three also edit them. */
+export const STAFF_ROLES: readonly Role[] = ["owner", "coach", "staff", "viewer"];
+export const EDITOR_ROLES: readonly Role[] = ["owner", "coach", "staff"];
+
+/** Function of a staff member (Train F11): it decides finer permissions inside Train. */
+export const STAFF_FUNCTIONS = [
+  "head_coach",
+  "assistant",
+  "fitness",
+  "goalkeeping",
+  "analyst",
+  "team_manager",
+] as const;
+export type StaffFunction = (typeof STAFF_FUNCTIONS)[number];
+
+export type OrgKind = "personal" | "club";
+export type Foot = "left" | "right" | "both";
+export type EventKind = "match" | "training" | "other";
+export type AttendanceStatus = "present" | "absent" | "excused" | "injured" | "late";
+export type AvailabilityStatus = "injured" | "ill" | "absent" | "suspended" | "doubtful";
+
+export interface Org {
+  id: string;
+  name: string;
+  kind: OrgKind;
+  createdAt: string;
+}
+
+export interface Team {
+  id: string;
+  orgId: string;
+  name: string;
+  /** "2026/27". */
+  season: string;
+  category: string | null;
+  /** ISO weekday of the usual match: 1 = Monday … 7 = Sunday. */
+  matchWeekday: number | null;
+}
+
+export interface Member {
+  id: string;
+  orgId: string;
+  /** null = the whole organisation. */
+  teamId: string | null;
+  userId: string;
+  role: Role;
+  staffFunction: StaffFunction | null;
+}
+
+export interface Player {
+  id: string;
+  teamId: string;
+  firstName: string | null;
+  lastName: string;
+  number: number | null;
+  positions: string[];
+  foot: Foot | null;
+  /** Only the year (minors: as little personal data as possible). */
+  birthYear: number | null;
+  /** The player's own account, if any. */
+  userId: string | null;
+}
+
+/** Match data of a `match` event (free JSON in the database, these fields by convention). */
+export interface MatchInfo {
+  opponent?: string;
+  home?: boolean;
+  competition?: string;
+  goalsFor?: number;
+  goalsAgainst?: number;
+}
+
+export interface CalendarEvent {
+  id: string;
+  teamId: string;
+  kind: EventKind;
+  /** ISO date-time with offset. */
+  startsAt: string;
+  durationMin: number | null;
+  title: string | null;
+  location: string | null;
+  match: MatchInfo | null;
+  /** Import source ("ical") and its id: importing again updates instead of duplicating. */
+  source: string | null;
+  sourceUid: string | null;
+}
+
+export interface Attendance {
+  eventId: string;
+  playerId: string;
+  status: AttendanceStatus;
+  rpe: number | null;
+  minutes: number | null;
+}
+
+export interface Availability {
+  id: string;
+  playerId: string;
+  status: AvailabilityStatus;
+  /** "YYYY-MM-DD". */
+  fromDate: string;
+  toDate: string | null;
+  matches: number | null;
+  note: string | null;
+}
+
+// ── rows ────────────────────────────────────────────────────────────────
+
+type Row = Record<string, unknown>;
+
+export const orgFromRow = (r: Row): Org => ({
+  id: r.id as string,
+  name: r.name as string,
+  kind: r.kind as OrgKind,
+  createdAt: r.created_at as string,
+});
+
+export const teamFromRow = (r: Row): Team => ({
+  id: r.id as string,
+  orgId: r.org_id as string,
+  name: r.name as string,
+  season: r.season as string,
+  category: (r.category as string | null) ?? null,
+  matchWeekday: (r.match_weekday as number | null) ?? null,
+});
+
+export const memberFromRow = (r: Row): Member => ({
+  id: r.id as string,
+  orgId: r.org_id as string,
+  teamId: (r.team_id as string | null) ?? null,
+  userId: r.user_id as string,
+  role: r.role as Role,
+  staffFunction: (r.staff_function as StaffFunction | null) ?? null,
+});
+
+export const playerFromRow = (r: Row): Player => ({
+  id: r.id as string,
+  teamId: r.team_id as string,
+  firstName: (r.first_name as string | null) ?? null,
+  lastName: r.last_name as string,
+  number: (r.number as number | null) ?? null,
+  positions: (r.positions as string[] | null) ?? [],
+  foot: (r.foot as Foot | null) ?? null,
+  birthYear: (r.birth_year as number | null) ?? null,
+  userId: (r.user_id as string | null) ?? null,
+});
+
+export const eventFromRow = (r: Row): CalendarEvent => ({
+  id: r.id as string,
+  teamId: r.team_id as string,
+  kind: r.kind as EventKind,
+  startsAt: r.starts_at as string,
+  durationMin: (r.duration_min as number | null) ?? null,
+  title: (r.title as string | null) ?? null,
+  location: (r.location as string | null) ?? null,
+  match: (r.match as MatchInfo | null) ?? null,
+  source: (r.source as string | null) ?? null,
+  sourceUid: (r.source_uid as string | null) ?? null,
+});
+
+export const attendanceFromRow = (r: Row): Attendance => ({
+  eventId: r.event_id as string,
+  playerId: r.player_id as string,
+  status: r.status as AttendanceStatus,
+  rpe: (r.rpe as number | null) ?? null,
+  minutes: (r.minutes as number | null) ?? null,
+});
+
+export const availabilityFromRow = (r: Row): Availability => ({
+  id: r.id as string,
+  playerId: r.player_id as string,
+  status: r.status as AvailabilityStatus,
+  fromDate: r.from_date as string,
+  toDate: (r.to_date as string | null) ?? null,
+  matches: (r.matches as number | null) ?? null,
+  note: (r.note as string | null) ?? null,
+});
+
+/** Display name of a player: "Nome Cognome", or the surname alone. */
+export const playerName = (p: Pick<Player, "firstName" | "lastName">) =>
+  p.firstName?.trim() ? `${p.firstName.trim()} ${p.lastName}` : p.lastName;

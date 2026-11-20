@@ -1,0 +1,37 @@
+/** Trama core (docs/TRAINMIND_SCORPORO.md §5): types, checks and Supabase access with RLS. */
+export { dayOf, statusOn, unavailableOn } from "./availability";
+export { it as coreStrings } from "./it";
+export { CoreData, coreError } from "./supabase";
+export {
+  attendanceFromRow,
+  availabilityFromRow,
+  EDITOR_ROLES,
+  eventFromRow,
+  memberFromRow,
+  orgFromRow,
+  playerFromRow,
+  playerName,
+  ROLES,
+  STAFF_FUNCTIONS,
+  STAFF_ROLES,
+  teamFromRow,
+} from "./types";
+export type {
+  Attendance,
+  AttendanceStatus,
+  Availability,
+  AvailabilityStatus,
+  CalendarEvent,
+  EventKind,
+  Foot,
+  MatchInfo,
+  Member,
+  Org,
+  OrgKind,
+  Player,
+  Role,
+  StaffFunction,
+  Team,
+} from "./types";
+export { attendanceInput, availabilityInput, check, eventInput, playerInput, teamInput } from "./validate";
+export type { AttendanceInput, AvailabilityInput, EventInput, PlayerInput, TeamInput } from "./validate";

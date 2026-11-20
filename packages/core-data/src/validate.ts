@@ -1,0 +1,132 @@
+/**
+ * Checks on what the client writes, the same as the database's (so the error says which field and
+ * why, in Italian, before the request leaves). The database checks again: it is the authority.
+ */
+import { z } from "zod";
+import { it } from "./it";
+
+const f = it.fields;
+const r = it.rules;
+
+const text = (field: string, max: number) =>
+  z
+    .string({ error: it.invalid(field, r.required) })
+    .trim()
+    .max(max, { error: it.invalid(field, r.tooLong(max)) });
+const required = (field: string, max: number) => text(field, max).min(1, { error: it.invalid(field, r.required) });
+const optionalText = (field: string, max: number) =>
+  text(field, max)
+    .nullish()
+    .transform((v) => (v ? v : null));
+const intIn = (field: string, min: number, max: number, rule: string) =>
+  z
+    .number({ error: it.invalid(field, rule) })
+    .int({ error: it.invalid(field, rule) })
+    .min(min, { error: it.invalid(field, rule) })
+    .max(max, { error: it.invalid(field, rule) });
+const date = (field: string) => z.iso.date({ error: it.invalid(field, r.date) });
+
+export const teamInput = z.object({
+  name: required(f.name, 120),
+  season: z.string().regex(/^\d{4}\/\d{2}$/, { error: it.invalid(f.season, r.season) }),
+  category: optionalText(f.category, 80),
+  matchWeekday: intIn(f.matchWeekday, 1, 7, r.weekday)
+    .nullish()
+    .transform((v) => v ?? null),
+});
+
+export const playerInput = z.object({
+  firstName: optionalText(f.firstName, 80),
+  lastName: required(f.lastName, 80),
+  number: intIn(f.number, 0, 99, r.number)
+    .nullish()
+    .transform((v) => v ?? null),
+  positions: z.array(z.string().trim().min(1).max(20)).max(10).default([]),
+  foot: z
+    .enum(["left", "right", "both"])
+    .nullish()
+    .transform((v) => v ?? null),
+  birthYear: intIn(f.birthYear, 1900, 2100, r.birthYear)
+    .nullish()
+    .transform((v) => v ?? null),
+  userId: z
+    .uuid()
+    .nullish()
+    .transform((v) => v ?? null),
+});
+
+export const eventInput = z
+  .object({
+    kind: z.enum(["match", "training", "other"]),
+    startsAt: z.iso.datetime({ offset: true, error: it.invalid(f.startsAt, r.dateTime) }),
+    durationMin: intIn(f.durationMin, 1, 600, r.duration)
+      .nullish()
+      .transform((v) => v ?? null),
+    title: optionalText(f.title, 200),
+    location: optionalText(f.location, 200),
+    match: z
+      .object({
+        opponent: z.string().trim().max(120).optional(),
+        home: z.boolean().optional(),
+        competition: z.string().trim().max(120).optional(),
+        goalsFor: z.number().int().min(0).max(99).optional(),
+        goalsAgainst: z.number().int().min(0).max(99).optional(),
+      })
+      .nullish()
+      .transform((v) => v ?? null),
+    source: z
+      .string()
+      .min(1)
+      .max(40)
+      .nullish()
+      .transform((v) => v ?? null),
+    sourceUid: z
+      .string()
+      .min(1)
+      .max(500)
+      .nullish()
+      .transform((v) => v ?? null),
+  })
+  // Only a match has match data; an import source comes with its id.
+  .transform((e) => (e.kind === "match" ? e : { ...e, match: null }))
+  .refine((e) => (e.source === null) === (e.sourceUid === null), { error: "source e sourceUid vanno insieme" });
+
+export const attendanceInput = z.object({
+  playerId: z.uuid(),
+  status: z.enum(["present", "absent", "excused", "injured", "late"]),
+  rpe: intIn(it.fields.rpe, 1, 10, r.rpe)
+    .nullish()
+    .transform((v) => v ?? null),
+  minutes: intIn(it.fields.minutes, 0, 600, r.minutes)
+    .nullish()
+    .transform((v) => v ?? null),
+});
+
+export const availabilityInput = z
+  .object({
+    playerId: z.uuid(),
+    status: z.enum(["injured", "ill", "absent", "suspended", "doubtful"]),
+    fromDate: date(f.fromDate),
+    toDate: date(f.toDate)
+      .nullish()
+      .transform((v) => v ?? null),
+    matches: intIn(f.matches, 1, 99, r.matches)
+      .nullish()
+      .transform((v) => v ?? null),
+    // Free text: no diagnosis is ever required (minors, GDPR).
+    note: optionalText(f.note, 500),
+  })
+  .refine((a) => a.toDate === null || a.toDate >= a.fromDate, { error: it.invalid(f.toDate, r.toBeforeFrom) });
+
+export type TeamInput = z.input<typeof teamInput>;
+export type PlayerInput = z.input<typeof playerInput>;
+export type EventInput = z.input<typeof eventInput>;
+export type AttendanceInput = z.input<typeof attendanceInput>;
+export type AvailabilityInput = z.input<typeof availabilityInput>;
+
+/** Parses or throws an Error with the first message (Italian, with the field). */
+export function check<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
+  const r = schema.safeParse(value);
+  if (!r.success) throw new Error(r.error.issues[0]?.message ?? it.errors.database("dati non validi"));
+  return r.data;
+}

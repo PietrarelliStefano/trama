@@ -1,0 +1,302 @@
+/**
+ * Access to the core on Supabase. What each user may see and change is decided by the database
+ * (RLS, migration 20261120120000_core.sql): this class only validates, maps rows and turns
+ * database errors into Italian messages.
+ */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { it } from "./it";
+import {
+  attendanceFromRow,
+  availabilityFromRow,
+  eventFromRow,
+  memberFromRow,
+  orgFromRow,
+  playerFromRow,
+  teamFromRow,
+  type Attendance,
+  type Availability,
+  type CalendarEvent,
+  type Member,
+  type Org,
+  type Player,
+  type Team,
+} from "./types";
+import {
+  attendanceInput,
+  availabilityInput,
+  check,
+  eventInput,
+  playerInput,
+  teamInput,
+  type AttendanceInput,
+  type AvailabilityInput,
+  type EventInput,
+  type PlayerInput,
+  type TeamInput,
+} from "./validate";
+
+interface DbError {
+  message: string;
+  code?: string;
+}
+
+/** Database errors in Italian: permissions, duplicates, the triggers' own (already Italian) messages. */
+export function coreError(error: DbError): Error {
+  const msg = error.message ?? "";
+  if (error.code === "42501" || /row-level security|permission denied/i.test(msg))
+    return new Error(it.errors.forbidden);
+  if (error.code === "23505") return new Error(it.errors.duplicate);
+  if (/accesso richiesto/.test(msg)) return new Error(it.errors.signIn);
+  // Messages raised by the core's triggers are written for people.
+  if (/squadra|proprietario|organizzazione|giocatore/.test(msg)) return new Error(msg);
+  return new Error(it.errors.database(msg || "errore sconosciuto"));
+}
+
+/** The data of a Supabase answer (unknown: the client has no generated database types). */
+function must(r: { data: unknown; error: DbError | null }): unknown {
+  if (r.error) throw coreError(r.error);
+  if (r.data === null) throw new Error(it.errors.notFound);
+  return r.data;
+}
+
+const TEAM = "id, org_id, name, season, category, match_weekday";
+const MEMBER = "id, org_id, team_id, user_id, role, staff_function";
+const PLAYER = "id, team_id, first_name, last_name, number, positions, foot, birth_year, user_id";
+const EVENT = "id, team_id, kind, starts_at, duration_min, title, location, match, source, source_uid";
+const ATTENDANCE = "event_id, player_id, status, rpe, minutes";
+const AVAILABILITY = "id, player_id, status, from_date, to_date, matches, note";
+
+const teamRow = (t: ReturnType<typeof teamInput.parse>) => ({
+  name: t.name,
+  season: t.season,
+  category: t.category,
+  match_weekday: t.matchWeekday,
+});
+
+const playerRow = (p: ReturnType<typeof playerInput.parse>) => ({
+  first_name: p.firstName,
+  last_name: p.lastName,
+  number: p.number,
+  positions: p.positions,
+  foot: p.foot,
+  birth_year: p.birthYear,
+  user_id: p.userId,
+});
+
+const eventRow = (e: ReturnType<typeof eventInput.parse>) => ({
+  kind: e.kind,
+  starts_at: e.startsAt,
+  duration_min: e.durationMin,
+  title: e.title,
+  location: e.location,
+  match: e.match,
+  source: e.source,
+  source_uid: e.sourceUid,
+});
+
+type Rows = Record<string, unknown>[];
+
+export class CoreData {
+  constructor(private readonly db: SupabaseClient) {}
+
+  // ── organisations ───────────────────────────────────────────────────────
+
+  /** The signed-in user's personal space, created the first time. Returns its id. */
+  async ensurePersonalOrg(name: string = it.personalOrg): Promise<string> {
+    return must(await this.db.rpc("ensure_personal_org", { p_name: name })) as string;
+  }
+
+  /** A new club with the signed-in user as owner. Returns its id. */
+  async createClub(name: string): Promise<string> {
+    const n = name.trim();
+    if (!n || n.length > 120) throw new Error(it.invalid(it.fields.name, it.rules.tooLong(120)));
+    return must(await this.db.rpc("create_org", { p_name: n, p_kind: "club" })) as string;
+  }
+
+  /** Organisations the user belongs to. */
+  async listOrgs(): Promise<Org[]> {
+    const rows = must(await this.db.from("orgs").select("id, name, kind, created_at").order("created_at"));
+    return (rows as Rows).map(orgFromRow);
+  }
+
+  async renameOrg(id: string, name: string): Promise<void> {
+    const n = name.trim();
+    if (!n || n.length > 120) throw new Error(it.invalid(it.fields.name, it.rules.tooLong(120)));
+    const { error } = await this.db.from("orgs").update({ name: n }).eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  /** Memberships of an organisation (staff see all; others only their own). */
+  async listMembers(orgId: string): Promise<Member[]> {
+    const rows = must(await this.db.from("members").select(MEMBER).eq("org_id", orgId));
+    return (rows as Rows).map(memberFromRow);
+  }
+
+  // ── teams ───────────────────────────────────────────────────────────────
+
+  async listTeams(orgId?: string): Promise<Team[]> {
+    let q = this.db.from("teams").select(TEAM);
+    if (orgId) q = q.eq("org_id", orgId);
+    const rows = must(await q.order("name"));
+    return (rows as Rows).map(teamFromRow);
+  }
+
+  async createTeam(orgId: string, input: TeamInput): Promise<Team> {
+    const t = check(teamInput, input);
+    const row = must(
+      await this.db
+        .from("teams")
+        .insert({ org_id: orgId, ...teamRow(t) })
+        .select(TEAM)
+        .single(),
+    );
+    return teamFromRow(row as Rows[number]);
+  }
+
+  async updateTeam(id: string, input: TeamInput): Promise<Team> {
+    const t = check(teamInput, input);
+    const row = must(await this.db.from("teams").update(teamRow(t)).eq("id", id).select(TEAM).maybeSingle());
+    return teamFromRow(row as Rows[number]);
+  }
+
+  async deleteTeam(id: string): Promise<void> {
+    const { error } = await this.db.from("teams").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  // ── squad ───────────────────────────────────────────────────────────────
+
+  /** The squad, by shirt number then surname (a player sees only themselves, a guardian their child). */
+  async listPlayers(teamId: string): Promise<Player[]> {
+    const rows = must(await this.db.from("players").select(PLAYER).eq("team_id", teamId));
+    return (rows as Rows)
+      .map(playerFromRow)
+      .sort((a, b) => (a.number ?? 999) - (b.number ?? 999) || a.lastName.localeCompare(b.lastName, "it"));
+  }
+
+  async createPlayer(teamId: string, input: PlayerInput): Promise<Player> {
+    const p = check(playerInput, input);
+    const row = must(
+      await this.db
+        .from("players")
+        .insert({ team_id: teamId, ...playerRow(p) })
+        .select(PLAYER)
+        .single(),
+    );
+    return playerFromRow(row as Rows[number]);
+  }
+
+  async updatePlayer(id: string, input: PlayerInput): Promise<Player> {
+    const p = check(playerInput, input);
+    const row = must(await this.db.from("players").update(playerRow(p)).eq("id", id).select(PLAYER).maybeSingle());
+    return playerFromRow(row as Rows[number]);
+  }
+
+  async deletePlayer(id: string): Promise<void> {
+    const { error } = await this.db.from("players").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  // ── calendar ────────────────────────────────────────────────────────────
+
+  /** Events of a team in [from, to) (ISO date-times), in time order. */
+  async listEvents(teamId: string, from?: string, to?: string): Promise<CalendarEvent[]> {
+    let q = this.db.from("events").select(EVENT).eq("team_id", teamId);
+    if (from) q = q.gte("starts_at", from);
+    if (to) q = q.lt("starts_at", to);
+    const rows = must(await q.order("starts_at"));
+    return (rows as Rows).map(eventFromRow);
+  }
+
+  async createEvent(teamId: string, input: EventInput): Promise<CalendarEvent> {
+    const e = check(eventInput, input);
+    const row = must(
+      await this.db
+        .from("events")
+        .insert({ team_id: teamId, ...eventRow(e) })
+        .select(EVENT)
+        .single(),
+    );
+    return eventFromRow(row as Rows[number]);
+  }
+
+  async updateEvent(id: string, input: EventInput): Promise<CalendarEvent> {
+    const e = check(eventInput, input);
+    const row = must(await this.db.from("events").update(eventRow(e)).eq("id", id).select(EVENT).maybeSingle());
+    return eventFromRow(row as Rows[number]);
+  }
+
+  async deleteEvent(id: string): Promise<void> {
+    const { error } = await this.db.from("events").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  // ── attendance and availability ─────────────────────────────────────────
+
+  async listAttendance(eventId: string): Promise<Attendance[]> {
+    const rows = must(await this.db.from("attendance").select(ATTENDANCE).eq("event_id", eventId));
+    return (rows as Rows).map(attendanceFromRow);
+  }
+
+  /** Writes the attendance of an event for the given players (others are left as they are). */
+  async setAttendance(eventId: string, entries: AttendanceInput[]): Promise<Attendance[]> {
+    if (!entries.length) return [];
+    const rows = entries.map((e) => {
+      const a = check(attendanceInput, e);
+      return { event_id: eventId, player_id: a.playerId, status: a.status, rpe: a.rpe, minutes: a.minutes };
+    });
+    const out = must(
+      await this.db.from("attendance").upsert(rows, { onConflict: "event_id,player_id" }).select(ATTENDANCE),
+    );
+    return (out as Rows).map(attendanceFromRow);
+  }
+
+  async clearAttendance(eventId: string, playerId: string): Promise<void> {
+    const { error } = await this.db.from("attendance").delete().eq("event_id", eventId).eq("player_id", playerId);
+    if (error) throw coreError(error);
+  }
+
+  /** Availability records of the given players (injuries, suspensions…), newest first. */
+  async listAvailability(playerIds: string[]): Promise<Availability[]> {
+    if (!playerIds.length) return [];
+    const rows = must(
+      await this.db
+        .from("availability")
+        .select(AVAILABILITY)
+        .in("player_id", playerIds)
+        .order("from_date", { ascending: false }),
+    );
+    return (rows as Rows).map(availabilityFromRow);
+  }
+
+  async addAvailability(input: AvailabilityInput): Promise<Availability> {
+    const a = check(availabilityInput, input);
+    const row = must(
+      await this.db
+        .from("availability")
+        .insert({
+          player_id: a.playerId,
+          status: a.status,
+          from_date: a.fromDate,
+          to_date: a.toDate,
+          matches: a.matches,
+          note: a.note,
+        })
+        .select(AVAILABILITY)
+        .single(),
+    );
+    return availabilityFromRow(row as Rows[number]);
+  }
+
+  /** Closes an open record (e.g. back from injury) on `toDate`. */
+  async endAvailability(id: string, toDate: string): Promise<void> {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(toDate)) throw new Error(it.invalid(it.fields.toDate, it.rules.date));
+    const { error } = await this.db.from("availability").update({ to_date: toDate }).eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  async deleteAvailability(id: string): Promise<void> {
+    const { error } = await this.db.from("availability").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+}
