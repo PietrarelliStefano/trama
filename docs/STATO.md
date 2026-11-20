@@ -129,6 +129,8 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 **Piano gara (21/11):** fatto in Partite › Piano gara sul modello del PDF «Piano gara Cosov» di Stefano (`docs/SQUAD_BASE.md` §4): formazione dalla distinta su campo verticale con nomi brevi, capitano e vice, panchina, rigoristi, concetti chiave, schemi di Trama Board nelle sezioni «Fasi di gioco» e «Palle inattive», PDF A4 (`modules/squad/planPdf.ts`). I PDF (seduta e piano gara) usano Inter e Barlow Condensed in TTF ridotti ai caratteri latini (`packages/tokens/fonts/pdf/`, licenza OFL; `pdfFonts.ts`, Helvetica se non si caricano).
 
+**Navigazione per prodotto (21/11):** barra a due livelli (prodotti, poi schede del prodotto), vedi `ARCHITETTURA.md` §4.1. Il piano gara ha un editor che somiglia al PDF, con salvataggio automatico.
+
 **Prossimo blocco:** collegamento con Trama Match (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
 
 ### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11): chiusa il 21/11

@@ -38,7 +38,7 @@ import { SeasonPage } from "./SeasonPage";
 import { loadSeasonData, seasonAt, type SeasonData } from "./season";
 import { MethodPage } from "./MethodPage";
 import { WeekPlanPanel } from "./WeekPlan";
-import { TrainTabs, trainTabOf } from "./TrainTabs";
+import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
 import { addSession, createTemplateWeek, loadWeek, toWeekEvents, type TemplateOptions, type WeekData } from "./week";
@@ -324,7 +324,6 @@ export default function TrainPage() {
             <header className="top">
               <h1 className="team-name">{t.tabs[tab]}</h1>
             </header>
-            <TrainTabs tab={tab} />
             {tab === "model" ? (
               <GameModel team={team} canEdit={canEdit} />
             ) : tab === "library" ? (
@@ -392,7 +391,6 @@ export default function TrainPage() {
               )}
             </div>
           </header>
-          <TrainTabs tab="week" />
           {weekCycle && (
             <p className="cycle-line">
               <span className="badge">{t.cycleChip(weekCycle.name)}</span>{" "}

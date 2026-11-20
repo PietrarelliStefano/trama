@@ -127,27 +127,6 @@ export function TeamPage({ tab }: { tab: TeamTab }) {
               </label>
             )}
           </header>
-          <div className="modes" role="tablist">
-            <a role="tab" aria-selected={tab === "roster"} className={tab === "roster" ? "on" : ""} href="#/squadra">
-              {it.team.tabs.roster}
-            </a>
-            <a
-              role="tab"
-              aria-selected={tab === "calendar"}
-              className={tab === "calendar" ? "on" : ""}
-              href="#/squadra/calendario"
-            >
-              {it.team.tabs.calendar}
-            </a>
-            <a
-              role="tab"
-              aria-selected={tab === "staff"}
-              className={tab === "staff" ? "on" : ""}
-              href="#/squadra/staff"
-            >
-              {it.team.tabs.staff}
-            </a>
-          </div>
           {tab === "roster" ? (
             <Roster team={team} />
           ) : tab === "calendar" ? (
