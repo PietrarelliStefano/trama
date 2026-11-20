@@ -1,0 +1,17 @@
+/** Pure logic of Trama Train (from TrainMind classic, same results: fixtures/classic-golden.json). */
+export { dailyLoads, MATCH_MINUTES, monotony, PLANNED_MATCH_RPE, weekSummary } from "./load";
+export type { LoadSession, LoadWeek } from "./load";
+export { addDays, daysForSlots, fromIsoWeekday, isoWeek, MD_INFO, mdLabel, mondayOf, normMd } from "./md";
+export type { MdInfo, MdLabel, Weekday } from "./md";
+export {
+  BASE_DRILLS,
+  drillCopy,
+  ensureFinalGame,
+  finalGame,
+  fitDurations,
+  templateSession,
+  TEMPLATES,
+  templateWeek,
+  warmUp,
+} from "./session";
+export type { Exercise, ExercisePhase, LibraryDrill, PlannedSession, SessionOptions, WeekSettings } from "./session";

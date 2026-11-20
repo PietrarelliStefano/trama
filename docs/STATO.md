@@ -66,6 +66,7 @@ L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap
 | 20/11/2026 | Nuovi documenti di progettazione: `docs/TRAIN_STAGIONE_E_GIOCATORI.md` (Train F1–F12 e piano Club), `docs/MATCH_TRAIN_COLLEGAMENTO.md` (dalla partita all'allenamento, tocca anche `matchmind`), `docs/ROADMAP.md` (fasi A–E della suite) |
 | 20/11/2026 | **Linguaggio visivo «Regia»** (`docs/BRAND.md` §10), scelto tra tre direzioni disegnate nel canvas «Trama: direzioni visive»: barre tagliate in diagonale (nuovi token `cut` sm/md/lg, `--mind-cut-*`), pulsante principale ambra tagliato, riquadro di fase come nei video, campo in prospettiva solo per sito/social/accesso, Faro e Focus come linguaggio del marchio. Marchio: `TRAMA` in Barlow Condensed 800 corsivo su blocco ambra tagliato + `FOOTBALL` su barra scura (§6); il filetto è abbandonato. Barlow Condensed 800 corsivo aggiunto a `fonts.css`. Prima applicazione: pagina d'accesso di Trama Board |
 | 20/11/2026 | **Nucleo** (`TRAINMIND_SCORPORO.md` §5, migrazione `20261120120000_core.sql`, pacchetto `@mind/core-data`). Scelte oltre il documento: `members` ha un `id` proprio (una chiave primaria non può contenere `team_id` nullo; unicità su organizzazione, utente, squadra con `NULLS NOT DISTINCT`); la funzione dello staff di F11 (`staff_function`) c'è da subito; i genitori si collegano ai figli in `player_guardians`; le organizzazioni nascono solo da `create_org` / `ensure_personal_org`, che rendono proprietario chi chiama; un proprietario vale per tutta l'organizzazione; resta sempre almeno un proprietario (tranne quando si elimina l'organizzazione o l'account del proprietario: diritto alla cancellazione); squadre, giocatori ed eventi non cambiano contenitore; presenze solo tra giocatore ed evento della stessa squadra. Permessi: staff della squadra (owner, coach, staff) legge e scrive rosa, calendario, presenze e disponibilità; `viewer` legge; giocatore e genitore vedono solo i propri dati e il calendario della squadra; i coach di squadra gestiscono i membri non proprietari della loro squadra; nuove squadre solo da proprietari e coach di tutta la società. La regola «scrivibile se l'organizzazione ha almeno un modulo attivo» (§12.4) arriva con gli `entitlements` (fase B). Disponibilità per giornate (`matches`): dura fino all'n-esima partita della squadra dalla data d'inizio (`statusOn`) |
+| 20/11/2026 | **Logica pura di Train, prima parte** (`@mind/method`, da `core.js` di TrainMind classic): giorni MD, giorni di allenamento per numero di sedute, sedute e settimane tipo con attivazione e partita finale, adattamento delle durate, carico sRPE planned/real e monotonia di Foster, settimana ISO. API in inglese; giorni 0 = lunedì come in TrainMind (`fromIsoWeekday` converte `teams.match_weekday`); niente modifiche sul posto. Stessi risultati di TrainMind su `packages/method/fixtures/classic-golden.json` (generato dal codice originale con `pnpm fixtures:method <repo TrainMind>`), con **una differenza voluta**: TrainMind perde il defaticamento finale delle sedute di recupero (MD+1) perché `templateSession` ignora il risultato di `ensureFinalGame`; qui resta, dopo la partita |
 
 ## Stato
 
@@ -92,11 +93,11 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 |---|---|
 | Trama Board fasi 0–3 (motore, rendering, editor, export, account) | ✅ blocchi 0a–3c: app online su Vercel con accesso Google, login vero provato da Stefano il 20/11. Restano per l'uscita della voce: una lavagna esportata in 9:16 pubblicata sui social; test d'integrazione con due account di prova (Prossimi passi 1) |
 | Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS (`TRAINMIND_SCORPORO.md` §5) | 🟡 in corso: schema e RLS (`20261120120000_core.sql`, 40 controlli in `supabase/tests/core_rls.sql`, uscita «test RLS verdi» raggiunta in locale), pacchetto `@mind/core-data` (tipi, controlli in italiano, accesso Supabase, disponibilità per giorno). Migrazioni applicate al progetto Supabase il 20/11. Restano: inviti per email (oggi un membro si aggiunge solo conoscendo il suo id utente), import iCal, collegamento `boards.org_id` |
-| Logica pura di Train (`method`, `lineup`) estratta con test | da fare |
+| Logica pura di Train (`method`, `lineup`) estratta con test | 🟡 in corso: `@mind/method` fatto (tutto `core.js`, stessi risultati di TrainMind classic sui casi d'oro). Restano `lineup` (squadre di seduta, formazione e titolari proposti, da `app.js`: `optimize`, `proposeFormation`, `proposeTitolari`, `proposeSessionTeams`) e il conteggio delle presenze; il confronto sul backup Cosov anonimizzato si fa con lo script di migrazione |
 | App unica con Board e Train sul nucleo, migrazione Cosov | da fare |
 | Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | ✅ 20/11: `apps/boardmind` (titolo, `it.ts`, pagina d'accesso con il marchio TRAMA FOOTBALL e il payoff della suite), demo, marchio del video «Fatto con Trama Board»; test `packages/tokens/src/brand-names.test.ts` che fallisce se nei testi visibili (`it.ts`, `index.html`) tornano Mind, BoardMind, MatchMind, ClubMind (TrainMind resta: è l'app da cui si importa). Restano fuori: dominio Vercel `mind-gilt.vercel.app`, icona dell'app (ancora quella di BoardMind), sito |
 
-**Prossimo blocco:** **logica pura di Train** (`packages/method`, `packages/lineup`) estratta da TrainMind classic con test sugli stessi risultati del backup Cosov anonimizzato (serve il repo TrainMind nella sessione). Del nucleo restano gli inviti per email, da fare quando l'app unica avrà la pagina della squadra.
+**Prossimo blocco:** **`packages/lineup`**: squadre di seduta, formazione e titolari proposti da `app.js` di TrainMind classic (oggi intrecciati con lo stato globale `S`: vanno separati in funzioni pure con la rosa, le presenze e i carichi come argomenti), con casi d'oro generati dal codice originale come per `method`. Del nucleo restano gli inviti per email, da fare quando l'app unica avrà la pagina della squadra.
 
 ## Prossimi passi
 
@@ -138,6 +139,16 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
 3. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
 3. Sottotitolo dentro il fotogramma (§12: due righe, poi si riduce) quando arriva l'export: oggi la didascalia la mostra l'app sotto la tela.
+
+## Com'è fatto `method` (logica di Train, 20/11)
+
+| File | Contenuto |
+|---|---|
+| `src/md.ts` | `mdLabel`, `normMd`, `MD_INFO`, `daysForSlots`, `fromIsoWeekday`, `isoWeek`, `mondayOf`, `addDays` |
+| `src/session.ts` | `BASE_DRILLS` (39 esercizi), `TEMPLATES`, `drillCopy`, `fitDurations`, `warmUp`, `finalGame`, `ensureFinalGame`, `templateSession`, `templateWeek` |
+| `src/load.ts` | `dailyLoads` (planned/real), `monotony`, `weekSummary` (carico, monotonia, strain) |
+| `src/data/classic.json` | esercizi di base, sedute tipo, attivazioni, informazioni dei giorni MD estratti da TrainMind (`pnpm fixtures:method <repo TrainMind>`, non modificare a mano) |
+| `fixtures/classic-golden.json` | ingressi e risultati delle funzioni originali di TrainMind, confrontati da `src/classic.test.ts` |
 
 ## Com'è fatto il nucleo (`core-data`, 20/11)
 

@@ -1,0 +1,3331 @@
+{
+ "mdLabel": [
+  {
+   "day": 0,
+   "matchDay": null,
+   "out": null
+  },
+  {
+   "day": 1,
+   "matchDay": null,
+   "out": null
+  },
+  {
+   "day": 2,
+   "matchDay": null,
+   "out": null
+  },
+  {
+   "day": 3,
+   "matchDay": null,
+   "out": null
+  },
+  {
+   "day": 4,
+   "matchDay": null,
+   "out": null
+  },
+  {
+   "day": 5,
+   "matchDay": null,
+   "out": null
+  },
+  {
+   "day": 6,
+   "matchDay": null,
+   "out": null
+  },
+  {
+   "day": 0,
+   "matchDay": 0,
+   "out": "MD"
+  },
+  {
+   "day": 1,
+   "matchDay": 0,
+   "out": "MD+1"
+  },
+  {
+   "day": 2,
+   "matchDay": 0,
+   "out": "MD+2"
+  },
+  {
+   "day": 3,
+   "matchDay": 0,
+   "out": "MD+3"
+  },
+  {
+   "day": 4,
+   "matchDay": 0,
+   "out": "MD-3"
+  },
+  {
+   "day": 5,
+   "matchDay": 0,
+   "out": "MD-2"
+  },
+  {
+   "day": 6,
+   "matchDay": 0,
+   "out": "MD-1"
+  },
+  {
+   "day": 0,
+   "matchDay": 1,
+   "out": "MD-1"
+  },
+  {
+   "day": 1,
+   "matchDay": 1,
+   "out": "MD"
+  },
+  {
+   "day": 2,
+   "matchDay": 1,
+   "out": "MD+1"
+  },
+  {
+   "day": 3,
+   "matchDay": 1,
+   "out": "MD+2"
+  },
+  {
+   "day": 4,
+   "matchDay": 1,
+   "out": "MD+3"
+  },
+  {
+   "day": 5,
+   "matchDay": 1,
+   "out": "MD-3"
+  },
+  {
+   "day": 6,
+   "matchDay": 1,
+   "out": "MD-2"
+  },
+  {
+   "day": 0,
+   "matchDay": 2,
+   "out": "MD-2"
+  },
+  {
+   "day": 1,
+   "matchDay": 2,
+   "out": "MD-1"
+  },
+  {
+   "day": 2,
+   "matchDay": 2,
+   "out": "MD"
+  },
+  {
+   "day": 3,
+   "matchDay": 2,
+   "out": "MD+1"
+  },
+  {
+   "day": 4,
+   "matchDay": 2,
+   "out": "MD+2"
+  },
+  {
+   "day": 5,
+   "matchDay": 2,
+   "out": "MD+3"
+  },
+  {
+   "day": 6,
+   "matchDay": 2,
+   "out": "MD-3"
+  },
+  {
+   "day": 0,
+   "matchDay": 3,
+   "out": "MD-3"
+  },
+  {
+   "day": 1,
+   "matchDay": 3,
+   "out": "MD-2"
+  },
+  {
+   "day": 2,
+   "matchDay": 3,
+   "out": "MD-1"
+  },
+  {
+   "day": 3,
+   "matchDay": 3,
+   "out": "MD"
+  },
+  {
+   "day": 4,
+   "matchDay": 3,
+   "out": "MD+1"
+  },
+  {
+   "day": 5,
+   "matchDay": 3,
+   "out": "MD+2"
+  },
+  {
+   "day": 6,
+   "matchDay": 3,
+   "out": "MD+3"
+  },
+  {
+   "day": 0,
+   "matchDay": 4,
+   "out": "MD+3"
+  },
+  {
+   "day": 1,
+   "matchDay": 4,
+   "out": "MD-3"
+  },
+  {
+   "day": 2,
+   "matchDay": 4,
+   "out": "MD-2"
+  },
+  {
+   "day": 3,
+   "matchDay": 4,
+   "out": "MD-1"
+  },
+  {
+   "day": 4,
+   "matchDay": 4,
+   "out": "MD"
+  },
+  {
+   "day": 5,
+   "matchDay": 4,
+   "out": "MD+1"
+  },
+  {
+   "day": 6,
+   "matchDay": 4,
+   "out": "MD+2"
+  },
+  {
+   "day": 0,
+   "matchDay": 5,
+   "out": "MD+2"
+  },
+  {
+   "day": 1,
+   "matchDay": 5,
+   "out": "MD+3"
+  },
+  {
+   "day": 2,
+   "matchDay": 5,
+   "out": "MD-3"
+  },
+  {
+   "day": 3,
+   "matchDay": 5,
+   "out": "MD-2"
+  },
+  {
+   "day": 4,
+   "matchDay": 5,
+   "out": "MD-1"
+  },
+  {
+   "day": 5,
+   "matchDay": 5,
+   "out": "MD"
+  },
+  {
+   "day": 6,
+   "matchDay": 5,
+   "out": "MD+1"
+  },
+  {
+   "day": 0,
+   "matchDay": 6,
+   "out": "MD+1"
+  },
+  {
+   "day": 1,
+   "matchDay": 6,
+   "out": "MD+2"
+  },
+  {
+   "day": 2,
+   "matchDay": 6,
+   "out": "MD+3"
+  },
+  {
+   "day": 3,
+   "matchDay": 6,
+   "out": "MD-3"
+  },
+  {
+   "day": 4,
+   "matchDay": 6,
+   "out": "MD-2"
+  },
+  {
+   "day": 5,
+   "matchDay": 6,
+   "out": "MD-1"
+  },
+  {
+   "day": 6,
+   "matchDay": 6,
+   "out": "MD"
+  }
+ ],
+ "normMd": [
+  {
+   "md": "MD-6",
+   "out": "MD+1"
+  },
+  {
+   "md": "MD-5",
+   "out": "MD+2"
+  },
+  {
+   "md": "MD-4",
+   "out": "MD+3"
+  },
+  {
+   "md": "MD-3",
+   "out": "MD-3"
+  },
+  {
+   "md": "MD+1",
+   "out": "MD+1"
+  },
+  {
+   "md": "MD",
+   "out": "MD"
+  }
+ ],
+ "daysForSlots": [
+  {
+   "n": 1,
+   "matchDay": 0,
+   "out": [
+    2,
+    4,
+    5
+   ]
+  },
+  {
+   "n": 1,
+   "matchDay": 2,
+   "out": [
+    0,
+    4,
+    6
+   ]
+  },
+  {
+   "n": 1,
+   "matchDay": 5,
+   "out": [
+    0,
+    2,
+    3
+   ]
+  },
+  {
+   "n": 1,
+   "matchDay": 6,
+   "out": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "n": 2,
+   "matchDay": 0,
+   "out": [
+    3,
+    5
+   ]
+  },
+  {
+   "n": 2,
+   "matchDay": 2,
+   "out": [
+    0,
+    5
+   ]
+  },
+  {
+   "n": 2,
+   "matchDay": 5,
+   "out": [
+    1,
+    3
+   ]
+  },
+  {
+   "n": 2,
+   "matchDay": 6,
+   "out": [
+    2,
+    4
+   ]
+  },
+  {
+   "n": 3,
+   "matchDay": 0,
+   "out": [
+    2,
+    4,
+    5
+   ]
+  },
+  {
+   "n": 3,
+   "matchDay": 2,
+   "out": [
+    0,
+    4,
+    6
+   ]
+  },
+  {
+   "n": 3,
+   "matchDay": 5,
+   "out": [
+    0,
+    2,
+    3
+   ]
+  },
+  {
+   "n": 3,
+   "matchDay": 6,
+   "out": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "n": 4,
+   "matchDay": 0,
+   "out": [
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "n": 4,
+   "matchDay": 2,
+   "out": [
+    0,
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "n": 4,
+   "matchDay": 5,
+   "out": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "n": 4,
+   "matchDay": 6,
+   "out": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "n": 5,
+   "matchDay": 0,
+   "out": [
+    1,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "n": 5,
+   "matchDay": 2,
+   "out": [
+    0,
+    1,
+    3,
+    5,
+    6
+   ]
+  },
+  {
+   "n": 5,
+   "matchDay": 5,
+   "out": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "n": 5,
+   "matchDay": 6,
+   "out": [
+    0,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "n": 6,
+   "matchDay": 0,
+   "out": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "n": 6,
+   "matchDay": 2,
+   "out": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "n": 6,
+   "matchDay": 5,
+   "out": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "n": 6,
+   "matchDay": 6,
+   "out": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "n": 7,
+   "matchDay": 0,
+   "out": [
+    2,
+    4,
+    5
+   ]
+  },
+  {
+   "n": 7,
+   "matchDay": 2,
+   "out": [
+    0,
+    4,
+    6
+   ]
+  },
+  {
+   "n": 7,
+   "matchDay": 5,
+   "out": [
+    0,
+    2,
+    3
+   ]
+  },
+  {
+   "n": 7,
+   "matchDay": 6,
+   "out": [
+    1,
+    3,
+    4
+   ]
+  }
+ ],
+ "fitDurations": [
+  {
+   "in": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 15
+    }
+   ],
+   "target": 60,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 15
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 26
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 19
+    }
+   ]
+  },
+  {
+   "in": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 15
+    }
+   ],
+   "target": 30,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 8
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 12
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 10
+    }
+   ]
+  },
+  {
+   "in": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 10
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 10
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 10
+    },
+    {
+     "nome": "Esercizio 4",
+     "fase": "centrale",
+     "durata": 10
+    }
+   ],
+   "target": 90,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 21
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 23
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 23
+    },
+    {
+     "nome": "Esercizio 4",
+     "fase": "centrale",
+     "durata": 23
+    }
+   ]
+  },
+  {
+   "in": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 25
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 25
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 8
+    }
+   ],
+   "target": 0,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 25
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 25
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 8
+    }
+   ]
+  },
+  {
+   "in": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 5
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 5
+    }
+   ],
+   "target": 7,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 2
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 5
+    }
+   ]
+  },
+  {
+   "in": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 30
+    }
+   ],
+   "target": 45,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 45
+    }
+   ]
+  },
+  {
+   "in": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 15
+    },
+    {
+     "nome": "Esercizio 4",
+     "fase": "centrale",
+     "durata": 25
+    },
+    {
+     "nome": "Esercizio 5",
+     "fase": "centrale",
+     "durata": 30
+    }
+   ],
+   "target": 75,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 9
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 15
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 11
+    },
+    {
+     "nome": "Esercizio 4",
+     "fase": "centrale",
+     "durata": 18
+    },
+    {
+     "nome": "Esercizio 5",
+     "fase": "centrale",
+     "durata": 22
+    }
+   ]
+  }
+ ],
+ "ensureFinalGame": [
+  {
+   "es": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 15
+    }
+   ],
+   "min": 15,
+   "total": 0,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 15
+    },
+    {
+     "nome": "Partita a tema finale",
+     "fase": "finale",
+     "durata": 15,
+     "spazio": "60x45 m (adatta ai presenti)",
+     "giocatori": "Tutto il gruppo a squadre uguali + 2 P",
+     "descrizione": "Partita conclusiva a squadre uguali sul tema della seduta (es. gol doppio se nasce da una riaggressione entro 5”). Blocchi da 7-8’ con breve pausa per bere.",
+     "principio": "Trasferire in partita il principio della seduta",
+     "coaching": "Poche correzioni, a gioco fermo, solo sul tema.",
+     "organizzazione": "Riusa porte e coni dell’esercizio precedente; palloni dentro le porte e sui lati."
+    }
+   ]
+  },
+  {
+   "es": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 15
+    }
+   ],
+   "min": 15,
+   "total": 90,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 19
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 32
+    },
+    {
+     "nome": "Esercizio 3",
+     "fase": "centrale",
+     "durata": 24
+    },
+    {
+     "nome": "Partita a tema finale",
+     "fase": "finale",
+     "durata": 15,
+     "spazio": "60x45 m (adatta ai presenti)",
+     "giocatori": "Tutto il gruppo a squadre uguali + 2 P",
+     "descrizione": "Partita conclusiva a squadre uguali sul tema della seduta (es. gol doppio se nasce da una riaggressione entro 5”). Blocchi da 7-8’ con breve pausa per bere.",
+     "principio": "Trasferire in partita il principio della seduta",
+     "coaching": "Poche correzioni, a gioco fermo, solo sul tema.",
+     "organizzazione": "Riusa porte e coni dell’esercizio precedente; palloni dentro le porte e sui lati."
+    }
+   ]
+  },
+  {
+   "es": [
+    {
+     "nome": "Rondo",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Possesso",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Partita 6c6",
+     "fase": "centrale",
+     "durata": 10
+    }
+   ],
+   "min": 15,
+   "total": 0,
+   "out": [
+    {
+     "nome": "Rondo",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Possesso",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Partita 6c6",
+     "fase": "finale",
+     "durata": 15
+    }
+   ]
+  },
+  {
+   "es": [
+    {
+     "nome": "Rondo",
+     "fase": "iniziale",
+     "durata": 12
+    },
+    {
+     "nome": "Possesso",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Partita 6c6",
+     "fase": "centrale",
+     "durata": 10
+    },
+    {
+     "nome": "Defaticamento e stretching",
+     "fase": "centrale",
+     "durata": 8
+    }
+   ],
+   "min": 15,
+   "total": 80,
+   "out": [
+    {
+     "nome": "Rondo",
+     "fase": "iniziale",
+     "durata": 21
+    },
+    {
+     "nome": "Possesso",
+     "fase": "centrale",
+     "durata": 36
+    },
+    {
+     "nome": "Partita 6c6",
+     "fase": "finale",
+     "durata": 15
+    },
+    {
+     "nome": "Defaticamento e stretching",
+     "fase": "centrale",
+     "durata": 8
+    }
+   ]
+  },
+  {
+   "es": [
+    {
+     "nome": "Attivazione",
+     "fase": "attivazione",
+     "durata": 10
+    },
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 20
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 20
+    }
+   ],
+   "min": 20,
+   "total": 70,
+   "out": [
+    {
+     "nome": "Attivazione",
+     "fase": "attivazione",
+     "durata": 10
+    },
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 20
+    },
+    {
+     "nome": "Esercizio 2",
+     "fase": "centrale",
+     "durata": 20
+    },
+    {
+     "nome": "Partita a tema finale",
+     "fase": "finale",
+     "durata": 20,
+     "spazio": "60x45 m (adatta ai presenti)",
+     "giocatori": "Tutto il gruppo a squadre uguali + 2 P",
+     "descrizione": "Partita conclusiva a squadre uguali sul tema della seduta (es. gol doppio se nasce da una riaggressione entro 5”). Blocchi da 7-8’ con breve pausa per bere.",
+     "principio": "Trasferire in partita il principio della seduta",
+     "coaching": "Poche correzioni, a gioco fermo, solo sul tema.",
+     "organizzazione": "Riusa porte e coni dell’esercizio precedente; palloni dentro le porte e sui lati."
+    }
+   ]
+  },
+  {
+   "es": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 20
+    }
+   ],
+   "min": 0,
+   "total": 60,
+   "out": [
+    {
+     "nome": "Esercizio 1",
+     "fase": "iniziale",
+     "durata": 20
+    }
+   ]
+  },
+  {
+   "es": [],
+   "min": 15,
+   "total": 60,
+   "out": []
+  }
+ ],
+ "templateWeek": [
+  {
+   "name": "3 sedute, partita la domenica",
+   "team": {
+    "matchDay": 6,
+    "sedute": 3
+   },
+   "out": [
+    {
+     "id": "s0",
+     "giorno": 1,
+     "md": "MD+2",
+     "tipo": "Ripresa + Tensione",
+     "titolo": "Ripresa + Tensione · MD+2",
+     "focus": "Riattivazione e sotto-principi in spazi ridotti con duelli.",
+     "durata": 74,
+     "rpe": 6,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature ed elasticità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica di anche, caviglie e colonna (3′). Andature su 20 m: skip, calciata, passo accostato e incrociato (4′). Balzi bassi e reattivi, 2 serie da 6 (1′). 3 allunghi progressivi (2′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Appoggi attivi sull’avampiede, busto alto, braccia coordinate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 12,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "4c4 + 3 jolly in spazio ridotto",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "30x25 m",
+       "giocatori": "4c4+3",
+       "descrizione": "Possesso con jolly sui lati e al centro. 4 blocchi da 3’ con 1’30” di recupero. 8 passaggi = 1 punto.",
+       "principio": "Riaggressione immediata dopo la perdita",
+       "coaching": "Pressione entro 5 secondi dalla perdita, chiudere le linee interne.",
+       "organizzazione": "Quadrato 30x25 con jolly fissi ai lati; palloni di riserva ai 4 angoli, chi esce di palla riparte dall’angolo più vicino. Con più di 11 giocatori: secondo quadrato uguale accanto, tu tra i due.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Tiro dopo combinazione centrale",
+       "fase": "finale",
+       "durata": 12,
+       "spazio": "25 m dalla porta",
+       "giocatori": "Gruppi da 3",
+       "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi.",
+       "principio": "Rifinitura tra le linee",
+       "coaching": "Tiro forte e angolato, seguire per la ribattuta.",
+       "organizzazione": "Fila di 10 palloni a 25 m dalla porta; tre file che ruotano velocemente; il portiere rimette i palloni in gioco a fine serie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 6c6 in campo corto",
+       "fase": "finale",
+       "durata": 20,
+       "spazio": "40x30 m",
+       "giocatori": "6c6 + portieri",
+       "descrizione": "Partita con portieri in campo ridotto, massimo 3 tocchi. 3 blocchi da 5’.",
+       "principio": "Compattezza della linea difensiva",
+       "coaching": "Distanze corte fra i reparti, scalate sul lato palla.",
+       "organizzazione": "Riusa i coni del 30x25 allargando a 40x30; porte con 3 palloni dentro e una riserva sul lato; i giocatori in eccesso fanno da jolly esterni e ruotano a ogni blocco.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s1",
+     "giorno": 3,
+     "md": "MD-3",
+     "tipo": "Durata",
+     "titolo": "Durata · MD-3",
+     "focus": "Grandi principi del modello in spazi ampi, numeri vicini all’11 contro 11, blocchi lunghi.",
+     "durata": 107,
+     "rpe": 8,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e allunghi",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature ampie su 25 m: skip lungo, corsa calciata, slanci, corsa laterale (4′). 4 allunghi al 70-80% su 40 m con ritorno al passo (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Ampiezza del passo, spalle rilassate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 12,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Costruzione dal basso 8c6 contro pressing",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "Metà campo",
+       "giocatori": "8+P c 6",
+       "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano.",
+       "principio": "Uscita palla contro pressing alto",
+       "coaching": "Il centrocampista si abbassa per creare superiorità; terzino alto per allungare la pressione.",
+       "organizzazione": "Metà campo con porta e portiere; palloni dietro la porta (rinvii) e sulla linea di metà per la ripartenza dei 6. Tu sulla linea laterale all’altezza del centrocampo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Transizioni 7c7 con porte e linea di metà",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "70x50 m",
+       "giocatori": "7c7 + portieri",
+       "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla.",
+       "principio": "Transizione positiva in verticale",
+       "coaching": "Prima giocata in avanti, inserimenti senza palla.",
+       "organizzazione": "Riusa le porte del campo precedente; palloni pronti dietro ogni porta: dopo ogni azione ripartenza immediata dal portiere.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Cross e conclusione con inserimenti",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "Area + fasce",
+       "giocatori": "Gruppi da 5",
+       "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area.",
+       "principio": "Occupazione dell’area",
+       "coaching": "Tempi di inserimento, non arrivare tutti insieme.",
+       "organizzazione": "Area con 8 palloni sul fondo per ogni lato; due file sugli esterni, attaccanti in area che ruotano dopo ogni cross.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema 10c10 su 3/4 di campo",
+       "fase": "finale",
+       "durata": 30,
+       "spazio": "75x60 m",
+       "giocatori": "10c10 + portieri",
+       "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’.",
+       "principio": "Pressione organizzata e uscita palla",
+       "coaching": "Riferimenti di pressione chiari, attaccanti orientano il gioco verso l’esterno.",
+       "organizzazione": "Stesso campo del possesso, si aggiungono solo le porte (già posizionate ai lati prima della seduta) con 4 palloni dentro.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s2",
+     "giorno": 4,
+     "md": "MD-2",
+     "tipo": "Velocità",
+     "titolo": "Velocità · MD-2",
+     "focus": "Velocità di esecuzione e di decisione, spazi ampi, bassa densità, recuperi completi.",
+     "durata": 64,
+     "rpe": 5,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e rapidità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature brevi ad alta frequenza su 15 m: skip rapido, doppio appoggio, cambi di direzione (4′). 4 partenze reattive su 10 m a segnale (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Frequenza alta, primi passi corti ed esplosivi.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rapidità con stimolo visivo",
+       "fase": "iniziale",
+       "durata": 12,
+       "spazio": "15x10 m",
+       "giocatori": "A coppie",
+       "descrizione": "Partenze su segnale colorato del mister, scatti di 5-10 m con cambio di direzione. 6 ripetizioni x 2 serie, recupero completo.",
+       "principio": "Tempo di reazione",
+       "coaching": "Primo passo esplosivo, sguardo alto.",
+       "organizzazione": "Corsie con coni già sistemati dall’attivazione; segnali colorati con le pettorine; tutti partono insieme a ondate.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Attacco veloce 4c2 + recupero",
+       "fase": "centrale",
+       "durata": 15,
+       "spazio": "40 m fino alla porta",
+       "giocatori": "4c2 + 2 in recupero",
+       "descrizione": "Ripartenza da metà campo: 4 attaccanti contro 2 difensori, altri 2 partono in ritardo di 2”. Conclusione entro 10”.",
+       "principio": "Attacco della profondità",
+       "coaching": "Allargare il gioco, attaccare lo spazio alle spalle, finalizzare al primo controllo.",
+       "organizzazione": "Metà campo e porta; palloni a centrocampo in fila; 3-4 gruppi che ruotano senza attese: quando un gruppo conclude, parte il successivo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Tiro dopo combinazione centrale",
+       "fase": "finale",
+       "durata": 12,
+       "spazio": "25 m dalla porta",
+       "giocatori": "Gruppi da 3",
+       "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi.",
+       "principio": "Rifinitura tra le linee",
+       "coaching": "Tiro forte e angolato, seguire per la ribattuta.",
+       "organizzazione": "Fila di 10 palloni a 25 m dalla porta; tre file che ruotano velocemente; il portiere rimette i palloni in gioco a fine serie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 8c8 a due tocchi, blocchi brevi",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "70x50 m",
+       "giocatori": "8c8",
+       "descrizione": "3 blocchi da 3’ con 2’ di recupero completo. Massimo due tocchi per giocatore.",
+       "principio": "Velocità di circolazione",
+       "coaching": "Pensare prima di ricevere, smarcamento continuo.",
+       "organizzazione": "Riusa il campo 60x45; palloni sui lati; le pause sono di giro palla tecnico a coppie.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "4 sedute, durata 90, partita il sabato",
+   "team": {
+    "matchDay": 5,
+    "sedute": 4,
+    "durata": 90
+   },
+   "out": [
+    {
+     "id": "s0",
+     "giorno": 1,
+     "md": "MD+3",
+     "tipo": "Tensione",
+     "titolo": "Tensione · MD+3",
+     "focus": "Forza specifica: spazi ridotti, alta densità di duelli e cambi di direzione, sotto-principi del modello.",
+     "durata": 90,
+     "rpe": 7,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature ed elasticità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica di anche, caviglie e colonna (3′). Andature su 20 m: skip, calciata, passo accostato e incrociato (4′). Balzi bassi e reattivi, 2 serie da 6 (1′). 3 allunghi progressivi (2′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Appoggi attivi sull’avampiede, busto alto, braccia coordinate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Duelli 1c1 e 2c2 a porte piccole",
+       "fase": "centrale",
+       "durata": 22,
+       "spazio": "20x15 m",
+       "giocatori": "1c1 / 2c2",
+       "descrizione": "Serie da 30” di 1c1 con conclusione in porticine, poi 2c2. Recupero 1’30” fra le serie.",
+       "principio": "Duello difensivo e superamento dell’uomo",
+       "coaching": "Difensore di lato, mai fermarsi sui piedi. Attaccante: puntare con decisione.",
+       "organizzazione": "3-4 corsie da 20x15 affiancate con porticine, coppie in fila dietro ogni corsia con il pallone pronto: chi finisce esce, entra la coppia successiva (recupero attivo). Tu sul lato lungo, al centro delle corsie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "4c4 + 3 jolly in spazio ridotto",
+       "fase": "centrale",
+       "durata": 29,
+       "spazio": "30x25 m",
+       "giocatori": "4c4+3",
+       "descrizione": "Possesso con jolly sui lati e al centro. 4 blocchi da 3’ con 1’30” di recupero. 8 passaggi = 1 punto.",
+       "principio": "Riaggressione immediata dopo la perdita",
+       "coaching": "Pressione entro 5 secondi dalla perdita, chiudere le linee interne.",
+       "organizzazione": "Quadrato 30x25 con jolly fissi ai lati; palloni di riserva ai 4 angoli, chi esce di palla riparte dall’angolo più vicino. Con più di 11 giocatori: secondo quadrato uguale accanto, tu tra i due.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 6c6 in campo corto",
+       "fase": "finale",
+       "durata": 29,
+       "spazio": "40x30 m",
+       "giocatori": "6c6 + portieri",
+       "descrizione": "Partita con portieri in campo ridotto, massimo 3 tocchi. 3 blocchi da 5’.",
+       "principio": "Compattezza della linea difensiva",
+       "coaching": "Distanze corte fra i reparti, scalate sul lato palla.",
+       "organizzazione": "Riusa i coni del 30x25 allargando a 40x30; porte con 3 palloni dentro e una riserva sul lato; i giocatori in eccesso fanno da jolly esterni e ruotano a ogni blocco.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s1",
+     "giorno": 2,
+     "md": "MD-3",
+     "tipo": "Durata",
+     "titolo": "Durata · MD-3",
+     "focus": "Grandi principi del modello in spazi ampi, numeri vicini all’11 contro 11, blocchi lunghi.",
+     "durata": 90,
+     "rpe": 8,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e allunghi",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature ampie su 25 m: skip lungo, corsa calciata, slanci, corsa laterale (4′). 4 allunghi al 70-80% su 40 m con ritorno al passo (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Ampiezza del passo, spalle rilassate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 10,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Costruzione dal basso 8c6 contro pressing",
+       "fase": "centrale",
+       "durata": 16,
+       "spazio": "Metà campo",
+       "giocatori": "8+P c 6",
+       "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano.",
+       "principio": "Uscita palla contro pressing alto",
+       "coaching": "Il centrocampista si abbassa per creare superiorità; terzino alto per allungare la pressione.",
+       "organizzazione": "Metà campo con porta e portiere; palloni dietro la porta (rinvii) e sulla linea di metà per la ripartenza dei 6. Tu sulla linea laterale all’altezza del centrocampo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Transizioni 7c7 con porte e linea di metà",
+       "fase": "centrale",
+       "durata": 16,
+       "spazio": "70x50 m",
+       "giocatori": "7c7 + portieri",
+       "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla.",
+       "principio": "Transizione positiva in verticale",
+       "coaching": "Prima giocata in avanti, inserimenti senza palla.",
+       "organizzazione": "Riusa le porte del campo precedente; palloni pronti dietro ogni porta: dopo ogni azione ripartenza immediata dal portiere.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Cross e conclusione con inserimenti",
+       "fase": "finale",
+       "durata": 12,
+       "spazio": "Area + fasce",
+       "giocatori": "Gruppi da 5",
+       "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area.",
+       "principio": "Occupazione dell’area",
+       "coaching": "Tempi di inserimento, non arrivare tutti insieme.",
+       "organizzazione": "Area con 8 palloni sul fondo per ogni lato; due file sugli esterni, attaccanti in area che ruotano dopo ogni cross.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema 10c10 su 3/4 di campo",
+       "fase": "finale",
+       "durata": 26,
+       "spazio": "75x60 m",
+       "giocatori": "10c10 + portieri",
+       "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’.",
+       "principio": "Pressione organizzata e uscita palla",
+       "coaching": "Riferimenti di pressione chiari, attaccanti orientano il gioco verso l’esterno.",
+       "organizzazione": "Stesso campo del possesso, si aggiungono solo le porte (già posizionate ai lati prima della seduta) con 4 palloni dentro.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s2",
+     "giorno": 3,
+     "md": "MD-2",
+     "tipo": "Velocità",
+     "titolo": "Velocità · MD-2",
+     "focus": "Velocità di esecuzione e di decisione, spazi ampi, bassa densità, recuperi completi.",
+     "durata": 90,
+     "rpe": 5,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e rapidità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature brevi ad alta frequenza su 15 m: skip rapido, doppio appoggio, cambi di direzione (4′). 4 partenze reattive su 10 m a segnale (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Frequenza alta, primi passi corti ed esplosivi.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rapidità con stimolo visivo",
+       "fase": "iniziale",
+       "durata": 18,
+       "spazio": "15x10 m",
+       "giocatori": "A coppie",
+       "descrizione": "Partenze su segnale colorato del mister, scatti di 5-10 m con cambio di direzione. 6 ripetizioni x 2 serie, recupero completo.",
+       "principio": "Tempo di reazione",
+       "coaching": "Primo passo esplosivo, sguardo alto.",
+       "organizzazione": "Corsie con coni già sistemati dall’attivazione; segnali colorati con le pettorine; tutti partono insieme a ondate.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Attacco veloce 4c2 + recupero",
+       "fase": "centrale",
+       "durata": 22,
+       "spazio": "40 m fino alla porta",
+       "giocatori": "4c2 + 2 in recupero",
+       "descrizione": "Ripartenza da metà campo: 4 attaccanti contro 2 difensori, altri 2 partono in ritardo di 2”. Conclusione entro 10”.",
+       "principio": "Attacco della profondità",
+       "coaching": "Allargare il gioco, attaccare lo spazio alle spalle, finalizzare al primo controllo.",
+       "organizzazione": "Metà campo e porta; palloni a centrocampo in fila; 3-4 gruppi che ruotano senza attese: quando un gruppo conclude, parte il successivo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Tiro dopo combinazione centrale",
+       "fase": "finale",
+       "durata": 18,
+       "spazio": "25 m dalla porta",
+       "giocatori": "Gruppi da 3",
+       "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi.",
+       "principio": "Rifinitura tra le linee",
+       "coaching": "Tiro forte e angolato, seguire per la ribattuta.",
+       "organizzazione": "Fila di 10 palloni a 25 m dalla porta; tre file che ruotano velocemente; il portiere rimette i palloni in gioco a fine serie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 8c8 a due tocchi, blocchi brevi",
+       "fase": "finale",
+       "durata": 22,
+       "spazio": "70x50 m",
+       "giocatori": "8c8",
+       "descrizione": "3 blocchi da 3’ con 2’ di recupero completo. Massimo due tocchi per giocatore.",
+       "principio": "Velocità di circolazione",
+       "coaching": "Pensare prima di ricevere, smarcamento continuo.",
+       "organizzazione": "Riusa il campo 60x45; palloni sui lati; le pause sono di giro palla tecnico a coppie.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s3",
+     "giorno": 4,
+     "md": "MD-1",
+     "tipo": "Attivazione",
+     "titolo": "Attivazione · MD-1",
+     "focus": "Reattività, palle inattive e strategia sull’avversario. Volume basso.",
+     "durata": 90,
+     "rpe": 3,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e rapidità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature brevi ad alta frequenza su 15 m: skip rapido, doppio appoggio, cambi di direzione (4′). 4 partenze reattive su 10 m a segnale (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Frequenza alta, primi passi corti ed esplosivi.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 4c1 reattivo",
+       "fase": "iniziale",
+       "durata": 15,
+       "spazio": "8x8 m",
+       "giocatori": "4c1",
+       "descrizione": "Rondo veloce a un tocco, ritmo alto per 45”, cambio. Volume basso.",
+       "principio": "Attivazione neuromuscolare",
+       "coaching": "Brillantezza, appoggi rapidi.",
+       "organizzazione": "Massimo 2 quadrati 10x10 affiancati: con il gruppo numeroso passa a 7c2 o 8c2 per quadrato. Un pallone di riserva per quadrato, tu in mezzo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Palle inattive offensive e difensive",
+       "fase": "finale",
+       "durata": 22,
+       "spazio": "Area",
+       "giocatori": "Squadra",
+       "descrizione": "Prova di 2 schemi su corner e 1 su punizione laterale, poi organizzazione difensiva (zona mista) sugli stessi piazzati.",
+       "principio": "Palle inattive",
+       "coaching": "Ognuno conosce compito e blocco; marcature assegnate.",
+       "organizzazione": "Palloni pronti alla bandierina (6) e sul punto di punizione (4); difesa schierata subito, rotazione rapida tra attacco e difesa.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Strategia sull’avversario 11c0 / 11c11 a ritmo controllato",
+       "fase": "centrale",
+       "durata": 28,
+       "spazio": "Campo intero",
+       "giocatori": "11 + sparring",
+       "descrizione": "Prova delle soluzioni preparate sull’avversario: pressione sui loro punti di uscita e attacco dei loro punti deboli. Ritmo sotto-massimale.",
+       "principio": "Piano partita",
+       "coaching": "Chiarezza sulle situazioni chiave, poche informazioni ma precise.",
+       "organizzazione": "Campo intero; gli esclusi fanno da sparring con pettorina; palloni a centrocampo e dietro le porte. Tu a centrocampo con fischietto.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema finale",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "60x45 m (adatta ai presenti)",
+       "giocatori": "Tutto il gruppo a squadre uguali + 2 P",
+       "descrizione": "Partita conclusiva a squadre uguali sul tema della seduta (es. gol doppio se nasce da una riaggressione entro 5”). Blocchi da 7-8’ con breve pausa per bere.",
+       "principio": "Trasferire in partita il principio della seduta",
+       "coaching": "Poche correzioni, a gioco fermo, solo sul tema.",
+       "organizzazione": "Riusa porte e coni dell’esercizio precedente; palloni dentro le porte e sui lati.",
+       "hasSchema": true,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "giorni scelti",
+   "team": {
+    "matchDay": 6,
+    "giorni": [
+     1,
+     3,
+     4
+    ],
+    "durata": 80,
+    "attivazione": 12,
+    "partitaFinale": 20
+   },
+   "out": [
+    {
+     "id": "s0",
+     "giorno": 1,
+     "md": "MD+2",
+     "tipo": "Ripresa + Tensione",
+     "titolo": "Ripresa + Tensione · MD+2",
+     "focus": "Riattivazione e sotto-principi in spazi ridotti con duelli.",
+     "durata": 80,
+     "rpe": 6,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature ed elasticità",
+       "fase": "attivazione",
+       "durata": 12,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica di anche, caviglie e colonna (3′). Andature su 20 m: skip, calciata, passo accostato e incrociato (4′). Balzi bassi e reattivi, 2 serie da 6 (1′). 3 allunghi progressivi (2′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Appoggi attivi sull’avampiede, busto alto, braccia coordinate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 13,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "4c4 + 3 jolly in spazio ridotto",
+       "fase": "centrale",
+       "durata": 21,
+       "spazio": "30x25 m",
+       "giocatori": "4c4+3",
+       "descrizione": "Possesso con jolly sui lati e al centro. 4 blocchi da 3’ con 1’30” di recupero. 8 passaggi = 1 punto.",
+       "principio": "Riaggressione immediata dopo la perdita",
+       "coaching": "Pressione entro 5 secondi dalla perdita, chiudere le linee interne.",
+       "organizzazione": "Quadrato 30x25 con jolly fissi ai lati; palloni di riserva ai 4 angoli, chi esce di palla riparte dall’angolo più vicino. Con più di 11 giocatori: secondo quadrato uguale accanto, tu tra i due.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Tiro dopo combinazione centrale",
+       "fase": "finale",
+       "durata": 13,
+       "spazio": "25 m dalla porta",
+       "giocatori": "Gruppi da 3",
+       "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi.",
+       "principio": "Rifinitura tra le linee",
+       "coaching": "Tiro forte e angolato, seguire per la ribattuta.",
+       "organizzazione": "Fila di 10 palloni a 25 m dalla porta; tre file che ruotano velocemente; il portiere rimette i palloni in gioco a fine serie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 6c6 in campo corto",
+       "fase": "finale",
+       "durata": 21,
+       "spazio": "40x30 m",
+       "giocatori": "6c6 + portieri",
+       "descrizione": "Partita con portieri in campo ridotto, massimo 3 tocchi. 3 blocchi da 5’.",
+       "principio": "Compattezza della linea difensiva",
+       "coaching": "Distanze corte fra i reparti, scalate sul lato palla.",
+       "organizzazione": "Riusa i coni del 30x25 allargando a 40x30; porte con 3 palloni dentro e una riserva sul lato; i giocatori in eccesso fanno da jolly esterni e ruotano a ogni blocco.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s1",
+     "giorno": 3,
+     "md": "MD-3",
+     "tipo": "Durata",
+     "titolo": "Durata · MD-3",
+     "focus": "Grandi principi del modello in spazi ampi, numeri vicini all’11 contro 11, blocchi lunghi.",
+     "durata": 80,
+     "rpe": 8,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e allunghi",
+       "fase": "attivazione",
+       "durata": 12,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature ampie su 25 m: skip lungo, corsa calciata, slanci, corsa laterale (4′). 4 allunghi al 70-80% su 40 m con ritorno al passo (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Ampiezza del passo, spalle rilassate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 8,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Costruzione dal basso 8c6 contro pressing",
+       "fase": "centrale",
+       "durata": 14,
+       "spazio": "Metà campo",
+       "giocatori": "8+P c 6",
+       "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano.",
+       "principio": "Uscita palla contro pressing alto",
+       "coaching": "Il centrocampista si abbassa per creare superiorità; terzino alto per allungare la pressione.",
+       "organizzazione": "Metà campo con porta e portiere; palloni dietro la porta (rinvii) e sulla linea di metà per la ripartenza dei 6. Tu sulla linea laterale all’altezza del centrocampo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Transizioni 7c7 con porte e linea di metà",
+       "fase": "centrale",
+       "durata": 14,
+       "spazio": "70x50 m",
+       "giocatori": "7c7 + portieri",
+       "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla.",
+       "principio": "Transizione positiva in verticale",
+       "coaching": "Prima giocata in avanti, inserimenti senza palla.",
+       "organizzazione": "Riusa le porte del campo precedente; palloni pronti dietro ogni porta: dopo ogni azione ripartenza immediata dal portiere.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Cross e conclusione con inserimenti",
+       "fase": "finale",
+       "durata": 11,
+       "spazio": "Area + fasce",
+       "giocatori": "Gruppi da 5",
+       "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area.",
+       "principio": "Occupazione dell’area",
+       "coaching": "Tempi di inserimento, non arrivare tutti insieme.",
+       "organizzazione": "Area con 8 palloni sul fondo per ogni lato; due file sugli esterni, attaccanti in area che ruotano dopo ogni cross.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema 10c10 su 3/4 di campo",
+       "fase": "finale",
+       "durata": 21,
+       "spazio": "75x60 m",
+       "giocatori": "10c10 + portieri",
+       "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’.",
+       "principio": "Pressione organizzata e uscita palla",
+       "coaching": "Riferimenti di pressione chiari, attaccanti orientano il gioco verso l’esterno.",
+       "organizzazione": "Stesso campo del possesso, si aggiungono solo le porte (già posizionate ai lati prima della seduta) con 4 palloni dentro.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s2",
+     "giorno": 4,
+     "md": "MD-2",
+     "tipo": "Velocità",
+     "titolo": "Velocità · MD-2",
+     "focus": "Velocità di esecuzione e di decisione, spazi ampi, bassa densità, recuperi completi.",
+     "durata": 80,
+     "rpe": 5,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e rapidità",
+       "fase": "attivazione",
+       "durata": 12,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature brevi ad alta frequenza su 15 m: skip rapido, doppio appoggio, cambi di direzione (4′). 4 partenze reattive su 10 m a segnale (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Frequenza alta, primi passi corti ed esplosivi.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rapidità con stimolo visivo",
+       "fase": "iniziale",
+       "durata": 15,
+       "spazio": "15x10 m",
+       "giocatori": "A coppie",
+       "descrizione": "Partenze su segnale colorato del mister, scatti di 5-10 m con cambio di direzione. 6 ripetizioni x 2 serie, recupero completo.",
+       "principio": "Tempo di reazione",
+       "coaching": "Primo passo esplosivo, sguardo alto.",
+       "organizzazione": "Corsie con coni già sistemati dall’attivazione; segnali colorati con le pettorine; tutti partono insieme a ondate.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Attacco veloce 4c2 + recupero",
+       "fase": "centrale",
+       "durata": 18,
+       "spazio": "40 m fino alla porta",
+       "giocatori": "4c2 + 2 in recupero",
+       "descrizione": "Ripartenza da metà campo: 4 attaccanti contro 2 difensori, altri 2 partono in ritardo di 2”. Conclusione entro 10”.",
+       "principio": "Attacco della profondità",
+       "coaching": "Allargare il gioco, attaccare lo spazio alle spalle, finalizzare al primo controllo.",
+       "organizzazione": "Metà campo e porta; palloni a centrocampo in fila; 3-4 gruppi che ruotano senza attese: quando un gruppo conclude, parte il successivo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Tiro dopo combinazione centrale",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "25 m dalla porta",
+       "giocatori": "Gruppi da 3",
+       "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi.",
+       "principio": "Rifinitura tra le linee",
+       "coaching": "Tiro forte e angolato, seguire per la ribattuta.",
+       "organizzazione": "Fila di 10 palloni a 25 m dalla porta; tre file che ruotano velocemente; il portiere rimette i palloni in gioco a fine serie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 8c8 a due tocchi, blocchi brevi",
+       "fase": "finale",
+       "durata": 20,
+       "spazio": "70x50 m",
+       "giocatori": "8c8",
+       "descrizione": "3 blocchi da 3’ con 2’ di recupero completo. Massimo due tocchi per giocatore.",
+       "principio": "Velocità di circolazione",
+       "coaching": "Pensare prima di ricevere, smarcamento continuo.",
+       "organizzazione": "Riusa il campo 60x45; palloni sui lati; le pause sono di giro palla tecnico a coppie.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "senza attivazione né partita finale",
+   "team": {
+    "matchDay": 6,
+    "sedute": 5,
+    "durata": 75,
+    "attivazione": 0,
+    "partitaFinale": 0
+   },
+   "out": [
+    {
+     "id": "s0",
+     "giorno": 0,
+     "md": "MD+1",
+     "tipo": "Recupero",
+     "titolo": "Recupero · MD+1",
+     "focus": "Recupero attivo per tutto il gruppo, con palla e a bassa intensità.",
+     "durata": 75,
+     "rpe": 3,
+     "esercizi": [
+      {
+       "nome": "Rigenerazione aerobica e mobilità",
+       "fase": "centrale",
+       "durata": 33,
+       "spazio": "Campo intero",
+       "giocatori": "Tutti",
+       "descrizione": "Corsa continua a bassa intensità (RPE 2-3) in gruppo, poi mobilità articolare e lavoro di core a corpo libero.",
+       "principio": "Recupero",
+       "coaching": "Ritmo conversazionale, nessuna accelerazione.",
+       "organizzazione": "Giro di campo in gruppo, poi tutti in cerchio per mobilità e core guidati da te.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema a ritmo controllato",
+       "fase": "centrale",
+       "durata": 32,
+       "spazio": "50x40 m",
+       "giocatori": "Tutto il gruppo",
+       "descrizione": "Squadre uguali con tutto il gruppo, porte regolari, 3 blocchi da 6’ con recupero attivo di 2’ (giro palla).",
+       "principio": "Ripresa del ritmo di gioco",
+       "coaching": "Ritmo controllato, qualità di passaggio.",
+       "organizzazione": "Riusa il campo 50x40 con le porte; palloni dentro le porte e sui lati. Le squadre restano quelle dell’esercizio precedente.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Defaticamento e stretching",
+       "fase": "finale",
+       "durata": 10,
+       "spazio": "—",
+       "giocatori": "Tutti",
+       "descrizione": "Corsa leggera 3’, allungamento dei principali gruppi muscolari.",
+       "principio": "Recupero",
+       "coaching": "Respirazione, nessuna fretta.",
+       "organizzazione": "Tutti in cerchio, guidi tu la sequenza.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s1",
+     "giorno": 2,
+     "md": "MD+3",
+     "tipo": "Tensione",
+     "titolo": "Tensione · MD+3",
+     "focus": "Forza specifica: spazi ridotti, alta densità di duelli e cambi di direzione, sotto-principi del modello.",
+     "durata": 75,
+     "rpe": 7,
+     "esercizi": [
+      {
+       "nome": "Duelli 1c1 e 2c2 a porte piccole",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "20x15 m",
+       "giocatori": "1c1 / 2c2",
+       "descrizione": "Serie da 30” di 1c1 con conclusione in porticine, poi 2c2. Recupero 1’30” fra le serie.",
+       "principio": "Duello difensivo e superamento dell’uomo",
+       "coaching": "Difensore di lato, mai fermarsi sui piedi. Attaccante: puntare con decisione.",
+       "organizzazione": "3-4 corsie da 20x15 affiancate con porticine, coppie in fila dietro ogni corsia con il pallone pronto: chi finisce esce, entra la coppia successiva (recupero attivo). Tu sul lato lungo, al centro delle corsie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "4c4 + 3 jolly in spazio ridotto",
+       "fase": "centrale",
+       "durata": 28,
+       "spazio": "30x25 m",
+       "giocatori": "4c4+3",
+       "descrizione": "Possesso con jolly sui lati e al centro. 4 blocchi da 3’ con 1’30” di recupero. 8 passaggi = 1 punto.",
+       "principio": "Riaggressione immediata dopo la perdita",
+       "coaching": "Pressione entro 5 secondi dalla perdita, chiudere le linee interne.",
+       "organizzazione": "Quadrato 30x25 con jolly fissi ai lati; palloni di riserva ai 4 angoli, chi esce di palla riparte dall’angolo più vicino. Con più di 11 giocatori: secondo quadrato uguale accanto, tu tra i due.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 6c6 in campo corto",
+       "fase": "centrale",
+       "durata": 27,
+       "spazio": "40x30 m",
+       "giocatori": "6c6 + portieri",
+       "descrizione": "Partita con portieri in campo ridotto, massimo 3 tocchi. 3 blocchi da 5’.",
+       "principio": "Compattezza della linea difensiva",
+       "coaching": "Distanze corte fra i reparti, scalate sul lato palla.",
+       "organizzazione": "Riusa i coni del 30x25 allargando a 40x30; porte con 3 palloni dentro e una riserva sul lato; i giocatori in eccesso fanno da jolly esterni e ruotano a ogni blocco.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s2",
+     "giorno": 3,
+     "md": "MD-3",
+     "tipo": "Durata",
+     "titolo": "Durata · MD-3",
+     "focus": "Grandi principi del modello in spazi ampi, numeri vicini all’11 contro 11, blocchi lunghi.",
+     "durata": 75,
+     "rpe": 8,
+     "esercizi": [
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 9,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Costruzione dal basso 8c6 contro pressing",
+       "fase": "centrale",
+       "durata": 15,
+       "spazio": "Metà campo",
+       "giocatori": "8+P c 6",
+       "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano.",
+       "principio": "Uscita palla contro pressing alto",
+       "coaching": "Il centrocampista si abbassa per creare superiorità; terzino alto per allungare la pressione.",
+       "organizzazione": "Metà campo con porta e portiere; palloni dietro la porta (rinvii) e sulla linea di metà per la ripartenza dei 6. Tu sulla linea laterale all’altezza del centrocampo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Transizioni 7c7 con porte e linea di metà",
+       "fase": "centrale",
+       "durata": 15,
+       "spazio": "70x50 m",
+       "giocatori": "7c7 + portieri",
+       "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla.",
+       "principio": "Transizione positiva in verticale",
+       "coaching": "Prima giocata in avanti, inserimenti senza palla.",
+       "organizzazione": "Riusa le porte del campo precedente; palloni pronti dietro ogni porta: dopo ogni azione ripartenza immediata dal portiere.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Cross e conclusione con inserimenti",
+       "fase": "finale",
+       "durata": 12,
+       "spazio": "Area + fasce",
+       "giocatori": "Gruppi da 5",
+       "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area.",
+       "principio": "Occupazione dell’area",
+       "coaching": "Tempi di inserimento, non arrivare tutti insieme.",
+       "organizzazione": "Area con 8 palloni sul fondo per ogni lato; due file sugli esterni, attaccanti in area che ruotano dopo ogni cross.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema 10c10 su 3/4 di campo",
+       "fase": "centrale",
+       "durata": 24,
+       "spazio": "75x60 m",
+       "giocatori": "10c10 + portieri",
+       "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’.",
+       "principio": "Pressione organizzata e uscita palla",
+       "coaching": "Riferimenti di pressione chiari, attaccanti orientano il gioco verso l’esterno.",
+       "organizzazione": "Stesso campo del possesso, si aggiungono solo le porte (già posizionate ai lati prima della seduta) con 4 palloni dentro.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s3",
+     "giorno": 4,
+     "md": "MD-2",
+     "tipo": "Velocità",
+     "titolo": "Velocità · MD-2",
+     "focus": "Velocità di esecuzione e di decisione, spazi ampi, bassa densità, recuperi completi.",
+     "durata": 75,
+     "rpe": 5,
+     "esercizi": [
+      {
+       "nome": "Rapidità con stimolo visivo",
+       "fase": "iniziale",
+       "durata": 17,
+       "spazio": "15x10 m",
+       "giocatori": "A coppie",
+       "descrizione": "Partenze su segnale colorato del mister, scatti di 5-10 m con cambio di direzione. 6 ripetizioni x 2 serie, recupero completo.",
+       "principio": "Tempo di reazione",
+       "coaching": "Primo passo esplosivo, sguardo alto.",
+       "organizzazione": "Corsie con coni già sistemati dall’attivazione; segnali colorati con le pettorine; tutti partono insieme a ondate.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Attacco veloce 4c2 + recupero",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "40 m fino alla porta",
+       "giocatori": "4c2 + 2 in recupero",
+       "descrizione": "Ripartenza da metà campo: 4 attaccanti contro 2 difensori, altri 2 partono in ritardo di 2”. Conclusione entro 10”.",
+       "principio": "Attacco della profondità",
+       "coaching": "Allargare il gioco, attaccare lo spazio alle spalle, finalizzare al primo controllo.",
+       "organizzazione": "Metà campo e porta; palloni a centrocampo in fila; 3-4 gruppi che ruotano senza attese: quando un gruppo conclude, parte il successivo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Tiro dopo combinazione centrale",
+       "fase": "finale",
+       "durata": 17,
+       "spazio": "25 m dalla porta",
+       "giocatori": "Gruppi da 3",
+       "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi.",
+       "principio": "Rifinitura tra le linee",
+       "coaching": "Tiro forte e angolato, seguire per la ribattuta.",
+       "organizzazione": "Fila di 10 palloni a 25 m dalla porta; tre file che ruotano velocemente; il portiere rimette i palloni in gioco a fine serie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 8c8 a due tocchi, blocchi brevi",
+       "fase": "centrale",
+       "durata": 21,
+       "spazio": "70x50 m",
+       "giocatori": "8c8",
+       "descrizione": "3 blocchi da 3’ con 2’ di recupero completo. Massimo due tocchi per giocatore.",
+       "principio": "Velocità di circolazione",
+       "coaching": "Pensare prima di ricevere, smarcamento continuo.",
+       "organizzazione": "Riusa il campo 60x45; palloni sui lati; le pause sono di giro palla tecnico a coppie.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s4",
+     "giorno": 5,
+     "md": "MD-1",
+     "tipo": "Attivazione",
+     "titolo": "Attivazione · MD-1",
+     "focus": "Reattività, palle inattive e strategia sull’avversario. Volume basso.",
+     "durata": 75,
+     "rpe": 3,
+     "esercizi": [
+      {
+       "nome": "Rondo 4c1 reattivo",
+       "fase": "iniziale",
+       "durata": 17,
+       "spazio": "8x8 m",
+       "giocatori": "4c1",
+       "descrizione": "Rondo veloce a un tocco, ritmo alto per 45”, cambio. Volume basso.",
+       "principio": "Attivazione neuromuscolare",
+       "coaching": "Brillantezza, appoggi rapidi.",
+       "organizzazione": "Massimo 2 quadrati 10x10 affiancati: con il gruppo numeroso passa a 7c2 o 8c2 per quadrato. Un pallone di riserva per quadrato, tu in mezzo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Palle inattive offensive e difensive",
+       "fase": "finale",
+       "durata": 25,
+       "spazio": "Area",
+       "giocatori": "Squadra",
+       "descrizione": "Prova di 2 schemi su corner e 1 su punizione laterale, poi organizzazione difensiva (zona mista) sugli stessi piazzati.",
+       "principio": "Palle inattive",
+       "coaching": "Ognuno conosce compito e blocco; marcature assegnate.",
+       "organizzazione": "Palloni pronti alla bandierina (6) e sul punto di punizione (4); difesa schierata subito, rotazione rapida tra attacco e difesa.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Strategia sull’avversario 11c0 / 11c11 a ritmo controllato",
+       "fase": "centrale",
+       "durata": 33,
+       "spazio": "Campo intero",
+       "giocatori": "11 + sparring",
+       "descrizione": "Prova delle soluzioni preparate sull’avversario: pressione sui loro punti di uscita e attacco dei loro punti deboli. Ritmo sotto-massimale.",
+       "principio": "Piano partita",
+       "coaching": "Chiarezza sulle situazioni chiave, poche informazioni ma precise.",
+       "organizzazione": "Campo intero; gli esclusi fanno da sparring con pettorina; palloni a centrocampo e dietro le porte. Tu a centrocampo con fischietto.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "senza giorno partita",
+   "team": {
+    "matchDay": null,
+    "sedute": 3
+   },
+   "out": [
+    {
+     "id": "s0",
+     "giorno": 1,
+     "md": "MD-3",
+     "tipo": "Durata",
+     "titolo": "Durata · MD-3",
+     "focus": "Grandi principi del modello in spazi ampi, numeri vicini all’11 contro 11, blocchi lunghi.",
+     "durata": 107,
+     "rpe": 8,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e allunghi",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature ampie su 25 m: skip lungo, corsa calciata, slanci, corsa laterale (4′). 4 allunghi al 70-80% su 40 m con ritorno al passo (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Ampiezza del passo, spalle rilassate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 12,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Costruzione dal basso 8c6 contro pressing",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "Metà campo",
+       "giocatori": "8+P c 6",
+       "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano.",
+       "principio": "Uscita palla contro pressing alto",
+       "coaching": "Il centrocampista si abbassa per creare superiorità; terzino alto per allungare la pressione.",
+       "organizzazione": "Metà campo con porta e portiere; palloni dietro la porta (rinvii) e sulla linea di metà per la ripartenza dei 6. Tu sulla linea laterale all’altezza del centrocampo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Transizioni 7c7 con porte e linea di metà",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "70x50 m",
+       "giocatori": "7c7 + portieri",
+       "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla.",
+       "principio": "Transizione positiva in verticale",
+       "coaching": "Prima giocata in avanti, inserimenti senza palla.",
+       "organizzazione": "Riusa le porte del campo precedente; palloni pronti dietro ogni porta: dopo ogni azione ripartenza immediata dal portiere.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Cross e conclusione con inserimenti",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "Area + fasce",
+       "giocatori": "Gruppi da 5",
+       "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area.",
+       "principio": "Occupazione dell’area",
+       "coaching": "Tempi di inserimento, non arrivare tutti insieme.",
+       "organizzazione": "Area con 8 palloni sul fondo per ogni lato; due file sugli esterni, attaccanti in area che ruotano dopo ogni cross.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema 10c10 su 3/4 di campo",
+       "fase": "finale",
+       "durata": 30,
+       "spazio": "75x60 m",
+       "giocatori": "10c10 + portieri",
+       "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’.",
+       "principio": "Pressione organizzata e uscita palla",
+       "coaching": "Riferimenti di pressione chiari, attaccanti orientano il gioco verso l’esterno.",
+       "organizzazione": "Stesso campo del possesso, si aggiungono solo le porte (già posizionate ai lati prima della seduta) con 4 palloni dentro.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s1",
+     "giorno": 3,
+     "md": "MD-3",
+     "tipo": "Durata",
+     "titolo": "Durata · MD-3",
+     "focus": "Grandi principi del modello in spazi ampi, numeri vicini all’11 contro 11, blocchi lunghi.",
+     "durata": 107,
+     "rpe": 8,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e allunghi",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature ampie su 25 m: skip lungo, corsa calciata, slanci, corsa laterale (4′). 4 allunghi al 70-80% su 40 m con ritorno al passo (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Ampiezza del passo, spalle rilassate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 12,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Costruzione dal basso 8c6 contro pressing",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "Metà campo",
+       "giocatori": "8+P c 6",
+       "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano.",
+       "principio": "Uscita palla contro pressing alto",
+       "coaching": "Il centrocampista si abbassa per creare superiorità; terzino alto per allungare la pressione.",
+       "organizzazione": "Metà campo con porta e portiere; palloni dietro la porta (rinvii) e sulla linea di metà per la ripartenza dei 6. Tu sulla linea laterale all’altezza del centrocampo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Transizioni 7c7 con porte e linea di metà",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "70x50 m",
+       "giocatori": "7c7 + portieri",
+       "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla.",
+       "principio": "Transizione positiva in verticale",
+       "coaching": "Prima giocata in avanti, inserimenti senza palla.",
+       "organizzazione": "Riusa le porte del campo precedente; palloni pronti dietro ogni porta: dopo ogni azione ripartenza immediata dal portiere.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Cross e conclusione con inserimenti",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "Area + fasce",
+       "giocatori": "Gruppi da 5",
+       "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area.",
+       "principio": "Occupazione dell’area",
+       "coaching": "Tempi di inserimento, non arrivare tutti insieme.",
+       "organizzazione": "Area con 8 palloni sul fondo per ogni lato; due file sugli esterni, attaccanti in area che ruotano dopo ogni cross.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema 10c10 su 3/4 di campo",
+       "fase": "finale",
+       "durata": 30,
+       "spazio": "75x60 m",
+       "giocatori": "10c10 + portieri",
+       "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’.",
+       "principio": "Pressione organizzata e uscita palla",
+       "coaching": "Riferimenti di pressione chiari, attaccanti orientano il gioco verso l’esterno.",
+       "organizzazione": "Stesso campo del possesso, si aggiungono solo le porte (già posizionate ai lati prima della seduta) con 4 palloni dentro.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s2",
+     "giorno": 4,
+     "md": "MD-3",
+     "tipo": "Durata",
+     "titolo": "Durata · MD-3",
+     "focus": "Grandi principi del modello in spazi ampi, numeri vicini all’11 contro 11, blocchi lunghi.",
+     "durata": 107,
+     "rpe": 8,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e allunghi",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature ampie su 25 m: skip lungo, corsa calciata, slanci, corsa laterale (4′). 4 allunghi al 70-80% su 40 m con ritorno al passo (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Ampiezza del passo, spalle rilassate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 12,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Costruzione dal basso 8c6 contro pressing",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "Metà campo",
+       "giocatori": "8+P c 6",
+       "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano.",
+       "principio": "Uscita palla contro pressing alto",
+       "coaching": "Il centrocampista si abbassa per creare superiorità; terzino alto per allungare la pressione.",
+       "organizzazione": "Metà campo con porta e portiere; palloni dietro la porta (rinvii) e sulla linea di metà per la ripartenza dei 6. Tu sulla linea laterale all’altezza del centrocampo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Transizioni 7c7 con porte e linea di metà",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "70x50 m",
+       "giocatori": "7c7 + portieri",
+       "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla.",
+       "principio": "Transizione positiva in verticale",
+       "coaching": "Prima giocata in avanti, inserimenti senza palla.",
+       "organizzazione": "Riusa le porte del campo precedente; palloni pronti dietro ogni porta: dopo ogni azione ripartenza immediata dal portiere.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Cross e conclusione con inserimenti",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "Area + fasce",
+       "giocatori": "Gruppi da 5",
+       "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area.",
+       "principio": "Occupazione dell’area",
+       "coaching": "Tempi di inserimento, non arrivare tutti insieme.",
+       "organizzazione": "Area con 8 palloni sul fondo per ogni lato; due file sugli esterni, attaccanti in area che ruotano dopo ogni cross.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema 10c10 su 3/4 di campo",
+       "fase": "finale",
+       "durata": 30,
+       "spazio": "75x60 m",
+       "giocatori": "10c10 + portieri",
+       "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’.",
+       "principio": "Pressione organizzata e uscita palla",
+       "coaching": "Riferimenti di pressione chiari, attaccanti orientano il gioco verso l’esterno.",
+       "organizzazione": "Stesso campo del possesso, si aggiungono solo le porte (già posizionate ai lati prima della seduta) con 4 palloni dentro.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "partita il mercoledì, 6 sedute",
+   "team": {
+    "matchDay": 2,
+    "sedute": 6,
+    "durata": 70
+   },
+   "out": [
+    {
+     "id": "s0",
+     "giorno": 0,
+     "md": "MD-2",
+     "tipo": "Velocità",
+     "titolo": "Velocità · MD-2",
+     "focus": "Velocità di esecuzione e di decisione, spazi ampi, bassa densità, recuperi completi.",
+     "durata": 70,
+     "rpe": 5,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e rapidità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature brevi ad alta frequenza su 15 m: skip rapido, doppio appoggio, cambi di direzione (4′). 4 partenze reattive su 10 m a segnale (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Frequenza alta, primi passi corti ed esplosivi.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rapidità con stimolo visivo",
+       "fase": "iniziale",
+       "durata": 13,
+       "spazio": "15x10 m",
+       "giocatori": "A coppie",
+       "descrizione": "Partenze su segnale colorato del mister, scatti di 5-10 m con cambio di direzione. 6 ripetizioni x 2 serie, recupero completo.",
+       "principio": "Tempo di reazione",
+       "coaching": "Primo passo esplosivo, sguardo alto.",
+       "organizzazione": "Corsie con coni già sistemati dall’attivazione; segnali colorati con le pettorine; tutti partono insieme a ondate.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Attacco veloce 4c2 + recupero",
+       "fase": "centrale",
+       "durata": 17,
+       "spazio": "40 m fino alla porta",
+       "giocatori": "4c2 + 2 in recupero",
+       "descrizione": "Ripartenza da metà campo: 4 attaccanti contro 2 difensori, altri 2 partono in ritardo di 2”. Conclusione entro 10”.",
+       "principio": "Attacco della profondità",
+       "coaching": "Allargare il gioco, attaccare lo spazio alle spalle, finalizzare al primo controllo.",
+       "organizzazione": "Metà campo e porta; palloni a centrocampo in fila; 3-4 gruppi che ruotano senza attese: quando un gruppo conclude, parte il successivo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Tiro dopo combinazione centrale",
+       "fase": "finale",
+       "durata": 13,
+       "spazio": "25 m dalla porta",
+       "giocatori": "Gruppi da 3",
+       "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi.",
+       "principio": "Rifinitura tra le linee",
+       "coaching": "Tiro forte e angolato, seguire per la ribattuta.",
+       "organizzazione": "Fila di 10 palloni a 25 m dalla porta; tre file che ruotano velocemente; il portiere rimette i palloni in gioco a fine serie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 8c8 a due tocchi, blocchi brevi",
+       "fase": "finale",
+       "durata": 17,
+       "spazio": "70x50 m",
+       "giocatori": "8c8",
+       "descrizione": "3 blocchi da 3’ con 2’ di recupero completo. Massimo due tocchi per giocatore.",
+       "principio": "Velocità di circolazione",
+       "coaching": "Pensare prima di ricevere, smarcamento continuo.",
+       "organizzazione": "Riusa il campo 60x45; palloni sui lati; le pause sono di giro palla tecnico a coppie.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s1",
+     "giorno": 1,
+     "md": "MD-1",
+     "tipo": "Attivazione",
+     "titolo": "Attivazione · MD-1",
+     "focus": "Reattività, palle inattive e strategia sull’avversario. Volume basso.",
+     "durata": 70,
+     "rpe": 3,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e rapidità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature brevi ad alta frequenza su 15 m: skip rapido, doppio appoggio, cambi di direzione (4′). 4 partenze reattive su 10 m a segnale (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Frequenza alta, primi passi corti ed esplosivi.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 4c1 reattivo",
+       "fase": "iniziale",
+       "durata": 10,
+       "spazio": "8x8 m",
+       "giocatori": "4c1",
+       "descrizione": "Rondo veloce a un tocco, ritmo alto per 45”, cambio. Volume basso.",
+       "principio": "Attivazione neuromuscolare",
+       "coaching": "Brillantezza, appoggi rapidi.",
+       "organizzazione": "Massimo 2 quadrati 10x10 affiancati: con il gruppo numeroso passa a 7c2 o 8c2 per quadrato. Un pallone di riserva per quadrato, tu in mezzo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Palle inattive offensive e difensive",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "Area",
+       "giocatori": "Squadra",
+       "descrizione": "Prova di 2 schemi su corner e 1 su punizione laterale, poi organizzazione difensiva (zona mista) sugli stessi piazzati.",
+       "principio": "Palle inattive",
+       "coaching": "Ognuno conosce compito e blocco; marcature assegnate.",
+       "organizzazione": "Palloni pronti alla bandierina (6) e sul punto di punizione (4); difesa schierata subito, rotazione rapida tra attacco e difesa.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Strategia sull’avversario 11c0 / 11c11 a ritmo controllato",
+       "fase": "centrale",
+       "durata": 20,
+       "spazio": "Campo intero",
+       "giocatori": "11 + sparring",
+       "descrizione": "Prova delle soluzioni preparate sull’avversario: pressione sui loro punti di uscita e attacco dei loro punti deboli. Ritmo sotto-massimale.",
+       "principio": "Piano partita",
+       "coaching": "Chiarezza sulle situazioni chiave, poche informazioni ma precise.",
+       "organizzazione": "Campo intero; gli esclusi fanno da sparring con pettorina; palloni a centrocampo e dietro le porte. Tu a centrocampo con fischietto.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema finale",
+       "fase": "finale",
+       "durata": 15,
+       "spazio": "60x45 m (adatta ai presenti)",
+       "giocatori": "Tutto il gruppo a squadre uguali + 2 P",
+       "descrizione": "Partita conclusiva a squadre uguali sul tema della seduta (es. gol doppio se nasce da una riaggressione entro 5”). Blocchi da 7-8’ con breve pausa per bere.",
+       "principio": "Trasferire in partita il principio della seduta",
+       "coaching": "Poche correzioni, a gioco fermo, solo sul tema.",
+       "organizzazione": "Riusa porte e coni dell’esercizio precedente; palloni dentro le porte e sui lati.",
+       "hasSchema": true,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s2",
+     "giorno": 3,
+     "md": "MD+1",
+     "tipo": "Recupero",
+     "titolo": "Recupero · MD+1",
+     "focus": "Recupero attivo per tutto il gruppo, con palla e a bassa intensità.",
+     "durata": 62,
+     "rpe": 3,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità e andature leggere",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità articolare (4′). Andature tecniche a ritmo blando (4′). 2 allunghi brevi (2′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Sciogliere, nessuna fretta.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rigenerazione aerobica e mobilità",
+       "fase": "centrale",
+       "durata": 26,
+       "spazio": "Campo intero",
+       "giocatori": "Tutti",
+       "descrizione": "Corsa continua a bassa intensità (RPE 2-3) in gruppo, poi mobilità articolare e lavoro di core a corpo libero.",
+       "principio": "Recupero",
+       "coaching": "Ritmo conversazionale, nessuna accelerazione.",
+       "organizzazione": "Giro di campo in gruppo, poi tutti in cerchio per mobilità e core guidati da te.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema a ritmo controllato",
+       "fase": "finale",
+       "durata": 26,
+       "spazio": "50x40 m",
+       "giocatori": "Tutto il gruppo",
+       "descrizione": "Squadre uguali con tutto il gruppo, porte regolari, 3 blocchi da 6’ con recupero attivo di 2’ (giro palla).",
+       "principio": "Ripresa del ritmo di gioco",
+       "coaching": "Ritmo controllato, qualità di passaggio.",
+       "organizzazione": "Riusa il campo 50x40 con le porte; palloni dentro le porte e sui lati. Le squadre restano quelle dell’esercizio precedente.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s3",
+     "giorno": 4,
+     "md": "MD+2",
+     "tipo": "Ripresa + Tensione",
+     "titolo": "Ripresa + Tensione · MD+2",
+     "focus": "Riattivazione e sotto-principi in spazi ridotti con duelli.",
+     "durata": 70,
+     "rpe": 6,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature ed elasticità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica di anche, caviglie e colonna (3′). Andature su 20 m: skip, calciata, passo accostato e incrociato (4′). Balzi bassi e reattivi, 2 serie da 6 (1′). 3 allunghi progressivi (2′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Appoggi attivi sull’avampiede, busto alto, braccia coordinate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 11,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "4c4 + 3 jolly in spazio ridotto",
+       "fase": "centrale",
+       "durata": 19,
+       "spazio": "30x25 m",
+       "giocatori": "4c4+3",
+       "descrizione": "Possesso con jolly sui lati e al centro. 4 blocchi da 3’ con 1’30” di recupero. 8 passaggi = 1 punto.",
+       "principio": "Riaggressione immediata dopo la perdita",
+       "coaching": "Pressione entro 5 secondi dalla perdita, chiudere le linee interne.",
+       "organizzazione": "Quadrato 30x25 con jolly fissi ai lati; palloni di riserva ai 4 angoli, chi esce di palla riparte dall’angolo più vicino. Con più di 11 giocatori: secondo quadrato uguale accanto, tu tra i due.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Tiro dopo combinazione centrale",
+       "fase": "finale",
+       "durata": 11,
+       "spazio": "25 m dalla porta",
+       "giocatori": "Gruppi da 3",
+       "descrizione": "Uno-due con la punta e conclusione di prima o dopo un controllo, alternando i piedi.",
+       "principio": "Rifinitura tra le linee",
+       "coaching": "Tiro forte e angolato, seguire per la ribattuta.",
+       "organizzazione": "Fila di 10 palloni a 25 m dalla porta; tre file che ruotano velocemente; il portiere rimette i palloni in gioco a fine serie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 6c6 in campo corto",
+       "fase": "finale",
+       "durata": 19,
+       "spazio": "40x30 m",
+       "giocatori": "6c6 + portieri",
+       "descrizione": "Partita con portieri in campo ridotto, massimo 3 tocchi. 3 blocchi da 5’.",
+       "principio": "Compattezza della linea difensiva",
+       "coaching": "Distanze corte fra i reparti, scalate sul lato palla.",
+       "organizzazione": "Riusa i coni del 30x25 allargando a 40x30; porte con 3 palloni dentro e una riserva sul lato; i giocatori in eccesso fanno da jolly esterni e ruotano a ogni blocco.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s4",
+     "giorno": 5,
+     "md": "MD+3",
+     "tipo": "Tensione",
+     "titolo": "Tensione · MD+3",
+     "focus": "Forza specifica: spazi ridotti, alta densità di duelli e cambi di direzione, sotto-principi del modello.",
+     "durata": 70,
+     "rpe": 7,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature ed elasticità",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica di anche, caviglie e colonna (3′). Andature su 20 m: skip, calciata, passo accostato e incrociato (4′). Balzi bassi e reattivi, 2 serie da 6 (1′). 3 allunghi progressivi (2′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Appoggi attivi sull’avampiede, busto alto, braccia coordinate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Duelli 1c1 e 2c2 a porte piccole",
+       "fase": "centrale",
+       "durata": 16,
+       "spazio": "20x15 m",
+       "giocatori": "1c1 / 2c2",
+       "descrizione": "Serie da 30” di 1c1 con conclusione in porticine, poi 2c2. Recupero 1’30” fra le serie.",
+       "principio": "Duello difensivo e superamento dell’uomo",
+       "coaching": "Difensore di lato, mai fermarsi sui piedi. Attaccante: puntare con decisione.",
+       "organizzazione": "3-4 corsie da 20x15 affiancate con porticine, coppie in fila dietro ogni corsia con il pallone pronto: chi finisce esce, entra la coppia successiva (recupero attivo). Tu sul lato lungo, al centro delle corsie.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "4c4 + 3 jolly in spazio ridotto",
+       "fase": "centrale",
+       "durata": 22,
+       "spazio": "30x25 m",
+       "giocatori": "4c4+3",
+       "descrizione": "Possesso con jolly sui lati e al centro. 4 blocchi da 3’ con 1’30” di recupero. 8 passaggi = 1 punto.",
+       "principio": "Riaggressione immediata dopo la perdita",
+       "coaching": "Pressione entro 5 secondi dalla perdita, chiudere le linee interne.",
+       "organizzazione": "Quadrato 30x25 con jolly fissi ai lati; palloni di riserva ai 4 angoli, chi esce di palla riparte dall’angolo più vicino. Con più di 11 giocatori: secondo quadrato uguale accanto, tu tra i due.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita 6c6 in campo corto",
+       "fase": "finale",
+       "durata": 22,
+       "spazio": "40x30 m",
+       "giocatori": "6c6 + portieri",
+       "descrizione": "Partita con portieri in campo ridotto, massimo 3 tocchi. 3 blocchi da 5’.",
+       "principio": "Compattezza della linea difensiva",
+       "coaching": "Distanze corte fra i reparti, scalate sul lato palla.",
+       "organizzazione": "Riusa i coni del 30x25 allargando a 40x30; porte con 3 palloni dentro e una riserva sul lato; i giocatori in eccesso fanno da jolly esterni e ruotano a ogni blocco.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    },
+    {
+     "id": "s5",
+     "giorno": 6,
+     "md": "MD-3",
+     "tipo": "Durata",
+     "titolo": "Durata · MD-3",
+     "focus": "Grandi principi del modello in spazi ampi, numeri vicini all’11 contro 11, blocchi lunghi.",
+     "durata": 70,
+     "rpe": 8,
+     "esercizi": [
+      {
+       "nome": "Attivazione: mobilità, andature e allunghi",
+       "fase": "attivazione",
+       "durata": 10,
+       "spazio": "Corsie da 20 m",
+       "giocatori": "Tutti",
+       "descrizione": "Mobilità dinamica (3′). Andature ampie su 25 m: skip lungo, corsa calciata, slanci, corsa laterale (4′). 4 allunghi al 70-80% su 40 m con ritorno al passo (3′).",
+       "principio": "Preparazione al lavoro e prevenzione",
+       "coaching": "Ampiezza del passo, spalle rilassate.",
+       "hasSchema": true,
+       "steps": 0
+      },
+      {
+       "nome": "Rondo 5c2 a due tocchi",
+       "fase": "iniziale",
+       "durata": 7,
+       "spazio": "12x12 m",
+       "giocatori": "5c2",
+       "descrizione": "Rondo con cambio dei difensori al recupero palla. Dopo 10 passaggi consecutivi punto bonus.",
+       "principio": "Orientamento del corpo e linee di passaggio",
+       "coaching": "Ricevere a corpo aperto, giocare sul piede lontano dal pressatore.",
+       "organizzazione": "Massimo 2 quadrati affiancati: con più di 14 giocatori allarga a 15x15 e passa a 7c2 o 6c3. 2 palloni di riserva per quadrato, tu in mezzo ai due quadrati. Cambio difensori automatico al recupero.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Costruzione dal basso 8c6 contro pressing",
+       "fase": "centrale",
+       "durata": 12,
+       "spazio": "Metà campo",
+       "giocatori": "8+P c 6",
+       "descrizione": "La squadra costruisce dal portiere e deve superare la metà campo palla al piede o in porticina centrale. I 6 pressano e se recuperano tirano.",
+       "principio": "Uscita palla contro pressing alto",
+       "coaching": "Il centrocampista si abbassa per creare superiorità; terzino alto per allungare la pressione.",
+       "organizzazione": "Metà campo con porta e portiere; palloni dietro la porta (rinvii) e sulla linea di metà per la ripartenza dei 6. Tu sulla linea laterale all’altezza del centrocampo.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Transizioni 7c7 con porte e linea di metà",
+       "fase": "centrale",
+       "durata": 12,
+       "spazio": "70x50 m",
+       "giocatori": "7c7 + portieri",
+       "descrizione": "Dopo ogni recupero la squadra ha 8” per concludere. Chi perde palla deve riaggredire o scappare sotto la linea della palla.",
+       "principio": "Transizione positiva in verticale",
+       "coaching": "Prima giocata in avanti, inserimenti senza palla.",
+       "organizzazione": "Riusa le porte del campo precedente; palloni pronti dietro ogni porta: dopo ogni azione ripartenza immediata dal portiere.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Cross e conclusione con inserimenti",
+       "fase": "finale",
+       "durata": 9,
+       "spazio": "Area + fasce",
+       "giocatori": "Gruppi da 5",
+       "descrizione": "Combinazione esterno-mezzala, cross dal fondo con attacco di primo palo, secondo palo e limite area.",
+       "principio": "Occupazione dell’area",
+       "coaching": "Tempi di inserimento, non arrivare tutti insieme.",
+       "organizzazione": "Area con 8 palloni sul fondo per ogni lato; due file sugli esterni, attaccanti in area che ruotano dopo ogni cross.",
+       "hasSchema": false,
+       "steps": 0
+      },
+      {
+       "nome": "Partita a tema 10c10 su 3/4 di campo",
+       "fase": "finale",
+       "durata": 20,
+       "spazio": "75x60 m",
+       "giocatori": "10c10 + portieri",
+       "descrizione": "Partita con il sistema di gioco della squadra. Gol vale doppio se nasce da recupero nella metà campo avversaria. 2 tempi da 13’.",
+       "principio": "Pressione organizzata e uscita palla",
+       "coaching": "Riferimenti di pressione chiari, attaccanti orientano il gioco verso l’esterno.",
+       "organizzazione": "Stesso campo del possesso, si aggiungono solo le porte (già posizionate ai lati prima della seduta) con 4 palloni dentro.",
+       "hasSchema": false,
+       "steps": 0
+      }
+     ],
+     "presenti": null,
+     "rpeReale": null,
+     "note": "",
+     "done": false
+    }
+   ]
+  }
+ ],
+ "templateWeekMatchOverride": {
+  "team": {
+   "matchDay": 6,
+   "sedute": 3
+  },
+  "matchDay": 2,
+  "out": [
+   {
+    "giorno": 0,
+    "md": "MD-2"
+   },
+   {
+    "giorno": 4,
+    "md": "MD+2"
+   },
+   {
+    "giorno": 6,
+    "md": "MD-3"
+   }
+  ]
+ },
+ "dailyLoads": [
+  {
+   "w": {
+    "sessioni": [
+     {
+      "giorno": 1,
+      "rpe": 6,
+      "durata": 80,
+      "done": true,
+      "rpeReale": 7
+     },
+     {
+      "giorno": 3,
+      "rpe": 8,
+      "durata": 90
+     }
+    ]
+   },
+   "team": {
+    "matchDay": 6
+   },
+   "planned": [
+    0,
+    480,
+    0,
+    720,
+    0,
+    0,
+    855
+   ],
+   "real": [
+    0,
+    560,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "w": {
+    "matchDay": 5,
+    "rpePartita": 8,
+    "sessioni": [
+     {
+      "giorno": 0,
+      "rpe": 3,
+      "durata": 60,
+      "done": true,
+      "rpeReale": 3
+     },
+     {
+      "giorno": 2,
+      "rpe": 7,
+      "durata": 80,
+      "done": true,
+      "rpeReale": 6
+     },
+     {
+      "giorno": 3,
+      "rpe": 8,
+      "durata": 90,
+      "done": false,
+      "rpeReale": 9
+     }
+    ]
+   },
+   "team": {
+    "matchDay": 6
+   },
+   "planned": [
+    180,
+    0,
+    560,
+    720,
+    0,
+    855,
+    0
+   ],
+   "real": [
+    180,
+    0,
+    480,
+    0,
+    0,
+    760,
+    0
+   ]
+  },
+  {
+   "w": {
+    "matchDay": null,
+    "sessioni": [
+     {
+      "giorno": 2,
+      "rpe": 5,
+      "durata": 65
+     }
+    ]
+   },
+   "team": {
+    "matchDay": 6
+   },
+   "planned": [
+    0,
+    0,
+    325,
+    0,
+    0,
+    0,
+    0
+   ],
+   "real": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "w": {
+    "sessioni": []
+   },
+   "team": {
+    "matchDay": null
+   },
+   "planned": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "real": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "w": {
+    "sessioni": [
+     {
+      "giorno": 1,
+      "rpe": 6,
+      "durata": 40
+     },
+     {
+      "giorno": 1,
+      "rpe": 4,
+      "durata": 30,
+      "done": true,
+      "rpeReale": 5
+     }
+    ]
+   },
+   "team": {
+    "matchDay": 6
+   },
+   "planned": [
+    0,
+    360,
+    0,
+    0,
+    0,
+    0,
+    855
+   ],
+   "real": [
+    0,
+    150,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "monotony": [
+  {
+   "in": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "out": null
+  },
+  {
+   "in": [
+    300,
+    0,
+    500,
+    720,
+    0,
+    0,
+    855
+   ],
+   "out": 1.0140548398966807
+  },
+  {
+   "in": [
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "out": null
+  },
+  {
+   "in": [
+    180,
+    480,
+    0,
+    720,
+    260,
+    0,
+    760
+   ],
+   "out": 1.167637849711123
+  }
+ ],
+ "weekNo": [
+  {
+   "date": "2026-01-01",
+   "out": 1
+  },
+  {
+   "date": "2026-11-23",
+   "out": 48
+  },
+  {
+   "date": "2026-12-31",
+   "out": 53
+  },
+  {
+   "date": "2027-01-03",
+   "out": 53
+  },
+  {
+   "date": "2027-01-04",
+   "out": 1
+  },
+  {
+   "date": "2020-12-31",
+   "out": 53
+  }
+ ]
+}
