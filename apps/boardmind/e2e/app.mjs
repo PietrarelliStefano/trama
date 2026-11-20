@@ -319,6 +319,36 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-stampa.png`, fullPage: true });
   await page.getByRole("link", { name: "← Settimana" }).click();
   await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
+  // Train F1: game model, season with cycles, highlighted principle and its coverage.
+  await page.getByRole("tab", { name: "Modello di gioco" }).click();
+  await page.getByRole("button", { name: "Parti dal modello di base" }).click();
+  await page.locator(".principle input").first().waitFor({ timeout: 5000 });
+  check((await page.locator(".principle input").count()) >= 10, "modello di gioco di base con i principi per fase");
+  await page.getByLabel("Nuovo sotto-principio").first().fill("Terzo uomo");
+  await page.getByLabel("Nuovo sotto-principio").first().press("Enter");
+  await page.locator(".subs .principle input").first().waitFor({ timeout: 5000 });
+  check(true, "sotto-principio aggiunto");
+  await page.getByRole("tab", { name: "Stagione" }).click();
+  await page.getByRole("button", { name: "Crea la stagione" }).click();
+  await page.locator(".timeline .cycle").first().waitFor({ timeout: 10000 });
+  check((await page.locator(".timeline .cycle").count()) >= 12, "stagione divisa in cicli da 4 settimane");
+  check(await page.locator(".timeline .cycle.now").isVisible(), "il ciclo di oggi è segnato");
+  await page.getByLabel("Riaggressione", { exact: true }).check();
+  await page.getByRole("button", { name: "Salva il ciclo" }).click();
+  await page.getByText("Ciclo salvato.").waitFor({ timeout: 5000 });
+  const cov = page.locator("ul.coverage li.highlighted", { hasText: "Riaggressione" });
+  await cov.waitFor({ timeout: 5000 });
+  check(
+    /[1-9]\d*′/.test(await cov.locator(".cov-min").textContent()),
+    "copertura: minuti sul principio in evidenza dalle sedute",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-stagione.png`, fullPage: true });
+  await page.getByRole("tab", { name: "Settimana" }).click();
+  await page.locator(".cycle-line").waitFor({ timeout: 5000 });
+  check(
+    (await page.locator(".cycle-line").textContent()).includes("Riaggressione"),
+    "la settimana mostra il ciclo e i suoi principi",
+  );
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──

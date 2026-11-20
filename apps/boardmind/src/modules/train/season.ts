@@ -1,0 +1,42 @@
+/**
+ * Data of Train F1 for a team: the organisation's game model, the team's seasons with cycles, and the
+ * exercises of a period (from the sessions of the calendar) for the coverage of the principles.
+ */
+import type { Principle, Season, Team } from "@mind/core-data";
+import { addDays, coverage, cycleOf, readSessionDoc, type Exercise } from "@mind/method";
+import { core } from "../../store";
+import { localIso } from "../../team/dates";
+
+export interface SeasonData {
+  principles: Principle[];
+  seasons: Season[];
+}
+
+export async function loadSeasonData(team: Team): Promise<SeasonData> {
+  const [principles, seasons] = await Promise.all([core.listPrinciples(team.orgId), core.listSeasons(team.id)]);
+  return { principles, seasons };
+}
+
+/** The season and cycle holding a day (the cycle of the week of the day). */
+export function seasonAt(data: SeasonData, day: string) {
+  const season = data.seasons.find((s) => s.startsOn <= day && day <= s.endsOn) ?? null;
+  return { season, cycle: season ? cycleOf(season.cycles, day) : null };
+}
+
+/** Exercises of the training sessions between two days (inclusive). */
+export async function exercisesBetween(team: Team, from: string, to: string): Promise<Exercise[]> {
+  const events = await core.listEvents(team.id, localIso(from, "00:00"), localIso(addDays(to, 1), "00:00"));
+  const sessions = await core.listSessions(events.filter((e) => e.kind === "training").map((e) => e.id));
+  return sessions.flatMap((s) => readSessionDoc(s.doc)?.items ?? []);
+}
+
+export async function coverageBetween(
+  team: Team,
+  from: string,
+  to: string,
+  principles: readonly Principle[],
+  highlighted: readonly { principleId: string; weight: number }[],
+) {
+  const exercises = await exercisesBetween(team, from, to);
+  return coverage(exercises, principles, highlighted);
+}

@@ -312,3 +312,70 @@ export const drillFromRow = (r: Row): Drill => ({
   version: r.version as number,
   updatedAt: r.updated_at as string,
 });
+
+// ── Train F1: game model, season, cycles ────────────────────────────────
+
+export type GamePhase = "possession" | "non_possession" | "transition_pos" | "transition_neg" | "set_pieces";
+
+export interface Principle {
+  id: string;
+  orgId: string;
+  parentId: string | null;
+  phase: GamePhase;
+  name: string;
+  description: string | null;
+  sort: number;
+}
+
+export const principleFromRow = (r: Row): Principle => ({
+  id: r.id as string,
+  orgId: r.org_id as string,
+  parentId: (r.parent_id as string | null) ?? null,
+  phase: r.phase as GamePhase,
+  name: r.name as string,
+  description: (r.description as string | null) ?? null,
+  sort: (r.sort as number | null) ?? 0,
+});
+
+export interface Cycle {
+  id: string;
+  seasonId: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  goals: string | null;
+  /** Highlighted principles (1–6) with their weight 1–3. */
+  principles: { principleId: string; weight: number }[];
+}
+
+export interface Season {
+  id: string;
+  teamId: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  /** In date order. */
+  cycles: Cycle[];
+}
+
+export const cycleFromRow = (r: Row): Cycle => ({
+  id: r.id as string,
+  seasonId: r.season_id as string,
+  name: r.name as string,
+  startsOn: r.starts_on as string,
+  endsOn: r.ends_on as string,
+  goals: (r.goals as string | null) ?? null,
+  principles: ((r.cycle_principles as Row[] | null) ?? []).map((x) => ({
+    principleId: x.principle_id as string,
+    weight: x.weight as number,
+  })),
+});
+
+export const seasonFromRow = (r: Row): Season => ({
+  id: r.id as string,
+  teamId: r.team_id as string,
+  name: r.name as string,
+  startsOn: r.starts_on as string,
+  endsOn: r.ends_on as string,
+  cycles: ((r.cycles as Row[] | null) ?? []).map(cycleFromRow).sort((a, b) => a.startsOn.localeCompare(b.startsOn)),
+});

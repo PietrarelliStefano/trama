@@ -20,6 +20,9 @@ import type {
   ConsentKind,
   Wellness,
   Drill,
+  Principle,
+  Season,
+  Cycle,
 } from "./types";
 import {
   attendanceInput,
@@ -28,6 +31,12 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  principleInput,
+  seasonInput,
+  cycleInput,
+  type PrincipleInput,
+  type SeasonInput,
+  type CycleInput,
   drillInput,
   type DrillInput,
   wellnessInput,
@@ -57,6 +66,8 @@ export class MemoryCoreData implements CoreApi {
   private consents: Consent[] = [];
   private wellness: Wellness[] = [];
   private drills: Drill[] = [];
+  private principles: Principle[] = [];
+  private seasons: Season[] = [];
   private seq = 0;
 
   /**
@@ -371,5 +382,83 @@ export class MemoryCoreData implements CoreApi {
 
   async deleteDrill(id: string): Promise<void> {
     this.drills = this.drills.filter((d) => d.id !== id);
+  }
+
+  private needsTrain() {
+    if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
+  }
+
+  async listPrinciples(orgId: string): Promise<Principle[]> {
+    const order = ["possession", "non_possession", "transition_pos", "transition_neg", "set_pieces"];
+    return this.principles
+      .filter((p) => p.orgId === orgId)
+      .sort((a, b) => order.indexOf(a.phase) - order.indexOf(b.phase) || a.sort - b.sort)
+      .map((p) => ({ ...p }));
+  }
+
+  async savePrinciple(orgId: string, input: PrincipleInput, id?: string): Promise<Principle> {
+    this.needsTrain();
+    const p = check(principleInput, input);
+    if (p.parentId) {
+      const parent = this.principles.find((x) => x.id === p.parentId);
+      if (!parent) throw notFound();
+      if (parent.parentId) throw new Error(it.errors.subLevel);
+      if (parent.phase !== p.phase) throw new Error(it.errors.subPhase);
+    }
+    const old = id ? this.principles.find((x) => x.id === id) : undefined;
+    if (id && !old) throw notFound();
+    const row: Principle = { id: old?.id ?? this.id(), orgId: old?.orgId ?? orgId, ...p };
+    this.principles = [...this.principles.filter((x) => x.id !== row.id), row];
+    return { ...row };
+  }
+
+  async deletePrinciple(id: string): Promise<void> {
+    const gone = new Set([id, ...this.principles.filter((p) => p.parentId === id).map((p) => p.id)]);
+    this.principles = this.principles.filter((p) => !gone.has(p.id));
+    for (const s of this.seasons)
+      for (const c of s.cycles) c.principles = c.principles.filter((x) => !gone.has(x.principleId));
+  }
+
+  async listSeasons(teamId: string): Promise<Season[]> {
+    return this.seasons
+      .filter((s) => s.teamId === teamId)
+      .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
+      .map((s) => structuredClone(s));
+  }
+
+  async saveSeason(teamId: string, input: SeasonInput, id?: string): Promise<Season> {
+    this.needsTrain();
+    const v = check(seasonInput, input);
+    const old = id ? this.seasons.find((x) => x.id === id) : undefined;
+    if (id && !old) throw notFound();
+    const team = old?.teamId ?? teamId;
+    if (this.seasons.some((s) => s.teamId === team && s.id !== id && s.startsOn <= v.endsOn && v.startsOn <= s.endsOn))
+      throw new Error(it.errors.seasonOverlap);
+    const row: Season = { id: old?.id ?? this.id(), teamId: team, ...v, cycles: old?.cycles ?? [] };
+    this.seasons = [...this.seasons.filter((x) => x.id !== row.id), row];
+    return structuredClone(row);
+  }
+
+  async deleteSeason(id: string): Promise<void> {
+    this.seasons = this.seasons.filter((s) => s.id !== id);
+  }
+
+  async saveCycle(seasonId: string, input: CycleInput, id?: string): Promise<Cycle> {
+    this.needsTrain();
+    const c = check(cycleInput, input);
+    const season = this.seasons.find((s) => s.id === seasonId || s.cycles.some((x) => x.id === id));
+    if (!season) throw notFound();
+    if (c.startsOn < season.startsOn || c.endsOn > season.endsOn) throw new Error(it.errors.cycleOutside);
+    if (season.cycles.some((x) => x.id !== id && x.startsOn <= c.endsOn && c.startsOn <= x.endsOn))
+      throw new Error(it.errors.cycleOverlap);
+    const row: Cycle = { id: id ?? this.id(), seasonId: season.id, ...c };
+    season.cycles = [...season.cycles.filter((x) => x.id !== row.id), row].sort((a, b) =>
+      a.startsOn.localeCompare(b.startsOn),
+    );
+    return structuredClone(row);
+  }
+
+  async deleteCycle(id: string): Promise<void> {
+    for (const s of this.seasons) s.cycles = s.cycles.filter((c) => c.id !== id);
   }
 }

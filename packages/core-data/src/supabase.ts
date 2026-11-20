@@ -9,6 +9,12 @@ import {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  principleFromRow,
+  seasonFromRow,
+  cycleFromRow,
+  type Principle,
+  type Season,
+  type Cycle,
   drillFromRow,
   type Drill,
   consentFromRow,
@@ -39,6 +45,12 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  principleInput,
+  seasonInput,
+  cycleInput,
+  type PrincipleInput,
+  type SeasonInput,
+  type CycleInput,
   drillInput,
   type DrillInput,
   wellnessInput,
@@ -65,7 +77,11 @@ export function coreError(error: DbError): Error {
   if (error.code === "23505") return new Error(it.errors.duplicate);
   if (/accesso richiesto/.test(msg)) return new Error(it.errors.signIn);
   // Messages raised by the core's triggers are written for people.
-  if (/squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso/.test(msg))
+  if (
+    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio/.test(
+      msg,
+    )
+  )
     return new Error(msg);
   return new Error(it.errors.database(msg || "errore sconosciuto"));
 }
@@ -86,6 +102,9 @@ const SESSION = "event_id, md, planned_rpe, focus, doc";
 const CONSENT = "id, player_id, kind, granted_as, policy_version, granted_at, revoked_at";
 const WELLNESS = "player_id, day, sleep, stress, fatigue, soreness, note, source";
 const DRILL = "id, org_id, name, category, phase, minutes, exercise, board, version, updated_at";
+const PRINCIPLE = "id, org_id, parent_id, phase, name, description, sort";
+const CYCLE = "id, season_id, name, starts_on, ends_on, goals, cycle_principles(principle_id, weight)";
+const SEASON = `id, team_id, name, starts_on, ends_on, cycles(${CYCLE})`;
 const AVAILABILITY = "id, player_id, status, from_date, to_date, matches, note";
 
 const teamRow = (t: ReturnType<typeof teamInput.parse>) => ({
@@ -472,6 +491,80 @@ export class CoreData {
 
   async deleteDrill(id: string): Promise<void> {
     const { error } = await this.db.from("drills").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  // ── Train F1: game model, season, cycles ───────────────────────────────
+
+  async listPrinciples(orgId: string): Promise<Principle[]> {
+    const rows = must(
+      await this.db
+        .from("principles")
+        .select(PRINCIPLE)
+        .eq("org_id", orgId)
+        .order("phase", { ascending: true })
+        .order("sort", { ascending: true }),
+    );
+    return (rows as Rows).map(principleFromRow);
+  }
+
+  async savePrinciple(orgId: string, input: PrincipleInput, id?: string): Promise<Principle> {
+    const p = check(principleInput, input);
+    const values = { phase: p.phase, name: p.name, parent_id: p.parentId, description: p.description, sort: p.sort };
+    const q = id
+      ? this.db.from("principles").update(values).eq("id", id)
+      : this.db.from("principles").insert({ org_id: orgId, ...values });
+    return principleFromRow(must(await q.select(PRINCIPLE).single()) as Rows[number]);
+  }
+
+  async deletePrinciple(id: string): Promise<void> {
+    const { error } = await this.db.from("principles").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  /** Seasons of a team with their cycles and highlighted principles, in date order. */
+  async listSeasons(teamId: string): Promise<Season[]> {
+    const rows = must(
+      await this.db.from("seasons").select(SEASON).eq("team_id", teamId).order("starts_on", { ascending: true }),
+    );
+    return (rows as Rows).map(seasonFromRow);
+  }
+
+  async saveSeason(teamId: string, input: SeasonInput, id?: string): Promise<Season> {
+    const v = check(seasonInput, input);
+    const values = { name: v.name, starts_on: v.startsOn, ends_on: v.endsOn };
+    const q = id
+      ? this.db.from("seasons").update(values).eq("id", id)
+      : this.db.from("seasons").insert({ team_id: teamId, ...values });
+    return seasonFromRow(must(await q.select(SEASON).single()) as Rows[number]);
+  }
+
+  async deleteSeason(id: string): Promise<void> {
+    const { error } = await this.db.from("seasons").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
+  /** Creates or changes a cycle and replaces its highlighted principles. */
+  async saveCycle(seasonId: string, input: CycleInput, id?: string): Promise<Cycle> {
+    const c = check(cycleInput, input);
+    const values = { name: c.name, starts_on: c.startsOn, ends_on: c.endsOn, goals: c.goals };
+    const q = id
+      ? this.db.from("cycles").update(values).eq("id", id)
+      : this.db.from("cycles").insert({ season_id: seasonId, ...values });
+    const row = must(await q.select("id").single()) as { id: string };
+    const del = await this.db.from("cycle_principles").delete().eq("cycle_id", row.id);
+    if (del.error) throw coreError(del.error);
+    if (c.principles.length) {
+      const ins = await this.db
+        .from("cycle_principles")
+        .insert(c.principles.map((p) => ({ cycle_id: row.id, principle_id: p.principleId, weight: p.weight })));
+      if (ins.error) throw coreError(ins.error);
+    }
+    return cycleFromRow(must(await this.db.from("cycles").select(CYCLE).eq("id", row.id).single()) as Rows[number]);
+  }
+
+  async deleteCycle(id: string): Promise<void> {
+    const { error } = await this.db.from("cycles").delete().eq("id", id);
     if (error) throw coreError(error);
   }
 }

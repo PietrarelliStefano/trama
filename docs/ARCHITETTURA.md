@@ -113,7 +113,7 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 |---|---|---|
 | nucleo | `orgs`, `teams`, `members`, `players`, `player_guardians`, `events`, `attendance`, `availability` | fatto |
 | board | `boards`, `drills` | fatto (`drills` dal blocco 6) |
-| train | stagioni, cicli, principi, sedute (`sessions`, documento `session/1`, poi `session/2`), carichi, benessere, valutazioni, `week_reviews` | `sessions` (blocco 5), `consents` e `wellness` (blocco 5b) fatti |
+| train | stagioni, cicli, principi, sedute (`sessions`, documento `session/1`, poi `session/2`), carichi, benessere, valutazioni, `week_reviews` | `sessions` (blocco 5), `consents` e `wellness` (blocco 5b), `principles`, `seasons`, `cycles`, `cycle_principles` (F1) fatti |
 | squad | convocazioni, distinte, risultati, squalifiche | da fare |
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |
 | billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11, applicato al progetto) |

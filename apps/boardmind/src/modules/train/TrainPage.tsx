@@ -12,6 +12,10 @@ import { SuiteNav } from "../../SuiteNav";
 import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
+import { GameModel } from "./GameModel";
+import { SeasonPage } from "./SeasonPage";
+import { loadSeasonData, seasonAt, type SeasonData } from "./season";
+import { TrainTabs, trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
 import { addSession, createTemplateWeek, loadWeek, toWeekEvents, type TemplateOptions, type WeekData } from "./week";
@@ -181,12 +185,41 @@ export default function TrainPage() {
   }, [reload]);
 
   const canEdit = right.active;
+  const [seasonData, setSeasonData] = useState<SeasonData | null>(null);
+  // Read again when coming back from the season or the game model (same page, other tab).
+  const tabNow = trainTabOf(location.hash);
+  useEffect(() => {
+    if (team && tabNow === "week") void loadSeasonData(team).then(setSeasonData, () => setSeasonData(null));
+  }, [team, tabNow]);
+  const weekCycle = seasonData ? seasonAt(seasonData, monday).cycle : null;
   const loads = week ? weekLoads(toWeekEvents(week.items)) : null;
   const prevLoads = previous ? weekLoads(toWeekEvents(previous.items)) : null;
   const opened = week?.items.find((i) => i.event.id === open) ?? null;
 
   const print = /^#\/settimana\/stampa\/([\w-]+)/.exec(location.hash)?.[1];
   if (print && team) return <PrintSession team={team} eventId={print} />;
+  const tab = tabNow;
+  if (tab !== "week")
+    return (
+      <div className="home">
+        <SuiteNav current="train" />
+        {team ? (
+          <>
+            <header className="top">
+              <h1 className="team-name">{t.tabs[tab]}</h1>
+            </header>
+            <TrainTabs tab={tab} />
+            {tab === "model" ? (
+              <GameModel team={team} canEdit={canEdit} />
+            ) : (
+              <SeasonPage team={team} canEdit={canEdit} />
+            )}
+          </>
+        ) : (
+          <p className="muted pad">{teamLoading ? it.modules.loading : t.noTeam}</p>
+        )}
+      </div>
+    );
 
   return (
     <div className="home">
@@ -227,6 +260,16 @@ export default function TrainPage() {
               )}
             </div>
           </header>
+          <TrainTabs tab="week" />
+          {weekCycle && (
+            <p className="cycle-line">
+              <span className="badge">{t.cycleChip(weekCycle.name)}</span>{" "}
+              {weekCycle.principles
+                .map((c) => seasonData?.principles.find((p) => p.id === c.principleId)?.name)
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
           {error && (
             <p className="error" role="alert">
               {error}

@@ -201,3 +201,63 @@ export const drillInput = z.object({
 });
 
 export type DrillInput = z.input<typeof drillInput>;
+
+const day = (field: string) => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: it.invalid(field, it.rules.date) });
+
+export const principleInput = z.object({
+  phase: z.enum(["possession", "non_possession", "transition_pos", "transition_neg", "set_pieces"]),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: it.invalid(it.fields.name, it.rules.required) })
+    .max(80, { error: it.invalid(it.fields.name, it.rules.tooLong(80)) }),
+  parentId: z
+    .uuid()
+    .nullish()
+    .transform((v) => v ?? null),
+  description: optionalText(it.fields.description, 1000),
+  sort: z
+    .number()
+    .int()
+    .nullish()
+    .transform((v) => v ?? 0),
+});
+export type PrincipleInput = z.input<typeof principleInput>;
+
+export const seasonInput = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, { error: it.invalid(it.fields.name, it.rules.required) })
+      .max(40, { error: it.invalid(it.fields.name, it.rules.tooLong(40)) }),
+    startsOn: day(it.fields.fromDate),
+    endsOn: day(it.fields.toDate),
+  })
+  .refine((v) => v.endsOn > v.startsOn, {
+    error: it.invalid(it.fields.toDate, it.rules.toBeforeFrom),
+    path: ["endsOn"],
+  });
+export type SeasonInput = z.input<typeof seasonInput>;
+
+export const cycleInput = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, { error: it.invalid(it.fields.name, it.rules.required) })
+      .max(80, { error: it.invalid(it.fields.name, it.rules.tooLong(80)) }),
+    startsOn: day(it.fields.fromDate),
+    endsOn: day(it.fields.toDate),
+    goals: optionalText(it.fields.goals, 2000),
+    principles: z
+      .array(z.object({ principleId: z.uuid(), weight: intIn(it.fields.weight, 1, 3, it.rules.weight) }))
+      .max(6, { error: it.invalid(it.fields.highlighted, it.rules.tooMany(6)) })
+      .nullish()
+      .transform((v) => v ?? []),
+  })
+  .refine((v) => v.endsOn >= v.startsOn, {
+    error: it.invalid(it.fields.toDate, it.rules.toBeforeFrom),
+    path: ["endsOn"],
+  });
+export type CycleInput = z.input<typeof cycleInput>;
