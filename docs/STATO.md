@@ -90,7 +90,7 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 | Voce della fase A | Stato |
 |---|---|
 | Trama Board fasi 0–3 (motore, rendering, editor, export, account) | ✅ blocchi 0a–3c: app online su Vercel con accesso Google, login vero provato da Stefano il 20/11. Restano per l'uscita della voce: una lavagna esportata in 9:16 pubblicata sui social; test d'integrazione con due account di prova (Prossimi passi 1) |
-| Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS (`TRAINMIND_SCORPORO.md` §5) | 🟡 in corso: schema e RLS (`20261120120000_core.sql`, 40 controlli in `supabase/tests/core_rls.sql`, uscita «test RLS verdi» raggiunta in locale), pacchetto `@mind/core-data` (tipi, controlli in italiano, accesso Supabase, disponibilità per giorno). Restano: applicare la migrazione al progetto Supabase, inviti per email (oggi un membro si aggiunge solo conoscendo il suo id utente), import iCal, collegamento `boards.org_id` |
+| Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS (`TRAINMIND_SCORPORO.md` §5) | 🟡 in corso: schema e RLS (`20261120120000_core.sql`, 40 controlli in `supabase/tests/core_rls.sql`, uscita «test RLS verdi» raggiunta in locale), pacchetto `@mind/core-data` (tipi, controlli in italiano, accesso Supabase, disponibilità per giorno). Migrazioni applicate al progetto Supabase il 20/11. Restano: inviti per email (oggi un membro si aggiunge solo conoscendo il suo id utente), import iCal, collegamento `boards.org_id` |
 | Logica pura di Train (`method`, `lineup`) estratta con test | da fare |
 | App unica con Board e Train sul nucleo, migrazione Cosov | da fare |
 | Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | ✅ 20/11: `apps/boardmind` (titolo, `it.ts`, pagina d'accesso con il marchio TRAMA FOOTBALL e il payoff della suite), demo, marchio del video «Fatto con Trama Board»; test `packages/tokens/src/brand-names.test.ts` che fallisce se nei testi visibili (`it.ts`, `index.html`) tornano Mind, BoardMind, MatchMind, ClubMind (TrainMind resta: è l'app da cui si importa). Restano fuori: dominio Vercel `mind-gilt.vercel.app`, icona dell'app (ancora quella di BoardMind), sito |
@@ -142,7 +142,8 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 | Dove | Contenuto |
 |---|---|
-| `supabase/migrations/20261120120000_core.sql` | tabelle `orgs`, `teams`, `members`, `players`, `player_guardians`, `events`, `attendance`, `availability`; funzioni per le policy `is_org_member`, `is_team_member`, `is_own_player`, `player_team`, `event_team`; RPC `create_org`, `ensure_personal_org`; trigger di coerenza; permessi per colonna |
+| `supabase/migrations/20261120130000_core_private_helpers.sql` | le funzioni delle policy passano nello schema `private` (non esposto dall'API): segnalazione dell'analisi di sicurezza di Supabase. Le nuove funzioni di supporto delle policy vanno lì |
+| `supabase/migrations/20261120120000_core.sql` | tabelle `orgs`, `teams`, `members`, `players`, `player_guardians`, `events`, `attendance`, `availability`; funzioni per le policy (oggi in `private`) `is_org_member`, `is_team_member`, `is_own_player`, `player_team`, `event_team`; RPC `create_org`, `ensure_personal_org`; trigger di coerenza; permessi per colonna |
 | `supabase/tests/core_rls.sql` | 40 controlli: proprietario, coach di una squadra, osservatore, giocatore con account, genitore, estraneo, anonimo |
 | `packages/core-data/src/types.ts` | tipi in camelCase e conversione dalle righe |
 | `packages/core-data/src/validate.ts` | controlli Zod uguali a quelli del database, messaggi in italiano con il campo |
