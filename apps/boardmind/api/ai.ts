@@ -12,6 +12,10 @@ import {
   dataOf,
   findNames,
   methodPrompt,
+  DRAWING_SCHEMA,
+  EXERCISE_SCHEMA,
+  readDrawing,
+  readExerciseDraft,
   readReviewAnalysis,
   readSessionDraft,
   readWeekDraft,
@@ -91,11 +95,11 @@ export default async function handler(req: Req, res: ServerResponse) {
     return send(res, 400, { error: "bad_request" });
   }
   const kind = body.kind as AiKind;
-  if (kind !== "week" && kind !== "session" && kind !== "chat" && kind !== "review")
+  if (!["week", "session", "chat", "review", "exercise", "drawing", "adapt"].includes(kind))
     return send(res, 400, { error: "bad_request" });
   const teamId = String(body.teamId ?? "");
   const context = body.context as AiContext | undefined;
-  const request = typeof body.request === "string" ? body.request.slice(0, 2000) : "";
+  const request = typeof body.request === "string" ? body.request.slice(0, 8000) : "";
   const messages = kind === "chat" ? cleanMessages(body.messages) : null;
   if (!/^[0-9a-f-]{36}$/.test(teamId) || !context || (kind === "chat" && !messages))
     return send(res, 400, { error: "bad_request" });
@@ -175,7 +179,15 @@ export default async function handler(req: Req, res: ServerResponse) {
     }
 
     // 5b. Week, session or post-match analysis: JSON with the schema of the answer.
-    const schema = kind === "week" ? WEEK_SCHEMA : kind === "session" ? SESSION_SCHEMA : REVIEW_SCHEMA;
+    const answers = {
+      week: [WEEK_SCHEMA, readWeekDraft],
+      session: [SESSION_SCHEMA, readSessionDraft],
+      adapt: [SESSION_SCHEMA, readSessionDraft],
+      review: [REVIEW_SCHEMA, readReviewAnalysis],
+      exercise: [EXERCISE_SCHEMA, readExerciseDraft],
+      drawing: [DRAWING_SCHEMA, readDrawing],
+    } as const;
+    const [schema, read] = answers[kind];
     const final = await client.beta.messages
       .stream({
         model: MODEL,
@@ -197,12 +209,7 @@ export default async function handler(req: Req, res: ServerResponse) {
     if (final.stop_reason === "max_tokens") return send(res, 502, { error: "max_tokens" });
     const json = final.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
     const parsed: unknown = JSON.parse(json);
-    const draft =
-      kind === "week"
-        ? readWeekDraft(parsed)
-        : kind === "session"
-          ? readSessionDraft(parsed)
-          : readReviewAnalysis(parsed);
+    const draft = read(parsed);
     if (!draft) return send(res, 502, { error: "bad_answer" });
     return send(res, 200, draft);
   } catch (error) {

@@ -57,9 +57,10 @@ import {
 import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
 import { ShareButton } from "./ShareButton";
-import { proposeSession } from "./ai/aiClient";
-import { aiContext } from "./ai/context";
-import { draftExercise } from "./ai/drafts";
+import { adaptSession, drawExercise, proposeExercise, proposeSession } from "./ai/aiClient";
+import { aiContext, scrubNames } from "./ai/context";
+import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
+import { roleOf } from "@mind/lineup";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import { timersOf, type WeekItem } from "./week";
 
@@ -290,6 +291,7 @@ function ExerciseDialog({
   onSave,
   onLibrary,
   onClose,
+  aiTools,
 }: {
   exercise: Exercise;
   drills: readonly Drill[];
@@ -297,9 +299,24 @@ function ExerciseDialog({
   onSave: (e: Exercise) => void;
   onLibrary: () => void;
   onClose: () => void;
+  /** The AI on this exercise (TrainMind's «sostituisci» and drawing), when the user can plan. */
+  aiTools?: { replace: (e: Exercise, change: string) => Promise<Exercise>; draw: (e: Exercise) => Promise<Exercise> };
 }) {
   const ref = useDialog();
   const [e, setE] = useState<Exercise>(exercise);
+  const [change, setChange] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const runAi = async (fn: () => Promise<Exercise>) => {
+    setAiBusy(true);
+    setError("");
+    try {
+      setE(await fn());
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setAiBusy(false);
+    }
+  };
   const [drawing, setDrawing] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -460,6 +477,25 @@ function ExerciseDialog({
             </fieldset>
           </div>
         </div>
+        {aiTools && (
+          <div className="row ai-tools">
+            <label className="field grow">
+              <span>{ai.change}</span>
+              <input value={change} placeholder={ai.changeHint} onChange={(x) => setChange(x.target.value)} />
+            </label>
+            <button
+              type="button"
+              className="ai-button"
+              disabled={aiBusy}
+              onClick={() => void runAi(() => aiTools.replace(e, change))}
+            >
+              {aiBusy ? ai.thinking : ai.replace}
+            </button>
+            <button type="button" disabled={aiBusy} onClick={() => void runAi(() => aiTools.draw(e))}>
+              {ai.drawAi}
+            </button>
+          </div>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}
@@ -660,6 +696,51 @@ export function SessionPanel({
       onChange();
     } catch (err) {
       setError((err as Error).message);
+    }
+  };
+  // The AI on single pieces (parity with TrainMind): who is in this group today, texts without names.
+  const inGroup = present.filter((p) => (members.get(group.id) ?? []).includes(p.id));
+  const keepers = inGroup.filter((p) => roleOf(p.positions) === "GK").length;
+  const where = () => ai.where(item.session?.md ?? "", group.name, inGroup.length - keepers, keepers, focus);
+  const aiCtx = () => aiContext(team, mondayOf(localParts(item.event.startsAt).date));
+  const clean = (text: string) => scrubNames(text, players);
+  const aiTools = {
+    replace: async (e: Exercise, change: string): Promise<Exercise> => {
+      const [ctx, lib] = await Promise.all([aiCtx(), core.listDrills(team.orgId).catch(() => [])]);
+      const draft = await proposeExercise(team.id, ctx, clean(ai.replaceRequest(where(), describeExercise(e), change)));
+      return { ...draftExercise(draft, lib), ...(e.id ? { id: e.id } : {}) };
+    },
+    draw: async (e: Exercise): Promise<Exercise> =>
+      withDrawing(e, await drawExercise(team.id, await aiCtx(), clean(describeExercise(e)))),
+  };
+  const [ask, setAsk] = useState("");
+  const [aiWork, setAiWork] = useState<"new" | "adapt" | null>(null);
+  const runGroupAi = async (kind: "new" | "adapt") => {
+    setError("");
+    setAiWork(kind);
+    try {
+      const [ctx, lib] = await Promise.all([aiCtx(), core.listDrills(team.orgId).catch(() => [])]);
+      if (kind === "new") {
+        const draft = await proposeExercise(
+          team.id,
+          ctx,
+          clean(ai.newRequest(where(), ask, items.map((x) => `${x.name} (${x.minutes}′)`).join(", "))),
+        );
+        await save(withItems([...items, draftExercise(draft, lib)]));
+        setAsk("");
+      } else {
+        const draft = await adaptSession(
+          team.id,
+          ctx,
+          clean(ai.adaptRequest(where(), items.map((x, i) => `${i + 1}. ${describeExercise(x)}`).join("\n"))),
+        );
+        if (!window.confirm(ai.adaptConfirm)) return;
+        await save(withItems(draft.exercises.map((x) => draftExercise(x, lib))));
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setAiWork(null);
     }
   };
   const withGroups = (groups: SessionGroup[]) => sessionDocOf(groups, doc.notes, doc.teams);
@@ -941,7 +1022,29 @@ export function SessionPanel({
           >
             {generating ? ai.thinking : ai.generateSession}
           </button>
+          {items.length > 0 && (
+            <button disabled={aiWork !== null} onClick={() => void runGroupAi("adapt")}>
+              {aiWork === "adapt" ? ai.thinking : ai.adapt}
+            </button>
+          )}
         </div>
+      )}
+      {canEditGroup && (
+        <form
+          className="row ai-tools"
+          onSubmit={(x) => {
+            x.preventDefault();
+            void runGroupAi("new");
+          }}
+        >
+          <label className="field grow">
+            <span>{ai.askExercise}</span>
+            <input value={ask} placeholder={ai.askExerciseHint} onChange={(x) => setAsk(x.target.value)} />
+          </label>
+          <button type="submit" className="ai-button" disabled={aiWork !== null}>
+            {aiWork === "new" ? ai.thinking : ai.newExercise}
+          </button>
+        </form>
       )}
 
       <label className="field">
@@ -1089,6 +1192,7 @@ export function SessionPanel({
           onLibrary={loadDrills}
           onClose={() => setEditing(null)}
           onSave={(e) => void save(withItems(items.map((x, i) => (i === editing ? e : x))))}
+          {...(canEditGroup ? { aiTools } : {})}
         />
       )}
     </section>

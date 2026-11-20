@@ -42,6 +42,8 @@ import {
   cycleFromRow,
   type Principle,
   type TrainWeek,
+  type ChatMessage,
+  cleanChat,
   type Season,
   type Cycle,
   drillFromRow,
@@ -593,6 +595,23 @@ export class CoreData {
         .select("team_id"),
     );
     return { teamId, weekStart, plan, review };
+  }
+
+  /** The assistant's conversation of this user on the team (empty when none). */
+  async getChat(teamId: string): Promise<ChatMessage[]> {
+    const row = must(await this.db.from("train_chats").select("messages").eq("team_id", teamId).maybeSingle()) as {
+      messages: unknown;
+    } | null;
+    return cleanChat(row?.messages);
+  }
+
+  async saveChat(teamId: string, messages: ChatMessage[]): Promise<void> {
+    must(
+      await this.db
+        .from("train_chats")
+        .upsert({ team_id: teamId, messages: cleanChat(messages) }, { onConflict: "team_id,user_id" })
+        .select("team_id"),
+    );
   }
 
   // ── Train F1: game model, season, cycles ───────────────────────────────

@@ -6,7 +6,10 @@
  * function on Vercel and by the app; no dependency.
  */
 
-export type AiKind = "week" | "session" | "chat" | "review";
+export type AiKind = "week" | "session" | "chat" | "review" | "exercise" | "drawing" | "adapt";
+
+/** Kinds that plan training (the method's rules apply). */
+export const PLANNING_KINDS: readonly AiKind[] = ["week", "session", "chat", "exercise", "adapt"];
 
 export const PHASES = ["attivazione", "iniziale", "centrale", "finale", "condizionale"] as const;
 
@@ -172,11 +175,53 @@ export interface SessionDraft {
   exercises: AiDraftExercise[];
 }
 
+const DRAWING_ELEMENTS = [
+  "A",
+  "B",
+  "J",
+  "P",
+  "palla",
+  "cono",
+  "porta",
+  "porticina",
+  "corsa",
+  "passaggio",
+  "conduzione",
+];
+
+/** The drawing in TrainMind's schema (strict: every key required, nulls where not used). */
+export const drawingSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["campo", "w", "h", "el"],
+  properties: {
+    campo: { type: "string", enum: ["intero", "meta", "area", "rett"] },
+    w: { type: "number", description: "larghezza dello spazio in metri (lato lungo)" },
+    h: { type: "number", description: "altezza dello spazio in metri" },
+    el: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["k", "x", "y", "x2", "y2"],
+        properties: {
+          k: { type: "string", enum: DRAWING_ELEMENTS },
+          x: { type: "number" },
+          y: { type: "number" },
+          x2: { anyOf: [{ type: "number" }, { type: "null" }] },
+          y2: { anyOf: [{ type: "number" }, { type: "null" }] },
+        },
+      },
+    },
+  },
+} as const;
+
 const exerciseSchema = {
   type: "object",
   additionalProperties: false,
   required: [
     "libraryId",
+    "drawing",
     "name",
     "phase",
     "minutes",
@@ -195,6 +240,10 @@ const exerciseSchema = {
     libraryId: {
       anyOf: [{ type: "string" }, { type: "null" }],
       description: "id dalla libreria, o null per un esercizio nuovo",
+    },
+    drawing: {
+      anyOf: [drawingSchema, { type: "null" }],
+      description: "schema dell'esercizio nuovo; null per quelli della libreria",
     },
     name: { type: "string" },
     phase: { type: "string", enum: [...PHASES] },
@@ -250,6 +299,20 @@ export const WEEK_SCHEMA = {
   },
 } as const;
 
+export const EXERCISE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["exercise"],
+  properties: { exercise: exerciseSchema },
+} as const;
+
+export const DRAWING_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["drawing"],
+  properties: { drawing: drawingSchema },
+} as const;
+
 export const REVIEW_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -299,6 +362,16 @@ ${DRAWING}`,
 Costruisci una seduta per il giorno indicato: attivazione, esercizi centrali coerenti con il giorno MD e con i principi del ciclo, partita finale.
 Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano. I minuti devono sommare la durata richiesta.
 ${DRAWING}`,
+  exercise: `${METHOD}
+Progetta UN esercizio per la seduta indicata dall'allenatore: nuovo (libraryId null, con il disegno) oppure dalla libreria se uno va bene così com'è.
+Se deve sostituirne uno, tieni durata, fase e spazio nella seduta e cambia ciò che l'allenatore chiede; rispetta numeri, giorno MD e principio.
+${DRAWING}`,
+  drawing: `Sei l'assistente di Trama Train. Disegna lo schema dell'esercizio che ricevi, fedele a spazio, giocatori e descrizione.
+${DRAWING.replace(/^Per ogni esercizio nuovo[^\n]*\n/, "")}`,
+  adapt: `${METHOD}
+Adatta la seduta che ricevi ai giocatori presenti oggi: tieni obiettivo, giorno MD, ordine e durate, cambia numeri, squadre, jolly, rotazioni e spazi (con lo spazio per giocatore indicato) perché tutti abbiano un compito. Cambia un esercizio solo se con quei numeri non si può fare.
+Per ogni esercizio restituisci tutti i campi; libraryId null e disegno aggiornato ai nuovi numeri.
+${DRAWING}`,
   review: `${METHOD}
 La partita è finita: leggi il feedback del mister e indica cosa allenare la settimana prossima.
 Collega le priorità al modello di gioco (VOGLIO/OGGI) e alle fasi con voto più basso; tieni conto dei minuti giocati per il carico dei primi giorni.
@@ -311,12 +384,18 @@ Rispondi alle domande dell'allenatore sulla sua settimana, sui carichi, sui prin
 export function userPrompt(kind: AiKind, context: AiContext, request: string): string {
   const ask =
     kind === "week"
-      ? "Proponi la settimana successiva a questa."
+      ? `Proponi la settimana successiva a questa.${request ? `\nIndicazioni concordate con l'assistente (seguile): ${request}` : ""}`
       : kind === "session"
         ? `Costruisci la seduta richiesta: ${request}`
         : kind === "review"
           ? "Analizza la partita e indica cosa allenare la settimana prossima."
-          : request;
+          : kind === "exercise"
+            ? `Esercizio richiesto: ${request}`
+            : kind === "drawing"
+              ? `Esercizio da disegnare: ${request}`
+              : kind === "adapt"
+                ? `Seduta da adattare: ${request}`
+                : request;
   return `Dati della squadra (anonimi):\n${JSON.stringify(dataOf(context))}\n\n${ask}`;
 }
 
@@ -355,6 +434,17 @@ export function readWeekDraft(raw: unknown): WeekDraft | null {
         exercises: (x.exercises ?? []).map(cleanExercise),
       })),
   };
+}
+
+export function readExerciseDraft(raw: unknown): { exercise: AiDraftExercise } | null {
+  const d = raw as { exercise?: AiDraftExercise } | null;
+  return d?.exercise && typeof d.exercise.name === "string" ? { exercise: cleanExercise(d.exercise) } : null;
+}
+
+export function readDrawing(raw: unknown): { drawing: AiDrawing } | null {
+  const d = (raw as { drawing?: AiDrawing } | null)?.drawing;
+  if (!d || !Array.isArray(d.el) || !d.el.length) return null;
+  return { drawing: { campo: d.campo, w: Number(d.w) || 0, h: Number(d.h) || 0, el: d.el.slice(0, 60) } };
 }
 
 export function readReviewAnalysis(raw: unknown): ReviewAnalysis | null {

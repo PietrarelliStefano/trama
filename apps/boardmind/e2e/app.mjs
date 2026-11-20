@@ -653,6 +653,17 @@ try {
           ],
         },
       });
+    if (body.kind === "exercise")
+      return route.fulfill({
+        json: {
+          exercise: ex(body.request.includes("Sostituisci") ? "Sostituito AI" : "Esercizio singolo AI", "centrale", 12),
+        },
+      });
+    if (body.kind === "drawing") return route.fulfill({ json: { drawing } });
+    if (body.kind === "adapt")
+      return route.fulfill({
+        json: { focus: "", exercises: [ex("Adattato AI", "centrale", 30), ex("Partita adattata AI", "finale", 20)] },
+      });
     if (body.kind === "review")
       return route.fulfill({
         json: {
@@ -729,13 +740,49 @@ try {
     (await page.locator("li.exercise-row .thumb svg").count()) === 2,
     "gli esercizi nuovi dell'AI arrivano con il disegno sulla lavagna",
   );
+  // The AI on single pieces (parity with TrainMind): one exercise more, one replaced, drawing, adapted session.
+  await page.getByLabel("Esercizio da chiedere all'AI").fill("rondo 5c2 con transizione");
+  await page.getByRole("button", { name: "Esercizio con l'AI" }).click();
+  await page.locator("li.exercise-row", { hasText: "Esercizio singolo AI" }).waitFor({ timeout: 5000 });
+  check((await page.locator("li.exercise-row").count()) === 3, "esercizio aggiunto con l'AI");
+  await page.locator("li.exercise-row").first().getByRole("button", { name: "Modifica" }).click();
+  await page.getByLabel("Cosa cambiare (facoltativo)").fill("più semplice");
+  await page.getByRole("button", { name: "Sostituisci con l'AI" }).click();
+  await page.waitForFunction(
+    () => document.querySelector("dialog[open] input[required]")?.value === "Sostituito AI",
+    null,
+    {
+      timeout: 5000,
+    },
+  );
+  await page.getByRole("button", { name: "Disegna con l'AI" }).click();
+  await page.getByRole("button", { name: "Applica" }).click();
+  await page.locator("li.exercise-row", { hasText: "Sostituito AI" }).waitFor({ timeout: 5000 });
+  const replaced = aiBodies.find((b) => b.kind === "exercise" && b.request.includes("Sostituisci"));
+  check(
+    !!replaced && replaced.request.includes("più semplice") && aiBodies.some((b) => b.kind === "drawing"),
+    "esercizio sostituito e disegnato dall'AI con la richiesta del mister",
+  );
+  await page.getByRole("button", { name: "Adatta ai presenti" }).click();
+  await page.locator("li.exercise-row", { hasText: "Adattato AI" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("li.exercise-row").count()) === 2 &&
+      /presenti \d+ giocatori di movimento/.test(aiBodies.find((b) => b.kind === "adapt").request),
+    "seduta adattata ai presenti dall'AI",
+  );
   await page.getByRole("button", { name: "Assistente" }).click();
   await page.getByLabel("Domanda all'assistente").fill("Come va il carico?");
   await page.getByRole("button", { name: "Invia" }).click();
   await page.locator(".bubble.from-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
   check(true, "l'assistente risponde");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-ai.png` });
-  await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
+  await page.getByRole("button", { name: "Trasforma in settimana" }).click();
+  await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });
+  check(
+    aiBodies.at(-1).kind === "week" && aiBodies.at(-1).request.includes("in linea"),
+    "la risposta dell'assistente diventa la proposta della settimana",
+  );
+  await page.locator(".ai-draft").getByRole("button", { name: "Chiudi" }).click();
   // «Com'è andata?» after the match, with the AI's analysis for the next week.
   await page.getByRole("button", { name: "Questa settimana" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();

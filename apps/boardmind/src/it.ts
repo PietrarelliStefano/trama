@@ -137,6 +137,22 @@ export const it = {
         replaceItems: "Sostituire gli esercizi di questo gruppo con quelli proposti dall'AI?",
         sessionRequest: (md: string, minutes: number, focus: string) =>
           `seduta ${md}, ${minutes} minuti${focus ? `, obiettivo: ${focus}` : ""}`,
+        where: (md: string, group: string, field: number, goalkeepers: number, focus: string) =>
+          `seduta ${md || "senza giorno MD"}, gruppo «${group}», presenti ${field} giocatori di movimento + ${goalkeepers} portieri${focus ? `, obiettivo della seduta: ${focus}` : ""}`,
+        replaceRequest: (where: string, exercise: string, change: string) =>
+          `${where}. Sostituisci questo esercizio: ${exercise}.${change ? ` Cosa cambiare: ${change}` : " Proponine uno diverso con lo stesso scopo."}`,
+        newRequest: (where: string, ask: string, after: string) =>
+          `${where}. ${ask || "Un esercizio che completi la seduta."}${after ? ` Esercizi già nella seduta: ${after}` : ""}`,
+        adaptRequest: (where: string, exercises: string) => `${where}. Esercizi: ${exercises}`,
+        change: "Cosa cambiare (facoltativo)",
+        changeHint: "Es. più semplice, senza porte, per 14 giocatori",
+        replace: "Sostituisci con l'AI",
+        drawAi: "Disegna con l'AI",
+        askExercise: "Esercizio da chiedere all'AI",
+        askExerciseHint: "Es. rondo 5c2 con transizione, 12 minuti",
+        newExercise: "Esercizio con l'AI",
+        adapt: "Adatta ai presenti",
+        adaptConfirm: "Sostituire gli esercizi del gruppo con la versione adattata ai presenti?",
         assistant: "Assistente",
         assistantNote:
           "Conosce la settimana, i carichi, il ciclo e la libreria della squadra. Non riceve i nomi dei giocatori: usa numeri o ruoli.",
@@ -148,6 +164,8 @@ export const it = {
         ask: "Domanda all'assistente",
         askPlaceholder: "Scrivi una domanda (Invio per inviare)",
         send: "Invia",
+        newChat: "Nuova conversazione",
+        toWeek: "Trasforma in settimana",
         errors: {
           offline: "Senza rete: l'AI non è raggiungibile.",
           sign_in: "Serve l'accesso con il tuo account per usare l'AI.",

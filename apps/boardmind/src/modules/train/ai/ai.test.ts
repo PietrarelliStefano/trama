@@ -1,7 +1,19 @@
 /** AI of Trama Train: never names towards the AI (contract check and anonymous context), drafts kept in range. */
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_PROFILE, EMPTY_WEEK_PLAN } from "@mind/method";
-import { findNames, methodPrompt, readReviewAnalysis, readWeekDraft } from "../../../../api/_ai/contract";
+import {
+  EXERCISE_SCHEMA,
+  findNames,
+  methodPrompt,
+  readDrawing,
+  readExerciseDraft,
+  readReviewAnalysis,
+  readWeekDraft,
+  SESSION_SCHEMA,
+  userPrompt,
+  WEEK_SCHEMA,
+} from "../../../../api/_ai/contract";
+import { describeExercise, withDrawing } from "./drafts";
 import { core } from "../../../store";
 import { aiContext, scrubNames } from "./context";
 
@@ -234,5 +246,65 @@ describe("the coach's method in the prompts", () => {
     expect(text).toContain("9 giocatori molto impiegati");
     expect(readReviewAnalysis({ summary: "Ok", priorities: [1, 2, 3, 4, 5, 6] })?.priorities).toHaveLength(5);
     expect(readReviewAnalysis({})).toBeNull();
+  });
+});
+
+describe("the AI on single pieces", () => {
+  it("every exercise schema asks for the drawing (strict schemas drop unknown keys)", () => {
+    const exercise = EXERCISE_SCHEMA.properties.exercise as { required: readonly string[]; properties: object };
+    for (const schema of [
+      exercise,
+      SESSION_SCHEMA.properties.exercises.items,
+      WEEK_SCHEMA.properties.days.items.properties.exercises.items,
+    ]) {
+      expect(schema.required).toContain("drawing");
+      expect(Object.keys(schema.properties)).toEqual(expect.arrayContaining([...schema.required]));
+    }
+  });
+
+  it("reads one exercise and one drawing, and puts the drawing on the exercise", () => {
+    const drawing = { campo: "rett", w: 30, h: 20, el: [{ k: "A", x: 1, y: 2, x2: null, y2: null }] };
+    const ex = readExerciseDraft({ exercise: { libraryId: null, drawing, name: "X", phase: "boh", minutes: 500 } });
+    expect(ex?.exercise).toMatchObject({ phase: "centrale", minutes: 120, constraints: "", steps: [] });
+    expect(readDrawing({ drawing })?.drawing.el).toHaveLength(1);
+    expect(readDrawing({ drawing: { ...drawing, el: [] } })).toBeNull();
+    const e = withDrawing(
+      {
+        name: "X",
+        phase: "centrale",
+        minutes: 10,
+        space: "",
+        players: "",
+        description: "",
+        principle: "",
+        coaching: "",
+        board: {},
+      },
+      readDrawing({ drawing })!.drawing,
+    );
+    expect(e.board).toBeUndefined();
+    expect(e.schema).toEqual({ campo: "rett", w: 30, h: 20, el: [{ k: "A", x: 1, y: 2 }] });
+  });
+
+  it("describes an exercise for the AI and passes the assistant's guidance to the week", () => {
+    const text = describeExercise({
+      name: "Rondo 4c2",
+      phase: "iniziale",
+      minutes: 12,
+      space: "12x12",
+      players: "4c2",
+      description: "Due tocchi",
+      principle: "",
+      coaching: "",
+      constraints: "2 tocchi",
+      steps: [{ titolo: "Base", giocatori: "4c2", descrizione: "libero" }],
+    });
+    expect(text).toContain("«Rondo 4c2»; fase iniziale; 12 minuti; spazio 12x12");
+    expect(text).toContain("vincoli: 2 tocchi");
+    expect(text).toContain("step 1: Base, 4c2, libero");
+    expect(userPrompt("week", {} as never, "Più tensione il martedì")).toContain(
+      "Indicazioni concordate con l'assistente (seguile): Più tensione il martedì",
+    );
+    expect(userPrompt("week", {} as never, "")).not.toContain("Indicazioni");
   });
 });

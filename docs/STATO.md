@@ -139,7 +139,7 @@ Principio della roadmap: Trama Train sostituisce TrainMind senza perdere nulla. 
 | 2 | Dati tattici della settimana (sistema per la partita e dell'avversario, idea tattica, obiettivo, stato e obiettivo del gruppo, preparatore dei portieri) | ✅ 21/11 (`train_weeks.plan`) |
 | 3 | Metodo della squadra per l'AI (livello, sistemi con stato, modello di gioco con le parole del mister, struttura della seduta, stile dei giorni, VOGLIO/OGGI per fase con priorità, spazi per giocatore, staff, attivazione e partita finale, allenatore di riferimento) e le 8 regole spegnibili; metodologia e regole di TrainMind nei prompt | ✅ 21/11 (Train › Metodo, `train_profiles`, `api/_ai/method.ts`) |
 | 3b | Campi dell'esercizio che Trama non mostrava: vincoli, organizzazione, condizionale, sistema, step | ✅ 21/11 (scheda esercizio, stampa, AI) |
-| 4 | AI sul singolo pezzo: sostituire un esercizio, generarne uno, disegno di un esercizio esistente, adattare la seduta ai presenti, assistente che applica il piano, cronologia della chat | da fare |
+| 4 | AI sul singolo pezzo: sostituire un esercizio, generarne uno, disegno di un esercizio esistente, adattare la seduta ai presenti, assistente che applica il piano, cronologia della chat | ✅ 21/11 (richieste `exercise`, `drawing`, `adapt`; «Trasforma in settimana»; `train_chats`) |
 | 5 | Giocatori ospiti nella seduta | da fare |
 | 6 | Stati che cambiano da soli (assente fino al suo allenamento, rientro alla data, «rientrato da meno di 14 giorni») | da verificare e fare |
 | 7 | Classifica del campionato | da fare |
@@ -345,6 +345,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 - Linguaggio «Regia» (`docs/BRAND.md` §10) ancora da portare nella demo (export e player fatti nel blocco 7). Riquadro di fase con il numero sul blocco chiaro nell'editor: oggi il sottotitolo è una barra con il filetto, il numero arriverà quando la fase corrente sarà esposta al CSS.
 
 ## Errori da non ripetere
+- Schemi JSON delle risposte AI: sono «strict» (`additionalProperties: false`), quindi un campo che non sta nello schema il modello non lo restituisce mai, anche se il prompt lo chiede. Il disegno degli esercizi (PR #47) mancava dallo schema e le prove e2e con la risposta simulata non lo vedevano: ora un test controlla che ogni schema di esercizio chieda `drawing` (21/11).
 - Testi liberi del mister verso l'AI (metodo, idea tattica, dopo-partita): possono contenere cognomi e la funzione rifiuta la richiesta. L'app li ripulisce prima (`scrubNames` in `ai/context.ts`); ogni campo di testo nuovo che va all'AI passa da lì (21/11).
 - Nelle prove e2e `getByRole("button", { name: "Salva" })` prende anche «Salva la partita della settimana»: usare `exact: true` (21/11).
 - Rotte dell'app: `#/b/<id>` è l'editor della lavagna. Prima di aggiungere una rotta controlla che il prefisso non sia già usato (il link condiviso è `#/lavagna/<slug>`, non `#/b/<slug>` come diceva la progettazione) (20/11).

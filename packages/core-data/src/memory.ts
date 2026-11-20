@@ -16,6 +16,7 @@ import {
 } from "@mind/method";
 import type {
   TrainWeek,
+  ChatMessage,
   Attendance,
   Availability,
   CalendarEvent,
@@ -48,6 +49,7 @@ import type {
   InviteInfo,
   StaffFunction,
 } from "./types";
+import { cleanChat } from "./types";
 import {
   attendanceInput,
   availabilityInput,
@@ -108,6 +110,7 @@ export class MemoryCoreData implements CoreApi {
   private seasons: Season[] = [];
   private profiles = new Map<string, TrainProfile>();
   private trainWeeks: TrainWeek[] = [];
+  private chats = new Map<string, ChatMessage[]>();
   private callups: Callup[] = [];
   private lineups = new Map<string, LineupDoc>();
   private matchPlayers: MatchPlayer[] = [];
@@ -455,6 +458,14 @@ export class MemoryCoreData implements CoreApi {
 
   private needsTrain() {
     if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
+  }
+
+  async getChat(teamId: string): Promise<ChatMessage[]> {
+    return cleanChat(this.chats.get(teamId));
+  }
+
+  async saveChat(teamId: string, messages: ChatMessage[]): Promise<void> {
+    this.chats.set(teamId, cleanChat(messages));
   }
 
   async getTrainProfile(teamId: string): Promise<TrainProfile> {
