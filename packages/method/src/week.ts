@@ -140,8 +140,22 @@ export function groupOfPlayer(doc: SessionDocV2, playerId: string): SessionGroup
 }
 
 /** Planned minutes of a player in the session: the exercises of their group (F7: load on their own group). */
-export const playerMinutes = (doc: SessionDocV2, playerId: string) =>
-  groupOfPlayer(doc, playerId).items.reduce((a, e) => a + (Number(e.minutes) || 0), 0);
+export const playerMinutes = (doc: SessionDocV2, playerId: string, actual?: ReadonlyMap<string, number>) =>
+  groupMinutes(doc, groupOfPlayer(doc, playerId).id, actual);
+
+/**
+ * Minutes of a group: each exercise counts its real length when the field mode timed it (`actual`: seconds
+ * by "group:item"), otherwise the planned one (docs/TRAIN_STAGIONE_E_GIOCATORI.md §5.1).
+ */
+export function groupMinutes(doc: SessionDocV2, groupId: string, actual?: ReadonlyMap<string, number>): number {
+  const g = doc.groups.find((x) => x.id === groupId) ?? mainOf(doc);
+  return Math.round(
+    g.items.reduce((a, e) => {
+      const sec = e.id ? actual?.get(`${g.id}:${e.id}`) : undefined;
+      return a + (sec !== undefined ? sec / 60 : Number(e.minutes) || 0);
+    }, 0),
+  );
+}
 
 /** Players of each group among those present: extra groups first, the main one takes the rest. */
 export function groupMembers(doc: SessionDocV2, present: readonly string[]): Map<string, string[]> {
@@ -168,6 +182,8 @@ export interface WeekEvent {
   day: number;
   kind: "training" | "match" | "other";
   minutes: number | null;
+  /** Minutes really trained, when the field mode timed the exercises (the real load uses them). */
+  realMinutes?: number | null;
   /** Planned RPE of a training session. */
   plannedRpe: number | null;
   /** RPE given by the players who were there. */
@@ -202,7 +218,12 @@ export function weekLoads(events: readonly WeekEvent[]) {
     matchRpe: match ? mean(match.rpes) : null,
   };
   const planned = dailyLoads(week, null, "planned");
-  const real = dailyLoads(week, null, "real");
+  // The real load counts the minutes really trained when the exercises were timed.
+  const realWeek = {
+    ...week,
+    sessions: trainings.map((e, k) => ({ ...week.sessions[k]!, minutes: e.realMinutes ?? e.minutes ?? 0 })),
+  };
+  const real = dailyLoads(realWeek, null, "real");
   return { planned, real, plannedWeek: weekSummary(planned), realWeek: weekSummary(real) };
 }
 

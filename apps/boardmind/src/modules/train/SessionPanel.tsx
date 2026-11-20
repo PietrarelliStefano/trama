@@ -58,7 +58,7 @@ import { proposeSession } from "./ai/aiClient";
 import { aiContext } from "./ai/context";
 import { draftExercise } from "./ai/drafts";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
-import type { WeekItem } from "./week";
+import { timersOf, type WeekItem } from "./week";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
@@ -494,6 +494,13 @@ export function SessionPanel({
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
   const [generating, setGenerating] = useState(false);
+  const [timed, setTimed] = useState<Map<string, number>>(new Map());
+  useEffect(() => {
+    void core.listTimers(item.event.id).then(
+      (list) => setTimed(timersOf(item.event.id, list)),
+      () => setTimed(new Map()),
+    );
+  }, [item.event.id]);
   // F11: with the fitness or goalkeeping function only their group (the database checks it too).
   const { user } = useSession();
   const [scope, setScope] = useState<string[] | null>(null);
@@ -799,6 +806,9 @@ export function SessionPanel({
               <span>
                 <span className="muted">{phaseName(String(e.phase))}</span> <b>{e.name}</b>{" "}
                 <span className="muted">{t.minutes(e.minutes)}</span>
+                {e.id && timed.has(`${group.id}:${e.id}`) && (
+                  <span className="badge">{s.realTime(Math.round(timed.get(`${group.id}:${e.id}`)! / 60))}</span>
+                )}
                 {newerInLibrary(e, drills) && <span className="badge">{s.updated}</span>}
               </span>
               {e.players && <span className="muted small">{e.players}</span>}

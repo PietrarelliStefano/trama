@@ -518,6 +518,10 @@ try {
     info.includes("RPE reale: 7") && info.includes("3 presenti"),
     `presenze e RPE del campo nella seduta (${info})`,
   );
+  check(
+    (await page.locator("li.exercise-row .badge", { hasText: "reale" }).count()) >= 1,
+    "la durata misurata in campo compare nella seduta",
+  );
   // Train F5: link of the session for the recovery group and of the week, readable without an account.
   await page.locator("button.week-card").first().click();
   await page.getByRole("button", { name: "Condividi", exact: true }).click();

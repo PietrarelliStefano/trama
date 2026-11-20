@@ -19,6 +19,7 @@ export {
 export type { Exercise, ExercisePhase, LibraryDrill, PlannedSession, SessionOptions, WeekSettings } from "./session";
 export {
   groupMembers,
+  groupMinutes,
   groupOfPlayer,
   mainOf,
   MAX_EXTRA_GROUPS,
