@@ -1,6 +1,7 @@
 /**
  * Trama Train · Settimana (block 5): the seven days with their MD label, matches and sessions of the
- * calendar, the template week of TrainMind, the session and the week's planned and real load.
+ * calendar, the template week of TrainMind, the session, the week's planned and real load and today's
+ * readiness (wellness entered by the coach, with consent).
  * Shown only with a train right (the database refuses writes without it, read only when expired).
  */
 import {
@@ -20,6 +21,7 @@ import { it } from "../../it";
 import { useEntitlement } from "../../rights";
 import { core } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
+import { ReadinessPanel } from "./Readiness";
 import { localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
 import {
@@ -438,9 +440,9 @@ export default function TrainPage() {
                   {loads.realWeek.strain ? Math.round(loads.realWeek.strain) : "—"}
                 </span>
               </div>
-              <p className="muted">{t.readiness}</p>
             </section>
           )}
+          <ReadinessPanel team={team} canEdit={canEdit} />
           {templating && week && (
             <TemplateDialog
               week={week}

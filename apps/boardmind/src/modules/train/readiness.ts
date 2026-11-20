@@ -1,0 +1,56 @@
+/**
+ * Data of today's readiness for a team (F3, §5.2): consents, wellness of the last 28 days and
+ * per-player daily loads of the last 35 days (RPE × minutes from attendance), read with the staff's
+ * rights; the traffic light itself is `readiness` of @mind/method.
+ */
+import type { Consent, Player, Team, Wellness } from "@mind/core-data";
+import { addDays, loadRatio, readiness, type Readiness } from "@mind/method";
+import { core } from "../../store";
+import { localIso, localParts } from "../../team/dates";
+
+/** Version of the wellness notice the consent refers to (docs/TRAIN_STAGIONE_E_GIOCATORI.md §8). */
+export const WELLNESS_POLICY = "benessere-2026-11";
+
+export interface PlayerReadiness {
+  player: Player;
+  consent: Consent | null;
+  today: Wellness | null;
+  readiness: Readiness;
+  load7: number;
+  reference: number | null;
+}
+
+export async function loadReadiness(team: Team, day: string): Promise<PlayerReadiness[]> {
+  const players = await core.listPlayers(team.id);
+  const ids = players.map((p) => p.id);
+  const [consents, wellness, events] = await Promise.all([
+    core.listConsents(ids),
+    core.listWellness(ids, addDays(day, -27), day),
+    core.listEvents(team.id, localIso(addDays(day, -35), "00:00"), localIso(addDays(day, 1), "00:00")),
+  ]);
+  const attendance = await Promise.all(events.map((e) => core.listAttendance(e.id)));
+  const loads = new Map<string, { day: string; load: number }[]>();
+  events.forEach((e, k) => {
+    const d = localParts(e.startsAt).date;
+    for (const a of attendance[k]!) {
+      if (a.rpe === null || (a.status !== "present" && a.status !== "late")) continue;
+      const minutes = a.minutes ?? e.durationMin ?? 0;
+      const list = loads.get(a.playerId) ?? [];
+      list.push({ day: d, load: a.rpe * minutes });
+      loads.set(a.playerId, list);
+    }
+  });
+  return players.map((player) => {
+    const consent = consents.find((c) => c.playerId === player.id && c.kind === "wellness" && !c.revokedAt) ?? null;
+    const own = wellness.filter((w) => w.playerId === player.id);
+    const { load7, reference } = loadRatio(loads.get(player.id) ?? [], day);
+    return {
+      player,
+      consent,
+      today: own.find((w) => w.day === day) ?? null,
+      readiness: readiness({ today: day, consent: consent !== null, wellness: own, load7, reference }),
+      load7,
+      reference,
+    };
+  });
+}

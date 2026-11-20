@@ -77,7 +77,43 @@ export const it = {
       monotony: "Monotonia",
       strain: "Strain",
       change: (pct: number | null) => (pct === null ? "—" : `${pct > 0 ? "+" : ""}${pct}% sulla settimana prima`),
-      readiness: "Prontezza: arriva con il benessere compilato dai giocatori (Trama Train F3).",
+      readiness: {
+        title: "Prontezza di oggi",
+        intro:
+          "Segnali per l'allenatore dal benessere (questionario di Hooper) e dal carico degli ultimi 7 giorni: non sono valutazioni mediche.",
+        noPlayers: "La rosa è vuota: aggiungi i giocatori nella sezione Squadra.",
+        colors: { red: "Da guardare", yellow: "Attenzione", green: "Bene", grey: "Senza dati" },
+        load7: (n: number, ref: number | null) =>
+          ref === null
+            ? `Carico 7 giorni ${Math.round(n)} UA`
+            : `Carico 7 giorni ${Math.round(n)} UA (rif. ${Math.round(ref)})`,
+        reasons: {
+          noConsent: "Nessun consenso per il benessere",
+          noEntry: "Benessere di oggi non inserito",
+          fewEntries: (n: number) =>
+            `${n === 1 ? "Una sola compilazione" : `Solo ${n} compilazioni`} negli ultimi 28 giorni (ne servono 7)`,
+          hooper: (h: number, mean: number) => `Benessere ${h}/28, più alto del solito (media ${mean})`,
+          item: (item: string, v: number) => `${item}: ${v} su 7`,
+          load: (ratio: number) => `Carico 7 giorni ${ratio.toFixed(2)} volte il riferimento`,
+        },
+        enter: "Benessere",
+        consent: "Registra consenso",
+        consentTitle: "Consenso per il benessere",
+        consentText: (name: string) =>
+          `Confermo di avere il consenso scritto di ${name} (o di un genitore, se minorenne) al trattamento dei dati sul benessere: sonno, stress, fatica, dolori e note sullo stato fisico, visibili solo ad allenatore, vice e preparatore atletico e cancellati dopo 12 mesi.`,
+        consentSave: "Registra il consenso",
+        revoke: "Revoca consenso",
+        confirmRevoke: "Revocare il consenso? Lo staff smetterà subito di vedere il benessere del giocatore.",
+        wellnessTitle: (name: string) => `Benessere · ${name}`,
+        day: "Giorno",
+        scale: "1 = ottimo, 7 = pessimo",
+        items: { sleep: "Sonno", stress: "Stress", fatigue: "Fatica", soreness: "Dolori muscolari" },
+        note: "Nota sullo stato fisico (facoltativa)",
+        noteHint: "Come sta il giocatore, in poche parole: nessuna diagnosi è richiesta.",
+        save: "Salva",
+        remove: "Elimina",
+        entered: (h: number) => `Oggi ${h}/28`,
+      },
       days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"],
       phases: {
         iniziale: "Iniziale",

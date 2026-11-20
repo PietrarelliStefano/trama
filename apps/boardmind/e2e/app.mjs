@@ -234,6 +234,10 @@ try {
   await page.getByLabel("Nome della squadra").fill("U19 Prova");
   await page.getByRole("button", { name: "Crea la squadra" }).click();
   await page.getByRole("heading", { name: "U19 Prova" }).waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
+  await page.getByLabel("Cognome").fill("Giocatore Tre");
+  await page.getByRole("button", { name: "Salva" }).click();
+  await page.getByRole("button", { name: "Giocatore Tre", exact: true }).waitFor({ timeout: 5000 });
   await nav.getByRole("link", { name: "Settimana" }).click();
   await page.getByRole("button", { name: "Settimana tipo" }).click();
   await page.getByRole("button", { name: "Crea le sedute" }).click();
@@ -249,6 +253,22 @@ try {
   check(
     /[1-9]\d* UA/.test(await page.locator(".load-legend").textContent()),
     "carico previsto della settimana calcolato",
+  );
+  // Readiness (F3): nothing without consent; the coach records it and enters wellness with a note.
+  const ready = page.locator("li.ready", { hasText: "Giocatore Tre" });
+  check((await ready.textContent()).includes("Nessun consenso"), "senza consenso la prontezza è grigia e lo dice");
+  await ready.getByRole("button", { name: "Registra consenso" }).click();
+  await page.getByRole("button", { name: "Registra il consenso" }).click();
+  await ready.getByRole("button", { name: "Benessere" }).waitFor({ timeout: 5000 });
+  await ready.getByRole("button", { name: "Benessere" }).click();
+  await page.getByLabel("Dolori muscolari").selectOption("6");
+  await page.getByLabel("Nota sullo stato fisico (facoltativa)").fill("Fastidio al polpaccio");
+  await page.getByRole("button", { name: "Salva" }).click();
+  await ready.getByText("Fastidio al polpaccio").waitFor({ timeout: 5000 });
+  const txt = await ready.textContent();
+  check(
+    txt.includes("Oggi 15/28") && txt.includes("Una sola compilazione"),
+    "benessere inserito dal mister: indice e motivo del grigio (servono 7 compilazioni)",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-settimana.png`, fullPage: true });
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));

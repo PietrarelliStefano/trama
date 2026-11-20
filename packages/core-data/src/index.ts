@@ -10,6 +10,8 @@ export {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  consentFromRow,
+  wellnessFromRow,
   availabilityFromRow,
   EDITOR_ROLES,
   eventFromRow,
@@ -40,6 +42,9 @@ export type {
   StaffFunction,
   Team,
   TrainSession,
+  Consent,
+  ConsentKind,
+  Wellness,
 } from "./types";
 export {
   attendanceInput,
@@ -49,5 +54,14 @@ export {
   playerInput,
   sessionInput,
   teamInput,
+  wellnessInput,
 } from "./validate";
-export type { AttendanceInput, AvailabilityInput, EventInput, PlayerInput, SessionInput, TeamInput } from "./validate";
+export type {
+  AttendanceInput,
+  AvailabilityInput,
+  EventInput,
+  PlayerInput,
+  SessionInput,
+  TeamInput,
+  WellnessInput,
+} from "./validate";

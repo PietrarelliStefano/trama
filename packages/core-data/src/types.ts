@@ -236,3 +236,49 @@ export const sessionFromRow = (r: Row): TrainSession => ({
   focus: (r.focus as string | null) ?? null,
   doc: r.doc ?? null,
 });
+
+// ── Train: consents and wellness (F3, block 5b) ─────────────────────────
+
+export type ConsentKind = "wellness" | "video";
+export interface Consent {
+  id: string;
+  playerId: string;
+  kind: ConsentKind;
+  grantedAs: "player" | "guardian" | "staff";
+  policyVersion: string;
+  grantedAt: string;
+  revokedAt: string | null;
+}
+
+export const consentFromRow = (r: Row): Consent => ({
+  id: r.id as string,
+  playerId: r.player_id as string,
+  kind: r.kind as ConsentKind,
+  grantedAs: r.granted_as as Consent["grantedAs"],
+  policyVersion: r.policy_version as string,
+  grantedAt: r.granted_at as string,
+  revokedAt: (r.revoked_at as string | null) ?? null,
+});
+
+/** Hooper wellness of a day (1 = very good … 7 = very bad); health data, staff sees it only with consent. */
+export interface Wellness {
+  playerId: string;
+  day: string;
+  sleep: number;
+  stress: number;
+  fatigue: number;
+  soreness: number;
+  note: string | null;
+  source: "player" | "staff";
+}
+
+export const wellnessFromRow = (r: Row): Wellness => ({
+  playerId: r.player_id as string,
+  day: r.day as string,
+  sleep: r.sleep as number,
+  stress: r.stress as number,
+  fatigue: r.fatigue as number,
+  soreness: r.soreness as number,
+  note: (r.note as string | null) ?? null,
+  source: r.source as Wellness["source"],
+});

@@ -68,7 +68,9 @@ partita diventano principi da allenare.
 - Il giocatore con account (ruolo `player`, o `guardian` per un minore) inserisce il proprio **RPE 1–10** dopo ogni evento, da fine
   evento a 24 ore dopo; oltre, solo lo staff.
 - Questionario di **benessere** (Hooper) al mattino: sonno, stress, fatica, dolori muscolari, ognuno 1 (ottimo) – 7 (pessimo); indice
-  4–28. Nessun campo di testo libero.
+  4–28. Nessun campo di testo libero per il giocatore. Decisione del 20/11/2026: finché i giocatori non hanno l'account, allenatore,
+  vice e preparatore inseriscono il benessere a mano, con una nota facoltativa sullo stato fisico (massimo 300 caratteri, nessuna
+  diagnosi richiesta); il consenso raccolto su carta lo registra lo staff (`granted_as = 'staff'`, chi e quando).
 - Solo con **consenso** registrato (del giocatore maggiorenne o del genitore). Senza consenso lo staff vede «nessun consenso».
 - **Prontezza del giorno** come semaforo nella seduta e nella rosa (regola in §5.2). Testo: «da guardare», mai «a rischio infortunio».
 - Fonte dell'RPE per il carico: giocatore → staff → stima attuale (segnata come stima).
@@ -372,7 +374,7 @@ interface SessionDocV2 {
 |---|---|---|
 | `principles`, `seasons`, `cycles`, `cycle_principles`, `season_templates`, `drill_meta`, `drill_principles` | membri dell'organizzazione | `owner`, `coach`, `staff` con `has_module(org, 'train')` (etichette degli esercizi: anche con `board`) |
 | `consents` | staff della squadra; il giocatore e il genitore per sé | solo RPC `grant_consent` / `revoke_consent` |
-| `wellness` | giocatore e genitore per sé; staff con funzione allenatore, vice o preparatore atletico **solo con consenso attivo** | giocatore o genitore tramite `submit_wellness`; mai lo staff |
+| `wellness` | giocatore e genitore per sé; staff con funzione allenatore, vice o preparatore atletico **solo con consenso attivo** | giocatore o genitore tramite `submit_wellness`; dal 20/11/2026 anche allenatore, vice e preparatore a mano (`source = 'staff'`, con nota facoltativa sullo stato fisico), sempre con consenso attivo |
 | `attendance.rpe` | come oggi | staff sempre; giocatore solo tramite `submit_rpe` nella finestra |
 | `evaluations`, `session_ratings` | staff; valutazioni anche a giocatore e genitore se `shared_with_player`; voti mai | `owner`, `coach`, `staff` |
 | `share_links` | staff | staff; lettura pubblica solo da `get_shared(slug)` |
@@ -555,7 +557,7 @@ Limiti nel catalogo (`packages/plans/catalog.ts`): `train.pro.player_accounts_ma
 4. `suggest_drills` dà lo stesso ordine a parità di input; TS e SQL danno lo stesso risultato.
 5. Con 12 presenti nel gruppo un esercizio con `players_min = 14` non compare.
 6. Senza consenso il giocatore non scrive in `wellness`; con consenso sì e lo staff lo vede; dopo la revoca non lo vede più.
-7. Lo staff non può scrivere il benessere di un giocatore (test RLS).
+7. Lo staff scrive il benessere di un giocatore solo con consenso attivo e solo come `staff` (mai a nome del giocatore); l'analista non lo vede (test RLS, decisione del 20/11/2026).
 8. RPE del giocatore a 23 ore dalla fine: accettato; a 25 ore: rifiutato.
 9. Il carico usa RPE del giocatore → staff → stima, e i minuti effettivi del suo gruppo.
 10. Semaforo grigio con 6 compilazioni in 28 giorni; rosso con z = 1,6, con il motivo.

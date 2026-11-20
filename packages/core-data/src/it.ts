@@ -25,6 +25,13 @@ export const it = {
     note: "Nota",
     focus: "Obiettivo",
     doc: "Contenuto della seduta",
+    player: "Giocatore",
+    day: "Giorno",
+    sleep: "Sonno",
+    stress: "Stress",
+    fatigue: "Fatica",
+    soreness: "Dolori muscolari",
+    healthNote: "Nota sullo stato fisico",
   },
   rules: {
     required: "obbligatorio",
@@ -41,6 +48,7 @@ export const it = {
     date: "data non valida (aaaa-mm-gg)",
     dateTime: "data e ora non valide",
     docVersion: "versione del documento sconosciuta",
+    hooper: "da 1 (ottimo) a 7 (pessimo)",
     toBeforeFrom: "la data di fine viene prima di quella d'inizio",
   },
   errors: {
@@ -49,6 +57,8 @@ export const it = {
     notFound: "Elemento non trovato: forse è stato eliminato.",
     signIn: "Serve l'accesso per usare l'account.",
     needsTrain: "Serve Trama Train attivo per modificare le sedute.",
+    noConsent: "Serve il consenso del giocatore (o del genitore) per il benessere.",
+    future: "il benessere non si inserisce per un giorno futuro",
     database: (msg: string) => `Operazione non riuscita: ${msg}`,
   },
 } as const;
