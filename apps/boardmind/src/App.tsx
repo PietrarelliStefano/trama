@@ -2,6 +2,7 @@ import type { Module } from "@mind/plans";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { it } from "./it";
 import { Login } from "./Login";
+import { AcceptInvite } from "./team/Staff";
 import { moduleOfRoute, type ModuleEntry } from "./modules/registry";
 import { RightsProvider, useEntitlement, useRights } from "./rights";
 import { SessionProvider, useSession } from "./session";
@@ -27,7 +28,10 @@ function useRoute(): Route {
     const m = /^#\/b\/([^/?#]+)/.exec(h);
     if (m) return { page: "board", board: decodeURIComponent(m[1]!) };
     if (h.startsWith("#/squadra"))
-      return { page: "team", tab: h.startsWith("#/squadra/calendario") ? "calendar" : "roster" };
+      return {
+        page: "team",
+        tab: h.startsWith("#/squadra/calendario") ? "calendar" : h.startsWith("#/squadra/staff") ? "staff" : "roster",
+      };
     const entry = moduleOfRoute(h);
     return entry ? { page: "module", entry } : { page: "unknown" };
   };
@@ -118,7 +122,38 @@ function Gate() {
       </Suspense>
     );
   if (loading) return <Loading />;
+  // An invitation (F11): kept across the sign-in (the Google redirect drops the address), then accepted.
+  const invite = /^#\/invito\/([\w-]+)/.exec(hash)?.[1];
+  if (invite) {
+    try {
+      localStorage.setItem("trama.invite", invite);
+    } catch {
+      // Without storage the link must be opened again after signing in.
+    }
+  }
   if (accounts && !user) return <Login />;
+  let pendingInvite: string | null = null;
+  try {
+    pendingInvite = localStorage.getItem("trama.invite");
+  } catch {
+    pendingInvite = null;
+  }
+  if (pendingInvite)
+    return (
+      <AcceptInvite
+        slug={pendingInvite}
+        onDone={() => {
+          try {
+            localStorage.removeItem("trama.invite");
+          } catch {
+            // Nothing stored.
+          }
+          // The team provider mounts again and reads the teams with the new membership.
+          location.hash = "#/squadra/staff";
+          setHash("#/squadra/staff");
+        }}
+      />
+    );
   return (
     <TeamProvider>
       <RightsProvider>

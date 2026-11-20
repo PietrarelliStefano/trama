@@ -152,6 +152,8 @@ partita diventano principi da allenare.
   - analista: copertura, collegamento con Trama Match, sola lettura delle sedute;
   - team manager: sola lettura (lavora in Trama Squad).
 - Piano Pro di Train: **4 posti staff** per squadra (allenatore + 3), come riferimento il piano Coach di YouCoach (fino a 3 membri).
+- Decisione del 21/11/2026: lo staff entra con un **link d'invito** (ruolo e funzione, 7 giorni, una persona) creato dal proprietario o
+  dall'allenatore, non con un'email: nessun servizio di posta da gestire.
 
 ### F12. Riepilogo della settimana con l'AI
 

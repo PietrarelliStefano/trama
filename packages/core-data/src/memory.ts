@@ -36,6 +36,8 @@ import type {
   ShareLink,
   SharedSession,
   SharedWeek,
+  InviteInfo,
+  StaffFunction,
 } from "./types";
 import {
   attendanceInput,
@@ -106,6 +108,9 @@ export class MemoryCoreData implements CoreApi {
   private timers: (SessionTimer & { at: string })[] = [];
   private fieldAt = new Map<string, string>();
   private shares: (ShareLink & { orgId: string })[] = [];
+  private members: Member[] = [];
+  private invites: (InviteInfo & { slug: string; teamId: string; orgId: string; used: boolean; revoked: boolean })[] =
+    [];
   private seq = 0;
 
   /**
@@ -169,7 +174,18 @@ export class MemoryCoreData implements CoreApi {
 
   async listMembers(orgId: string): Promise<Member[]> {
     return this.orgs.some((o) => o.id === orgId)
-      ? [{ id: `m-${orgId}`, orgId, teamId: null, userId: this.userId, role: "owner", staffFunction: null }]
+      ? [
+          {
+            id: `m-${orgId}`,
+            orgId,
+            teamId: null,
+            userId: this.userId,
+            role: "owner",
+            staffFunction: null,
+            displayName: null,
+          },
+          ...this.members.filter((m) => m.orgId === orgId).map((m) => ({ ...m })),
+        ]
       : [];
   }
 
@@ -833,5 +849,71 @@ export class MemoryCoreData implements CoreApi {
         };
       }),
     };
+  }
+
+  async createInvite(
+    teamId: string,
+    role: "coach" | "staff" | "viewer",
+    staffFunction: StaffFunction | null,
+  ): Promise<string> {
+    const team = this.teams.find((t) => t.id === teamId);
+    if (!team) throw notFound();
+    const slug = `i${this.id().replace(/-/g, "")}`;
+    const expiresAt = new Date(Date.parse(this.now()) + 7 * 86400000).toISOString();
+    this.invites.push({
+      slug,
+      teamId,
+      orgId: team.orgId,
+      team: team.name,
+      role,
+      staffFunction,
+      expiresAt,
+      used: false,
+      revoked: false,
+    });
+    return slug;
+  }
+
+  async revokeInvite(slug: string): Promise<void> {
+    const i = this.invites.find((x) => x.slug === slug && !x.used && !x.revoked);
+    if (!i) throw notFound();
+    i.revoked = true;
+  }
+
+  async inviteInfo(slug: string): Promise<InviteInfo | null> {
+    const i = this.invites.find((x) => x.slug === slug && !x.used && !x.revoked && x.expiresAt > this.now());
+    return i ? { team: i.team, role: i.role, staffFunction: i.staffFunction, expiresAt: i.expiresAt } : null;
+  }
+
+  /** In memory there is one user: accepting adds a stand-in member, to see the staff list work. */
+  async acceptInvite(slug: string): Promise<string> {
+    const i = this.invites.find((x) => x.slug === slug && !x.used && !x.revoked && x.expiresAt > this.now());
+    if (!i) throw new Error(it.errors.inviteGone);
+    i.used = true;
+    const n = this.members.length + 1;
+    this.members.push({
+      id: this.id(),
+      orgId: i.orgId,
+      teamId: i.teamId,
+      userId: `invited-${n}`,
+      role: i.role,
+      staffFunction: i.staffFunction,
+      displayName: `staff${n}@example.test`,
+    });
+    return i.teamId;
+  }
+
+  async updateMember(
+    id: string,
+    patch: { role?: "coach" | "staff" | "viewer"; staffFunction?: StaffFunction | null },
+  ): Promise<void> {
+    const m = this.members.find((x) => x.id === id);
+    if (!m) throw notFound();
+    if (patch.role) m.role = patch.role;
+    if (patch.staffFunction !== undefined) m.staffFunction = patch.staffFunction;
+  }
+
+  async removeMember(id: string): Promise<void> {
+    this.members = this.members.filter((m) => m.id !== id);
   }
 }
