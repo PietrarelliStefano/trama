@@ -1,13 +1,22 @@
 /**
  * Styles of <mind-board-editor> (docs/BOARDMIND_PROGETTAZIONE.md §16.1): the pitch fills the
- * whole editor and the interface floats above it in dark, rounded, semi-transparent panels.
+ * whole editor and the interface floats above it in dark, semi-transparent panels, in the visual
+ * language «Regia» (docs/BRAND.md §10): bars cut on the right, panel headings as bars with an amber
+ * rule, the phase strip as a broadcast timeline.
  * Hosts can theme it through the --mbe-* custom properties (and `theme="light"` for light panels).
  * Internal variables are prefixed `--_` (see docs/STATO.md: never reuse a host's names).
  */
-import { field, font, radius, shadow, ui } from "@mind/tokens";
+import { cut, field, font, radius, shadow, ui } from "@mind/tokens";
 
 const d = ui.dark;
 const l = ui.light;
+
+/** Right edge slanted by `px` (BRAND §10). */
+const cutRight = (px: number) => `polygon(0 0, 100% 0, calc(100% - ${px}px) 100%, 0 100%)`;
+/** Left edge slanted by `px`: the timeline, which starts after the play button. */
+const cutLeft = (px: number) => `polygon(${px}px 0, 100% 0, 100% 100%, 0 100%)`;
+/** Bottom-right corner cut by `px`: the vertical tool bar. */
+const cutCorner = (px: number) => `polygon(0 0, 100% 0, 100% calc(100% - ${px}px), calc(100% - ${px}px) 100%, 0 100%)`;
 
 export const STYLES = `
 :host {
@@ -23,7 +32,8 @@ export const STYLES = `
   --_danger: var(--mbe-danger, ${d.danger});
   --_focus: var(--mbe-focus, ${d.focus});
   --_field: var(--mbe-field, ${field.grassDark});
-  --_radius: ${radius.lg}px;
+  --_radius: 0px;
+  --_radius-sheet: ${radius.lg}px;
   --_shadow: ${shadow.panel};
   display: block;
   position: relative;
@@ -85,7 +95,7 @@ button {
 button:hover:not(:disabled) { background: var(--_field-bg); }
 button:disabled { opacity: 0.35; cursor: default; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
-.tool, .icon, .launcher { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
+.tool, .icon, .launcher { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 0; }
 .tool[aria-pressed="true"], .icon[aria-pressed="true"], .launcher[aria-pressed="true"], .seg[aria-pressed="true"] {
   background: var(--_accent);
   border-color: var(--_accent);
@@ -112,23 +122,30 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 }
 .speed:hover:not(:disabled) { background: var(--_accent); filter: brightness(1.08); }
 .title {
-  justify-self: center; display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 14px; border-radius: 999px;
+  justify-self: center; display: flex; align-items: center; gap: 6px; padding: 4px ${cut.md + 8}px 4px 20px;
+  border-radius: 0; clip-path: ${cutRight(cut.md)}; box-shadow: inset 6px 0 0 var(--_accent), var(--_shadow);
 }
 .title input {
-  font: 700 15px/1 ${font.display}; letter-spacing: 0.02em;
+  font: 800 17px/1 ${font.display}; letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--_ink); background: transparent; border: 0; min-width: 120px; width: 22ch; max-width: 40vw;
   padding: 6px 0; text-overflow: ellipsis;
 }
 .title input:focus { outline: none; }
+/* The generic text-field rule below would give the title its own box inside the bar. */
+.title input[type="text"] { background: transparent; border: 0; border-radius: 0; min-height: 0; padding: 6px 0; width: 22ch; }
+.title input[type="text"]:focus-visible { outline: 2px solid var(--_focus); outline-offset: 4px; }
 .time { color: var(--_muted); font-variant-numeric: tabular-nums; padding: 0 6px; }
-.play { display: inline-flex; align-items: center; gap: 6px; background: var(--_accent); color: var(--_accent-ink); border-color: var(--_accent); font-weight: 600; }
+.play {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--_accent); color: var(--_accent-ink); border-color: var(--_accent);
+  font-weight: 600; border-radius: 0; padding-right: ${cut.sm + 12}px; clip-path: ${cutRight(cut.sm)};
+}
 .play:hover:not(:disabled) { background: var(--_accent); filter: brightness(1.08); }
 .sep { width: 1px; height: 24px; background: var(--_line); margin: 0 2px; }
 
 /* Left: thin tool bar (one icon per group, the group opens in a flyout). */
 .toolbar {
-  position: absolute; left: 10px; top: 66px; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 5px;
-  max-height: calc(100% - 180px); overflow-y: auto;
+  position: absolute; left: 10px; top: 66px; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 5px 5px ${cut.md + 4}px;
+  max-height: calc(100% - 180px); overflow-y: auto; clip-path: ${cutCorner(cut.md)};
 }
 .toolbar .sep { width: 24px; height: 1px; margin: 2px auto; }
 .flyout {
@@ -146,7 +163,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
 }
 .inspector > * { flex-shrink: 0; }
-.inspector h3 { margin: 0; font: 700 16px/1.2 ${font.display}; letter-spacing: 0.03em; text-transform: uppercase; }
+/* Panel heading as a broadcast bar: amber rule on the left, Barlow Condensed 800 (BRAND §10). */
+.inspector h3 {
+  margin: -12px -14px 0; padding: 12px 14px 12px 20px; background: var(--_glass-solid); box-shadow: inset 6px 0 0 var(--_accent);
+  font: 800 19px/1.1 ${font.display}; letter-spacing: 0.06em; text-transform: uppercase;
+}
 .inspector h4, .flyout h4 { margin: 4px 0 0; font-size: 0.72rem; color: var(--_muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .section { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--_line); }
 .field { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--_muted); min-width: 0; }
@@ -176,21 +197,28 @@ input[type="checkbox"] { accent-color: var(--_accent); width: 16px; height: 16px
 .danger { color: var(--_danger); }
 
 /* Bottom: caption pill and phase strip. */
+/* Phase caption as a broadcast caption bar (BRAND §10). */
 .caption {
   position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 2; max-width: min(640px, 80%);
-  padding: 6px 14px; border-radius: 999px; font-weight: 600; text-align: center;
+  padding: 9px ${cut.md + 14}px 8px 20px; border-radius: 0; clip-path: ${cutRight(cut.md)}; box-shadow: inset 6px 0 0 var(--_accent);
+  font: 700 16px/1.2 ${font.display}; letter-spacing: 0.04em; text-transform: uppercase; text-align: left;
 }
 .caption:empty { display: none; }
+/* Phase strip as a broadcast timeline: one bar, the left edge slanted after the play button. */
 .strip {
   position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3;
-  width: min(920px, calc(100% - 20px)); display: flex; gap: 8px; align-items: center; padding: 6px 8px;
+  width: min(920px, calc(100% - 20px)); display: flex; gap: 8px; align-items: center; padding: 6px 8px 6px ${cut.md + 10}px;
+  clip-path: ${cutLeft(cut.md)};
 }
 .thumbs { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; padding: 2px; }
 .thumb { flex: none; width: 104px; padding: 3px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--_line); background: var(--_field-bg); }
 .thumb .img { display: block; line-height: 0; border-radius: 6px; overflow: hidden; }
 .thumb .img svg { width: 100%; height: auto; }
 .thumb .meta { font-size: 0.72rem; color: var(--_muted); text-align: left; }
-.thumb.on { border-color: var(--_accent); box-shadow: 0 0 0 2px var(--_accent); }
+.thumb { border-radius: 0; }
+.thumb .img { border-radius: 0; }
+.thumb.on { border-color: var(--_ink); box-shadow: inset 0 -4px 0 var(--_accent); }
+.thumb.on .meta { color: var(--_ink); font-weight: 700; }
 .thumb.playing { border-color: var(--_select); }
 .strip-actions { display: flex; gap: 2px; flex: none; }
 
@@ -203,10 +231,10 @@ input[type="checkbox"] { accent-color: var(--_accent); width: 16px; height: 16px
 @media (max-width: 900px) {
   .inspector {
     left: 66px; right: 10px; top: auto; bottom: 108px; width: auto; max-height: 38%;
-    border-radius: var(--_radius) var(--_radius) 10px 10px;
+    border-radius: var(--_radius-sheet) var(--_radius-sheet) 0 0;
   }
   .toolbar { max-height: calc(100% - 190px); }
-  .title input { width: 14ch; }
+  .title input, .title input[type="text"] { width: 14ch; }
   .time { display: none; }
   .tool, .icon, .launcher { width: 44px; height: 44px; }
 }

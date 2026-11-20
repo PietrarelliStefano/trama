@@ -70,6 +70,12 @@ input:not([type="radio"]):not([type="file"]) {
   color: var(--accent-ink);
   font-weight: 600;
 }
+/* Main action as a broadcast bar: cut on the right, no radius (docs/BRAND.md §10). */
+.primary {
+  border-radius: 0;
+  padding-right: calc(12px + var(--mind-cut-sm));
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-sm)) 100%, 0 100%);
+}
 .ghost {
   border-color: transparent;
   background: none;
@@ -134,8 +140,15 @@ input:not([type="radio"]):not([type="file"]) {
   height: 36px;
 }
 .brand h1 {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 calc(16px + var(--mind-cut-md)) 0 16px;
+  background: var(--panel);
+  box-shadow: inset 6px 0 0 var(--accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
   font: 800 1.6rem/1 var(--mind-font-display);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .top {
@@ -192,7 +205,7 @@ input:not([type="radio"]):not([type="file"]) {
 .card {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -216,7 +229,14 @@ input:not([type="radio"]):not([type="file"]) {
   gap: 6px;
 }
 .card-body h2 {
-  font-size: 1rem;
+  font: 800 1.15rem/1.1 var(--mind-font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.card:hover,
+.card:focus-within {
+  border-color: var(--line);
+  box-shadow: inset 0 -4px 0 var(--accent);
 }
 .card-body p {
   margin: 0;
@@ -280,10 +300,14 @@ input[type="checkbox"] {
   position: relative;
   z-index: 10;
 }
+.bar {
+  box-shadow: inset 6px 0 0 var(--accent);
+}
 .bar .title {
   flex: 1 1 200px;
-  font-weight: 600;
-  font-size: 1.05rem;
+  font: 800 1.25rem/1.1 var(--mind-font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .status {
   font-size: 0.85rem;
@@ -325,8 +349,10 @@ input[type="checkbox"] {
   overflow-y: auto;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--mind-shadow-panel);
+  border-radius: 0;
+  box-shadow:
+    inset 0 4px 0 var(--accent),
+    var(--mind-shadow-panel);
 }
 .export .menu button {
   text-align: left;
