@@ -11,6 +11,10 @@ const applyTheme = () => (document.documentElement.dataset.theme = light.matches
 applyTheme();
 light.addEventListener("change", applyTheme);
 
+// Installable app with its files kept for working without network (Train F6); only in the built app.
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  addEventListener("load", () => void navigator.serviceWorker.register("./sw.js").catch(() => undefined));
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
