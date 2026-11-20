@@ -374,6 +374,41 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-suggeriti.png` });
   await page.locator("dialog.wide").getByRole("button", { name: "Chiudi" }).click();
+  // Train F10: a week with two matches (Saturday – Wednesday – Saturday) is compressed and relabelled.
+  const iso = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const monday = new Date();
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + 14);
+  const at = (n) => {
+    const d = new Date(monday);
+    d.setDate(d.getDate() + n);
+    return iso(d);
+  };
+  await nav.getByRole("link", { name: "Squadra" }).click();
+  await page.getByRole("tab", { name: "Calendario" }).click();
+  for (const day of [at(-2), at(2), at(5)]) {
+    await page.getByRole("button", { name: "Aggiungi evento" }).click();
+    await page.getByRole("radio", { name: "Partita" }).check();
+    await page.getByLabel("Data").fill(day);
+    await page.getByLabel("Avversario").fill(`Avversaria ${day}`);
+    await page.getByRole("button", { name: "Salva" }).click();
+    await page.getByText(`Avversaria ${day}`).first().waitFor({ timeout: 5000 });
+  }
+  await nav.getByRole("link", { name: "Settimana" }).click();
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.getByText("Settimana compressa").waitFor({ timeout: 5000 });
+  const chips = await page.locator(".week-day-head .md-chip").allTextContents();
+  check(chips.join(" ") === "MD+2 MD-1 MD MD+1 MD-1 MD MD+1", `settimana compressa rietichettata (${chips.join(" ")})`);
+  await page.getByRole("button", { name: "Settimana tipo" }).click();
+  await page.getByRole("button", { name: "Crea le sedute" }).click();
+  await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
+  const titles = await page.locator("button.week-card b").allTextContents();
+  check(
+    titles.length > 0 && titles.every((x) => !/Durata|Tensione/.test(x)),
+    `modello compresso senza giorni di carico alto (${titles.join(", ")})`,
+  );
+  await page.getByRole("button", { name: "Questa settimana" }).click();
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──

@@ -193,7 +193,16 @@ export function templateSession(
   options: SessionOptions = {},
   newId: () => string = defaultId,
 ): PlannedSession {
-  const md = mdLabel(day, matchDay) ?? "MD-3";
+  return templateSessionFor(day, mdLabel(day, matchDay) ?? "MD-3", options, newId);
+}
+
+/** The template session of a given MD type on `day` (weeks with two matches decide the type themselves). */
+export function templateSessionFor(
+  day: Weekday,
+  md: MdLabel,
+  options: SessionOptions = {},
+  newId: () => string = defaultId,
+): PlannedSession {
   const info = MD_INFO[md] ?? MD_INFO["MD-3"];
   const att = Number(options.warmUp ?? 10) || 0;
   const target = Number(options.minutes) || 0;

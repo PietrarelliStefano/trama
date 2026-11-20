@@ -5,6 +5,9 @@
 import type { CalendarEvent, SessionInput, Team, TrainSession } from "@mind/core-data";
 import {
   addDays,
+  calendarWeekMd,
+  compressedType,
+  templateSessionFor,
   fromIsoWeekday,
   sessionDoc,
   templateSession,
@@ -33,6 +36,8 @@ export interface WeekData {
   md: (MdLabel | null)[];
   /** Match day used for the MD labels (0 = Monday), or null. */
   matchDay: number | null;
+  /** Two matches less than 5 days apart around this week (F10): the compressed model applies. */
+  compressed: boolean;
 }
 
 /** Day of the week (0 = Monday) of an event, in local time. */
@@ -68,12 +73,23 @@ export async function loadWeek(team: Team, monday: string): Promise<WeekData> {
     };
   });
   const teamMatchDay = team.matchWeekday ? fromIsoWeekday(team.matchWeekday) : null;
+  const match = items.filter((i) => i.event.kind === "match").sort((a, b) => a.day - b.day)[0];
+  // F10: MD days from the matches before and after (also in the weeks around), when the calendar has them.
+  const around = await core.listEvents(
+    team.id,
+    localIso(addDays(monday, -7), "00:00"),
+    localIso(addDays(monday, 14), "00:00"),
+  );
+  const matchDates = around.filter((e) => e.kind === "match").map((e) => localParts(e.startsAt).date);
+  if (matchDates.length) {
+    const cal = calendarWeekMd(monday, matchDates);
+    return { monday, items, md: cal.md, matchDay: match ? match.day : teamMatchDay, compressed: cal.compressed };
+  }
   const md = weekMdLabels(
     items.map((i) => ({ day: i.day, kind: i.event.kind })),
     teamMatchDay,
   );
-  const match = items.filter((i) => i.event.kind === "match").sort((a, b) => a.day - b.day)[0];
-  return { monday, items, md, matchDay: match ? match.day : teamMatchDay };
+  return { monday, items, md, matchDay: match ? match.day : teamMatchDay, compressed: false };
 }
 
 /** Writes one planned session: a training event plus Train's part (MD, planned RPE, focus, exercises). */
@@ -106,6 +122,12 @@ export async function createTemplateWeek(team: Team, week: WeekData, o: Template
   const days = o.days.filter((d) => !busy.has(d));
   // templateWeek falls back to the default slots without days: nothing chosen, nothing created.
   if (!days.length) return 0;
+  if (week.compressed) {
+    // Compressed week (F10): the type of each day from its MD label, without high-load days.
+    const free = days.filter((d) => week.md[d] !== "MD");
+    for (const d of free) await writeSession(team, week.monday, compressedSession(week, d, o), o.time);
+    return free.length;
+  }
   const plan = templateWeek({
     matchDay: week.matchDay,
     days,
@@ -117,8 +139,20 @@ export async function createTemplateWeek(team: Team, week: WeekData, o: Template
   return plan.length;
 }
 
+function compressedSession(week: WeekData, day: Weekday, o: Omit<TemplateOptions, "days">): PlannedSession {
+  const md = week.md[day] ?? "MD-2";
+  const s = templateSessionFor(day, compressedType(md === "MD" ? "MD-2" : md), {
+    minutes: o.minutes,
+    warmUp: o.warmUp,
+    finalGame: o.finalGame,
+  });
+  // The day keeps its own label; the content is the lighter type.
+  return md === "MD" ? s : { ...s, md, title: `${s.type} · ${md}` };
+}
+
 /** One template session on a day. */
 export async function addSession(team: Team, week: WeekData, day: Weekday, o: Omit<TemplateOptions, "days">) {
+  if (week.compressed) return writeSession(team, week.monday, compressedSession(week, day, o), o.time);
   const s = templateSession(day, week.matchDay, { minutes: o.minutes, warmUp: o.warmUp, finalGame: o.finalGame });
   await writeSession(team, week.monday, s, o.time);
 }
