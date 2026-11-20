@@ -1,6 +1,9 @@
 /**
- * Browser walk-through of the app with Playwright's Chromium:
- *   pnpm --filter boardmind build && pnpm --filter boardmind e2e
+ * Browser walk-through of the app with Playwright's Chromium.
+ * With accounts (Supabase variables in .env.local) only the sign-in page is reachable without
+ * Google, so the walk-through uses a build without them (the environment wins over .env files):
+ *   VITE_SUPABASE_URL= pnpm --filter boardmind build && pnpm --filter boardmind e2e
+ * A build with accounts checks the sign-in page only.
  * New board from formations → edit → autosave → list → reload (IndexedDB keeps it) → duplicate →
  * folder → move → play → export JSON → delete. Not in CI yet (needs a browser).
  */
@@ -29,6 +32,28 @@ try {
   page.on("dialog", (d) => d.accept(d.type() === "prompt" ? "Uscite" : undefined));
   await page.goto(`http://localhost:${PORT}/`);
 
+  const google = page.getByRole("button", { name: "Continua con Google" });
+  if (
+    await google.waitFor({ timeout: 3000 }).then(
+      () => true,
+      () => false,
+    )
+  ) {
+    // Build with accounts: nothing but the suite's mark and the Google button before signing in.
+    check(await page.getByRole("heading", { name: "Mind XI" }).isVisible(), "pagina d'accesso con il marchio Mind XI");
+    check(!(await page.getByRole("button", { name: "Nuova lavagna" }).isVisible()), "senza accesso non si vede l'app");
+    await page.goto(`http://localhost:${PORT}/?code=00000000-0000-0000-0000-000000000000#/`);
+    await page.getByRole("alert").waitFor({ timeout: 5000 });
+    check(
+      /altro browser/.test(await page.getByRole("alert").textContent()),
+      "ritorno da Google senza sessione spiegato",
+    );
+    check(!page.url().includes("code="), "indirizzo ripulito dal codice");
+    await browser.close();
+    server.kill();
+    process.exit(failed ? 1 : 0);
+  }
+
   // The list loads asynchronously (IndexedDB): wait for it instead of checking at once.
   const empty = await page
     .getByText("Nessuna lavagna qui")
@@ -38,15 +63,6 @@ try {
       () => false,
     );
   check(empty, "all'inizio l'elenco è vuoto");
-  if (await page.getByRole("button", { name: "Accedi" }).isVisible()) {
-    // Accounts configured: the sign-in dialog offers Google only, and closes (nobody goes to Google here).
-    await page.getByRole("button", { name: "Accedi" }).click();
-    check(
-      await page.getByRole("button", { name: "Continua con Google" }).isVisible(),
-      "finestra di accesso con Google",
-    );
-    await page.getByRole("button", { name: "Annulla" }).click();
-  }
   await page.getByRole("button", { name: "Nuova lavagna" }).click();
   await page.getByLabel("Titolo").fill("Uscita dal basso");
   await page.getByRole("button", { name: "Crea" }).click();

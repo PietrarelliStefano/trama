@@ -428,3 +428,51 @@ input[type="checkbox"] {
   border-radius: 6px;
   background: none;
 }
+
+/* Sign-in page: only the suite's mark and the button (20/11/2026). */
+.login {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 24px 16px;
+  text-align: center;
+}
+.login-card {
+  max-width: 380px;
+  width: 100%;
+  align-items: center;
+}
+.wordmark {
+  margin: 0;
+  font: 800 4rem/1 var(--mind-font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.wordmark span {
+  color: var(--accent-text);
+}
+.payoff {
+  margin: 0;
+  font: 700 1.25rem/1.2 var(--mind-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.login .big {
+  min-height: 48px;
+  min-width: 240px;
+  font-size: 1rem;
+}
+.login-app {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 0.95rem/1 var(--mind-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
