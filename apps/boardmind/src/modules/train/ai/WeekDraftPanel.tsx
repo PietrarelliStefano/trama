@@ -1,7 +1,10 @@
-/** The week proposed by the AI (F12): observations, principles, one card per day to accept or leave. */
+/**
+ * The week proposed by the AI (F12): observations, principles, one card per day to accept or leave. The
+ * assistant can ask for it with what was agreed in the chat (event `trama:week-draft`, TrainMind's applyPlan).
+ */
 import type { Drill, Team } from "@mind/core-data";
 import { addDays } from "@mind/method";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { WeekDraft } from "../../../../api/_ai/contract";
 import { it } from "../../../it";
 import { core } from "../../../store";
@@ -10,6 +13,8 @@ import { aiContext } from "./context";
 import { proposeWeek } from "./aiClient";
 import { applyDraftDay } from "./drafts";
 import { loadWeek } from "../week";
+
+export const WEEK_DRAFT_EVENT = "trama:week-draft";
 
 const t = it.modules.train.ai;
 const days = it.modules.train.days;
@@ -23,7 +28,7 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
   const [drills, setDrills] = useState<Drill[]>([]);
   const next = addDays(monday, 7);
 
-  const ask = async () => {
+  const ask = async (request = "") => {
     setBusy(true);
     setError("");
     setDone(new Set());
@@ -35,13 +40,18 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
       ]);
       setTarget(w);
       setDrills(d);
-      setDraft(await proposeWeek(team.id, ctx));
+      setDraft(await proposeWeek(team.id, ctx, request));
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
     }
   };
+  useEffect(() => {
+    const on = (e: Event) => void ask(String((e as CustomEvent<string>).detail ?? ""));
+    addEventListener(WEEK_DRAFT_EVENT, on);
+    return () => removeEventListener(WEEK_DRAFT_EVENT, on);
+  });
   const accept = async (k: number) => {
     if (!draft || !target) return;
     const ok = await applyDraftDay(team, target, draft.days[k]!, drills);

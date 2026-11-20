@@ -4,7 +4,7 @@
  * `finRule`, `groupRule`, `coachRule`, `numRule`, `feedbackText`). The coach's switches (Train › Metodo)
  * turn single rules off. Pure, no dependency: used by the Vercel function and tested in the app.
  */
-import type { AiContext, AiKind, AiMethod, AiReview } from "./contract.js";
+import { PLANNING_KINDS, type AiContext, type AiKind, type AiMethod, type AiReview } from "./contract.js";
 
 const DAYS = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"];
 const PHASE_LABEL: Record<string, string> = {
@@ -239,11 +239,13 @@ export function reviewText(r: AiReview, idea: string, opponent?: string | null):
 
 /** The method block of the system prompt for a request; empty when the team has not set a method. */
 export function methodPrompt(ctx: AiContext, kind: AiKind): string {
+  if (kind === "drawing") return "";
   const m = ctx.method;
+  const planning = PLANNING_KINDS.includes(kind);
   const parts: string[] = [METHOD_BASE];
   if (m) {
     parts.push(teamBlock(ctx, m));
-    if (kind !== "review") {
+    if (planning) {
       parts.push(
         systemRule(ctx, m),
         startersRule(ctx, m),
@@ -258,9 +260,9 @@ export function methodPrompt(ctx: AiContext, kind: AiKind): string {
         numbersRule(ctx),
       );
     }
-  } else if (kind !== "review") parts.push(ideaRule(ctx), groupRule(ctx), numbersRule(ctx));
+  } else if (planning) parts.push(ideaRule(ctx), groupRule(ctx), numbersRule(ctx));
   const prev = ctx.previousWeek;
-  if (prev && kind !== "review") {
+  if (prev && planning) {
     parts.push(
       `SETTIMANA PRECEDENTE: obiettivo "${prev.goal || "-"}".${prev.review ? `\n${reviewText(prev.review, prev.idea)}` : ""}`,
     );

@@ -622,3 +622,20 @@ export interface TrainWeek {
   plan: WeekPlan;
   review: MatchReview | null;
 }
+
+/** A message of the assistant's conversation (kept per user and team). */
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+/** At most the last 60 messages, texts capped (the database caps the size too). */
+export function cleanChat(list: unknown): ChatMessage[] {
+  return (Array.isArray(list) ? list : [])
+    .filter(
+      (m): m is ChatMessage =>
+        !!m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content !== "",
+    )
+    .slice(-60)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 12000) }));
+}

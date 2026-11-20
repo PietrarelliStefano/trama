@@ -2,7 +2,15 @@
  * Calls the AI function (`/api/ai`) with the user's access token; errors come back as Italian messages.
  * The answer of the assistant is streamed: `onText` gets the text as it arrives.
  */
-import type { AiContext, AiKind, ReviewAnalysis, SessionDraft, WeekDraft } from "../../../../api/_ai/contract";
+import type {
+  AiContext,
+  AiDraftExercise,
+  AiDrawing,
+  AiKind,
+  ReviewAnalysis,
+  SessionDraft,
+  WeekDraft,
+} from "../../../../api/_ai/contract";
 import { it } from "../../../it";
 import { supabase } from "../../../store";
 
@@ -42,12 +50,28 @@ async function call(kind: AiKind, teamId: string, context: AiContext, extra: Rec
   return res;
 }
 
-export async function proposeWeek(teamId: string, context: AiContext): Promise<WeekDraft> {
-  return (await (await call("week", teamId, context, {})).json()) as WeekDraft;
+export async function proposeWeek(teamId: string, context: AiContext, request = ""): Promise<WeekDraft> {
+  return (await (await call("week", teamId, context, request ? { request } : {})).json()) as WeekDraft;
 }
 
 export async function proposeSession(teamId: string, context: AiContext, request: string): Promise<SessionDraft> {
   return (await (await call("session", teamId, context, { request })).json()) as SessionDraft;
+}
+
+/** One exercise, new or in place of another (the request says which and what to change). */
+export async function proposeExercise(teamId: string, context: AiContext, request: string): Promise<AiDraftExercise> {
+  return ((await (await call("exercise", teamId, context, { request })).json()) as { exercise: AiDraftExercise })
+    .exercise;
+}
+
+/** The drawing of an exercise that has none (or a new one). */
+export async function drawExercise(teamId: string, context: AiContext, request: string): Promise<AiDrawing> {
+  return ((await (await call("drawing", teamId, context, { request })).json()) as { drawing: AiDrawing }).drawing;
+}
+
+/** The session's exercises adapted to the players present (numbers, teams, spaces). */
+export async function adaptSession(teamId: string, context: AiContext, request: string): Promise<SessionDraft> {
+  return (await (await call("adapt", teamId, context, { request })).json()) as SessionDraft;
 }
 
 /** What to train next week, from the coach's post-match review (TrainMind's «Com'è andata?»). */

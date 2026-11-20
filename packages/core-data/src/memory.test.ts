@@ -310,3 +310,18 @@ describe("method and weeks in memory", () => {
     await expect(noTrain.saveTrainProfile(team.id, profile)).rejects.toThrow("Train");
   });
 });
+
+describe("assistant's conversation in memory", () => {
+  it("keeps the last messages, only valid ones", async () => {
+    const core = new MemoryCoreData();
+    expect(await core.getChat("t")).toEqual([]);
+    const many = Array.from(
+      { length: 70 },
+      (_, i) => ({ role: i % 2 ? "assistant" : "user", content: `m${i}` }) as const,
+    );
+    await core.saveChat("t", [...many, { role: "system", content: "x" } as never, { role: "user", content: "" }]);
+    const chat = await core.getChat("t");
+    expect(chat).toHaveLength(60);
+    expect(chat.at(-1)).toEqual({ role: "assistant", content: "m69" });
+  });
+});
