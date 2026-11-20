@@ -70,6 +70,8 @@ export function fromDrill(d: Drill): Exercise {
   if (text("system")) e.system = text("system");
   if (text("setup")) e.setup = text("setup");
   if (d.board) e.board = structuredClone(d.board);
+  // Drills imported from TrainMind keep its drawing until someone redraws them.
+  else if (x.schema) e.schema = structuredClone(x.schema);
   return e;
 }
 

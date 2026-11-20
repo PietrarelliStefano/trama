@@ -1,7 +1,7 @@
 /** Import of a TrainMind classic backup (anonymous, invented data): plan, write, read back, compare. */
 import { describe, expect, it } from "vitest";
 import { MemoryCoreData } from "./memory";
-import { applyImport, compareImport, planImport, readImported, type TrainMindBackup } from "./trainmind";
+import { applyContent, applyImport, compareImport, planImport, readImported, type TrainMindBackup } from "./trainmind";
 
 const toIso = (date: string, time: string) => `${date}T${time}:00+01:00`;
 
@@ -93,11 +93,33 @@ function backup(): TrainMindBackup {
             {
               giorno: 1,
               titolo: "Tensione · MD+2",
+              md: "MD+2",
+              focus: "Riaggressione",
+              note: "Campo B",
               durata: 80,
               rpe: 6,
               done: true,
               rpeReale: 7,
               presenti: ["g1", "g2", "g4"],
+              esercizi: [
+                {
+                  nome: "Rondo 4c2",
+                  fase: "iniziale",
+                  durata: 15,
+                  giocatori: "4c2",
+                  coaching: "Corpo aperto",
+                  schema: { campo: "meta", w: 52.5, h: 68, el: [{ k: "A", x: 10, y: 10 }] },
+                  salva: false,
+                  svolto: true,
+                },
+              ],
+              squadreSeduta: {
+                n: 2,
+                squadre: [
+                  { nome: "Rossi", ids: ["g1"], sub: { A: ["g1"], B: [] }, portieri: ["gx"] },
+                  { nome: "Blu", ids: ["g2", "g4"], sub: { A: ["g2"], B: ["g4"] }, portieri: [] },
+                ],
+              },
             },
             {
               giorno: 3,
@@ -127,7 +149,9 @@ function backup(): TrainMindBackup {
           ],
         },
       },
-      esercizi: {},
+      esercizi: {
+        e1: { nome: "Possesso 6c3", cat: "possesso", fase: "centrale", durata: 20, spazio: "30×30", usi: 3 },
+      },
     },
   };
 }
@@ -186,13 +210,40 @@ describe("TrainMind classic backup → core", () => {
   });
 
   it("writes into the core and reads back the same attendance and loads as TrainMind", async () => {
-    const core = new MemoryCoreData();
+    const core = new MemoryCoreData("u", undefined, [
+      { module: "board", tier: "free" },
+      { module: "train", tier: "pro" },
+    ]);
     const org = await core.ensurePersonalOrg();
     const raw = backup();
     const plan = planImport(raw);
     const steps: number[] = [];
-    const { teamId, playerIds } = await applyImport(core, org, plan, toIso, (done) => steps.push(done));
-    expect(steps.at(-1)).toBe(plan.players.length + plan.events.length + 1);
+    const { teamId, playerIds, events, warnings } = await applyImport(core, org, plan, toIso, (done) =>
+      steps.push(done),
+    );
+    expect(warnings).toEqual([]);
+    expect(steps.at(-1)).toBe(plan.players.length + plan.events.length + plan.drills.length + 1);
+    // Content of the sessions and personal drills.
+    const tension = events.find((e) => e.title === "Tensione · MD+2")!;
+    const [session] = await core.listSessions([tension.id]);
+    expect(session).toMatchObject({ md: "MD+2", plannedRpe: 6, focus: "Riaggressione" });
+    const doc = session!.doc as { items: { name: string; schema?: unknown }[]; notes: string; teams: unknown[] };
+    expect(doc.items.map((e) => e.name)).toEqual(["Rondo 4c2"]);
+    expect(doc.items[0]!.schema).toBeTruthy();
+    expect(doc.notes).toBe("Campo B");
+    // Teams with the new ids; a goalkeeper no longer in the squad is dropped.
+    expect(doc.teams).toEqual([
+      { ids: [playerIds.get("g1")], sub: { A: [playerIds.get("g1")], B: [] }, goalkeepers: [] },
+      {
+        ids: [playerIds.get("g2"), playerIds.get("g4")],
+        sub: { A: [playerIds.get("g2")], B: [playerIds.get("g4")] },
+        goalkeepers: [],
+      },
+    ]);
+    const drills = await core.listDrills(org);
+    expect(drills).toHaveLength(1);
+    expect(drills[0]).toMatchObject({ name: "Possesso 6c3", category: "possesso", phase: "centrale", minutes: 20 });
+    expect(drills[0]!.exercise).toMatchObject({ space: "30×30" });
     expect(await core.listPlayers(teamId)).toHaveLength(4);
     expect((await core.listAvailability([...playerIds.values()])).map((a) => a.status).sort()).toEqual([
       "doubtful",
@@ -214,6 +265,35 @@ describe("TrainMind classic backup → core", () => {
       { week: "2026-11-09", classic: 2040, imported: 2040, same: true },
       { week: "2026-11-16", classic: 1260, imported: 1260, same: true },
     ]);
+  });
+
+  it("completes a team imported before the content was carried over, once", async () => {
+    const core = new MemoryCoreData("u", undefined, [
+      { module: "board", tier: "free" },
+      { module: "train", tier: "pro" },
+    ]);
+    const org = await core.ensurePersonalOrg();
+    const plan = planImport(backup());
+    // As the import of block 4: no content.
+    const { teamId, events } = await applyImport(
+      {
+        ...core,
+        createTeam: core.createTeam.bind(core),
+        createPlayer: core.createPlayer.bind(core),
+        addAvailability: core.addAvailability.bind(core),
+        createEvent: core.createEvent.bind(core),
+        setAttendance: core.setAttendance.bind(core),
+      },
+      org,
+      plan,
+      toIso,
+    );
+    expect(await core.listSessions(events.map((e) => e.id))).toEqual([]);
+    expect(await applyContent(core, org, teamId, plan)).toEqual({ sessions: 5, drills: 1, warnings: [] });
+    const tension = events.find((e) => e.title === "Tensione · MD+2")!;
+    const doc = (await core.listSessions([tension.id]))[0]!.doc as { teams: { ids: string[] }[] };
+    expect(doc.teams[1]!.ids).toHaveLength(2);
+    expect(await applyContent(core, org, teamId, plan)).toEqual({ sessions: 0, drills: 0, warnings: [] });
   });
 
   it("does not duplicate events when the same backup is imported into the same team again", async () => {
