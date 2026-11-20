@@ -48,6 +48,8 @@ if (mode === "migrations") {
     "set session_replication_role = replica;",
   ];
   for (const id of payload.users) out.push(`insert into auth.users (id) values (${lit(id)}) on conflict do nothing;`);
+  // Some tables are filled by migrations too (the plans catalog): the copy replaces their rows.
+  for (const table of Object.keys(payload.tables)) out.push(`delete from public."${table.replaceAll('"', '""')}";`);
   for (const [table, rows] of Object.entries(payload.tables)) {
     if (!rows.length) continue;
     const t = `public."${table.replaceAll('"', '""')}"`;
