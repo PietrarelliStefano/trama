@@ -32,6 +32,8 @@ export const it = {
     fatigue: "Fatica",
     soreness: "Dolori muscolari",
     healthNote: "Nota sullo stato fisico",
+    phase: "Fase",
+    board: "Disegno",
   },
   rules: {
     required: "obbligatorio",
@@ -49,6 +51,7 @@ export const it = {
     dateTime: "data e ora non valide",
     docVersion: "versione del documento sconosciuta",
     hooper: "da 1 (ottimo) a 7 (pessimo)",
+    drillMinutes: "da 1 a 240",
     toBeforeFrom: "la data di fine viene prima di quella d'inizio",
   },
   errors: {
@@ -56,6 +59,7 @@ export const it = {
     duplicate: "Esiste già: non si può inserire due volte.",
     notFound: "Elemento non trovato: forse è stato eliminato.",
     signIn: "Serve l'accesso per usare l'account.",
+    needsBoard: "Serve Trama Board attivo per modificare la libreria.",
     needsTrain: "Serve Trama Train attivo per modificare le sedute.",
     noConsent: "Serve il consenso del giocatore (o del genitore) per il benessere.",
     future: "il benessere non si inserisce per un giorno futuro",

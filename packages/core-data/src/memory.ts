@@ -19,6 +19,7 @@ import type {
   Consent,
   ConsentKind,
   Wellness,
+  Drill,
 } from "./types";
 import {
   attendanceInput,
@@ -27,6 +28,8 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  drillInput,
+  type DrillInput,
   wellnessInput,
   type WellnessInput,
   teamInput,
@@ -53,6 +56,7 @@ export class MemoryCoreData implements CoreApi {
   private sessions: TrainSession[] = [];
   private consents: Consent[] = [];
   private wellness: Wellness[] = [];
+  private drills: Drill[] = [];
   private seq = 0;
 
   /**
@@ -340,5 +344,32 @@ export class MemoryCoreData implements CoreApi {
 
   async deleteWellness(playerId: string, day: string): Promise<void> {
     this.wellness = this.wellness.filter((w) => !(w.playerId === playerId && w.day === day));
+  }
+
+  async listDrills(orgId: string): Promise<Drill[]> {
+    return this.drills
+      .filter((d) => d.orgId === orgId)
+      .sort((a, b) => a.name.localeCompare(b.name, "it"))
+      .map((d) => structuredClone(d));
+  }
+
+  async saveDrill(orgId: string, input: DrillInput, id?: string): Promise<Drill> {
+    if (!this.grants.some((g) => g.module === "board")) throw new Error(it.errors.needsBoard);
+    const d = check(drillInput, input);
+    const old = id ? this.drills.find((x) => x.id === id) : undefined;
+    if (id && !old) throw notFound();
+    const row: Drill = {
+      id: old?.id ?? this.id(),
+      orgId: old?.orgId ?? orgId,
+      ...d,
+      version: (old?.version ?? 0) + 1,
+      updatedAt: this.now(),
+    };
+    this.drills = [...this.drills.filter((x) => x.id !== row.id), row];
+    return structuredClone(row);
+  }
+
+  async deleteDrill(id: string): Promise<void> {
+    this.drills = this.drills.filter((d) => d.id !== id);
   }
 }

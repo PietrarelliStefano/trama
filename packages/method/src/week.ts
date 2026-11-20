@@ -7,17 +7,33 @@ import { dailyLoads, weekSummary } from "./load";
 import { mdLabel, type MdLabel } from "./md";
 import type { Exercise } from "./session";
 
-/** Content of a session, version 1: one main group with its exercises (as in TrainMind classic). */
+/** Teams of a session (`proposeSessionTeams` of @mind/lineup): player ids, sub-groups A/B, goalkeepers. */
+export interface SessionTeam {
+  ids: string[];
+  sub: { A: string[]; B: string[] };
+  goalkeepers: string[];
+}
+
+/**
+ * Content of a session, version 1: one main group with its exercises (as in TrainMind classic), the
+ * notes and the teams of the day. Exercises may carry their drawing (`board`) and the library origin.
+ */
 export interface SessionDocV1 {
   schema: "session/1";
   items: Exercise[];
   notes?: string;
+  teams?: SessionTeam[];
 }
 
-export const sessionDoc = (items: readonly Exercise[], notes?: string): SessionDocV1 => ({
+export const sessionDoc = (
+  items: readonly Exercise[],
+  notes?: string,
+  teams?: readonly SessionTeam[],
+): SessionDocV1 => ({
   schema: "session/1",
   items: items.map((e) => ({ ...e })),
   ...(notes ? { notes } : {}),
+  ...(teams?.length ? { teams: teams.map((t) => ({ ...t })) } : {}),
 });
 
 /** A session document read from the database, or null if it is not a version this code knows. */
@@ -28,6 +44,7 @@ export function readSessionDoc(doc: unknown): SessionDocV1 | null {
     schema: "session/1",
     items: d.items as Exercise[],
     ...(typeof d.notes === "string" ? { notes: d.notes } : {}),
+    ...(Array.isArray(d.teams) ? { teams: d.teams as SessionTeam[] } : {}),
   };
 }
 

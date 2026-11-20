@@ -176,3 +176,28 @@ export const wellnessInput = z.object({
 });
 
 export type WellnessInput = z.input<typeof wellnessInput>;
+
+export const drillInput = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: it.invalid(it.fields.name, it.rules.required) })
+    .max(120, { error: it.invalid(it.fields.name, it.rules.tooLong(120)) }),
+  category: optionalText(it.fields.category, 60),
+  phase: optionalText(it.fields.phase, 40),
+  minutes: intIn(it.fields.minutes, 1, 240, it.rules.drillMinutes)
+    .nullish()
+    .transform((v) => v ?? null),
+  exercise: z
+    .record(z.string(), z.unknown())
+    .nullish()
+    .transform((v) => v ?? {}),
+  board: z
+    .looseObject({
+      schema: z.string().regex(/^board\/[1-9][0-9]*$/, { error: it.invalid(it.fields.board, it.rules.docVersion) }),
+    })
+    .nullish()
+    .transform((v) => v ?? null),
+});
+
+export type DrillInput = z.input<typeof drillInput>;

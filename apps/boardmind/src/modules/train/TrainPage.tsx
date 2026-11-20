@@ -4,35 +4,17 @@
  * readiness (wellness entered by the coach, with consent).
  * Shown only with a train right (the database refuses writes without it, read only when expired).
  */
-import {
-  addDays,
-  daysForSlots,
-  isoWeek,
-  MD_INFO,
-  mondayOf,
-  readSessionDoc,
-  weekChange,
-  weekLoads,
-  type Weekday,
-} from "@mind/method";
-import type { SessionInput } from "@mind/core-data";
+import { addDays, daysForSlots, isoWeek, MD_INFO, mondayOf, weekChange, weekLoads, type Weekday } from "@mind/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { useEntitlement } from "../../rights";
-import { core } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
+import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
+import { SessionPanel } from "./SessionPanel";
 import { localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
-import {
-  addSession,
-  createTemplateWeek,
-  loadWeek,
-  toWeekEvents,
-  type TemplateOptions,
-  type WeekData,
-  type WeekItem,
-} from "./week";
+import { addSession, createTemplateWeek, loadWeek, toWeekEvents, type TemplateOptions, type WeekData } from "./week";
 
 const t = it.modules.train;
 const DAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
@@ -40,7 +22,6 @@ const shortDate = (date: string) => {
   const [y, m, d] = date.split("-").map(Number) as [number, number, number];
   return new Date(y, m - 1, d).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
 };
-const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
 
 function TemplateDialog({
   week,
@@ -149,117 +130,6 @@ function TemplateDialog({
   );
 }
 
-function SessionPanel({
-  item,
-  canEdit,
-  onChange,
-  onClose,
-}: {
-  item: WeekItem;
-  canEdit: boolean;
-  onChange: () => void;
-  onClose: () => void;
-}) {
-  const doc = readSessionDoc(item.session?.doc);
-  const [error, setError] = useState("");
-  const realRpe = mean(item.rpes);
-  return (
-    <section className="panel stack" aria-label={t.session}>
-      <div className="row between">
-        <h2>
-          {item.session?.md && (
-            <span className={`md-chip ${MD_INFO[item.session.md as keyof typeof MD_INFO]?.kind ?? ""}`}>
-              {item.session.md}
-            </span>
-          )}{" "}
-          {item.event.title ?? t.session}
-        </h2>
-        <button className="ghost" onClick={onClose}>
-          {t.close}
-        </button>
-      </div>
-      {item.session?.focus && (
-        <p>
-          <b>{t.focus}:</b> {item.session.focus}
-        </p>
-      )}
-      <div className="row">
-        <label className="field small">
-          <span>{t.plannedRpe}</span>
-          <select
-            value={item.session?.plannedRpe ?? ""}
-            disabled={!canEdit}
-            onChange={async (e) => {
-              setError("");
-              try {
-                await core.saveSession(item.event.id, {
-                  md: (item.session?.md ?? null) as SessionInput["md"],
-                  plannedRpe: e.target.value ? Number(e.target.value) : null,
-                  focus: item.session?.focus ?? null,
-                  doc: (item.session?.doc ?? null) as SessionInput["doc"],
-                });
-                onChange();
-              } catch (err) {
-                setError((err as Error).message);
-              }
-            }}
-          >
-            <option value="">—</option>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span className="muted">
-          {t.realRpe}: {realRpe ?? "—"} · {t.present(item.present)}
-        </span>
-      </div>
-      <h3>{t.exercises}</h3>
-      {doc && doc.items.length ? (
-        <ol className="exercises">
-          {doc.items.map((e, k) => (
-            <li key={k}>
-              <span className="muted">{t.phases[e.phase as keyof typeof t.phases] ?? e.phase}</span> <b>{e.name}</b>{" "}
-              <span className="muted">{t.minutes(e.minutes)}</span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="muted">{t.noExercises}</p>
-      )}
-      <p className="muted">
-        {t.attendanceHint} <a href="#/squadra/calendario">{t.toCalendar}</a>
-      </p>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {canEdit && (
-        <div className="row end">
-          <button
-            className="ghost danger"
-            onClick={async () => {
-              if (!window.confirm(t.confirmDelete)) return;
-              try {
-                await core.deleteEvent(item.event.id);
-                onClose();
-                onChange();
-              } catch (err) {
-                setError((err as Error).message);
-              }
-            }}
-          >
-            {t.deleteSession}
-          </button>
-        </div>
-      )}
-    </section>
-  );
-}
-
 /** Planned and real load per day: two bars each, from the design tokens (CSS variables). */
 function LoadChart({ planned, real }: { planned: number[]; real: number[] }) {
   const max = Math.max(1, ...planned, ...real);
@@ -314,6 +184,9 @@ export default function TrainPage() {
   const loads = week ? weekLoads(toWeekEvents(week.items)) : null;
   const prevLoads = previous ? weekLoads(toWeekEvents(previous.items)) : null;
   const opened = week?.items.find((i) => i.event.id === open) ?? null;
+
+  const print = /^#\/settimana\/stampa\/([\w-]+)/.exec(location.hash)?.[1];
+  if (print && team) return <PrintSession team={team} eventId={print} />;
 
   return (
     <div className="home">
@@ -418,6 +291,7 @@ export default function TrainPage() {
             <SessionPanel
               key={opened.event.id}
               item={opened}
+              team={team}
               canEdit={canEdit}
               onChange={reload}
               onClose={() => setOpen(null)}

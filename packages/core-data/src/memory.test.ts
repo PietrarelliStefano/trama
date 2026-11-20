@@ -111,3 +111,22 @@ describe("wellness in memory (as the database)", () => {
     expect(await core.listWellness([p.id], "2026-11-01", "2026-11-30")).toEqual([]);
   });
 });
+
+describe("library of exercises in memory", () => {
+  it("saves, raises the version on change, keeps the drawing versioned", async () => {
+    const core = new MemoryCoreData();
+    const org = await core.ensurePersonalOrg();
+    const d = await core.saveDrill(org, {
+      name: "Rondo 4c2",
+      phase: "iniziale",
+      minutes: 15,
+      exercise: { coaching: "x" },
+    });
+    expect(d.version).toBe(1);
+    const d2 = await core.saveDrill(org, { name: "Rondo 4c2", minutes: 20 }, d.id);
+    expect(d2).toMatchObject({ id: d.id, version: 2, minutes: 20 });
+    await expect(core.saveDrill(org, { name: "X", board: { phases: [] } as never })).rejects.toThrow();
+    await expect(core.saveDrill(org, { name: "" })).rejects.toThrow("Nome: obbligatorio");
+    expect((await core.listDrills(org)).map((x) => x.name)).toEqual(["Rondo 4c2"]);
+  });
+});

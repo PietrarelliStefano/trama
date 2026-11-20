@@ -42,7 +42,8 @@ summary {
 }
 button,
 select,
-summary {
+summary,
+a.button {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -952,4 +953,186 @@ ul.readiness {
 }
 .row.spread {
   justify-content: space-between;
+}
+
+/* Session editor (block 6) */
+dialog.wide {
+  width: min(960px, calc(100vw - 32px));
+}
+dialog.full {
+  width: calc(100vw - 32px);
+  height: calc(100vh - 32px);
+  max-width: none;
+  max-height: none;
+  padding: 12px;
+}
+.draw {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 8px;
+}
+.draw-host {
+  flex: 1;
+  min-height: 0;
+}
+.thumb {
+  width: 120px;
+  aspect-ratio: 105 / 68;
+  flex: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--raised);
+}
+.thumb svg,
+.drawing svg,
+.print-drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.thumb.empty,
+.drawing.empty {
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+}
+.drawing {
+  width: 100%;
+  aspect-ratio: 105 / 68;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exercise-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .exercise-edit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+ol.exercise-list,
+ul.library {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.exercise-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.row.tight {
+  gap: 4px;
+}
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.badge {
+  margin-left: 6px;
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+ul.library {
+  max-height: 60vh;
+  overflow: auto;
+}
+.library-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+.teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.team-box {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.team-box h4 {
+  margin: 0 0 4px;
+}
+.team-box p {
+  margin: 2px 0;
+}
+
+/* Print page of a session: A4 */
+.print-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.print-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 8px;
+}
+.print-head h1 {
+  margin: 0;
+}
+.print-facts {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.print-exercise {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 14px;
+  break-inside: avoid;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.print-exercise h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.print-exercise p {
+  margin: 0;
+}
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-page {
+    padding: 0;
+    max-width: none;
+  }
+}
+a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+.print-exercise.text-only {
+  grid-template-columns: minmax(0, 1fr);
 }

@@ -1,0 +1,139 @@
+/**
+ * Exercises of a session and of the library: drawing (Trama Board document, or TrainMind's old schema
+ * converted), SVG preview, copy from a library exercise and back, teams of the session.
+ */
+import { createBoard, fromTrainMind, migrate, stillScene, type BoardDoc } from "@mind/board-core";
+import { renderSvg } from "@mind/board-render";
+import type { Drill, DrillInput, Player } from "@mind/core-data";
+import { lineupPlayer, mulberry32, proposeSessionTeams, sessionSystems } from "@mind/lineup";
+import { BASE_DRILLS, drillCopy, type Exercise, type SessionTeam } from "@mind/method";
+import baseDrawings from "@mind/board-core/fixtures/trainmind-base-drills.json";
+
+/**
+ * Drawings of TrainMind's base drills, including the ones TrainMind draws automatically (`auto`): by id
+ * and by name, so template sessions (copies without a drawing) get theirs too.
+ */
+const BASE_SCHEMAS = new Map<string, unknown>();
+for (const d of baseDrawings.drills as { id: string; nome: string; schema?: unknown }[])
+  if (d.schema) {
+    BASE_SCHEMAS.set(d.id, d.schema);
+    BASE_SCHEMAS.set(d.nome, d.schema);
+  }
+
+/** The drawing of an exercise as a board, or null: `board` first, then TrainMind's `schema`. */
+export function exerciseBoard(e: Exercise): BoardDoc | null {
+  try {
+    if (e.board) return migrate(e.board);
+    const schema = e.schema ?? BASE_SCHEMAS.get(e.name);
+    if (schema) return fromTrainMind(schema, { title: e.name });
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/** A board to start drawing an exercise that has none. */
+export const blankBoard = (title: string): BoardDoc => createBoard({ title });
+
+/** Still SVG of the first phase (the board's own renderer, as previews and exports). */
+export function boardSvg(doc: BoardDoc, label: string): string {
+  return renderSvg(stillScene(doc, 0), { label });
+}
+
+export interface LibraryEntry {
+  /** "org:<uuid>" or "base:<id>". */
+  key: string;
+  source: "org" | "base";
+  exercise: Exercise;
+  category: string;
+  drill?: Drill;
+}
+
+const TEXT_KEYS = ["space", "players", "description", "principle", "coaching", "system", "setup"] as const;
+
+/** A library exercise as the copy that goes into a session (with its origin and version). */
+export function fromDrill(d: Drill): Exercise {
+  const x = d.exercise;
+  const text = (k: string) => (typeof x[k] === "string" ? (x[k] as string) : "");
+  const e: Exercise = {
+    name: d.name,
+    phase: d.phase ?? "centrale",
+    minutes: d.minutes ?? 15,
+    space: text("space"),
+    players: text("players"),
+    description: text("description"),
+    principle: text("principle"),
+    coaching: text("coaching"),
+    drillId: d.id,
+    drillVersion: d.version,
+  };
+  if (text("system")) e.system = text("system");
+  if (text("setup")) e.setup = text("setup");
+  if (d.board) e.board = structuredClone(d.board);
+  return e;
+}
+
+/** What goes into the library from an exercise of a session (the drawing as a board). */
+export function toDrillInput(e: Exercise, category: string | null = null): DrillInput {
+  const exercise: Record<string, unknown> = {};
+  for (const k of TEXT_KEYS) if (e[k]) exercise[k] = e[k];
+  const board = exerciseBoard(e);
+  return {
+    name: e.name,
+    category,
+    phase: e.phase || null,
+    minutes: e.minutes || null,
+    exercise,
+    board: board as unknown as DrillInput["board"],
+  };
+}
+
+/** The organisation's exercises first, then TrainMind's base library. */
+export function libraryEntries(drills: readonly Drill[]): LibraryEntry[] {
+  return [
+    ...drills.map((d) => ({
+      key: `org:${d.id}`,
+      source: "org" as const,
+      exercise: fromDrill(d),
+      category: d.category ?? "",
+      drill: d,
+    })),
+    ...BASE_DRILLS.map((d) => {
+      const exercise = drillCopy(d);
+      const schema = BASE_SCHEMAS.get(d.id);
+      if (!exercise.schema && schema) exercise.schema = structuredClone(schema);
+      return { key: `base:${d.id}`, source: "base" as const, exercise, category: d.category };
+    }),
+  ];
+}
+
+/** Search over name, principle, description and category (case and accents ignored). */
+export function searchLibrary(entries: readonly LibraryEntry[], query: string, phase: string): LibraryEntry[] {
+  const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const q = norm(query.trim());
+  return entries.filter(
+    (e) =>
+      (!phase || e.exercise.phase === phase) &&
+      (!q || norm([e.exercise.name, e.exercise.principle, e.exercise.description, e.category].join(" ")).includes(q)),
+  );
+}
+
+/** Library exercise newer than the copy in the session, if any. */
+export const newerInLibrary = (e: Exercise, drills: readonly Drill[]): Drill | null => {
+  const d = e.drillId ? drills.find((x) => x.id === e.drillId) : undefined;
+  return d && e.drillVersion !== undefined && d.version > e.drillVersion ? d : null;
+};
+
+/** Teams of the session from the players there (`proposeSessionTeams`, seeded: same seed, same teams). */
+export function sessionTeams(
+  players: readonly Player[],
+  k: number,
+  exercises: readonly Exercise[],
+  seed: number,
+): SessionTeam[] {
+  const present = players.map((p) => lineupPlayer({ id: p.id, positions: p.positions, foot: p.foot }));
+  const systems = sessionSystems({
+    exerciseTexts: exercises.flatMap((e) => [e.name, e.players, e.description, e.system ?? ""]),
+  });
+  return proposeSessionTeams(present, k, systems, mulberry32(seed));
+}

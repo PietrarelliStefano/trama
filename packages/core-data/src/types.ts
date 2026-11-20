@@ -282,3 +282,33 @@ export const wellnessFromRow = (r: Row): Wellness => ({
   note: (r.note as string | null) ?? null,
   source: r.source as Wellness["source"],
 });
+
+// ── Library of exercises (block 6) ──────────────────────────────────────
+
+/** An exercise of the organisation's library: texts (an `Exercise` of @mind/method) and drawing (`board/n`). */
+export interface Drill {
+  id: string;
+  orgId: string;
+  name: string;
+  category: string | null;
+  phase: string | null;
+  minutes: number | null;
+  /** The other texts of the exercise (space, players, description, coaching…). */
+  exercise: Record<string, unknown>;
+  board: unknown;
+  version: number;
+  updatedAt: string;
+}
+
+export const drillFromRow = (r: Row): Drill => ({
+  id: r.id as string,
+  orgId: r.org_id as string,
+  name: r.name as string,
+  category: (r.category as string | null) ?? null,
+  phase: (r.phase as string | null) ?? null,
+  minutes: (r.minutes as number | null) ?? null,
+  exercise: (r.exercise as Record<string, unknown> | null) ?? {},
+  board: r.board ?? null,
+  version: r.version as number,
+  updatedAt: r.updated_at as string,
+});

@@ -238,6 +238,17 @@ try {
   await page.getByLabel("Cognome").fill("Giocatore Tre");
   await page.getByRole("button", { name: "Salva" }).click();
   await page.getByRole("button", { name: "Giocatore Tre", exact: true }).waitFor({ timeout: 5000 });
+  for (const [surname, position] of [
+    ["Giocatore Quattro", "Difensore"],
+    ["Giocatore Cinque", "Portiere"],
+    ["Giocatore Sei", "Attaccante centrale"],
+  ]) {
+    await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
+    await page.getByLabel("Cognome").fill(surname);
+    await page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }).selectOption(position);
+    await page.getByRole("button", { name: "Salva" }).click();
+    await page.getByRole("button", { name: surname, exact: true }).waitFor({ timeout: 5000 });
+  }
   await nav.getByRole("link", { name: "Settimana" }).click();
   await page.getByRole("button", { name: "Settimana tipo" }).click();
   await page.getByRole("button", { name: "Crea le sedute" }).click();
@@ -247,7 +258,7 @@ try {
   check((await page.locator(".md-chip").count()) >= 7, "ogni giorno ha il suo giorno MD");
   await page.locator("button.week-card").first().click();
   check(
-    (await page.locator("ol.exercises li").count()) >= 3,
+    (await page.locator("ol.exercise-list li").count()) >= 3,
     "la seduta ha i suoi esercizi (attivazione, centrali, partita finale)",
   );
   check(
@@ -271,6 +282,42 @@ try {
     "benessere inserito dal mister: indice e motivo del grigio (servono 7 compilazioni)",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-settimana.png`, fullPage: true });
+  // Session (block 6): exercise from the library, drawing, saved in the org library, teams, print page.
+  const before = await page.locator("li.exercise-row").count();
+  await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
+  await page.getByLabel("Cerca").fill("rondo");
+  await page.locator(".library-item").first().click();
+  await page.waitForFunction((n) => document.querySelectorAll("li.exercise-row").length === n + 1, before);
+  check(true, "esercizio aggiunto dalla libreria base");
+  await page.locator("li.exercise-row").last().getByRole("button", { name: "Modifica" }).click();
+  await page.getByRole("button", { name: /^(Modifica il disegno|Disegna)$/ }).click();
+  await page.locator("dialog.full mind-board-editor").waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Usa questo disegno" }).click();
+  check(await page.locator("dialog.wide .drawing svg").isVisible(), "il disegno dell'esercizio si fa con la lavagna");
+  await page.getByRole("button", { name: "Salva in libreria" }).click();
+  await page.getByText("Salvato nella libreria della società.").waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Applica" }).click();
+  await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
+  check(
+    (await page.locator(".library-item", { hasText: "della società" }).count()) === 1,
+    "l'esercizio salvato compare nella libreria della società",
+  );
+  await page.locator("dialog.wide").getByRole("button", { name: "Chiudi" }).click();
+  await page.getByRole("button", { name: "Proponi le squadre" }).click();
+  await page.locator(".team-box").first().waitFor({ timeout: 5000 });
+  check((await page.locator(".team-box").count()) === 2, "squadre della seduta proposte tra i giocatori disponibili");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta.png`, fullPage: true });
+  await page.getByRole("link", { name: "Stampa" }).click();
+  await page.locator(".print-exercise").first().waitFor({ timeout: 5000 });
+  check(
+    (await page.locator(".print-exercise").count()) === before + 1 &&
+      (await page.locator(".print-drawing svg").count()) >= 1 &&
+      (await page.locator(".print-teams .team-box").count()) === 2,
+    "pagina di stampa con esercizi, disegni e squadre",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-stampa.png`, fullPage: true });
+  await page.getByRole("link", { name: "← Settimana" }).click();
+  await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──
