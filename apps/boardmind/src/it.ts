@@ -1,4 +1,12 @@
 /** Italian strings of the BoardMind app. */
+/** Supabase and Google answer in English: the usual reasons in Italian, the rest as they come. */
+function signInReason(msg: string): string {
+  if (/signups? not allowed|not allowed for this instance/i.test(msg)) return "questo account non è abilitato.";
+  if (/access[_ ]denied|cancel/i.test(msg)) return "accesso annullato.";
+  if (/provider is not enabled|unsupported provider/i.test(msg)) return "l'accesso con Google non è ancora attivo.";
+  return msg;
+}
+
 export const it = {
   app: "BoardMind",
   boards: "Lavagne",
@@ -20,20 +28,18 @@ export const it = {
   cloudNotice: (email: string) => `Lavagne salvate nel tuo account (${email}): le ritrovi su ogni dispositivo.`,
   signIn: "Accedi",
   signOut: "Esci",
-  signInIntro: "Ti mandiamo un'email con un link e un codice di 6 cifre: niente password.",
-  email: "Email",
-  code: "Codice dall'email",
-  sendCode: "Mandami l'email",
-  confirmCode: "Accedi",
-  changeEmail: "Cambia email",
-  codeSent: (email: string) => `Email inviata a ${email}. Apri il link, oppure scrivi qui il codice di 6 cifre.`,
-  signInError: (msg: string) => `Accesso non riuscito: ${msg}`,
+  signInIntro:
+    "Entra con il tuo account Google: le lavagne si salvano nel tuo account e le ritrovi su ogni dispositivo.",
+  signInGoogle: "Continua con Google",
+  signInError: (msg: string) => `Accesso non riuscito: ${signInReason(msg)}`,
   importLocal: (n: number) =>
     n === 1
       ? "C'è 1 lavagna salvata solo su questo dispositivo."
       : `Ci sono ${n} lavagne salvate solo su questo dispositivo.`,
   importAction: "Spostale nel tuo account",
   imported: (n: number) => (n === 1 ? "1 lavagna spostata nel tuo account." : `${n} lavagne spostate nel tuo account.`),
+  localNoticeAccounts:
+    "Le lavagne sono salvate in questo browser, su questo dispositivo. Accedi con Google per ritrovarle su ogni dispositivo.",
   localNotice:
     "Le lavagne sono salvate in questo browser, su questo dispositivo. Con l'account (in arrivo) le ritroverai ovunque: nel frattempo scarica il JSON delle lavagne importanti.",
   phases: (n: number) => (n === 1 ? "1 fase" : `${n} fasi`),

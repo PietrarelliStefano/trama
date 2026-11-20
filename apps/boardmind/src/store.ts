@@ -10,7 +10,12 @@ const key = import.meta.env.VITE_SUPABASE_KEY as string | undefined;
 
 /** The Supabase client, or null when the app runs without an account backend. */
 export const supabase: SupabaseClient | null =
-  url && key ? createClient(url, key, { auth: { persistSession: true, detectSessionInUrl: true } }) : null;
+  url && key
+    ? createClient(url, key, {
+        // PKCE: Google sends back `?code=` in the query string, which leaves the hash routes alone.
+        auth: { persistSession: true, detectSessionInUrl: true, flowType: "pkce" },
+      })
+    : null;
 
 /** The archive of this browser (always available, also to import into the account). */
 export const localStore: BoardStore = browserStore();
