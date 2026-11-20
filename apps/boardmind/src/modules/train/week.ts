@@ -32,6 +32,8 @@ export interface WeekItem {
   present: number;
   /** Minutes really trained by the main group, when the field mode timed the exercises; otherwise null. */
   realMinutes: number | null;
+  /** Minutes played by each player of a match (Trama Squad), empty for trainings. */
+  played: number[];
 }
 
 export interface WeekData {
@@ -87,6 +89,7 @@ export async function loadWeek(team: Team, monday: string): Promise<WeekData> {
       rpes: here.map((a) => a.rpe).filter((r): r is number => r !== null),
       present: here.length,
       realMinutes: realMinutesOf(event.id, sessions.find((s) => s.eventId === event.id)?.doc, timers),
+      played: event.kind === "match" ? attendance[k]!.map((a) => a.minutes ?? 0) : [],
     };
   });
   const teamMatchDay = team.matchWeekday ? fromIsoWeekday(team.matchWeekday) : null;

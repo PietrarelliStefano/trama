@@ -19,6 +19,10 @@ function backup(): TrainMindBackup {
           matchDay: 6,
           giorni: [1, 3, 4],
           orari: { 1: "18:30", 3: "18:30", 4: "19:00" },
+          livello: "Settore giovanile",
+          sistemi: [{ nome: "1-4-3-3", stato: "in costruzione", uso: "base" }],
+          priorita: { transNeg: "alta" },
+          regole: { spazio: false },
         },
       },
       giocatori: {
@@ -88,7 +92,8 @@ function backup(): TrainMindBackup {
           id: "2026-11-09",
           matchDay: 6,
           rpePartita: 8,
-          feedback: { minuti: { g1: "90", g2: "75", g4: "15", g3: "" } },
+          ideaPartita: "Pressione alta sul loro terzino",
+          feedback: { minuti: { g1: "90", g2: "75", g4: "15", g3: "" }, idea: "sì", fasi: { difensiva: { voto: 4 } } },
           sessioni: [
             {
               giorno: 1,
@@ -223,6 +228,15 @@ describe("TrainMind classic backup → core", () => {
     );
     expect(warnings).toEqual([]);
     expect(steps.at(-1)).toBe(plan.players.length + plan.events.length + plan.drills.length + 1);
+    // The team's method and the week's plan and review.
+    const profile = await core.getTrainProfile(teamId);
+    expect(profile).toMatchObject({ level: "Settore giovanile", phases: { transition_neg: { priority: "high" } } });
+    expect(profile.systems[0]).toEqual({ name: "1-4-3-3", use: "base", stage: "building" });
+    expect(profile.rules.space).toBe(false);
+    const [week] = await core.listTrainWeeks(teamId, "2026-11-09", "2026-11-09");
+    expect(week?.plan.idea).toBe("Pressione alta sul loro terzino");
+    expect(week?.review).toMatchObject({ idea: "yes", rpe: 8, phases: { non_possession: { vote: 4, note: "" } } });
+    expect(JSON.stringify(week)).not.toContain("g1");
     // Content of the sessions and personal drills.
     const tension = events.find((e) => e.title === "Tensione · MD+2")!;
     const [session] = await core.listSessions([tension.id]);
@@ -297,6 +311,8 @@ describe("TrainMind classic backup → core", () => {
     );
     expect(await core.listSessions(events.map((e) => e.id))).toEqual([]);
     expect(await applyContent(core, org, teamId, plan)).toEqual({ sessions: 5, drills: 1, warnings: [] });
+    expect((await core.getTrainProfile(teamId)).level).toBe("Settore giovanile");
+    expect(await core.listTrainWeeks(teamId, "2026-11-09", "2026-11-16")).toHaveLength(1);
     const tension = events.find((e) => e.title === "Tensione · MD+2")!;
     const doc = (await core.listSessions([tension.id]))[0]!.doc as { teams: { ids: string[] }[] };
     expect(doc.teams[1]!.ids).toHaveLength(2);

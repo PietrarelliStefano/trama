@@ -139,3 +139,33 @@ export function sessionTeams(
   });
   return proposeSessionTeams(present, k, systems, mulberry32(seed));
 }
+
+/** A text field of an exercise as TrainMind or the AI stored it (string, list or object), for showing and editing. */
+export function exerciseText(v: unknown): string {
+  if (v === undefined || v === null) return "";
+  if (typeof v === "string") return v;
+  if (Array.isArray(v)) return v.map(exerciseText).filter(Boolean).join("\n");
+  if (typeof v === "object")
+    return Object.entries(v as Record<string, unknown>)
+      .map(([k, x]) => `${k}: ${exerciseText(x)}`)
+      .join("\n");
+  return String(v);
+}
+
+export interface ExerciseStep {
+  title: string;
+  players: string;
+  description: string;
+}
+
+/** Progression steps, from TrainMind (`titolo`, `giocatori`, `descrizione`) or the AI (English keys). */
+export function stepsOf(e: { steps?: unknown[] }): ExerciseStep[] {
+  return (e.steps ?? []).map((x) => {
+    const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+    return {
+      title: exerciseText(o.title ?? o.titolo),
+      players: exerciseText(o.players ?? o.giocatori),
+      description: exerciseText(o.description ?? o.descrizione ?? (typeof x === "string" ? x : "")),
+    };
+  });
+}

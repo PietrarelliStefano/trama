@@ -1,13 +1,14 @@
 /** AI of Trama Train: never names towards the AI (contract check and anonymous context), drafts kept in range. */
 import { describe, expect, it, vi } from "vitest";
-import { findNames, readWeekDraft } from "../../../../api/_ai/contract";
+import { DEFAULT_PROFILE, EMPTY_WEEK_PLAN } from "@mind/method";
+import { findNames, methodPrompt, readReviewAnalysis, readWeekDraft } from "../../../../api/_ai/contract";
 import { core } from "../../../store";
-import { aiContext } from "./context";
+import { aiContext, scrubNames } from "./context";
 
 // The core in memory, without the browser's archive (no IndexedDB under Node).
 vi.mock("../../../store", async () => {
   const { MemoryCoreData } = await import("@mind/core-data");
-  return { core: new MemoryCoreData(), supabase: null };
+  return { core: new MemoryCoreData(undefined, undefined, [{ module: "train", tier: "pro" }]), supabase: null };
 });
 
 describe("never names towards the AI", () => {
@@ -74,5 +75,164 @@ describe("groups by staff function (F11)", () => {
     expect(sessionScope([m("assistant")], "t", "u")).toBeNull();
     expect(sessionScope([m(null, "owner")], "t", "u")).toBeNull();
     expect(sessionScope([m("analyst")], "t", "u")).toEqual([]);
+  });
+});
+
+describe("the coach's method in the prompts", () => {
+  it("removes the squad's names from the coach's texts, whole words, accents ignored", () => {
+    const players = [{ firstName: "Nicolò", lastName: "Cognomeuno" }];
+    const out = scrubNames(
+      { notes: "Cognomeuno e NICOLO stanchi; Cognomeunoni no", list: ["nicolò cognomeuno ok"], n: 3 },
+      players,
+    );
+    expect(out).toEqual({
+      notes: "un giocatore e un giocatore stanchi; Cognomeunoni no",
+      list: ["un giocatore ok"],
+      n: 3,
+    });
+  });
+
+  it("the week's context carries the method, the plan and the review, without names", async () => {
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U17 Metodo", season: "2026/27" });
+    await core.createPlayer(team.id, { firstName: "Nomeprova", lastName: "Cognometre", positions: ["Portiere"] });
+    await core.createPlayer(team.id, { lastName: "Cognomequattro" });
+    await core.saveTrainProfile(team.id, { ...DEFAULT_PROFILE, notes: "Cognometre para tutto", level: "Regionale" });
+    await core.saveTrainWeek(team.id, "2026-11-16", {
+      plan: { ...EMPTY_WEEK_PLAN, idea: "Uscita a 3", matchSystem: "1-4-3-3" },
+    });
+    const ctx = await aiContext(team, "2026-11-16");
+    expect(ctx.available).toEqual({ field: 1, goalkeepers: 1 });
+    expect(ctx.method?.level).toBe("Regionale");
+    expect(ctx.method?.notes).toBe("un giocatore para tutto");
+    expect(ctx.plan?.idea).toBe("Uscita a 3");
+    expect(findNames(JSON.stringify(ctx), ["Cognometre", "Cognomequattro", "Nomeprova"])).toEqual([]);
+  });
+
+  it("writes TrainMind's rules and lets the coach switch them off", () => {
+    const base = {
+      team: { category: "U19", season: "2026/27", squadSize: 20, available: 18, unavailable: {} },
+      week: {
+        monday: "2026-11-16",
+        compressed: false,
+        md: [],
+        events: [
+          {
+            day: 0,
+            kind: "training",
+            md: "MD+2",
+            title: null,
+            minutes: 90,
+            plannedRpe: null,
+            focus: null,
+            present: 0,
+            meanRpe: null,
+            exercises: [],
+          },
+          {
+            day: 3,
+            kind: "training",
+            md: "MD-2",
+            title: null,
+            minutes: 90,
+            plannedRpe: null,
+            focus: null,
+            present: 0,
+            meanRpe: null,
+            exercises: [],
+          },
+          {
+            day: 5,
+            kind: "match",
+            md: "MD",
+            title: null,
+            minutes: 90,
+            plannedRpe: null,
+            focus: null,
+            present: 0,
+            meanRpe: null,
+            exercises: [],
+            opponent: "Avversaria",
+          },
+        ],
+      },
+      loads: { plannedWeek: 0, realWeek: 0, previousRealWeek: null, monotony: null },
+      readiness: { red: 0, yellow: 0, green: 0, grey: 0 },
+      cycle: null,
+      model: [],
+      coverage: [],
+      library: [],
+      available: { field: 16, goalkeepers: 2 },
+      plan: { ...EMPTY_WEEK_PLAN, matchSystem: "1-4-2-3-1", opponentSystem: "1-3-5-2", idea: "Pressione sul terzino" },
+    } as const;
+    const method = {
+      ...DEFAULT_PROFILE,
+      systems: [{ name: "1-4-2-3-1", use: "base", stage: "building" as const }],
+      dayStyles: { "0": "Tensione: si va forte" },
+      phases: { transition_neg: { want: 'Riaggressione 5"', today: "Si guarda la palla", priority: "high" as const } },
+    };
+    const on = methodPrompt({ ...base, method } as never, "week");
+    expect(on).toContain("SISTEMA DELLA SETTIMANA: 1-4-2-3-1");
+    expect(on).toContain("TITOLARI contro RISERVE");
+    expect(on).toContain("giovedì");
+    expect(on).toContain("(1-3-5-2)");
+    expect(on).toContain(
+      "IDEA TATTICA DELLA PARTITA (concordata con il mister, guida tutte le sedute): Pressione sul terzino",
+    );
+    expect(on).toContain("lunedì: Tensione: si va forte");
+    expect(on).toContain("SPAZIO PER GIOCATORE");
+    expect(on).toContain("Durata (MD-3): giochi e lavori di reparto ampi 150-250");
+    expect(on).toContain("PRINCIPI DI PROGETTAZIONE");
+    expect(on).toContain("LAVORO CONDIZIONALE");
+    expect(on).toContain("l'allenatore è SOLO in campo");
+    expect(on).toContain("attivazione di 10'");
+    expect(on).toContain("PARTITA (ultimo esercizio");
+    expect(on).toContain("16 giocatori di movimento + 2 portieri");
+    expect(on.indexOf("Transizione negativa")).toBeLessThan(on.indexOf("Fase offensiva"));
+    const rules = Object.fromEntries(Object.keys(method.rules).map((k) => [k, false]));
+    const off = methodPrompt(
+      { ...base, method: { ...method, rules, fitnessCoach: true, coachAlone: false } } as never,
+      "week",
+    );
+    for (const t of [
+      "SISTEMA DELLA SETTIMANA",
+      "TITOLARI",
+      "IMPOSTAZIONE PREFERITA",
+      "SPAZIO PER GIOCATORE",
+      "PRINCIPI DI PROGETTAZIONE",
+      "LAVORO CONDIZIONALE",
+      "SOLO in campo",
+      "attivazione di",
+      "PARTITA (ultimo",
+    ])
+      expect(off).not.toContain(t);
+    expect(off).toContain("IDEA TATTICA DELLA PARTITA");
+  });
+
+  it("the post-match analysis reads the review and keeps the answer in range", () => {
+    const review = {
+      goalsFor: 1,
+      goalsAgainst: 3,
+      rpe: 8,
+      groupState: "Giù dopo una sconfitta",
+      idea: "partly" as const,
+      ideaNote: "il quinto non attacca",
+      phases: { transition_neg: { vote: 2, note: "gol presi in ripartenza" } },
+      worked: "",
+      failed: "",
+      goals: "",
+      notes: "",
+      minutes: { heavy: 9, little: 3, none: 6 },
+    };
+    const text = methodPrompt(
+      { week: { events: [] }, review, plan: { ...EMPTY_WEEK_PLAN, idea: "Uscita a 3" } } as never,
+      "review",
+    );
+    expect(text).toContain("risultato 1-3; RPE 8");
+    expect(text).toContain('Idea tattica ("Uscita a 3"): in parte – il quinto non attacca');
+    expect(text).toContain("Transizione negativa 2/5 – gol presi in ripartenza");
+    expect(text).toContain("9 giocatori molto impiegati");
+    expect(readReviewAnalysis({ summary: "Ok", priorities: [1, 2, 3, 4, 5, 6] })?.priorities).toHaveLength(5);
+    expect(readReviewAnalysis({})).toBeNull();
   });
 });

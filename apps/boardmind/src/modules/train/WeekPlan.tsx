@@ -1,0 +1,499 @@
+/**
+ * The week's match (parity with TrainMind's week): system for the match, opponent's system, tactical idea,
+ * goal, state and goal of the group, goalkeeping coach; after the match «Com'è andata?» with the coach's
+ * review and the AI's analysis of what to train next week, which the next week's proposal reads.
+ */
+import type { Team, TrainWeek } from "@mind/core-data";
+import {
+  addDays,
+  EMPTY_WEEK_PLAN,
+  GAME_PHASES,
+  IDEA_OUTCOMES,
+  readReview,
+  type MatchReview,
+  type TrainProfile,
+  type WeekPlan,
+} from "@mind/method";
+import { useEffect, useRef, useState } from "react";
+import { it } from "../../it";
+import { core } from "../../store";
+import { today } from "../../team/dates";
+import { analyzeReview } from "./ai/aiClient";
+import { aiContext } from "./ai/context";
+import type { WeekData } from "./week";
+
+const t = it.modules.train.plan;
+const r = it.modules.train.review;
+const phaseLabel = it.modules.train.model.phases;
+const days = it.modules.train.days;
+
+const EMPTY_REVIEW: MatchReview = {
+  goalsFor: null,
+  goalsAgainst: null,
+  rpe: null,
+  groupState: "",
+  idea: null,
+  ideaNote: "",
+  phases: {},
+  worked: "",
+  failed: "",
+  goals: "",
+  notes: "",
+  date: "",
+  ai: null,
+};
+
+const numOrNull = (v: string) => (v.trim() === "" ? null : Number(v));
+
+function ReviewDialog({
+  team,
+  monday,
+  week,
+  plan,
+  initial,
+  canEdit,
+  onSaved,
+  onClose,
+}: {
+  team: Team;
+  monday: string;
+  week: WeekData;
+  plan: WeekPlan;
+  initial: MatchReview | null;
+  canEdit: boolean;
+  onSaved: (review: MatchReview) => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const match = week.items.find((i) => i.event.kind === "match")?.event ?? null;
+  const [v, setV] = useState<MatchReview>(
+    initial ?? {
+      ...EMPTY_REVIEW,
+      goalsFor: match?.match?.goalsFor ?? null,
+      goalsAgainst: match?.match?.goalsAgainst ?? null,
+    },
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  const set = (patch: Partial<MatchReview>) => setV({ ...v, ...patch });
+  const save = async (review: MatchReview) => {
+    const clean = readReview({ ...review, date: review.date || today() })!;
+    await core.saveTrainWeek(team.id, monday, { review: clean });
+    setV(clean);
+    onSaved(clean);
+    return clean;
+  };
+  const ro = !canEdit;
+  return (
+    <dialog ref={ref} className="wide" onClose={onClose} aria-labelledby="review-title">
+      <form
+        className="stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setError("");
+          try {
+            await save(v);
+            ref.current?.close();
+          } catch (err) {
+            setError((err as Error).message);
+          }
+        }}
+      >
+        <header className="stack tight">
+          {match?.match?.opponent && <span className="muted">{r.against(match.match.opponent)}</span>}
+          <h2 id="review-title">{r.title}</h2>
+        </header>
+        <div className="row">
+          <label className="field small">
+            <span>{r.goalsFor}</span>
+            <input
+              type="number"
+              min={0}
+              value={v.goalsFor ?? ""}
+              disabled={ro}
+              onChange={(e) => set({ goalsFor: numOrNull(e.target.value) })}
+            />
+          </label>
+          <label className="field small">
+            <span>{r.goalsAgainst}</span>
+            <input
+              type="number"
+              min={0}
+              value={v.goalsAgainst ?? ""}
+              disabled={ro}
+              onChange={(e) => set({ goalsAgainst: numOrNull(e.target.value) })}
+            />
+          </label>
+          <label className="field small">
+            <span>{r.rpe}</span>
+            <input
+              type="number"
+              min={0}
+              max={10}
+              step={0.5}
+              value={v.rpe ?? ""}
+              disabled={ro}
+              onChange={(e) => set({ rpe: numOrNull(e.target.value) })}
+            />
+          </label>
+          <label className="field">
+            <span>{r.groupState}</span>
+            <select value={v.groupState} disabled={ro} onChange={(e) => set({ groupState: e.target.value })}>
+              {t.groupStates.map((s) => (
+                <option key={s} value={s}>
+                  {s || t.notIndicated}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {plan.idea && (
+          <div className="review-analysis">
+            <span className="muted small">{r.preparedIdea}</span>
+            <p>{plan.idea}</p>
+          </div>
+        )}
+        <div className="row">
+          <label className="field small">
+            <span>{r.ideaWorked}</span>
+            <select
+              value={v.idea ?? ""}
+              disabled={ro}
+              onChange={(e) => set({ idea: (e.target.value || null) as MatchReview["idea"] })}
+            >
+              <option value="">—</option>
+              {IDEA_OUTCOMES.map((o) => (
+                <option key={o} value={o}>
+                  {r.ideaOutcomes[o]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field grow">
+            <span>{r.why}</span>
+            <input
+              value={v.ideaNote}
+              placeholder={r.whyHint}
+              disabled={ro}
+              onChange={(e) => set({ ideaNote: e.target.value })}
+            />
+          </label>
+        </div>
+        <fieldset className="stack tight review-phases">
+          <legend className="muted small">{r.phases}</legend>
+          {GAME_PHASES.map((ph) => {
+            const x = v.phases[ph] ?? { vote: null, note: "" };
+            const put = (patch: Partial<typeof x>) => set({ phases: { ...v.phases, [ph]: { ...x, ...patch } } });
+            return (
+              <div key={ph} className="row tight">
+                <span className="review-phase-name">{phaseLabel[ph]}</span>
+                <select
+                  aria-label={r.vote(phaseLabel[ph])}
+                  value={x.vote ?? ""}
+                  disabled={ro}
+                  onChange={(e) => put({ vote: numOrNull(e.target.value) })}
+                >
+                  <option value="">—</option>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  className="grow"
+                  aria-label={r.noteOf(phaseLabel[ph])}
+                  value={x.note}
+                  disabled={ro}
+                  onChange={(e) => put({ note: e.target.value })}
+                />
+              </div>
+            );
+          })}
+        </fieldset>
+        {(
+          [
+            ["worked", r.worked],
+            ["failed", r.failed],
+            ["goals", r.goals],
+            ["notes", r.notes],
+          ] as const
+        ).map(([k, label]) => (
+          <label key={k} className="field">
+            <span>{label}</span>
+            <textarea rows={2} value={v[k]} disabled={ro} onChange={(e) => set({ [k]: e.target.value })} />
+          </label>
+        ))}
+        <p className="muted small">{r.minutesNote}</p>
+        {v.ai && (
+          <section className="review-analysis stack tight" aria-label={r.analysis}>
+            <h3>{r.analysis}</h3>
+            <p>{v.ai.summary}</p>
+            {v.ai.priorities.length > 0 && (
+              <>
+                <b>{r.priorities}</b>
+                <ol>
+                  {v.ai.priorities.map((p, i) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {v.ai.goal && (
+              <p>
+                <b>{r.nextGoal}:</b> {v.ai.goal}
+              </p>
+            )}
+            {v.ai.load && (
+              <p>
+                <b>{r.load}:</b> {v.ai.load}
+              </p>
+            )}
+            {v.ai.guidance && (
+              <p>
+                <b>{r.guidance}:</b> {v.ai.guidance}
+              </p>
+            )}
+          </section>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="row end">
+          {canEdit && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                try {
+                  const saved = await save(v);
+                  const ai = await analyzeReview(team.id, await aiContext(team, monday));
+                  await save({ ...saved, ai });
+                } catch (err) {
+                  setError((err as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {busy ? r.analyzing : r.analyze}
+            </button>
+          )}
+          <button type="button" className="ghost" onClick={() => ref.current?.close()}>
+            {r.close}
+          </button>
+          {canEdit && (
+            <button className="primary" type="submit">
+              {r.save}
+            </button>
+          )}
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+export function WeekPlanPanel({
+  team,
+  monday,
+  week,
+  canEdit,
+}: {
+  team: Team;
+  monday: string;
+  week: WeekData;
+  canEdit: boolean;
+}) {
+  const [profile, setProfile] = useState<TrainProfile | null>(null);
+  const [stored, setStored] = useState<TrainWeek | null>(null);
+  const [last, setLast] = useState<TrainWeek | null>(null);
+  const [plan, setPlan] = useState<WeekPlan>(EMPTY_WEEK_PLAN);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [reviewing, setReviewing] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void Promise.all([core.getTrainProfile(team.id), core.listTrainWeeks(team.id, addDays(monday, -7), monday)]).then(
+      ([p, weeks]) => {
+        if (!live) return;
+        const here = weeks.find((w) => w.weekStart === monday) ?? null;
+        setProfile(p);
+        setStored(here);
+        setLast(weeks.find((w) => w.weekStart === addDays(monday, -7)) ?? null);
+        setPlan(here?.plan ?? EMPTY_WEEK_PLAN);
+        setStatus("");
+      },
+      (e: Error) => live && setError(e.message),
+    );
+    return () => {
+      live = false;
+    };
+  }, [team.id, monday]);
+
+  const match = week.items.find((i) => i.event.kind === "match");
+  const trainingDays = [...new Set(week.items.filter((i) => i.event.kind === "training").map((i) => i.day))].sort();
+  const ro = !canEdit;
+  const set = (patch: Partial<WeekPlan>) => {
+    setPlan({ ...plan, ...patch });
+    setStatus("");
+  };
+  const lastAi = last?.review?.ai;
+
+  return (
+    <section className="panel stack week-plan" aria-label={t.title}>
+      <div className="row spread">
+        <h2>{t.title}</h2>
+        {match && (
+          <button onClick={() => setReviewing(true)}>
+            {stored?.review ? t.reviewed(stored.review.goalsFor, stored.review.goalsAgainst) : t.review}
+          </button>
+        )}
+      </div>
+      {lastAi && (lastAi.goal || lastAi.priorities.length > 0) && (
+        <div className="callout stack tight">
+          <span className="muted small">{t.fromLastMatch}</span>
+          {lastAi.priorities.length > 0 && <p>{lastAi.priorities.join(" · ")}</p>}
+          {lastAi.goal && (
+            <p>
+              <b>{lastAi.goal}</b>{" "}
+              {canEdit && plan.goal !== lastAi.goal && (
+                <button className="ghost small" onClick={() => set({ goal: lastAi.goal })}>
+                  {t.useGoal}
+                </button>
+              )}
+            </p>
+          )}
+        </div>
+      )}
+      <form
+        className="stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setError("");
+          try {
+            const saved = await core.saveTrainWeek(team.id, monday, { plan });
+            setStored(saved);
+            setPlan(saved.plan);
+            setStatus(t.saved);
+          } catch (err) {
+            setError((err as Error).message);
+          }
+        }}
+      >
+        <div className="row">
+          <label className="field small">
+            <span>{t.matchSystem}</span>
+            <select value={plan.matchSystem} disabled={ro} onChange={(e) => set({ matchSystem: e.target.value })}>
+              <option value="">{t.undecided}</option>
+              {[...new Set([...(profile?.systems.map((s) => s.name) ?? []), plan.matchSystem].filter(Boolean))].map(
+                (s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <label className="field small">
+            <span>{t.opponentSystem}</span>
+            <input
+              value={plan.opponentSystem}
+              disabled={ro}
+              onChange={(e) => set({ opponentSystem: e.target.value })}
+            />
+          </label>
+          <label className="field">
+            <span>{t.goal}</span>
+            <input value={plan.goal} disabled={ro} onChange={(e) => set({ goal: e.target.value })} />
+          </label>
+        </div>
+        <label className="field">
+          <span>{t.idea}</span>
+          <textarea
+            rows={2}
+            value={plan.idea}
+            placeholder={t.ideaHint}
+            disabled={ro}
+            onChange={(e) => set({ idea: e.target.value })}
+          />
+        </label>
+        <div className="row">
+          <label className="field small">
+            <span>{t.groupState}</span>
+            <select value={plan.groupState} disabled={ro} onChange={(e) => set({ groupState: e.target.value })}>
+              {t.groupStates.map((s) => (
+                <option key={s} value={s}>
+                  {s || t.notIndicated}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t.groupGoal}</span>
+            <input value={plan.groupGoal} disabled={ro} onChange={(e) => set({ groupGoal: e.target.value })} />
+          </label>
+        </div>
+        {profile && profile.goalkeeperCoach === "sometimes" && trainingDays.length > 0 && (
+          <fieldset className="stack tight">
+            <legend className="muted small">{t.goalkeeperDays}</legend>
+            <div className="row">
+              {trainingDays.map((d) => {
+                const current = plan.goalkeeperDays ?? profile.goalkeeperDays;
+                return (
+                  <label key={d} className="row tight">
+                    <input
+                      type="checkbox"
+                      checked={current.includes(d)}
+                      disabled={ro}
+                      onChange={(e) =>
+                        set({
+                          goalkeeperDays: e.target.checked ? [...current, d].sort() : current.filter((x) => x !== d),
+                        })
+                      }
+                    />
+                    {days[d]}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+        <label className="field">
+          <span>{t.notes}</span>
+          <textarea rows={2} value={plan.notes} disabled={ro} onChange={(e) => set({ notes: e.target.value })} />
+        </label>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {canEdit && (
+          <div className="row">
+            <button type="submit">{t.save}</button>
+            {status && <span role="status">{status}</span>}
+          </div>
+        )}
+      </form>
+      {reviewing && (
+        <ReviewDialog
+          team={team}
+          monday={monday}
+          week={week}
+          plan={plan}
+          initial={stored?.review ?? null}
+          canEdit={canEdit}
+          onSaved={(review) => setStored({ teamId: team.id, weekStart: monday, plan, review })}
+          onClose={() => setReviewing(false)}
+        />
+      )}
+    </section>
+  );
+}

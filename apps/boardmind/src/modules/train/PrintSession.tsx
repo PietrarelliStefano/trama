@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
 import { dayLabel, localParts } from "../../team/dates";
-import { boardSvg, exerciseBoard } from "./exercises";
+import { boardSvg, exerciseBoard, exerciseText, stepsOf } from "./exercises";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
@@ -113,6 +113,30 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
                   <p>
                     <b>{s.coaching}:</b> {e.coaching}
                   </p>
+                )}
+                {(
+                  [
+                    ["constraints", s.constraints],
+                    ["setup", s.setup],
+                    ["conditional", s.conditional],
+                  ] as const
+                ).map(([key, label]) =>
+                  exerciseText(e[key]) ? (
+                    <p key={key}>
+                      <b>{label}:</b> {exerciseText(e[key])}
+                    </p>
+                  ) : null,
+                )}
+                {stepsOf(e).length > 0 && (
+                  <ol className="print-steps">
+                    {stepsOf(e).map((st, i) => (
+                      <li key={i}>
+                        <b>{st.title || s.steps}</b>
+                        {st.players ? ` · ${st.players}` : ""}
+                        {st.description ? ` — ${st.description}` : ""}
+                      </li>
+                    ))}
+                  </ol>
                 )}
               </div>
             </article>
