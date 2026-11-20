@@ -28,8 +28,10 @@ export function Login() {
   return (
     <main className="login">
       <div className="login-card stack">
+        {/* docs/BRAND.md §6: TRAMA with an amber thread, FOOTBALL smaller and spaced below. */}
         <h1 className="wordmark" aria-label={`${it.suite} ${it.suiteMark}`}>
-          {it.suite} <span>{it.suiteMark}</span>
+          <span className="wordmark-name">{it.suite}</span>
+          <span className="wordmark-sub">{it.suiteMark}</span>
         </h1>
         <p className="payoff">{it.payoff}</p>
         <p className="muted">{it.loginIntro}</p>

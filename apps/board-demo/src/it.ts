@@ -1,6 +1,6 @@
 /** Italian strings of the engine demo. */
 export const it = {
-  title: "BoardMind",
+  title: "Trama Board",
   subtitle: "demo del motore",
   board: "Lavagna",
   mode: "Modalità",

@@ -92,9 +92,9 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 | Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS (`TRAINMIND_SCORPORO.md` §5) | da fare: nessun pacchetto `core-data` né migrazioni del nucleo |
 | Logica pura di Train (`method`, `lineup`) estratta con test | da fare |
 | App unica con Board e Train sul nucleo, migrazione Cosov | da fare |
-| Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | da fare: «Mind Board» / «Mind XI» ancora in `apps/boardmind` (`index.html`, `it.ts`, pagina d'accesso) e in `board-export` («Fatto con Mind Board») |
+| Rinomina visibile in Trama (stringhe, titoli, marchio nel video) | ✅ 20/11: `apps/boardmind` (titolo, `it.ts`, pagina d'accesso con il marchio TRAMA FOOTBALL e il payoff della suite), demo, marchio del video «Fatto con Trama Board»; test `packages/tokens/src/brand-names.test.ts` che fallisce se nei testi visibili (`it.ts`, `index.html`) tornano Mind, BoardMind, MatchMind, ClubMind (TrainMind resta: è l'app da cui si importa). Restano fuori: dominio Vercel `mind-gilt.vercel.app`, icona dell'app (ancora quella di BoardMind), sito |
 
-**Prossimo blocco:** rinomina visibile in Trama (piccolo, sblocca sito e social). Poi **nucleo** (schema, RLS, `core-data`) progettato con i casi d'uso di Train F1–F12 e Trama Squad già in mente: le tabelle di `TRAIN_STAGIONE_E_GIOCATORI.md` §3 poggiano su `orgs`, `teams`, `members`, `players`, `events`, `attendance`. In parallelo si può estrarre la logica pura di Train (non dipende dal nucleo).
+**Prossimo blocco:** **nucleo** (schema, RLS, `core-data`) progettato con i casi d'uso di Train F1–F12 e Trama Squad già in mente: le tabelle di `TRAIN_STAGIONE_E_GIOCATORI.md` §3 poggiano su `orgs`, `teams`, `members`, `players`, `events`, `attendance`. In parallelo si può estrarre la logica pura di Train (non dipende dal nucleo).
 
 ## Prossimi passi
 
@@ -227,7 +227,7 @@ I documenti validati sono copie con le chiavi nell'ordine dello schema: confront
 - Dimensioni del campo: §4.1 indica 105×68, 52,5×68, 36×44 per `full`/`half`/`box`, ma la validazione non le impone (campi giovanili). Decidere se servono un avviso o un vincolo.
 - Scorporo §11: esercizi nelle sedute (riferimento + copia consigliato), accesso giocatori/genitori (proposta: link personale senza account nella prima versione). Il nome del modulo squadra è deciso (Trama Squad).
 - Proposte del 20/11 in attesa di Stefano: Merchant of Record Paddle (Lemon Squeezy sta passando a Stripe Managed Payments), libreria pubblica curata all'inizio, nome tecnico di BoardMind invariato.
-- Interfaccia dell'app `apps/boardmind`: passare al nome «Trama Board» (titolo, `it.ts`, icona, marchio nel video «Fatto con Trama Board»): è il prossimo blocco (sezione Roadmap).
+- Marchio TRAMA: il filo ambra della pagina d'accesso è provvisorio (sotto le lettere, sulla linea di base). A metà altezza sembra un testo barrato: da evitare. Disegno definitivo e icona della suite da decidere con una prova visiva (artifact del design system).
 
 ## Errori da non ripetere
 

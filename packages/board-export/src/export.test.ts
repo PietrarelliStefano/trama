@@ -161,9 +161,11 @@ describe("frame drawing", () => {
     doc.phases[0]!.caption = "Il portiere ha palla";
     const layout = layoutFor(doc, 1920, 1080, { title: true });
     const { ctx, calls } = fakeCtx();
-    drawFrame(ctx, doc, sceneAt(doc, 0), layout, { title: true, watermark: "Fatto con Mind Board" });
+    drawFrame(ctx, doc, sceneAt(doc, 0), layout, { title: true, watermark: "Fatto con Trama Board" });
     const texts = calls.filter((c) => c[0] === "fillText").map((c) => c[1]);
-    expect(texts).toEqual(expect.arrayContaining(["Uscita dal basso", "Il portiere ha palla", "Fatto con Mind Board"]));
+    expect(texts).toEqual(
+      expect.arrayContaining(["Uscita dal basso", "Il portiere ha palla", "Fatto con Trama Board"]),
+    );
     expect(calls).toContainEqual(["fillRect", 0, layout.board.y, 1920, layout.board.h]);
   });
 

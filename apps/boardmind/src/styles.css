@@ -447,15 +447,42 @@ input[type="checkbox"] {
 }
 .wordmark {
   margin: 0;
-  font: 800 4rem/1 var(--mind-font-display);
-  letter-spacing: 0.02em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   text-transform: uppercase;
 }
-.wordmark span {
+/*
+ * The amber thread (docs/BRAND.md §6): behind the letters, on the baseline. Across the middle it reads as
+ * struck-through text, so not there. Final drawing to be decided with a visual test.
+ */
+.wordmark-name {
+  position: relative;
+  isolation: isolate;
+  font: 800 4rem/1 var(--mind-font-display);
+  letter-spacing: 0.04em;
+}
+.wordmark-name::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -6%;
+  right: -6%;
+  bottom: 0.06em;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.wordmark-sub {
+  font: 700 0.95rem/1 var(--mind-font-display);
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
   color: var(--accent-text);
 }
 .payoff {
   margin: 0;
+  text-wrap: balance;
   font: 700 1.25rem/1.2 var(--mind-font-display);
   text-transform: uppercase;
   letter-spacing: 0.04em;

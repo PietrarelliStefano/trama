@@ -1,4 +1,4 @@
-/** Italian strings of the Mind Board app (code name: boardmind). */
+/** Italian strings of the Trama Board app (code name: boardmind). */
 /** Supabase and Google answer in English: the usual reasons in Italian, the rest as they come. */
 function signInReason(msg: string): string {
   if (msg === "sign-in incomplete")
@@ -10,10 +10,10 @@ function signInReason(msg: string): string {
 }
 
 export const it = {
-  app: "Mind Board",
-  suite: "Mind",
-  suiteMark: "XI",
-  payoff: "Undici in campo. Uno che pensa.",
+  app: "Trama Board",
+  suite: "Trama",
+  suiteMark: "Football",
+  payoff: "La settimana, la lavagna, la partita. Una trama sola.",
   loginIntro: "Accedi per aprire le tue lavagne: le ritrovi su ogni dispositivo.",
   boards: "Lavagne",
   allBoards: "Tutte le lavagne",
@@ -54,7 +54,7 @@ export const it = {
     formations: "Due squadre schierate",
     half: "Metà campo",
     rect: "Spazio delimitato",
-    import: "File JSON (Mind Board o esportato)",
+    import: "File JSON (Trama Board o esportato)",
   },
   teamA: "Squadra A",
   teamB: "Squadra B",
