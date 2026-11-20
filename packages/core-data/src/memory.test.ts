@@ -164,3 +164,33 @@ describe("game model and season in memory (as the database)", () => {
     expect((await core.listSeasons(team.id))[0]!.cycles[0]!.principles).toEqual([]);
   });
 });
+
+describe("tags of the library in memory", () => {
+  it("saves objective, load, players, MD days and principles", async () => {
+    const core = new MemoryCoreData("u", undefined, [
+      { module: "board", tier: "free" },
+      { module: "train", tier: "pro" },
+    ]);
+    const org = await core.ensurePersonalOrg();
+    const p = await core.savePrinciple(org, { phase: "possession", name: "Costruzione" });
+    const d = await core.saveDrill(org, { name: "Rondo" });
+    expect(d.tags).toBeNull();
+    await core.saveDrillTags(d.id, {
+      objective: "tactical",
+      loadLevel: 2,
+      playersMin: 7,
+      mdDays: [-2, -3, -3],
+      principleIds: [p.id],
+    });
+    expect((await core.listDrills(org))[0]!.tags).toEqual({
+      objective: "tactical",
+      loadLevel: 2,
+      playersMin: 7,
+      playersMax: null,
+      mdDays: [-3, -2],
+      categories: [],
+      principleIds: [p.id],
+    });
+    await expect(core.saveDrillTags(d.id, { playersMin: 8, playersMax: 4 })).rejects.toThrow("meno del minimo");
+  });
+});

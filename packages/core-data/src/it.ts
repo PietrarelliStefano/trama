@@ -37,6 +37,9 @@ export const it = {
     goals: "Obiettivi",
     weight: "Peso",
     highlighted: "Principi in evidenza",
+    loadLevel: "Carico",
+    playersMin: "Giocatori minimi",
+    playersMax: "Giocatori massimi",
     board: "Disegno",
   },
   rules: {
@@ -57,6 +60,8 @@ export const it = {
     hooper: "da 1 (ottimo) a 7 (pessimo)",
     drillMinutes: "da 1 a 240",
     weight: "da 1 a 3",
+    players: "da 1 a 60",
+    maxBelowMin: "non può essere meno del minimo",
     toBeforeFrom: "la data di fine viene prima di quella d'inizio",
   },
   errors: {

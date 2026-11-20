@@ -38,7 +38,9 @@ import {
   type SeasonInput,
   type CycleInput,
   drillInput,
+  drillTagsInput,
   type DrillInput,
+  type DrillTagsInput,
   wellnessInput,
   type WellnessInput,
   teamInput,
@@ -375,6 +377,7 @@ export class MemoryCoreData implements CoreApi {
       ...d,
       version: (old?.version ?? 0) + 1,
       updatedAt: this.now(),
+      tags: old?.tags ?? null,
     };
     this.drills = [...this.drills.filter((x) => x.id !== row.id), row];
     return structuredClone(row);
@@ -415,6 +418,7 @@ export class MemoryCoreData implements CoreApi {
   async deletePrinciple(id: string): Promise<void> {
     const gone = new Set([id, ...this.principles.filter((p) => p.parentId === id).map((p) => p.id)]);
     this.principles = this.principles.filter((p) => !gone.has(p.id));
+    for (const d of this.drills) if (d.tags) d.tags.principleIds = d.tags.principleIds.filter((x) => !gone.has(x));
     for (const s of this.seasons)
       for (const c of s.cycles) c.principles = c.principles.filter((x) => !gone.has(x.principleId));
   }
@@ -460,5 +464,13 @@ export class MemoryCoreData implements CoreApi {
 
   async deleteCycle(id: string): Promise<void> {
     for (const s of this.seasons) s.cycles = s.cycles.filter((c) => c.id !== id);
+  }
+
+  async saveDrillTags(drillId: string, input: DrillTagsInput): Promise<void> {
+    if (!this.grants.some((g) => g.module === "train" || g.module === "board")) throw new Error(it.errors.needsBoard);
+    const d = this.drills.find((x) => x.id === drillId);
+    if (!d) throw notFound();
+    const t = check(drillTagsInput, input);
+    d.tags = { ...t, principleIds: t.principleIds.filter((id) => this.principles.some((p) => p.id === id)) };
   }
 }

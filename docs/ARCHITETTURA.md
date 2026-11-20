@@ -112,7 +112,7 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 | Area | Tabelle principali | Stato |
 |---|---|---|
 | nucleo | `orgs`, `teams`, `members`, `players`, `player_guardians`, `events`, `attendance`, `availability` | fatto |
-| board | `boards`, `drills` | fatto (`drills` dal blocco 6) |
+| board | `boards`, `drills` (+ `drill_meta`, `drill_principles` di F2) | fatto |
 | train | stagioni, cicli, principi, sedute (`sessions`, documento `session/1`, poi `session/2`), carichi, benessere, valutazioni, `week_reviews` | `sessions` (blocco 5), `consents` e `wellness` (blocco 5b), `principles`, `seasons`, `cycles`, `cycle_principles` (F1) fatti |
 | squad | convocazioni, distinte, risultati, squalifiche | da fare |
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |

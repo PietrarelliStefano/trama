@@ -298,6 +298,36 @@ export interface Drill {
   board: unknown;
   version: number;
   updatedAt: string;
+  /** Tags for the suggestions (F2), null when the exercise has none. */
+  tags: DrillTags | null;
+}
+
+/** Tags of a library exercise (F2): same shape as `DrillTags` of @mind/method. */
+export interface DrillTags {
+  objective: "technical" | "tactical" | "physical" | "mixed" | null;
+  loadLevel: number | null;
+  playersMin: number | null;
+  playersMax: number | null;
+  /** MD offsets −4 … +3 (0 = match day). */
+  mdDays: number[];
+  categories: string[];
+  principleIds: string[];
+}
+
+function tagsFromRow(r: Row): DrillTags | null {
+  const raw = r.drill_meta as Row | Row[] | null | undefined;
+  const m = Array.isArray(raw) ? raw[0] : raw;
+  const principleIds = ((r.drill_principles as Row[] | null) ?? []).map((x) => x.principle_id as string);
+  if (!m && !principleIds.length) return null;
+  return {
+    objective: ((m?.objective as string | null) ?? null) as DrillTags["objective"],
+    loadLevel: (m?.load_level as number | null) ?? null,
+    playersMin: (m?.players_min as number | null) ?? null,
+    playersMax: (m?.players_max as number | null) ?? null,
+    mdDays: (m?.md_days as number[] | null) ?? [],
+    categories: (m?.categories as string[] | null) ?? [],
+    principleIds,
+  };
 }
 
 export const drillFromRow = (r: Row): Drill => ({
@@ -311,6 +341,7 @@ export const drillFromRow = (r: Row): Drill => ({
   board: r.board ?? null,
   version: r.version as number,
   updatedAt: r.updated_at as string,
+  tags: tagsFromRow(r),
 });
 
 // ── Train F1: game model, season, cycles ────────────────────────────────

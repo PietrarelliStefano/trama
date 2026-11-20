@@ -3,10 +3,16 @@ import { it } from "../../it";
 
 const t = it.modules.train.tabs;
 
-export type TrainTab = "week" | "season" | "model";
+export type TrainTab = "week" | "season" | "model" | "library";
 
 export const trainTabOf = (hash: string): TrainTab =>
-  /^#\/settimana\/stagione/.test(hash) ? "season" : /^#\/settimana\/modello/.test(hash) ? "model" : "week";
+  /^#\/settimana\/stagione/.test(hash)
+    ? "season"
+    : /^#\/settimana\/modello/.test(hash)
+      ? "model"
+      : /^#\/settimana\/libreria/.test(hash)
+        ? "library"
+        : "week";
 
 export function TrainTabs({ tab }: { tab: TrainTab }) {
   const link = (id: TrainTab, href: string, label: string) => (
@@ -19,6 +25,7 @@ export function TrainTabs({ tab }: { tab: TrainTab }) {
       {link("week", "#/settimana", t.week)}
       {link("season", "#/settimana/stagione", t.season)}
       {link("model", "#/settimana/modello", t.model)}
+      {link("library", "#/settimana/libreria", t.library)}
     </div>
   );
 }

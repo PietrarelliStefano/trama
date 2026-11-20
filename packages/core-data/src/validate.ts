@@ -261,3 +261,38 @@ export const cycleInput = z
     path: ["endsOn"],
   });
 export type CycleInput = z.input<typeof cycleInput>;
+
+export const drillTagsInput = z
+  .object({
+    objective: z
+      .enum(["technical", "tactical", "physical", "mixed"])
+      .nullish()
+      .transform((v) => v ?? null),
+    loadLevel: intIn(it.fields.loadLevel, 1, 3, it.rules.weight)
+      .nullish()
+      .transform((v) => v ?? null),
+    playersMin: intIn(it.fields.playersMin, 1, 60, it.rules.players)
+      .nullish()
+      .transform((v) => v ?? null),
+    playersMax: intIn(it.fields.playersMax, 1, 60, it.rules.players)
+      .nullish()
+      .transform((v) => v ?? null),
+    mdDays: z
+      .array(z.number().int().min(-4).max(3))
+      .nullish()
+      .transform((v) => [...new Set(v ?? [])].sort((a, b) => a - b)),
+    categories: z
+      .array(z.string().trim().min(1).max(20))
+      .max(12)
+      .nullish()
+      .transform((v) => v ?? []),
+    principleIds: z
+      .array(z.uuid())
+      .nullish()
+      .transform((v) => [...new Set(v ?? [])]),
+  })
+  .refine((v) => v.playersMax === null || v.playersMin === null || v.playersMax >= v.playersMin, {
+    error: it.invalid(it.fields.playersMax, it.rules.maxBelowMin),
+    path: ["playersMax"],
+  });
+export type DrillTagsInput = z.input<typeof drillTagsInput>;
