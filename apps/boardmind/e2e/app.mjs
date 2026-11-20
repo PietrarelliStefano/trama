@@ -228,6 +228,29 @@ try {
   await nav.getByRole("link", { name: "Settimana" }).click();
   await page.getByRole("heading", { name: "Settimana" }).waitFor({ timeout: 5000 });
   check(true, "con il diritto su Train la sezione Settimana compare e si apre");
+  // Week of Train (block 5): team, template week, a session, planned load.
+  check(await page.getByText("Prima crea la squadra").isVisible(), "senza squadra la Settimana rimanda alla Squadra");
+  await nav.getByRole("link", { name: "Squadra" }).click();
+  await page.getByLabel("Nome della squadra").fill("U19 Prova");
+  await page.getByRole("button", { name: "Crea la squadra" }).click();
+  await page.getByRole("heading", { name: "U19 Prova" }).waitFor({ timeout: 5000 });
+  await nav.getByRole("link", { name: "Settimana" }).click();
+  await page.getByRole("button", { name: "Settimana tipo" }).click();
+  await page.getByRole("button", { name: "Crea le sedute" }).click();
+  await page.locator(".week-card").first().waitFor({ timeout: 5000 });
+  const cards = await page.locator("button.week-card").count();
+  check(cards === 3, `settimana tipo con 3 sedute (${cards})`);
+  check((await page.locator(".md-chip").count()) >= 7, "ogni giorno ha il suo giorno MD");
+  await page.locator("button.week-card").first().click();
+  check(
+    (await page.locator("ol.exercises li").count()) >= 3,
+    "la seduta ha i suoi esercizi (attivazione, centrali, partita finale)",
+  );
+  check(
+    /[1-9]\d* UA/.test(await page.locator(".load-legend").textContent()),
+    "carico previsto della settimana calcolato",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-settimana.png`, fullPage: true });
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──

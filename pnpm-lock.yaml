@@ -93,6 +93,9 @@ importers:
       '@mind/lineup':
         specifier: workspace:*
         version: link:../../packages/lineup
+      '@mind/method':
+        specifier: workspace:*
+        version: link:../../packages/method
       '@mind/plans':
         specifier: workspace:*
         version: link:../../packages/plans

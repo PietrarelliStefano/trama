@@ -56,3 +56,32 @@ describe("rights in memory", () => {
     expect((await dev.myEntitlements()).map((e) => `${e.module}:${e.tier}`)).toEqual(["board:free", "train:pro"]);
   });
 });
+
+describe("Train sessions in memory", () => {
+  it("saves a session on a training only with the train right", async () => {
+    const free = new MemoryCoreData();
+    const org = await free.ensurePersonalOrg();
+    const team = await free.createTeam(org, { name: "U19", season: "2026/27" });
+    const t = await free.createEvent(team.id, {
+      kind: "training",
+      startsAt: "2026-11-24T18:00:00+01:00",
+      durationMin: 90,
+    });
+    await expect(free.saveSession(t.id, { md: "MD-3", plannedRpe: 8 })).rejects.toThrow("Serve Trama Train");
+
+    const train = new MemoryCoreData("u", undefined, [{ module: "train", tier: "pro" }]);
+    const o = await train.ensurePersonalOrg();
+    const tm = await train.createTeam(o, { name: "U19", season: "2026/27" });
+    const tr = await train.createEvent(tm.id, { kind: "training", startsAt: "2026-11-24T18:00:00+01:00" });
+    const match = await train.createEvent(tm.id, { kind: "match", startsAt: "2026-11-29T15:00:00+01:00" });
+    await train.saveSession(tr.id, { md: "MD-3", plannedRpe: 8, doc: { schema: "session/1", items: [] } });
+    await train.saveSession(tr.id, { md: "MD-3", plannedRpe: 7 });
+    expect(await train.listSessions([tr.id])).toEqual([
+      { eventId: tr.id, md: "MD-3", plannedRpe: 7, focus: null, doc: null },
+    ]);
+    await expect(train.saveSession(match.id, { md: "MD" })).rejects.toThrow("non trovato");
+    await expect(train.saveSession(tr.id, { doc: { items: [] } as never })).rejects.toThrow();
+    await train.deleteEvent(tr.id);
+    expect(await train.listSessions([tr.id])).toEqual([]);
+  });
+});

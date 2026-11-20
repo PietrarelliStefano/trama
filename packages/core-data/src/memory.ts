@@ -6,18 +6,30 @@
 import { it } from "./it";
 import type { CoreData } from "./supabase";
 import { FREE_GRANTS, LIMITS, type Grant } from "@mind/plans";
-import type { Attendance, Availability, CalendarEvent, Entitlement, Member, Org, Player, Team } from "./types";
+import type {
+  Attendance,
+  Availability,
+  CalendarEvent,
+  Entitlement,
+  Member,
+  Org,
+  Player,
+  Team,
+  TrainSession,
+} from "./types";
 import {
   attendanceInput,
   availabilityInput,
   check,
   eventInput,
   playerInput,
+  sessionInput,
   teamInput,
   type AttendanceInput,
   type AvailabilityInput,
   type EventInput,
   type PlayerInput,
+  type SessionInput,
   type TeamInput,
 } from "./validate";
 
@@ -33,6 +45,7 @@ export class MemoryCoreData implements CoreApi {
   private events: CalendarEvent[] = [];
   private attendance: Attendance[] = [];
   private availability: Availability[] = [];
+  private sessions: TrainSession[] = [];
   private seq = 0;
 
   /**
@@ -189,6 +202,7 @@ export class MemoryCoreData implements CoreApi {
   async deleteEvent(id: string): Promise<void> {
     this.events = this.events.filter((e) => e.id !== id);
     this.attendance = this.attendance.filter((a) => a.eventId !== id);
+    this.sessions = this.sessions.filter((s) => s.eventId !== id);
   }
 
   async listAttendance(eventId: string): Promise<Attendance[]> {
@@ -240,5 +254,24 @@ export class MemoryCoreData implements CoreApi {
 
   async deleteAvailability(id: string): Promise<void> {
     this.availability = this.availability.filter((a) => a.id !== id);
+  }
+
+  async listSessions(eventIds: string[]): Promise<TrainSession[]> {
+    return this.sessions.filter((s) => eventIds.includes(s.eventId)).map((s) => ({ ...s }));
+  }
+
+  async saveSession(eventId: string, input: SessionInput): Promise<TrainSession> {
+    // As the database: only with the train right, only on a training event.
+    if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
+    const event = this.events.find((e) => e.id === eventId);
+    if (!event || event.kind !== "training") throw notFound();
+    const s = check(sessionInput, input);
+    const row: TrainSession = { eventId, md: s.md, plannedRpe: s.plannedRpe, focus: s.focus, doc: s.doc };
+    this.sessions = [...this.sessions.filter((x) => x.eventId !== eventId), row];
+    return { ...row };
+  }
+
+  async deleteSession(eventId: string): Promise<void> {
+    this.sessions = this.sessions.filter((s) => s.eventId !== eventId);
   }
 }
