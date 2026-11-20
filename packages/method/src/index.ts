@@ -41,3 +41,5 @@ export type { DrillTags, SuggestContext, SuggestDrill, SuggestReason, Suggestion
 export { calendarWeekMd, compressedLoadCap, compressedType, mdFromMatches, overCompressedCap } from "./compressed";
 export { proposeGroups, recoveryReason } from "./groups";
 export type { GroupPlayer, GroupProposal, GroupWarning, RecoveryReason } from "./groups";
+export { compareEvaluations, playerSummary } from "./player";
+export type { Criterion, PlayerSummary, SummaryInput } from "./player";

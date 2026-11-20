@@ -462,3 +462,64 @@ export interface DisciplineRuleRow {
   yellowLimit: number;
   redMatches: number;
 }
+
+// ── Train F9 and F4: quick ratings, evaluations ─────────────────────────
+
+export interface SessionRating {
+  eventId: string;
+  playerId: string;
+  rater: string;
+  /** 1 below, 2 in line, 3 above. */
+  value: number;
+  principleId: string | null;
+}
+
+export const ratingFromRow = (r: Row): SessionRating => ({
+  eventId: r.event_id as string,
+  playerId: r.player_id as string,
+  rater: r.rater as string,
+  value: r.value as number,
+  principleId: (r.principle_id as string | null) ?? null,
+});
+
+export interface EvaluationCriterion {
+  id: string;
+  label: string;
+  group: "technical" | "tactical" | "physical" | "attitude";
+}
+
+export interface EvaluationTemplate {
+  id: string;
+  orgId: string;
+  name: string;
+  criteria: EvaluationCriterion[];
+}
+
+export const templateFromRow = (r: Row): EvaluationTemplate => ({
+  id: r.id as string,
+  orgId: r.org_id as string,
+  name: r.name as string,
+  criteria: (r.criteria as EvaluationCriterion[]) ?? [],
+});
+
+export interface Evaluation {
+  id: string;
+  playerId: string;
+  templateId: string | null;
+  criteria: EvaluationCriterion[];
+  evaluatedOn: string;
+  scores: Record<string, number>;
+  note: string | null;
+  shared: boolean;
+}
+
+export const evaluationFromRow = (r: Row): Evaluation => ({
+  id: r.id as string,
+  playerId: r.player_id as string,
+  templateId: (r.template_id as string | null) ?? null,
+  criteria: (r.template_snapshot as EvaluationCriterion[]) ?? [],
+  evaluatedOn: r.evaluated_on as string,
+  scores: (r.scores as Record<string, number>) ?? {},
+  note: (r.note as string | null) ?? null,
+  shared: r.shared_with_player === true,
+});

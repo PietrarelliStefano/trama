@@ -27,6 +27,9 @@ import type {
   LineupDoc,
   MatchPlayer,
   DisciplineRuleRow,
+  SessionRating,
+  EvaluationTemplate,
+  Evaluation,
 } from "./types";
 import {
   attendanceInput,
@@ -35,6 +38,10 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  templateInput,
+  evaluationInput,
+  type TemplateInput,
+  type EvaluationInput,
   callupInput,
   lineupInput,
   matchPlayerInput,
@@ -86,6 +93,9 @@ export class MemoryCoreData implements CoreApi {
   private lineups = new Map<string, LineupDoc>();
   private matchPlayers: MatchPlayer[] = [];
   private rules = new Map<string, DisciplineRuleRow>();
+  private ratings: SessionRating[] = [];
+  private templates: EvaluationTemplate[] = [];
+  private evaluations: Evaluation[] = [];
   private seq = 0;
 
   /**
@@ -563,5 +573,56 @@ export class MemoryCoreData implements CoreApi {
   async saveDisciplineRule(teamId: string, input: DisciplineInput): Promise<void> {
     this.needsSquad();
     this.rules.set(teamId, check(disciplineInput, input));
+  }
+
+  async listRatings(eventIds: string[]): Promise<SessionRating[]> {
+    return this.ratings.filter((r) => eventIds.includes(r.eventId)).map((r) => ({ ...r }));
+  }
+
+  async rate(
+    eventId: string,
+    playerId: string,
+    value: 1 | 2 | 3 | null,
+    principleId: string | null = null,
+  ): Promise<void> {
+    this.needsTrain();
+    const e = this.events.find((x) => x.id === eventId);
+    if (!e || this.players.find((p) => p.id === playerId)?.teamId !== e.teamId) throw notFound();
+    this.ratings = this.ratings.filter(
+      (r) => !(r.eventId === eventId && r.playerId === playerId && r.rater === this.userId),
+    );
+    if (value !== null) this.ratings.push({ eventId, playerId, rater: this.userId, value, principleId });
+  }
+
+  async listTemplates(orgId: string): Promise<EvaluationTemplate[]> {
+    return this.templates.filter((t) => t.orgId === orgId).map((t) => structuredClone(t));
+  }
+
+  async saveTemplate(orgId: string, input: TemplateInput, id?: string): Promise<EvaluationTemplate> {
+    this.needsTrain();
+    const t = check(templateInput, input);
+    const row: EvaluationTemplate = { id: id ?? this.id(), orgId, ...t };
+    this.templates = [...this.templates.filter((x) => x.id !== row.id), row];
+    return structuredClone(row);
+  }
+
+  async listEvaluations(playerId: string): Promise<Evaluation[]> {
+    return this.evaluations
+      .filter((e) => e.playerId === playerId)
+      .sort((a, b) => a.evaluatedOn.localeCompare(b.evaluatedOn))
+      .map((e) => structuredClone(e));
+  }
+
+  async saveEvaluation(input: EvaluationInput, id?: string): Promise<Evaluation> {
+    this.needsTrain();
+    const e = check(evaluationInput, input);
+    if (!this.players.some((p) => p.id === e.playerId)) throw notFound();
+    const row: Evaluation = { id: id ?? this.id(), ...e };
+    this.evaluations = [...this.evaluations.filter((x) => x.id !== row.id), row];
+    return structuredClone(row);
+  }
+
+  async deleteEvaluation(id: string): Promise<void> {
+    this.evaluations = this.evaluations.filter((e) => e.id !== id);
   }
 }

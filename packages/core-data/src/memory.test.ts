@@ -226,3 +226,24 @@ describe("Trama Squad in memory (as the database)", () => {
     expect(await core.listCallups([match.id])).toEqual([]);
   });
 });
+
+describe("quick ratings and evaluations in memory", () => {
+  it("one rating per rater and player, evaluations with scores 1–5", async () => {
+    const core = new MemoryCoreData("u", undefined, [{ module: "train", tier: "pro" }]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    const p = await core.createPlayer(team.id, { lastName: "Uno" });
+    const t = await core.createEvent(team.id, { kind: "training", startsAt: "2026-11-24T18:00:00+01:00" });
+    await core.rate(t.id, p.id, 3);
+    await core.rate(t.id, p.id, 2);
+    expect((await core.listRatings([t.id])).map((r) => r.value)).toEqual([2]);
+    await core.rate(t.id, p.id, null);
+    expect(await core.listRatings([t.id])).toEqual([]);
+    const criteria = [{ id: "pass", label: "Passaggio", group: "technical" as const }];
+    await core.saveEvaluation({ playerId: p.id, criteria, evaluatedOn: "2026-11-20", scores: { pass: 4 } });
+    await expect(
+      core.saveEvaluation({ playerId: p.id, criteria, evaluatedOn: "2026-11-20", scores: { pass: 6 } }),
+    ).rejects.toThrow("Voto: da 1 a 5");
+    expect((await core.listEvaluations(p.id))[0]).toMatchObject({ scores: { pass: 4 }, shared: false });
+  });
+});
