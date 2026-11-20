@@ -2,7 +2,7 @@
 /** Supabase and Google answer in English: the usual reasons in Italian, the rest as they come. */
 function signInReason(msg: string): string {
   if (msg === "sign-in incomplete")
-    return "il ritorno da Google è arrivato in un altro browser o in un'altra app. Apri questa pagina direttamente nel browser (Safari, Chrome…) e riprova da lì.";
+    return "Google ti ha riconosciuto, ma l'accesso non si è completato. Riprova aprendo questa pagina direttamente nel browser (Safari, Chrome…); se succede ancora, la configurazione dell'app va controllata.";
   if (/signups? not allowed|not allowed for this instance/i.test(msg)) return "questo account non è abilitato.";
   if (/access[_ ]denied|cancel/i.test(msg)) return "accesso annullato.";
   if (/provider is not enabled|unsupported provider/i.test(msg)) return "l'accesso con Google non è ancora attivo.";
