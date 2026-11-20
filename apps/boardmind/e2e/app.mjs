@@ -14,7 +14,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const PORT = 4176;
 const SHOTS = process.env.SHOTS;
-const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], {
+  stdio: "ignore",
+});
 await new Promise((r) => setTimeout(r, 2500));
 
 let failed = false;
@@ -557,6 +559,19 @@ try {
   await page.getByRole("button", { name: "Vai alla squadra" }).click();
   await page.getByRole("heading", { name: "Juniores Prova" }).waitFor({ timeout: 5000 });
   check((await page.locator("table.list tbody tr").count()) === 3, "squadra importata con la sua rosa");
+  // Installable app: manifest from the tokens and the service worker of the built app.
+  const pwa = await page.evaluate(async () => {
+    const manifest = await (await fetch("./manifest.webmanifest")).json();
+    const reg = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((r) => setTimeout(() => r(null), 20000)),
+    ]);
+    return { name: manifest.name, display: manifest.display, sw: !!reg };
+  });
+  check(
+    pwa.name === "Trama Football" && pwa.display === "standalone" && pwa.sw,
+    "app installabile con il service worker",
+  );
   check(errors.length === 0, `nessun errore nella pagina ${errors.length ? JSON.stringify(errors) : ""}`);
 } finally {
   await browser.close();
