@@ -213,9 +213,24 @@ describe("numbered banner", () => {
     );
     const t = texts.map((x) => x.text);
     expect(t).toEqual(expect.arrayContaining(["03", "USCITA DAL BASSO", "LEONI"]));
+    expect(t).not.toContain(expect.stringMatching(/ s$/));
     const caption = t.find((x) => x.startsWith("Il mediano"))!;
     expect(caption.endsWith("…")).toBe(true);
-    expect(texts.find((x) => x.text === "03")!.fill).toBe(look.onAccent);
+    // Regia: the number on the light block of the phase box.
+    expect(texts.find((x) => x.text === "03")!.fill).toBe(card.phaseInk);
+  });
+
+  it("shows the phase length on the amber bar of the phase box, cut on the right", () => {
+    const { ctx, calls, texts } = fakeCtx();
+    drawBanner(
+      ctx,
+      { number: 1, title: "Pressing", text: "", team: "Leoni", seconds: 3.5 },
+      { x: 0, y: 960, w: 1920, h: 120 },
+      look,
+    );
+    expect(texts.map((x) => x.text)).toContain("3,5 s");
+    // Bars are polygons with a slanted right edge, not rectangles.
+    expect(calls.filter((c) => c[0] === "closePath").length).toBeGreaterThanOrEqual(3);
   });
 
   it("is drawn by the export frame with the phase of the scene", () => {

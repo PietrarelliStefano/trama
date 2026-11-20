@@ -1,11 +1,14 @@
 /** One export frame: board, caption, title and watermark, on any 2D canvas context. */
-import { stillScene, type BoardDoc, type Scene } from "@mind/board-core";
+import { moveDuration, stillScene, type BoardDoc, type Scene } from "@mind/board-core";
 import { buildDrawList, drawListToCanvas, FONT_FAMILY, type Ctx2D } from "@mind/board-render";
 import { pitchObjects } from "@mind/tokens";
 import { fitText } from "./caption";
 import { drawBanner, teamName } from "./cards";
 import { frameLayout, type FrameLayout } from "./layout";
 import { lookFrom, type ExportLook } from "./theme";
+
+/** Seconds of phase `i` (movement and pause), for the phase box of the banner. */
+const phaseLength = (doc: BoardDoc, i: number) => (doc.phases[i] ? moveDuration(doc, i) + doc.phases[i]!.hold : 0);
 
 export interface FrameOptions {
   /** Show the board title above the pitch. */
@@ -113,7 +116,13 @@ export function drawFrame(
   if (layout.banner) {
     drawBanner(
       ctx,
-      { number: scene.phaseIndex, title: doc.title, text: scene.caption ?? "", team: teamName(doc, "A") },
+      {
+        number: scene.phaseIndex,
+        title: doc.title,
+        text: scene.caption ?? "",
+        team: teamName(doc, "A"),
+        seconds: phaseLength(doc, scene.phaseIndex),
+      },
       layout.banner,
       look,
     );
