@@ -296,3 +296,34 @@ export const drillTagsInput = z
     path: ["playersMax"],
   });
 export type DrillTagsInput = z.input<typeof drillTagsInput>;
+
+export const callupInput = z.object({
+  playerId: z.uuid(),
+  response: z.enum(["pending", "yes", "no", "maybe"]).default("pending"),
+  note: optionalText(it.fields.note, 200),
+});
+export type CallupInput = z.input<typeof callupInput>;
+
+export const lineupInput = z.object({
+  schema: z.literal("lineup/1"),
+  system: z.string().regex(/^1?-?\d(-\d){1,4}$/, { error: it.invalid(it.fields.system, it.rules.system) }),
+  slots: z.array(z.string()).max(11),
+  bench: z.array(z.string()).max(20),
+  captain: z.string().optional(),
+});
+export type LineupInput = z.input<typeof lineupInput>;
+
+export const matchPlayerInput = z.object({
+  playerId: z.uuid(),
+  goals: intIn(it.fields.matchGoals, 0, 20, it.rules.goals).default(0),
+  assists: intIn(it.fields.assists, 0, 20, it.rules.goals).default(0),
+  yellow: intIn(it.fields.yellow, 0, 2, it.rules.yellow).default(0),
+  red: z.boolean().default(false),
+});
+export type MatchPlayerInput = z.input<typeof matchPlayerInput>;
+
+export const disciplineInput = z.object({
+  yellowLimit: intIn(it.fields.yellowLimit, 2, 20, it.rules.yellowLimit),
+  redMatches: intIn(it.fields.redMatches, 1, 10, it.rules.redMatches),
+});
+export type DisciplineInput = z.input<typeof disciplineInput>;

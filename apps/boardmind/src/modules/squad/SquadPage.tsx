@@ -1,15 +1,830 @@
-/** Trama Squad: call-ups, line-ups, results (phase C of docs/ROADMAP.md). Shown only with a squad right. */
+/**
+ * Trama Squad base (docs/SQUAD_BASE.md): the team's matches; for each one the call-up with the response,
+ * the line-up (proposed by `proposeFormation`), the result with minutes, goals and cards, and the
+ * suspensions due from the cards (`suspensionsDue`), registered as availability. Shown with a squad right.
+ */
+import type {
+  Attendance,
+  Availability,
+  CalendarEvent,
+  Callup,
+  CallupResponse,
+  LineupDoc,
+  MatchPlayer,
+  Player,
+  Team,
+} from "@mind/core-data";
+import { playerName, unavailableOn } from "@mind/core-data";
+import { lineupPlayer, proposeFormation, slotsOf, suspensionsDue } from "@mind/lineup";
+import { addDays } from "@mind/method";
+import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
+import { useEntitlement } from "../../rights";
+import { core } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
+import { dayLabel, localParts, today } from "../../team/dates";
+import { useTeam } from "../../team/team";
+
+const t = it.modules.squad;
+const SYSTEMS = ["1-4-3-3", "1-4-4-2", "1-4-2-3-1", "1-3-5-2", "1-3-4-3", "1-4-3-1-2", "1-5-3-2"];
+type Tab = "callup" | "lineup" | "result";
+
+interface MatchData {
+  players: Player[];
+  callups: Callup[];
+  lineup: LineupDoc | null;
+  figures: MatchPlayer[];
+  attendance: Attendance[];
+  availability: Availability[];
+  /** Trainings of the week before the match: present / total per player. */
+  trainings: Map<string, [number, number]>;
+}
+
+async function loadMatch(team: Team, e: CalendarEvent): Promise<MatchData> {
+  const day = localParts(e.startsAt).date;
+  const players = await core.listPlayers(team.id);
+  const [callups, lineup, figures, attendance, availability, week] = await Promise.all([
+    core.listCallups([e.id]),
+    core.getLineup(e.id),
+    core.listMatchPlayers([e.id]),
+    core.listAttendance(e.id),
+    core.listAvailability(players.map((p) => p.id)),
+    core.listEvents(team.id, `${addDays(day, -7)}T00:00:00Z`, e.startsAt),
+  ]);
+  const trainings = new Map<string, [number, number]>();
+  const done = week.filter((x) => x.kind === "training");
+  const att = await Promise.all(done.map((x) => core.listAttendance(x.id)));
+  for (const p of players) {
+    const counted = att.filter((rows) => rows.length);
+    const present = counted.filter((rows) =>
+      rows.some((a) => a.playerId === p.id && (a.status === "present" || a.status === "late")),
+    );
+    trainings.set(p.id, [present.length, counted.length]);
+  }
+  return { players, callups, lineup, figures, attendance, availability, trainings };
+}
+
+function Callups({
+  match,
+  data,
+  canEdit,
+  onSaved,
+}: {
+  match: CalendarEvent;
+  data: MatchData;
+  canEdit: boolean;
+  onSaved: () => void;
+}) {
+  const day = localParts(match.startsAt).date;
+  const out = unavailableOn(data.availability, day);
+  const [rows, setRows] = useState(
+    () => new Map(data.callups.map((c) => [c.playerId, { response: c.response, note: c.note ?? "" }])),
+  );
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const set = (id: string, v: { response: CallupResponse; note: string } | null) => {
+    const next = new Map(rows);
+    if (v) next.set(id, v);
+    else next.delete(id);
+    setRows(next);
+  };
+  const counts = [...rows.values()].reduce(
+    (a, r) => ({ ...a, [r.response]: (a[r.response] ?? 0) + 1 }),
+    {} as Record<string, number>,
+  );
+  return (
+    <div className="stack">
+      <p className="muted">{t.callupSummary(rows.size, counts.yes ?? 0, counts.no ?? 0, counts.pending ?? 0)}</p>
+      {canEdit && (
+        <div className="row">
+          <button
+            onClick={() => {
+              const next = new Map(rows);
+              for (const p of data.players)
+                if (!out.has(p.id) && !next.has(p.id)) next.set(p.id, { response: "pending", note: "" });
+              setRows(next);
+            }}
+          >
+            {t.callAvailable}
+          </button>
+        </div>
+      )}
+      <table className="list">
+        <thead>
+          <tr>
+            <th>{t.called}</th>
+            <th>{t.player}</th>
+            <th>{t.trainings}</th>
+            <th>{t.response}</th>
+            <th>{t.note}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.players.map((p) => {
+            const r = rows.get(p.id);
+            const status = out.get(p.id);
+            const [present, total] = data.trainings.get(p.id) ?? [0, 0];
+            return (
+              <tr key={p.id} className={status ? "unavailable" : ""}>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={t.callPlayer(playerName(p))}
+                    disabled={!canEdit}
+                    checked={!!r}
+                    onChange={(e) => set(p.id, e.target.checked ? { response: "pending", note: "" } : null)}
+                  />
+                </td>
+                <td>
+                  {p.number !== null && <span className="muted">{p.number} </span>}
+                  {playerName(p)}
+                  {status && <span className="warn-text small"> · {t.unavailable[status]}</span>}
+                </td>
+                <td className="muted">{total ? `${present}/${total}` : "—"}</td>
+                <td>
+                  {r && (
+                    <select
+                      aria-label={t.responseOf(playerName(p))}
+                      disabled={!canEdit}
+                      value={r.response}
+                      onChange={(e) => set(p.id, { ...r, response: e.target.value as CallupResponse })}
+                    >
+                      {(["pending", "yes", "maybe", "no"] as const).map((x) => (
+                        <option key={x} value={x}>
+                          {t.responses[x]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </td>
+                <td>
+                  {r && (
+                    <input
+                      aria-label={t.noteOf(playerName(p))}
+                      disabled={!canEdit}
+                      maxLength={200}
+                      value={r.note}
+                      onChange={(e) => set(p.id, { ...r, note: e.target.value })}
+                    />
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {msg && <p className="muted">{msg}</p>}
+      {canEdit && (
+        <div className="row end">
+          <button
+            className="primary"
+            onClick={async () => {
+              setError("");
+              try {
+                await core.setCallups(
+                  match.id,
+                  [...rows].map(([playerId, r]) => ({ playerId, response: r.response, note: r.note })),
+                );
+                setMsg(t.saved);
+                onSaved();
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            {t.saveCallup}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Lineup({
+  match,
+  data,
+  canEdit,
+  onSaved,
+}: {
+  match: CalendarEvent;
+  data: MatchData;
+  canEdit: boolean;
+  onSaved: () => void;
+}) {
+  const called = data.callups.filter((c) => c.response !== "no").map((c) => c.playerId);
+  const pool = data.players.filter((p) => called.includes(p.id));
+  const [doc, setDoc] = useState<LineupDoc>(
+    () => data.lineup ?? { schema: "lineup/1", system: "1-4-3-3", slots: slotsOf("1-4-3-3").map(() => ""), bench: [] },
+  );
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const slots = slotsOf(doc.system);
+  const inSlots = new Set(doc.slots.filter(Boolean));
+  const bench = pool.filter((p) => !inSlots.has(p.id)).map((p) => p.id);
+  const name = (id: string) => {
+    const p = data.players.find((x) => x.id === id);
+    return p ? `${p.number !== null ? `${p.number} ` : ""}${playerName(p)}` : "—";
+  };
+  if (!pool.length) return <p className="muted">{t.noCalled}</p>;
+  return (
+    <div className="stack">
+      <div className="row">
+        <label className="field small">
+          <span>{t.system}</span>
+          <select
+            disabled={!canEdit}
+            value={doc.system}
+            onChange={(e) => setDoc({ ...doc, system: e.target.value, slots: slotsOf(e.target.value).map(() => "") })}
+          >
+            {SYSTEMS.map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </select>
+        </label>
+        {canEdit && (
+          <button
+            onClick={() =>
+              setDoc({
+                ...doc,
+                slots: proposeFormation(
+                  doc.system,
+                  pool
+                    .filter((p) => data.callups.find((c) => c.playerId === p.id)?.response !== "maybe" || true)
+                    .map((p) => lineupPlayer(p)),
+                ),
+              })
+            }
+          >
+            {t.propose}
+          </button>
+        )}
+        <a className="button" href={`#/partite/stampa/${match.id}`}>
+          {t.print}
+        </a>
+      </div>
+      <div className="lineup-grid">
+        {slots.map((slot, k) => (
+          <label key={k} className="field small">
+            <span>{t.slots[slot as keyof typeof t.slots] ?? slot}</span>
+            <select
+              disabled={!canEdit}
+              value={doc.slots[k] ?? ""}
+              onChange={(e) => {
+                const next = [...doc.slots];
+                while (next.length < slots.length) next.push("");
+                // A player is in one place only.
+                for (let i = 0; i < next.length; i++) if (next[i] === e.target.value) next[i] = "";
+                next[k] = e.target.value;
+                setDoc({ ...doc, slots: next });
+              }}
+            >
+              <option value="">—</option>
+              {pool.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {name(p.id)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      <p>
+        <b>{t.bench}:</b> {bench.map(name).join(", ") || "—"}
+      </p>
+      <label className="field small">
+        <span>{t.captain}</span>
+        <select
+          disabled={!canEdit}
+          value={doc.captain ?? ""}
+          onChange={(e) =>
+            setDoc({ ...doc, ...(e.target.value ? { captain: e.target.value } : { captain: undefined }) } as LineupDoc)
+          }
+        >
+          <option value="">—</option>
+          {doc.slots.filter(Boolean).map((id) => (
+            <option key={id} value={id}>
+              {name(id)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {msg && <p className="muted">{msg}</p>}
+      {canEdit && (
+        <div className="row end">
+          <button
+            className="primary"
+            onClick={async () => {
+              setError("");
+              try {
+                const { captain, ...rest } = doc;
+                await core.saveLineup(match.id, { ...rest, bench, ...(captain ? { captain } : {}) });
+                setMsg(t.saved);
+                onSaved();
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            {t.saveLineup}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Result({
+  match,
+  data,
+  canEdit,
+  onSaved,
+}: {
+  match: CalendarEvent;
+  data: MatchData;
+  canEdit: boolean;
+  onSaved: () => void;
+}) {
+  const called = data.callups.map((c) => c.playerId);
+  const list = data.players.filter(
+    (p) => called.includes(p.id) || data.attendance.some((a) => a.playerId === p.id && a.minutes),
+  );
+  const [gf, setGf] = useState(match.match?.goalsFor?.toString() ?? "");
+  const [ga, setGa] = useState(match.match?.goalsAgainst?.toString() ?? "");
+  const [rows, setRows] = useState(
+    () =>
+      new Map(
+        list.map((p) => {
+          const f = data.figures.find((x) => x.playerId === p.id);
+          const a = data.attendance.find((x) => x.playerId === p.id);
+          return [
+            p.id,
+            {
+              minutes: a?.minutes?.toString() ?? "",
+              goals: f?.goals ?? 0,
+              assists: f?.assists ?? 0,
+              yellow: f?.yellow ?? 0,
+              red: f?.red ?? false,
+            },
+          ];
+        }),
+      ),
+  );
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const set = (
+    id: string,
+    patch: Partial<{ minutes: string; goals: number; assists: number; yellow: number; red: boolean }>,
+  ) => setRows(new Map(rows).set(id, { ...rows.get(id)!, ...patch }));
+  if (!list.length) return <p className="muted">{t.noCalled}</p>;
+  const num = (v: string) => (v.trim() === "" ? null : Math.max(0, Math.min(600, Number(v.replace(/\D/g, "")) || 0)));
+  return (
+    <div className="stack">
+      <div className="row">
+        <label className="field small">
+          <span>{t.goalsFor}</span>
+          <input
+            inputMode="numeric"
+            disabled={!canEdit}
+            value={gf}
+            onChange={(e) => setGf(e.target.value.replace(/\D/g, ""))}
+          />
+        </label>
+        <label className="field small">
+          <span>{t.goalsAgainst}</span>
+          <input
+            inputMode="numeric"
+            disabled={!canEdit}
+            value={ga}
+            onChange={(e) => setGa(e.target.value.replace(/\D/g, ""))}
+          />
+        </label>
+      </div>
+      <table className="list">
+        <thead>
+          <tr>
+            <th>{t.player}</th>
+            <th>{t.minutes}</th>
+            <th>{t.goals}</th>
+            <th>{t.assists}</th>
+            <th>{t.yellow}</th>
+            <th>{t.red}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((p) => {
+            const r = rows.get(p.id)!;
+            const n = playerName(p);
+            const small = (label: string, v: number, key: "goals" | "assists") => (
+              <input
+                aria-label={label}
+                className="tiny"
+                inputMode="numeric"
+                disabled={!canEdit}
+                value={v || ""}
+                onChange={(e) => set(p.id, { [key]: Math.min(20, Number(e.target.value.replace(/\D/g, "")) || 0) })}
+              />
+            );
+            return (
+              <tr key={p.id}>
+                <td>{n}</td>
+                <td>
+                  <input
+                    aria-label={t.minutesOf(n)}
+                    className="tiny"
+                    inputMode="numeric"
+                    disabled={!canEdit}
+                    value={r.minutes}
+                    onChange={(e) => set(p.id, { minutes: e.target.value.replace(/\D/g, "") })}
+                  />
+                </td>
+                <td>{small(t.goalsOf(n), r.goals, "goals")}</td>
+                <td>{small(t.assistsOf(n), r.assists, "assists")}</td>
+                <td>
+                  <select
+                    aria-label={t.yellowOf(n)}
+                    disabled={!canEdit}
+                    value={r.yellow}
+                    onChange={(e) => set(p.id, { yellow: Number(e.target.value) })}
+                  >
+                    {[0, 1, 2].map((x) => (
+                      <option key={x} value={x}>
+                        {x}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={t.redOf(n)}
+                    disabled={!canEdit}
+                    checked={r.red}
+                    onChange={(e) => set(p.id, { red: e.target.checked })}
+                  />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {msg && <p className="muted">{msg}</p>}
+      {canEdit && (
+        <div className="row end">
+          <button
+            className="primary"
+            onClick={async () => {
+              setError("");
+              try {
+                const info = { ...(match.match ?? {}) };
+                if (gf !== "" && ga !== "") Object.assign(info, { goalsFor: Number(gf), goalsAgainst: Number(ga) });
+                await core.updateEvent(match.id, {
+                  kind: match.kind,
+                  startsAt: match.startsAt,
+                  durationMin: match.durationMin,
+                  title: match.title,
+                  location: match.location,
+                  match: info,
+                });
+                // Minutes on attendance (they enter Train's load); the RPE already given is kept.
+                await core.setAttendance(
+                  match.id,
+                  list
+                    .filter((p) => rows.get(p.id)!.minutes !== "" || data.attendance.some((a) => a.playerId === p.id))
+                    .map((p) => {
+                      const a = data.attendance.find((x) => x.playerId === p.id);
+                      const minutes = num(rows.get(p.id)!.minutes);
+                      return {
+                        playerId: p.id,
+                        status: minutes ? "present" : (a?.status ?? "absent"),
+                        rpe: a?.rpe ?? null,
+                        minutes,
+                      };
+                    }),
+                );
+                await core.setMatchPlayers(
+                  match.id,
+                  list.map((p) => {
+                    const r = rows.get(p.id)!;
+                    return { playerId: p.id, goals: r.goals, assists: r.assists, yellow: r.yellow, red: r.red };
+                  }),
+                );
+                setMsg(t.saved);
+                onSaved();
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            {t.saveResult}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Suspensions({ team, canEdit, version }: { team: Team; canEdit: boolean; version: number }) {
+  const [due, setDue] = useState<{ player: Player; s: ReturnType<typeof suspensionsDue>[number] }[] | null>(null);
+  const [rule, setRule] = useState({ yellowLimit: 5, redMatches: 1 });
+  const [error, setError] = useState("");
+  const reload = useCallback(async () => {
+    try {
+      const [players, events, r] = await Promise.all([
+        core.listPlayers(team.id),
+        core.listEvents(team.id),
+        core.getDisciplineRule(team.id),
+      ]);
+      setRule(r);
+      const matches = events.filter((e) => e.kind === "match");
+      const [figures, availability] = await Promise.all([
+        core.listMatchPlayers(matches.map((m) => m.id)),
+        core.listAvailability(players.map((p) => p.id)),
+      ]);
+      const dateOf = new Map(matches.map((m) => [m.id, localParts(m.startsAt).date]));
+      const registered = availability
+        .filter((a) => a.status === "suspended")
+        .map((a) => ({ playerId: a.playerId, afterMatch: addDays(a.fromDate, -1) }));
+      const list = suspensionsDue(
+        figures.map((f) => ({ date: dateOf.get(f.eventId)!, playerId: f.playerId, yellow: f.yellow, red: f.red })),
+        r,
+        registered,
+      );
+      setDue(list.map((s) => ({ player: players.find((p) => p.id === s.playerId)!, s })).filter((x) => x.player));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [team.id]);
+  useEffect(() => {
+    void reload();
+  }, [reload, version]);
+  return (
+    <section className="panel stack" aria-label={t.suspensions}>
+      <h2>{t.suspensions}</h2>
+      <div className="row">
+        <label className="field small">
+          <span>{t.yellowLimit}</span>
+          <input
+            inputMode="numeric"
+            disabled={!canEdit}
+            value={rule.yellowLimit}
+            onChange={(e) => setRule({ ...rule, yellowLimit: Number(e.target.value.replace(/\D/g, "")) || 0 })}
+            onBlur={() =>
+              canEdit && void core.saveDisciplineRule(team.id, rule).then(reload, (e: Error) => setError(e.message))
+            }
+          />
+        </label>
+        <label className="field small">
+          <span>{t.redMatches}</span>
+          <input
+            inputMode="numeric"
+            disabled={!canEdit}
+            value={rule.redMatches}
+            onChange={(e) => setRule({ ...rule, redMatches: Number(e.target.value.replace(/\D/g, "")) || 0 })}
+            onBlur={() =>
+              canEdit && void core.saveDisciplineRule(team.id, rule).then(reload, (e: Error) => setError(e.message))
+            }
+          />
+        </label>
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {due && !due.length && <p className="muted">{t.noSuspensions}</p>}
+      <ul className="readiness">
+        {due?.map(({ player, s }) => (
+          <li key={player.id + s.afterMatch} className="ready red">
+            <span className="light" aria-hidden="true" />
+            <span className="grow">
+              <b>{playerName(player)}</b> · {s.reason === "red" ? t.dueRed(s.matches) : t.dueYellows(s.yellows)} ·{" "}
+              <span className="muted">{t.after(dayLabel(`${s.afterMatch}T12:00:00`))}</span>
+            </span>
+            {canEdit && (
+              <button
+                onClick={async () => {
+                  await core.addAvailability({
+                    playerId: player.id,
+                    status: "suspended",
+                    fromDate: addDays(s.afterMatch, 1),
+                    matches: s.matches,
+                    note: s.reason === "red" ? t.noteRed : t.noteYellows(s.yellows),
+                  });
+                  await reload();
+                }}
+              >
+                {t.register}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function PrintLineup({ team, eventId }: { team: Team; eventId: string }) {
+  const [state, setState] = useState<{ match: CalendarEvent; data: MatchData } | null>(null);
+  useEffect(() => {
+    void core.listEvents(team.id).then(async (events) => {
+      const match = events.find((e) => e.id === eventId);
+      if (match) setState({ match, data: await loadMatch(team, match) });
+    });
+  }, [team, eventId]);
+  if (!state) return <p className="muted pad">{it.modules.loading}</p>;
+  const { match, data } = state;
+  const doc = data.lineup;
+  const name = (id: string) => {
+    const p = data.players.find((x) => x.id === id);
+    return p ? `${p.number ?? ""} ${playerName(p)}${doc?.captain === id ? ` (${t.captainShort})` : ""}` : "—";
+  };
+  const slots = doc ? slotsOf(doc.system) : [];
+  return (
+    <div className="print-page">
+      <div className="row between no-print">
+        <a href="#/partite">← {t.title}</a>
+        <button className="primary" onClick={() => window.print()}>
+          {t.printNow}
+        </button>
+      </div>
+      <header className="print-head">
+        <div>
+          <h1>{t.sheet}</h1>
+          <p>
+            {team.name} {match.match?.opponent ? `– ${match.match.opponent}` : ""} · {dayLabel(match.startsAt)} ·{" "}
+            {localParts(match.startsAt).time}
+          </p>
+        </div>
+        {doc && <span className="md-chip">{doc.system}</span>}
+      </header>
+      {doc ? (
+        <>
+          <h2>{t.starters}</h2>
+          <ol>
+            {doc.slots.map((id, k) => (
+              <li key={k}>
+                <span className="muted">{t.slots[slots[k] as keyof typeof t.slots] ?? ""}</span> {id ? name(id) : "—"}
+              </li>
+            ))}
+          </ol>
+          <h2>{t.bench}</h2>
+          <p>{doc.bench.map(name).join(", ") || "—"}</p>
+        </>
+      ) : (
+        <p className="muted">{t.noLineup}</p>
+      )}
+    </div>
+  );
+}
 
 export default function SquadPage() {
+  const { team, loading } = useTeam();
+  const right = useEntitlement("squad");
+  const canEdit = right.active;
+  const [matches, setMatches] = useState<CalendarEvent[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("callup");
+  const [data, setData] = useState<MatchData | null>(null);
+  const [past, setPast] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [error, setError] = useState("");
+  const reload = useCallback(async () => {
+    if (!team) return;
+    try {
+      setMatches((await core.listEvents(team.id)).filter((e) => e.kind === "match"));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [team]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  const match = matches?.find((m) => m.id === open) ?? null;
+  const loadOpen = useCallback(async () => {
+    if (team && match) setData(await loadMatch(team, match));
+  }, [team, match]);
+  useEffect(() => {
+    setData(null);
+    void loadOpen();
+  }, [loadOpen]);
+  const print = /^#\/partite\/stampa\/([\w-]+)/.exec(location.hash)?.[1];
+  if (print && team) return <PrintLineup team={team} eventId={print} />;
+  const now = today();
+  const shown = (matches ?? [])
+    .filter((m) => past || localParts(m.startsAt).date >= now)
+    .sort((a, b) => (past ? b.startsAt.localeCompare(a.startsAt) : a.startsAt.localeCompare(b.startsAt)));
+  const saved = () => {
+    void loadOpen();
+    void reload();
+    setVersion((v) => v + 1);
+  };
   return (
     <div className="home">
       <SuiteNav current="squad" />
       <header className="top">
-        <h1 className="team-name">{it.modules.squad.title}</h1>
+        <h1 className="team-name">{t.title}</h1>
+        {team && <span className="muted">{team.name}</span>}
       </header>
-      <p className="muted">{it.modules.squad.intro}</p>
+      {loading ? (
+        <p className="muted pad">{it.modules.loading}</p>
+      ) : !team ? (
+        <section className="panel stack narrow">
+          <p>{t.noTeam}</p>
+          <a href="#/squadra">{it.modules.train.toTeam}</a>
+        </section>
+      ) : (
+        <>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <section className="panel stack" aria-label={t.matches}>
+            <div className="row between">
+              <h2>{t.matches}</h2>
+              <label className="check">
+                <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
+                {t.showPast}
+              </label>
+            </div>
+            {!shown.length && (
+              <p className="muted">
+                {t.noMatches} <a href="#/squadra/calendario">{t.toCalendar}</a>
+              </p>
+            )}
+            <ul className="library">
+              {shown.map((m) => (
+                <li key={m.id}>
+                  <button className={`library-item${m.id === open ? " on" : ""}`} onClick={() => setOpen(m.id)}>
+                    <span className="stack tight">
+                      <b>
+                        {m.match?.opponent ? t.vs(m.match.opponent, m.match.home !== false) : t.match}
+                        {m.match?.goalsFor !== undefined &&
+                          m.match.goalsAgainst !== undefined &&
+                          ` · ${m.match.goalsFor}–${m.match.goalsAgainst}`}
+                      </b>
+                      <span className="muted">
+                        {dayLabel(m.startsAt)} · {localParts(m.startsAt).time}
+                        {m.match?.competition ? ` · ${m.match.competition}` : ""}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {match && (
+            <section className="panel stack" aria-label={t.match}>
+              <div className="row between">
+                <h2>{match.match?.opponent ? t.vs(match.match.opponent, match.match.home !== false) : t.match}</h2>
+                <button className="ghost" onClick={() => setOpen(null)}>
+                  {it.modules.train.close}
+                </button>
+              </div>
+              <div className="modes" role="tablist">
+                {(["callup", "lineup", "result"] as const).map((x) => (
+                  <button
+                    key={x}
+                    role="tab"
+                    aria-selected={tab === x}
+                    className={tab === x ? "on" : ""}
+                    onClick={() => setTab(x)}
+                  >
+                    {t.tabs[x]}
+                  </button>
+                ))}
+              </div>
+              {!data ? (
+                <p className="muted">{it.modules.loading}</p>
+              ) : tab === "callup" ? (
+                <Callups key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+              ) : tab === "lineup" ? (
+                <Lineup key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+              ) : (
+                <Result key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+              )}
+            </section>
+          )}
+          <Suspensions team={team} canEdit={canEdit} version={version} />
+        </>
+      )}
     </div>
   );
 }

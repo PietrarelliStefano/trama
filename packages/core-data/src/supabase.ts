@@ -9,6 +9,12 @@ import {
   attendanceFromRow,
   entitlementFromRow,
   sessionFromRow,
+  callupFromRow,
+  matchPlayerFromRow,
+  type Callup,
+  type LineupDoc,
+  type MatchPlayer,
+  type DisciplineRuleRow,
   principleFromRow,
   seasonFromRow,
   cycleFromRow,
@@ -45,6 +51,14 @@ import {
   eventInput,
   playerInput,
   sessionInput,
+  callupInput,
+  lineupInput,
+  matchPlayerInput,
+  disciplineInput,
+  type CallupInput,
+  type LineupInput,
+  type MatchPlayerInput,
+  type DisciplineInput,
   principleInput,
   seasonInput,
   cycleInput,
@@ -80,7 +94,7 @@ export function coreError(error: DbError): Error {
   if (/accesso richiesto/.test(msg)) return new Error(it.errors.signIn);
   // Messages raised by the core's triggers are written for people.
   if (
-    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio/.test(
+    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio|partita/.test(
       msg,
     )
   )
@@ -108,6 +122,8 @@ const DRILL =
 const PRINCIPLE = "id, org_id, parent_id, phase, name, description, sort";
 const CYCLE = "id, season_id, name, starts_on, ends_on, goals, cycle_principles(principle_id, weight)";
 const SEASON = `id, team_id, name, starts_on, ends_on, cycles(${CYCLE})`;
+const CALLUP = "event_id, player_id, response, note, responded_at";
+const MATCH_PLAYER = "event_id, player_id, goals, assists, yellow, red";
 const AVAILABILITY = "id, player_id, status, from_date, to_date, matches, note";
 
 const teamRow = (t: ReturnType<typeof teamInput.parse>) => ({
@@ -595,5 +611,100 @@ export class CoreData {
         .insert(t.principleIds.map((principle_id) => ({ drill_id: drillId, principle_id })));
       if (ins.error) throw coreError(ins.error);
     }
+  }
+
+  // ── Trama Squad base ───────────────────────────────────────────────────
+
+  async listCallups(eventIds: string[]): Promise<Callup[]> {
+    if (!eventIds.length) return [];
+    const rows = must(await this.db.from("callups").select(CALLUP).in("event_id", eventIds));
+    return (rows as Rows).map(callupFromRow);
+  }
+
+  /** Sets the call-up of a match: the players listed are called (response and note), the others are removed. */
+  async setCallups(eventId: string, input: CallupInput[]): Promise<Callup[]> {
+    const list = input.map((c) => check(callupInput, c));
+    const keep = list.map((c) => c.playerId);
+    const old = (await this.listCallups([eventId])).filter((c) => !keep.includes(c.playerId));
+    if (old.length) {
+      const del = await this.db
+        .from("callups")
+        .delete()
+        .eq("event_id", eventId)
+        .in(
+          "player_id",
+          old.map((c) => c.playerId),
+        );
+      if (del.error) throw coreError(del.error);
+    }
+    if (!list.length) return [];
+    const rows = must(
+      await this.db
+        .from("callups")
+        .upsert(
+          list.map((c) => ({ event_id: eventId, player_id: c.playerId, response: c.response, note: c.note })),
+          { onConflict: "event_id,player_id" },
+        )
+        .select(CALLUP),
+    );
+    return (rows as Rows).map(callupFromRow);
+  }
+
+  async getLineup(eventId: string): Promise<LineupDoc | null> {
+    const { data, error } = await this.db.from("lineups").select("doc").eq("event_id", eventId).maybeSingle();
+    if (error) throw coreError(error);
+    return ((data as { doc?: LineupDoc } | null)?.doc ?? null) as LineupDoc | null;
+  }
+
+  async saveLineup(eventId: string, input: LineupInput): Promise<void> {
+    const doc = check(lineupInput, input);
+    const { error } = await this.db.from("lineups").upsert({ event_id: eventId, doc }, { onConflict: "event_id" });
+    if (error) throw coreError(error);
+  }
+
+  async listMatchPlayers(eventIds: string[]): Promise<MatchPlayer[]> {
+    if (!eventIds.length) return [];
+    const rows = must(await this.db.from("match_players").select(MATCH_PLAYER).in("event_id", eventIds));
+    return (rows as Rows).map(matchPlayerFromRow);
+  }
+
+  /** Replaces the players' figures of a match (rows with all zeros are not kept). */
+  async setMatchPlayers(eventId: string, input: MatchPlayerInput[]): Promise<void> {
+    const list = input.map((x) => check(matchPlayerInput, x));
+    const del = await this.db.from("match_players").delete().eq("event_id", eventId);
+    if (del.error) throw coreError(del.error);
+    const rows = list
+      .filter((x) => x.goals || x.assists || x.yellow || x.red)
+      .map((x) => ({
+        event_id: eventId,
+        player_id: x.playerId,
+        goals: x.goals,
+        assists: x.assists,
+        yellow: x.yellow,
+        red: x.red,
+      }));
+    if (rows.length) {
+      const ins = await this.db.from("match_players").insert(rows);
+      if (ins.error) throw coreError(ins.error);
+    }
+  }
+
+  async getDisciplineRule(teamId: string): Promise<DisciplineRuleRow> {
+    const { data, error } = await this.db
+      .from("discipline_rules")
+      .select("yellow_limit, red_matches")
+      .eq("team_id", teamId)
+      .maybeSingle();
+    if (error) throw coreError(error);
+    const r = data as { yellow_limit: number; red_matches: number } | null;
+    return { yellowLimit: r?.yellow_limit ?? 5, redMatches: r?.red_matches ?? 1 };
+  }
+
+  async saveDisciplineRule(teamId: string, input: DisciplineInput): Promise<void> {
+    const r = check(disciplineInput, input);
+    const { error } = await this.db
+      .from("discipline_rules")
+      .upsert({ team_id: teamId, yellow_limit: r.yellowLimit, red_matches: r.redMatches }, { onConflict: "team_id" });
+    if (error) throw coreError(error);
   }
 }
