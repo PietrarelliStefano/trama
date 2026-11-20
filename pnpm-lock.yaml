@@ -212,6 +212,9 @@ importers:
 
   packages/core-data:
     dependencies:
+      '@mind/method':
+        specifier: workspace:*
+        version: link:../method
       '@mind/plans':
         specifier: workspace:*
         version: link:../plans

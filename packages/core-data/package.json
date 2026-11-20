@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@mind/method": "workspace:*",
     "@mind/plans": "workspace:*",
     "@supabase/supabase-js": "^2.119.2",
     "zod": "^4.6.7"

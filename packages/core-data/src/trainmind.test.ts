@@ -1,0 +1,265 @@
+/** Import of a TrainMind classic backup (anonymous, invented data): plan, write, read back, compare. */
+import { describe, expect, it } from "vitest";
+import { MemoryCoreData } from "./memory";
+import { applyImport, compareImport, planImport, readImported, type TrainMindBackup } from "./trainmind";
+
+const toIso = (date: string, time: string) => `${date}T${time}:00+01:00`;
+
+/** A small season of an invented team, in TrainMind's backup format. */
+function backup(): TrainMindBackup {
+  return {
+    app: "TrainMind",
+    v: 1,
+    esportato: "2026-11-20T10:00:00.000Z",
+    collections: {
+      squadra: {
+        info: {
+          nome: "Juniores Prova",
+          categoria: "Juniores regionale",
+          matchDay: 6,
+          giorni: [1, 3, 4],
+          orari: { 1: "18:30", 3: "18:30", 4: "19:00" },
+        },
+      },
+      giocatori: {
+        g1: {
+          nome: "Nome Uno",
+          nascita: "2008",
+          ruolo: "POR",
+          pos1: "",
+          pos2: "",
+          piede: "destro",
+          stato: "disponibile",
+        },
+        g2: {
+          nome: "Nome Due",
+          nascita: "2008",
+          ruolo: "DIF",
+          pos1: "Difensore centrale",
+          pos2: "Terzino",
+          piede: "sinistro",
+          stato: "infortunato",
+          rientro: "2026-12-01",
+          note: "da non importare",
+        },
+        g3: {
+          nome: "Tre",
+          nascita: "",
+          ruolo: "CEN",
+          pos1: "Mediano",
+          pos2: "",
+          piede: "ambidestro",
+          stato: "squalificato",
+        },
+        g4: {
+          nome: "Nome Quattro Composto",
+          nascita: "2009",
+          ruolo: "ATT",
+          pos1: "Ala destra",
+          pos2: "",
+          piede: "",
+          stato: "acciaccato",
+        },
+      },
+      partite: {
+        m1: {
+          data: "2026-11-15",
+          ora: "14:30",
+          avversario: "Avversaria Uno",
+          casa: true,
+          competizione: "Campionato",
+          golFatti: "2",
+          golSubiti: "1",
+          giocata: true,
+        },
+        m2: {
+          data: "2026-11-22",
+          ora: "",
+          avversario: "Avversaria Due",
+          casa: false,
+          competizione: "Campionato",
+          golFatti: "",
+          golSubiti: "",
+          giocata: false,
+        },
+      },
+      settimane: {
+        "2026-11-09": {
+          id: "2026-11-09",
+          matchDay: 6,
+          rpePartita: 8,
+          feedback: { minuti: { g1: "90", g2: "75", g4: "15", g3: "" } },
+          sessioni: [
+            {
+              giorno: 1,
+              titolo: "Tensione · MD+2",
+              durata: 80,
+              rpe: 6,
+              done: true,
+              rpeReale: 7,
+              presenti: ["g1", "g2", "g4"],
+            },
+            {
+              giorno: 3,
+              titolo: "Durata · MD-3",
+              durata: 90,
+              rpe: 8,
+              done: true,
+              rpeReale: 8,
+              presenti: ["g1", "g2", "g3", "g4"],
+            },
+            { giorno: 4, titolo: "Velocità · MD-2", durata: 65, rpe: 5, done: false, rpeReale: null, presenti: null },
+          ],
+        },
+        "2026-11-16": {
+          id: "2026-11-16",
+          sessioni: [
+            { giorno: 1, titolo: "Ripresa", durata: 75, rpe: 6, done: true, rpeReale: 6, presenti: ["g1", "g3"] },
+            {
+              giorno: 3,
+              titolo: "Durata",
+              durata: 90,
+              rpe: 8,
+              done: true,
+              rpeReale: 9,
+              presenti: ["g1", "g2", "g3", "g4"],
+            },
+          ],
+        },
+      },
+      esercizi: {},
+    },
+  };
+}
+
+describe("TrainMind classic backup → core", () => {
+  it("plans team, squad, availability, matches and sessions", () => {
+    const plan = planImport(backup());
+    expect(plan.team).toEqual({
+      name: "Juniores Prova",
+      season: "2026/27",
+      category: "Juniores regionale",
+      matchWeekday: 7,
+    });
+    expect(plan.players.map((p) => [p.firstName, p.lastName, p.positions, p.foot, p.birthYear])).toEqual([
+      ["Nome", "Uno", ["Portiere"], "right", 2008],
+      ["Nome", "Due", ["Difensore centrale", "Terzino"], "left", 2008],
+      [null, "Tre", ["Mediano"], "both", null],
+      ["Nome", "Quattro Composto", ["Ala destra"], null, 2009],
+    ]);
+    expect(plan.players.map((p) => p.availability)).toEqual([
+      null,
+      { status: "injured", fromDate: "2026-11-20", toDate: "2026-12-01" },
+      { status: "suspended", fromDate: "2026-11-20", toDate: null },
+      { status: "doubtful", fromDate: "2026-11-20", toDate: null },
+    ]);
+    const matches = plan.events.filter((e) => e.kind === "match");
+    expect(matches.map((e) => [e.date, e.time, e.match])).toEqual([
+      [
+        "2026-11-15",
+        "14:30",
+        { home: true, opponent: "Avversaria Uno", competition: "Campionato", goalsFor: 2, goalsAgainst: 1 },
+      ],
+      ["2026-11-22", "15:00", { home: false, opponent: "Avversaria Due", competition: "Campionato" }],
+    ]);
+    const trainings = plan.events.filter((e) => e.kind === "training");
+    expect(trainings.map((e) => `${e.date} ${e.time}`)).toEqual([
+      "2026-11-10 18:30",
+      "2026-11-12 18:30",
+      "2026-11-13 19:00",
+      "2026-11-17 18:30",
+      "2026-11-19 18:30",
+    ]);
+    // Attendance only for the sessions TrainMind counts (done, attendance taken): 4 sessions × 4 players.
+    expect(plan.attendance.filter((a) => a.minutes === null)).toHaveLength(16);
+    // Match minutes and RPE on the match of the first week (from the list of matches).
+    expect(
+      plan.attendance.filter((a) => a.eventKey === "partita:m1").map((a) => [a.playerKey, a.minutes, a.rpe]),
+    ).toEqual([
+      ["g1", 90, 8],
+      ["g2", 75, 8],
+      ["g4", 15, 8],
+    ]);
+    expect(plan.warnings).toEqual([
+      "Note libere dei giocatori non importate (1): possono contenere dati sulla salute.",
+    ]);
+  });
+
+  it("writes into the core and reads back the same attendance and loads as TrainMind", async () => {
+    const core = new MemoryCoreData();
+    const org = await core.ensurePersonalOrg();
+    const raw = backup();
+    const plan = planImport(raw);
+    const steps: number[] = [];
+    const { teamId, playerIds } = await applyImport(core, org, plan, toIso, (done) => steps.push(done));
+    expect(steps.at(-1)).toBe(plan.players.length + plan.events.length + 1);
+    expect(await core.listPlayers(teamId)).toHaveLength(4);
+    expect((await core.listAvailability([...playerIds.values()])).map((a) => a.status).sort()).toEqual([
+      "doubtful",
+      "injured",
+      "suspended",
+    ]);
+
+    const stored = await readImported(core, teamId, plan, playerIds);
+    const cmp = compareImport(raw, stored);
+    expect(cmp.same).toBe(true);
+    expect(cmp.players.map((p) => [p.name, p.classic])).toEqual([
+      ["Nome Uno", "4/4 (100%)"],
+      ["Nome Due", "3/4 (75%)"],
+      ["Tre", "3/4 (75%)"],
+      ["Nome Quattro Composto", "3/4 (75%)"],
+    ]);
+    // Week 1: 7×80 + 8×90 + match 8×95 = 2040; week 2: 6×75 + 9×90 = 1260.
+    expect(cmp.weeks).toEqual([
+      { week: "2026-11-09", classic: 2040, imported: 2040, same: true },
+      { week: "2026-11-16", classic: 1260, imported: 1260, same: true },
+    ]);
+  });
+
+  it("does not duplicate events when the same backup is imported into the same team again", async () => {
+    const core = new MemoryCoreData();
+    const org = await core.ensurePersonalOrg();
+    const plan = planImport(backup());
+    const { teamId } = await applyImport(core, org, plan, toIso);
+    const team = (await core.listTeams(org)).find((t) => t.id === teamId)!;
+    // A second run against the same team would hit the import ids.
+    await expect(
+      core.createEvent(team.id, {
+        kind: "training",
+        startsAt: toIso("2026-11-10", "18:30"),
+        source: "trainmind",
+        sourceUid: plan.events.find((e) => e.kind === "training")!.key,
+      }),
+    ).rejects.toThrow("Esiste già");
+  });
+
+  it("says when a load cannot be rebuilt, and the comparison shows it", async () => {
+    const raw = backup();
+    const week = raw.collections.settimane!["2026-11-16"]!;
+    (week.sessioni as Record<string, unknown>[]).push({
+      giorno: 4,
+      titolo: "Senza presenze",
+      durata: 60,
+      rpe: 5,
+      done: true,
+      rpeReale: 5,
+      presenti: null,
+    });
+    const plan = planImport(raw);
+    expect(plan.warnings).toContain(
+      "Sedute fatte con RPE ma senza presenze (1): il loro carico non si può ricostruire.",
+    );
+    const cmp = compareImport(raw, plan);
+    expect(cmp.same).toBe(false);
+    expect(cmp.weeks.find((w) => w.week === "2026-11-16")).toEqual({
+      week: "2026-11-16",
+      classic: 1560,
+      imported: 1260,
+      same: false,
+    });
+  });
+
+  it("refuses a file that is not a TrainMind backup", () => {
+    expect(() => planImport({ foo: 1 })).toThrow("non è un backup di TrainMind");
+  });
+});
