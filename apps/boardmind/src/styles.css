@@ -46,7 +46,7 @@ summary,
 a.button {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
   min-height: 38px;
   padding: 6px 12px;
   cursor: pointer;
@@ -54,7 +54,7 @@ a.button {
 input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   background: var(--bg);
   border: 1px solid var(--field-border);
-  border-radius: 8px;
+  border-radius: 3px;
   min-height: 38px;
   padding: 6px 10px;
   width: 100%;
@@ -162,7 +162,7 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 3px;
   background: var(--panel);
   color: var(--muted);
   font-size: 0.9rem;
@@ -256,7 +256,7 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
 }
 dialog {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--panel);
   color: var(--ink);
   width: min(480px, calc(100vw - 32px));
@@ -267,7 +267,7 @@ dialog::backdrop {
 }
 fieldset {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 3px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -457,7 +457,7 @@ input[type="checkbox"] {
   height: 28px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 3px;
   background: none;
 }
 
@@ -619,7 +619,7 @@ input[type="checkbox"] {
 }
 .modes a {
   padding: 6px 14px;
-  border-radius: 8px;
+  border-radius: 3px;
   color: var(--muted);
   text-decoration: none;
   font-weight: 600;
@@ -631,7 +631,7 @@ input[type="checkbox"] {
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 3px;
   padding: 16px;
 }
 .narrow {
@@ -707,7 +707,7 @@ table.list input.tiny:not([type="radio"]):not([type="file"]) {
   background: var(--panel);
   border: 1px solid var(--line);
   border-left: 4px solid var(--line);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 4px 8px;
 }
 .event.match {
@@ -804,7 +804,7 @@ table.list tr.diff td {
   background: var(--panel);
   border: 1px solid var(--line);
   border-top: 4px solid var(--line);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 8px;
   color: var(--ink);
   cursor: pointer;
@@ -831,7 +831,7 @@ table.list tr.diff td {
   border: 1px dashed var(--line);
   background: transparent;
   color: var(--muted);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 8px;
 }
 .add-session:hover {
@@ -894,7 +894,7 @@ ul.readiness {
   gap: 12px;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
   background: var(--raised);
 }
 .ready .light {
@@ -952,7 +952,7 @@ dialog.full {
   width: 120px;
   aspect-ratio: 105 / 68;
   flex: none;
-  border-radius: 6px;
+  border-radius: 3px;
   overflow: hidden;
   background: var(--raised);
 }
@@ -974,7 +974,7 @@ dialog.full {
 .drawing {
   width: 100%;
   aspect-ratio: 105 / 68;
-  border-radius: 8px;
+  border-radius: 3px;
   overflow: hidden;
 }
 .exercise-edit {
@@ -1001,7 +1001,7 @@ ul.library {
   align-items: center;
   padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
 }
 .row.tight {
   gap: 4px;
@@ -1038,7 +1038,7 @@ ul.library {
 }
 .team-box {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 8px 10px;
 }
 .team-box h4 {
@@ -1305,7 +1305,7 @@ ul.evaluations {
 .sync {
   font-weight: 700;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 3px;
 }
 .sync.ok {
   color: var(--select);
@@ -1353,7 +1353,7 @@ ul.evaluations {
 }
 .field-exercise {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 10px;
 }
 .field-clock {
@@ -1389,7 +1389,7 @@ ul.field-rpe {
 }
 .share-box {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 8px;
 }
 
@@ -1404,7 +1404,7 @@ ul.field-rpe {
 }
 .ai-day {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 8px;
 }
 .ai-day ol {
@@ -1435,7 +1435,7 @@ ul.field-rpe {
 }
 .bubble {
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 3px;
   white-space: pre-wrap;
   line-height: 1.4;
 }
@@ -1489,7 +1489,7 @@ ul.field-rpe {
   font-size: 1rem;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 8px;
   resize: vertical;
   width: 100%;
@@ -1497,7 +1497,7 @@ ul.field-rpe {
 .method-phase,
 .review-phases fieldset {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 8px 10px;
 }
 .method-space .grow {
@@ -1633,7 +1633,7 @@ table.standings.edit input[type="number"] {
 }
 .plan-card {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -1697,7 +1697,7 @@ table.standings.edit input[type="number"] {
   position: relative;
   border-left: 4px solid var(--accent);
   background: var(--bg);
-  border-radius: 6px;
+  border-radius: 3px;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -1727,7 +1727,7 @@ table.standings.edit input[type="number"] {
   color: var(--ink);
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 3px;
   padding: 6px 8px;
   resize: vertical;
 }
@@ -1743,7 +1743,7 @@ table.standings.edit input[type="number"] {
 }
 .plan-diagram {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -1760,7 +1760,7 @@ table.standings.edit input[type="number"] {
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 6px;
+  border-radius: 3px;
 }
 .plan-add {
   border: 1px dashed var(--line);
@@ -1849,7 +1849,7 @@ table.seen tr.to-train td:first-child {
   gap: 10px;
   align-items: center;
   padding: 8px;
-  border-radius: 10px;
+  border-radius: 3px;
 }
 .suite-product[data-product="train"] {
   --c: var(--mind-product-train);
@@ -1866,7 +1866,7 @@ table.seen tr.to-train td:first-child {
 .rail-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 3px;
   display: grid;
   place-items: center;
   background: var(--raised);
@@ -1913,7 +1913,7 @@ table.seen tr.to-train td:first-child {
 .rail-sub a {
   color: var(--muted);
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: 3px;
   font-weight: 500;
   font-size: 0.92rem;
 }
@@ -2086,7 +2086,7 @@ table.seen tr.to-train td:first-child {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 4px 7px;
-  border-radius: 5px;
+  border-radius: 3px;
   background: var(--raised);
   color: var(--muted);
 }
@@ -2097,7 +2097,7 @@ table.seen tr.to-train td:first-child {
 }
 .kpi {
   background: var(--raised);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 10px;
 }
 .kpi b {
@@ -2141,7 +2141,7 @@ table.seen tr.to-train td:first-child {
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 8px;
+  border-radius: 3px;
 }
 @media (max-width: 900px) {
   .today-cols {
@@ -2172,7 +2172,7 @@ table.seen tr.to-train td:first-child {
   padding: 20px 22px;
   border: 1px solid var(--line);
   border-left: 4px solid var(--mind-product-squad);
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--panel);
 }
 .match-hero .vs {
@@ -2211,7 +2211,7 @@ table.seen tr.to-train td:first-child {
   gap: 4px;
   text-align: left;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 3px;
   background: var(--panel);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -2261,7 +2261,7 @@ table.seen tr.to-train td:first-child {
   height: 100%;
   min-height: 150px;
   border: 1.5px dashed var(--line);
-  border-radius: 14px;
+  border-radius: 3px;
   background: none;
   color: var(--muted);
   font-weight: 600;
@@ -2285,7 +2285,7 @@ table.seen tr.to-train td:first-child {
 }
 
 .board-home .card {
-  border-radius: 14px;
+  border-radius: 3px;
 }
 .board-home .card .thumb {
   width: 100%;
@@ -2346,7 +2346,7 @@ a.button,
   transform: translateY(-1px);
 }
 .week-day.today {
-  border-radius: 12px;
+  border-radius: 3px;
   background: color-mix(in srgb, var(--prod, var(--accent)) 9%, transparent);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--prod, var(--accent)) 9%, transparent);
 }
@@ -2387,4 +2387,109 @@ a.button,
 }
 .library-item.on .muted {
   color: inherit;
+}
+
+/* ── Shapes of the «Regia» language (docs/BRAND.md §10): straight edges and the diagonal cut, no rounded boxes ── */
+.panel,
+.match-hero,
+.week-card,
+.kpi,
+.steps .step,
+.board-home .card,
+.tile-new,
+.library-item,
+.week-day.today,
+.suite-product,
+.rail-sub a,
+dialog {
+  border-radius: 0;
+}
+.home:has(> .rail) .panel {
+  border: 0;
+  border-top: 2px solid var(--line);
+  padding: 18px 20px 20px;
+}
+.home:has(> .rail) .panel.product-card {
+  border-top-color: var(--c, var(--prod));
+}
+.home:has(> .rail) .panel > h2::before,
+.home:has(> .rail) .panel > .row > h2::before,
+.home:has(> .rail) .panel > header h2::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 0.7em;
+  margin-right: 8px;
+  background: var(--prod, var(--accent));
+  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
+}
+.match-hero {
+  border: 0;
+  border-left: 4px solid var(--mind-product-squad);
+  padding-right: calc(22px + var(--mind-cut-lg));
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-lg)) 100%, 0 100%);
+}
+.steps {
+  gap: 4px;
+}
+.steps .step {
+  border: 0;
+  padding: 14px calc(14px + var(--mind-cut-md)) 14px 18px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
+}
+.steps .step.on {
+  background: var(--mind-product-squad);
+  color: var(--bg);
+  box-shadow: none;
+}
+.steps .step.on .state,
+.steps .step.on.done .state::before {
+  color: var(--bg);
+}
+.kpi {
+  border: 0;
+  border-left: 3px solid var(--prod, var(--accent));
+}
+[data-theme="dark"] .kpi {
+  border: 0;
+  border-left: 3px solid var(--prod, var(--accent));
+}
+.rail-icon {
+  border-radius: 2px;
+}
+.board-home .folders button {
+  border-radius: 0;
+  padding: 9px 18px;
+}
+.chip,
+.md-chip {
+  border-radius: 0;
+}
+/* Sections of a product: room to read and to tap */
+.rail-sub {
+  gap: 2px;
+  margin: 6px 0 14px 26px;
+  border-left: 1px solid var(--line);
+}
+.rail-sub a {
+  padding: 9px 14px;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.rail-sub a.on {
+  background: none;
+  margin-left: -1px;
+  box-shadow: inset 2px 0 0 var(--prod, var(--accent));
+}
+.rail-group + .rail-group {
+  margin-top: 4px;
+}
+.modes {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.modes a,
+.modes button {
+  padding: 9px 18px;
+  border-radius: 0;
 }
