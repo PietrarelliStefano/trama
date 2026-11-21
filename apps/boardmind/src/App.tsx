@@ -10,11 +10,13 @@ import { SuiteNav } from "./SuiteNav";
 import { TeamPage, type TeamTab } from "./team/TeamPage";
 import { TeamProvider } from "./team/team";
 
+const TodayPage = lazy(() => import("./today/TodayPage"));
 const BoardPage = lazy(() => import("./modules/board/BoardPage").then((m) => ({ default: m.BoardPage })));
 
 type Route =
   | { page: "board"; board: string }
   | { page: "team"; tab: TeamTab }
+  | { page: "today" }
   | { page: "module"; entry: ModuleEntry }
   | { page: "unknown" };
 
@@ -27,6 +29,7 @@ function useRoute(): Route {
     const h = location.hash;
     const m = /^#\/b\/([^/?#]+)/.exec(h);
     if (m) return { page: "board", board: decodeURIComponent(m[1]!) };
+    if (h.startsWith("#/oggi")) return { page: "today" };
     if (h.startsWith("#/squadra"))
       return {
         page: "team",
@@ -87,6 +90,12 @@ function ModuleGate({ module, children }: { module: Module; children: ReactNode 
 function Pages() {
   const route = useRoute();
   if (route.page === "team") return <TeamPage tab={route.tab} />;
+  if (route.page === "today")
+    return (
+      <Suspense fallback={<Loading />}>
+        <TodayPage />
+      </Suspense>
+    );
   if (route.page === "board")
     return (
       <ModuleGate module="board">
@@ -141,6 +150,11 @@ function Gate() {
     }
   }
   if (accounts && !user) return <Login />;
+  // Signed in with no page asked for: the suite opens on «Oggi», the page shared by the products.
+  if (accounts && user && (hash === "" || hash === "#")) {
+    location.replace("#/oggi");
+    return <Loading />;
+  }
   let pendingInvite: string | null = null;
   try {
     pendingInvite = localStorage.getItem("trama.invite");

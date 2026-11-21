@@ -73,10 +73,14 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 - **Oggi** (PR #22 e blocco 3): barra della suite accesa dai diritti (`my_entitlements`), moduli in `src/modules/` caricati a richiesta
   (`board` con lavagne ed editor; `train` e `squad` come pagine d'attesa), Squadra del nucleo (rosa, calendario, presenze con RPE e
   minuti), spazio personale al primo accesso, `MemoryCoreData` senza account.
-- **Navigazione** (decisione di Stefano del 21/11): barra a due livelli in `SuiteNav.tsx`. In alto i prodotti attivi (Board, Train,
-  Squad), sotto le schede del prodotto aperto: Board › Lavagne; Train › Settimana, Stagione, Modello di gioco, Metodo, Giocatori,
-  Libreria; Squad › Partite, Classifica, Squalifiche (con `squad`), Rosa, Calendario, Staff (nucleo, quindi visibili anche senza
-  `squad`). Un prodotto nuovo aggiunge le sue schede lì, mai una voce sparsa nella barra.
+- **Navigazione** (riprogettazione approvata da Stefano il 21/11 su schermate di prova): colonna fissa in `SuiteNav.tsx` con
+  «Oggi» e i prodotti attivi (Train, Squad, Board), ognuno con il suo logo (`packages/tokens/icons`) e il suo colore (`--mind-product-*`);
+  sotto il prodotto aperto le sue sezioni: Train › Settimana, Stagione, Metodo e modello, Giocatori, Libreria; Squad › Partite, Calendario,
+  Rosa, Classifica, Squalifiche, Staff (Calendario, Rosa e Staff sono nucleo: visibili anche senza `squad`). Su telefono la colonna è una
+  barra in basso e le sezioni una striscia in alto. Un prodotto nuovo aggiunge le sue sezioni lì, mai una voce sparsa.
+- **«Oggi»** (`src/today/`, `#/oggi`, pagina d'ingresso dopo l'accesso): solo ciò che attraversa i prodotti o chiede un'azione oggi
+  (cose da fare con il colore del prodotto, seduta di oggi, prossima partita, chi c'è, la settimana in numeri, «da allenare», lavagne
+  recenti). Il dettaglio resta dentro i prodotti; l'assistente AI resta in Train.
 - **Moduli**: `board`, `train`, `squad`, `club` (vista del DS e impostazioni della società), `player` (area giocatore e genitore: RPE,
   benessere, convocazioni, consensi). Rosa, calendario e presenze sono **nucleo**: si vedono con qualsiasi modulo attivo.
 - **Offline**: solo la modalità campo di Train (dati della seduta in IndexedDB, coda di operazioni idempotenti, tutto cancellato al logout;

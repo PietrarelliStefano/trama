@@ -322,16 +322,21 @@ export default function TrainPage() {
         {team ? (
           <>
             <header className="top">
-              <h1 className="team-name">{t.tabs[tab]}</h1>
+              <div>
+                <div className="eyebrow">{t.eyebrow(team.name)}</div>
+                <h1 className="team-name">{t.tabs[tab === "model" ? "method" : tab]}</h1>
+              </div>
             </header>
-            {tab === "model" ? (
-              <GameModel team={team} canEdit={canEdit} />
-            ) : tab === "library" ? (
+            {tab === "library" ? (
               <LibraryPage team={team} canEdit={canEdit} />
             ) : tab === "players" ? (
               <PlayersPage team={team} canEdit={canEdit} />
-            ) : tab === "method" ? (
-              <MethodPage team={team} canEdit={canEdit} />
+            ) : tab === "method" || tab === "model" ? (
+              // One section: the game model (principles) and the method the AI reads.
+              <>
+                <GameModel team={team} canEdit={canEdit} />
+                <MethodPage team={team} canEdit={canEdit} />
+              </>
             ) : (
               <SeasonPage team={team} canEdit={canEdit} />
             )}

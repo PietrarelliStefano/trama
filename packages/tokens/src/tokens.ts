@@ -38,6 +38,10 @@ export const ui = {
     scrim: "rgba(0, 0, 0, 0.55)",
     text: "#E5E8EC",
     textMuted: "#8B95A1",
+    /** Colour of each product in the suite's navigation (BRAND §1), readable on this theme's panels. */
+    productTrain: "#4DB582",
+    productBoard: "#E5E8EC",
+    productSquad: "#C98BD9",
   },
   light: {
     accent: "#E6AD46",
@@ -61,6 +65,9 @@ export const ui = {
     scrim: "rgba(0, 0, 0, 0.45)",
     text: "#1B1F1C",
     textMuted: "#5D665F",
+    productTrain: "#1D6A46",
+    productBoard: "#3A4350",
+    productSquad: "#7B3F8C",
   },
 } as const;
 
