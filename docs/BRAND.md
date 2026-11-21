@@ -102,6 +102,7 @@ caricati prima di disegnare.
 ## 5. Forme e spazi
 
 - Raggi: 6 px campi e pulsanti piccoli · 10 px pulsanti · 14 px pannelli · pillola (999 px) per titolo, velocità, didascalie.
+- Nell'app della suite (dal 21/11, scelta di Stefano: niente «rettangoli con i bordi tondi»): pannelli, schede e voci di menù a spigolo vivo, senza cornice (una riga in alto e il segno obliquo del prodotto accanto al titolo); campi e pulsanti secondari a 3 px; barre e passi con il taglio diagonale di §10. I raggi qui sopra restano per l'editor della lavagna.
 - Spaziatura su base 4 px (4, 8, 12, 16, 24, 32).
 - Ombre: pannelli flottanti `0 10px 30px rgba(0,0,0,.35)`; modali `0 24px 60px rgba(0,0,0,.5)`.
 - Bersagli di tocco ≥ 44 px su iPad.
