@@ -166,6 +166,36 @@ export const it = {
         fieldSuffix: "campo",
         error: (msg: string) => `PDF non riuscito: ${msg}`,
       },
+      seen: {
+        title: "Visti in partita",
+        intro:
+          "Quello che Trama Match ha contato nelle ultime partite analizzate, per principio. Tocca un principio per vedere l'andamento.",
+        empty:
+          "Nessuna partita analizzata. Quando Trama Match sarà collegato i riepiloghi arriveranno da soli; intanto puoi caricare il riepilogo di una partita da file.",
+        lastN: "Ultime partite",
+        principle: "Principio",
+        negative: "Negative",
+        positive: "Positive",
+        per90: "Ogni 90′ (neg. / pos.)",
+        perValues: (neg: number, pos: number) => `${String(neg).replace(".", ",")} / ${String(pos).replace(".", ",")}`,
+        trained: "Allenato nel ciclo",
+        minutes: (m: number) => `${m}′`,
+        toTrain: "da allenare",
+        trend: "Andamento partita per partita",
+        trendOf: (name: string) => `Andamento: ${name}`,
+        trendNote:
+          "Rosso: clip negative ogni 90′. Verde: positive. Due serie affiancate: non dicono da sole che l'allenamento ha funzionato.",
+        negTitle: (n: number) => `Negative ogni 90′: ${n}`,
+        posTitle: (n: number) => `Positive ogni 90′: ${n}`,
+        matches: (n: number) => `Partite analizzate (${n})`,
+        analysed: (minutes: number, clips: number) => `${minutes}′ analizzati, ${clips} clip`,
+        remove: (opponent: string) => `Togli l'analisi contro ${opponent}`,
+        confirmRemove: (opponent: string) => `Togliere l'analisi della partita contro ${opponent}?`,
+        file: "Carica il riepilogo di una partita (.json di Trama Match)",
+        badFile: "Il file non è un riepilogo di Trama Match (match-analysis/1).",
+        loaded: (opponent: string, findings: number, skipped: string[]) =>
+          `Riepilogo contro ${opponent} caricato: ${findings} voci.${skipped.length ? ` Principi non trovati nel modello di gioco: ${skipped.join(", ")}.` : ""}`,
+      },
       trend: "Carico delle ultime settimane",
       trendNote: "Per settimana: carico previsto e reale (UA); sotto, la monotonia (sopra 2 è da evitare).",
       ai: {

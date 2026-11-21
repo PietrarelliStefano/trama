@@ -5,6 +5,7 @@
  */
 import { it } from "./it";
 import type { CoreData } from "./supabase";
+import { matchAnalysisSchema, type MatchAnalysisPayload, type SubmitResult } from "@mind/contracts";
 import { FREE_GRANTS, LIMITS, type Grant } from "@mind/plans";
 import {
   readProfile,
@@ -16,6 +17,7 @@ import {
 } from "@mind/method";
 import type {
   TrainWeek,
+  MatchAnalysis,
   MatchPlan,
   ChatMessage,
   SessionGuest,
@@ -115,6 +117,7 @@ export class MemoryCoreData implements CoreApi {
   private trainWeeks: TrainWeek[] = [];
   private chats = new Map<string, ChatMessage[]>();
   private guests: SessionGuest[] = [];
+  private analyses: (MatchAnalysis & { clientId: string })[] = [];
   private plans = new Map<string, MatchPlan>();
   private standings = new Map<string, Standings>();
   private callups: Callup[] = [];
@@ -464,6 +467,49 @@ export class MemoryCoreData implements CoreApi {
 
   private needsTrain() {
     if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
+  }
+
+  async listMatchAnalyses(teamId: string, limit = 12): Promise<MatchAnalysis[]> {
+    return this.analyses
+      .filter((a) => a.teamId === teamId)
+      .sort((a, b) => (a.playedOn < b.playedOn ? 1 : -1))
+      .slice(0, limit)
+      .map(({ clientId: _c, ...a }) => structuredClone(a));
+  }
+
+  async submitMatchAnalysis(payload: MatchAnalysisPayload): Promise<SubmitResult> {
+    const parsed = matchAnalysisSchema.safeParse(payload);
+    if (!parsed.success) throw new Error(it.errors.badAnalysis);
+    if (!this.grants.some((g) => g.module === "match")) throw new Error(it.errors.needsMatch);
+    const p = parsed.data;
+    const team = this.teams.find((t) => t.id === p.team_id);
+    if (!team) throw notFound();
+    const known = new Set(this.principles.filter((x) => x.orgId === team.orgId).map((x) => x.id));
+    const old = this.analyses.find((a) => a.clientId === p.client_id);
+    const rejected = p.findings
+      .filter((f) => !known.has(f.principle_id))
+      .map((f) => ({ principle_id: f.principle_id, reason: it.errors.unknownPrinciple }));
+    const findings = p.findings.filter((f) => known.has(f.principle_id));
+    const row = {
+      id: old?.id ?? this.id(),
+      clientId: p.client_id,
+      teamId: p.team_id,
+      eventId: p.event_id,
+      opponent: p.opponent,
+      playedOn: p.played_on,
+      competition: p.competition,
+      scoreFor: p.score_for,
+      scoreAgainst: p.score_against,
+      analyzedMinutes: p.analyzed_minutes,
+      sentAt: new Date().toISOString(),
+      findings: findings.map((f) => ({ principleId: f.principle_id, outcome: f.outcome, clipCount: f.clip_count })),
+    };
+    this.analyses = [...this.analyses.filter((a) => a !== old), row];
+    return { id: row.id, findings: findings.length, rejected };
+  }
+
+  async deleteMatchAnalysis(id: string): Promise<void> {
+    this.analyses = this.analyses.filter((a) => a.id !== id);
   }
 
   async listGuests(eventIds: string[]): Promise<SessionGuest[]> {

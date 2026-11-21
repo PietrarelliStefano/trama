@@ -6,7 +6,15 @@
 import type { Player, Team } from "@mind/core-data";
 import { outOn, recentlyBack, unavailableOn } from "@mind/core-data";
 import { roleOf } from "@mind/lineup";
-import { addDays, mainOf, readSessionDoc, weekLoads, type Exercise, type MatchReview } from "@mind/method";
+import {
+  addDays,
+  mainOf,
+  readSessionDoc,
+  seenInMatches,
+  weekLoads,
+  type Exercise,
+  type MatchReview,
+} from "@mind/method";
 import type { AiContext, AiReview } from "../../../../api/_ai/contract";
 import { core } from "../../../store";
 import { localIso, today } from "../../../team/dates";
@@ -99,6 +107,7 @@ export async function aiContext(team: Team, monday: string): Promise<AiContext> 
     core.listEvents(team.id, localIso(addDays(today(), -42), "00:00"), localIso(addDays(today(), 1), "00:00")),
     core.getStandings(team.id).catch(() => null),
   ]);
+  const analyses = await core.listMatchAnalyses(team.id, 6).catch(() => []);
   // As in TrainMind: an absence without end date holds for its training only; «acciaccato» trains, limited.
   const out = outOn(availability, today(), around);
   const all = unavailableOn(availability, today(), around);
@@ -120,6 +129,11 @@ export async function aiContext(team: Team, monday: string): Promise<AiContext> 
   return scrubNames<AiContext>(
     {
       available: { field: fit.length - goalkeepers, goalkeepers, limited: limitedCount },
+      matchSeen: seenInMatches(analyses, 3)
+        .filter((s) => s.negative + s.positive > 0)
+        .slice(0, 5)
+        .map((s) => ({ principle: name(s.principleId), neg90: s.neg90, pos90: s.pos90, toTrain: s.toTrain }))
+        .filter((s) => s.principle),
       standings: table?.rows.length
         ? {
             updated: table.updated,

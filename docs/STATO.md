@@ -131,7 +131,9 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 **Navigazione per prodotto (21/11):** barra a due livelli (prodotti, poi schede del prodotto), vedi `ARCHITETTURA.md` §4.1. Il piano gara ha un editor che somiglia al PDF, con salvataggio automatico.
 
-**Prossimo blocco:** collegamento con Trama Match (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
+**Collegamento Match → Train, lato suite (21/11):** fatto. `@mind/contracts` (`match-analysis/1`, `match-model/1`, JSON Schema), `pnpm sync:matchmind [percorso]` (scrive `vendor/trama/` nel repo di Match con contratti, token e hash: non ancora lanciato sul repo vero, Stefano ci sta lavorando), tabelle `match_analyses`, `match_findings`, `tag_principle_map` e RPC `match_model`, `upsert_tag_mapping`, `submit_match_analysis` (idempotente, principi sconosciuti rifiutati per riga), `suggest_match_event`. In Train › Stagione «Visti in partita» (`SeenInMatches.tsx`, logica in `method/matchLink.ts`): negative e positive ogni 90′, «da allenare», andamento, partite analizzate; riepilogo caricabile da file finché Match non è collegato (`matchImport.ts`, principi anche per nome). I principi con problemi nell'ultima partita danno +3 nei suggerimenti e vanno all'AI. `principle_trend` è calcolato nell'app, non come RPC. **Resta in `matchmind`:** modulo `trama_link` (accesso, modello in cache, coda degli invii), principi ed esito sulle clip, «Invia a Trama»; poi clip nelle sedute (dopo la privacy) e «Da partita a lavagna».
+
+**Prossimo blocco:** riprogettazione grafica dell'app (richiesta di Stefano del 21/11: più usabile, moderna, con i tre prodotti ben distinti e le sezioni interne riordinate), poi `trama_link` in Trama Match (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
 
 ### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11): chiusa il 21/11
 

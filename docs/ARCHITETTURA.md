@@ -199,7 +199,7 @@ sull'app nuova**.
 | 5 | Train: settimana (calendario MD, carichi, prontezza) | mind | la Cosov pianifica una settimana |
 | 6 | Train: seduta con lavagna, stampa per il campo | mind | una seduta stampata e usata in campo |
 | 7 | Regia in `board-export` e `board-player` | mind | cartelli e video con barre tagliate e riquadro di fase |
-| 8 | `pnpm sync:matchmind`: token e contratti copiati in `matchmind/vendor/trama/`; l'interfaccia di Match legge i colori da lì | mind, matchmind | nessun colore scritto a mano in `global.css`; analisi AI e taratura invariate |
+| 8 | `pnpm sync:matchmind` (comando fatto il 21/11, da lanciare sul repo di Match): token e contratti copiati in `matchmind/vendor/trama/`; l'interfaccia di Match legge i colori da lì | mind, matchmind | nessun colore scritto a mano in `global.css`; analisi AI e taratura invariate |
 | 9 | Verifica delle licenze di modelli e fonti dati di Match (solo indagine, in parallelo) | matchmind | elenco delle sostituzioni con costi |
 
 Dopo il blocco 6 si chiude la fase A e si apre la B (pagamenti, Board Pro, sito, Train F1) come da `ROADMAP.md`.

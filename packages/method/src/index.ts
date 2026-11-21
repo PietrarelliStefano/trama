@@ -75,3 +75,5 @@ export type {
   TrainProfile,
   WeekPlan,
 } from "./profile";
+export { latestPerMatch, MATCH_THRESHOLDS, matchProblems, principleTrend, seenInMatches } from "./matchLink";
+export type { AnalysedMatch, MatchThresholds, PrincipleSeen, TrendPoint } from "./matchLink";
