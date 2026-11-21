@@ -2291,3 +2291,100 @@ table.seen tr.to-train td:first-child {
   width: 100%;
   border-radius: 0;
 }
+
+/* ── Dark first (docs/BRAND.md §5): depth from the product colour, never from new colours ─────── */
+.rail-theme {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+button,
+a.button,
+.week-card,
+.panel,
+.card,
+.step,
+.library-item {
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+[data-theme="dark"] .home:has(> .rail)::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 232px;
+  height: 340px;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 100% at 78% 0%, color-mix(in srgb, var(--prod) 16%, transparent), transparent 72%),
+    radial-gradient(40% 80% at 8% 0%, color-mix(in srgb, var(--prod) 7%, transparent), transparent 70%);
+  z-index: -1;
+}
+[data-theme="dark"] .home:has(> .rail) > .rail {
+  background: color-mix(in srgb, var(--panel) 70%, var(--bg));
+}
+[data-theme="dark"] .panel,
+[data-theme="dark"] .match-hero,
+[data-theme="dark"] .steps .step,
+[data-theme="dark"] .week-card,
+[data-theme="dark"] .board-home .card {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
+  box-shadow: var(--mind-shadow-panel);
+}
+[data-theme="dark"] .match-hero {
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--mind-product-squad) 18%, transparent), transparent 55%),
+    var(--panel);
+}
+.week-card:hover,
+.steps .step:hover,
+.board-home .card:hover,
+.library-item:hover {
+  border-color: color-mix(in srgb, var(--prod, var(--accent)) 60%, var(--line));
+  transform: translateY(-1px);
+}
+.week-day.today {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--prod, var(--accent)) 9%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--prod, var(--accent)) 9%, transparent);
+}
+.week-day.today .week-day-head b {
+  color: var(--prod, var(--accent-text));
+}
+.home:has(> .rail) .team-name {
+  font-size: clamp(2rem, 3.6vw, 2.7rem);
+  letter-spacing: 0.01em;
+}
+.kpi b {
+  color: var(--ink);
+}
+[data-theme="dark"] .kpi {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--prod, var(--accent)) 6%, var(--raised));
+}
+.rail-sub a.on {
+  box-shadow: inset 2px 0 0 var(--c, var(--prod, var(--accent)));
+}
+@media (max-width: 900px) {
+  [data-theme="dark"] .home:has(> .rail)::before {
+    inset: 0 0 auto 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .week-card:hover,
+  .steps .step:hover,
+  .board-home .card:hover,
+  .library-item:hover {
+    transform: none;
+  }
+}
+@media print {
+  .home:has(> .rail)::before {
+    display: none;
+  }
+}
+.library-item.on .muted {
+  color: inherit;
+}

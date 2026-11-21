@@ -14,7 +14,7 @@ function block(selector: string, vars: Record<string, string | number>, extra = 
 const roles = (theme: "dark" | "light") =>
   Object.fromEntries(Object.entries(ui[theme]).map(([k, v]) => [cssVar(k), v]));
 
-/** The whole stylesheet: dark by default (BRAND §5), light with `data-theme="light"`. */
+/** The whole stylesheet: dark by default (BRAND §5), light with `data-theme="light"` and always on paper. */
 export function tokensCss(): string {
   const constants = {
     ...Object.fromEntries(Object.entries(field).map(([k, v]) => [`--mind-field-${kebab(k)}`, v])),
@@ -31,6 +31,10 @@ export function tokensCss(): string {
     "/* Generated from packages/tokens/src/tokens.ts (pnpm --filter @mind/tokens build:css): do not edit by hand. */\n" +
     block(":root", constants) +
     block(':root,\n[data-theme="dark"]', roles("dark"), "  color-scheme: dark;") +
-    block('[data-theme="light"]', roles("light"), "  color-scheme: light;")
+    block('[data-theme="light"]', roles("light"), "  color-scheme: light;") +
+    // On paper always the light roles, whatever theme is on screen.
+    "@media print {\n" +
+    block(':root,\n[data-theme="dark"]', roles("light"), "  color-scheme: light;") +
+    "}\n"
   );
 }

@@ -105,7 +105,7 @@ caricati prima di disegnare.
 - Spaziatura su base 4 px (4, 8, 12, 16, 24, 32).
 - Ombre: pannelli flottanti `0 10px 30px rgba(0,0,0,.35)`; modali `0 24px 60px rgba(0,0,0,.5)`.
 - Bersagli di tocco ≥ 44 px su iPad.
-- Tema scuro predefinito per editor e analisi; chiaro disponibile ovunque (in campo, al sole, su iPad serve).
+- Tema scuro predefinito ovunque (dal 21/11 anche nell'app della suite: scelta di Stefano); chiaro disponibile dal pulsante in fondo alla colonna dei prodotti (resta salvato nel browser), automatico in modalità campo e sempre sulla carta (`@media print` in `tokens.css`). La profondità del tema scuro viene dal colore del prodotto (`color-mix` sui token), mai da colori nuovi.
 
 ## 6. Icone e marchio
 
