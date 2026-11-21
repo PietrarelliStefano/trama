@@ -135,7 +135,9 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 **Riprogettazione grafica (21/11), primo pezzo fatto:** colonna dei prodotti con loghi e colori, pagina «Oggi» condivisa (`src/today/`), Metodo e Modello di gioco in una sola sezione (`ARCHITETTURA.md` §4.1; schermate di prova approvate: artifact «Trama, nuova interfaccia»). **Restano:** home di Train (settimana a due colonne, dettagli a lato), home di Squad (prossima partita con i quattro passi), galleria di Board, stati vuoti.
 
-**Prossimo blocco:** `trama_link` in Trama Match (via libera di Stefano il 21/11), poi il resto della riprogettazione (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
+**`trama_link` in Trama Match (21/11):** fatto nel repo `matchmind` (ramo `trama-link`): accesso PKCE con ritorno sul motore, token nel Portachiavi, modello in cache, mappatura tag → principio, riepilogo per principi e «Invia a Trama» con coda offline; qui la RPC `match_teams()`. **Serve a Stefano:** aggiungere `http://127.0.0.1:8765/**` tra gli URL di ritorno di Supabase (Authentication › URL Configuration) e incollare in Match indirizzo e chiave pubblica di Trama. Restano: principi ed esito sulla singola clip (oggi l'esito è quello della mappatura), clip nelle sedute, «Da partita a lavagna».
+
+**Prossimo blocco:** il resto della riprogettazione (home di Train, Squad, Board) (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
 
 ### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11): chiusa il 21/11
 
