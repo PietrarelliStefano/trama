@@ -242,8 +242,8 @@ try {
   // ── Modules from the rights (block 3): board: free only → no Train ──
   const nav = page.getByRole("navigation", { name: "Prodotti della suite" });
   check(
-    (await nav.locator("a.suite-product").allTextContents()).join() === "Board,Squad",
-    "con il solo piano gratuito la barra mostra Board e Squad (rosa e calendario), non Train",
+    (await nav.locator("a.suite-product b").allTextContents()).join() === "Oggi,Squad,Board",
+    "con il solo piano gratuito la colonna mostra Oggi, Squad (rosa e calendario) e Board, non Train",
   );
   await page.goto(`http://localhost:${PORT}/#/settimana`);
   await page.getByRole("heading", { name: "Sezione non attiva" }).waitFor({ timeout: 5000 });
@@ -376,7 +376,7 @@ try {
   await page.getByRole("link", { name: "← Settimana" }).click();
   await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
   // Train F1: game model, season with cycles, highlighted principle and its coverage.
-  await page.getByRole("tab", { name: "Modello di gioco" }).click();
+  await page.getByRole("tab", { name: "Metodo e modello" }).click();
   await page.getByRole("button", { name: "Parti dal modello di base" }).click();
   await page.locator(".principle input").first().waitFor({ timeout: 5000 });
   check((await page.locator(".principle input").count()) >= 10, "modello di gioco di base con i principi per fase");
@@ -756,7 +756,7 @@ try {
   });
   await nav.getByRole("link", { name: "Train" }).click();
   // Parity with TrainMind: the team's method and the week's match go to the AI, without names.
-  await page.getByRole("tab", { name: "Metodo" }).click();
+  await page.getByRole("tab", { name: "Metodo e modello" }).click();
   await page.getByLabel("Livello").fill("Juniores regionali");
   await page.getByRole("button", { name: "Aggiungi un sistema" }).click();
   await page.getByLabel("Sistema", { exact: true }).fill("1-4-3-3");
@@ -973,6 +973,17 @@ try {
   await nav.getByRole("link", { name: "Train" }).click();
   await page.getByText("In classifica: 2ª con 7 punti").waitFor({ timeout: 5000 });
   check(true, "la posizione in classifica compare nella settimana");
+  // «Oggi»: the page shared by the products, with what is open and the next match.
+  await nav.getByRole("link", { name: "Oggi" }).click();
+  await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
+  check(
+    (await page.getByRole("region", { name: "Prossima partita" }).textContent()).includes("Avversaria") &&
+      (await page.getByRole("region", { name: "Chi c'è" }).textContent()).includes("in rosa") &&
+      (await page.getByRole("region", { name: "Lavagne recenti" }).locator("svg").count()) >= 1,
+    "Oggi: prossima partita, chi c'è e lavagne recenti in una pagina",
+  );
+  check((await page.locator(".todo-list li").count()) >= 1, "Oggi: l'elenco delle cose da fare porta ai prodotti");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-oggi.png`, fullPage: true });
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──

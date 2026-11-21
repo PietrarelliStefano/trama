@@ -60,6 +60,9 @@
   --mind-scrim: rgba(0, 0, 0, 0.55);
   --mind-text: #E5E8EC;
   --mind-text-muted: #8B95A1;
+  --mind-product-train: #4DB582;
+  --mind-product-board: #E5E8EC;
+  --mind-product-squad: #C98BD9;
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -84,5 +87,8 @@
   --mind-scrim: rgba(0, 0, 0, 0.45);
   --mind-text: #1B1F1C;
   --mind-text-muted: #5D665F;
+  --mind-product-train: #1D6A46;
+  --mind-product-board: #3A4350;
+  --mind-product-squad: #7B3F8C;
   color-scheme: light;
 }
