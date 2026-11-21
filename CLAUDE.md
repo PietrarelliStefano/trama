@@ -56,4 +56,4 @@ Rispettale e aggiornale quando una decisione cambia.
 - Un ramo per blocco di lavoro, PR verso `main`, merge solo con la CI verde. Se in una sessione lo strumento GitHub non è disponibile (niente PR), si lanciano in locale formattazione, lint, tipi e test e si porta il ramo su `main` direttamente; la CI gira comunque su `main`.
 - La sessione cloud è temporanea: ciò che non è su GitHub si perde. Push a fine di ogni modifica.
 - Più agenti in parallelo: una git worktree per sessione, mai `git stash`.
-- Mai nomi di modelli AI nei commit o nel codice.
+- Mai nomi di modelli AI nei commit o nel codice. Unica eccezione (decisione di Stefano, 21/11): la costante `MODEL` in `apps/boardmind/api/ai.ts`, che è il parametro tecnico della chiamata al servizio AI.

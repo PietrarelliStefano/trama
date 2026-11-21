@@ -256,7 +256,10 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
               <td>
                 <b>{d.name}</b>
                 <br />
-                <span className={`small ${d.tags ? "muted" : "warn-text"}`}>{summary(d)}</span>
+                <span className={`small ${d.tags ? "muted" : "warn-text"}`}>
+                  {!d.tags && <span aria-hidden="true">⚠ </span>}
+                  {summary(d)}
+                </span>
               </td>
               <td className="muted">{d.minutes ? `${d.minutes}′` : ""}</td>
               {canEdit && (

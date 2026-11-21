@@ -148,7 +148,7 @@ export function Roster({ team }: { team: Team }) {
   }, [reload]);
 
   return (
-    <section className="stack">
+    <section className="panel stack">
       <div className="row between">
         <span className="muted">{players ? it.roster.count(players.length) : it.loading}</span>
         <button className="primary" onClick={() => setEditing("new")}>
