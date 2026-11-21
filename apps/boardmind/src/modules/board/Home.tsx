@@ -1,5 +1,4 @@
 import type { BoardSummary, Folder } from "@mind/board-store";
-import icon from "@mind/tokens/icons/boardmind-icon.svg";
 import { useCallback, useEffect, useState } from "react";
 import { openBoard } from "../../App";
 import { formatWhen } from "./format";
@@ -67,9 +66,10 @@ export function Home() {
     <div className="home">
       <SuiteNav current="board" />
       <header className="top">
-        <div className="brand">
-          <img src={icon} alt="" width={36} height={36} />
-          <h1>{it.app}</h1>
+        <div className="stack tight">
+          <div className="eyebrow">{it.boardHome.eyebrow}</div>
+          <h1 className="team-name">{it.boards}</h1>
+          {boards && <span className="muted">{it.boardHome.count(boards.length, folders.length)}</span>}
         </div>
         <div className="row">
           <button className="primary" onClick={() => setCreating(true)}>
@@ -105,7 +105,7 @@ export function Home() {
           {error}
         </p>
       )}
-      <div className="layout">
+      <div className="board-home">
         <nav className="folders" aria-label={it.folders}>
           <button className={filter.kind === "all" ? "on" : ""} onClick={() => setFilter({ kind: "all" })}>
             {it.allBoards}
@@ -147,9 +147,22 @@ export function Home() {
           {boards === null ? (
             <p className="muted">{it.loading}</p>
           ) : shown.length === 0 ? (
-            <p className="muted">{it.empty}</p>
+            <section className="panel stack empty-state">
+              <h2>{boards.length ? it.boardHome.emptyFolder : it.boardHome.emptyTitle}</h2>
+              <p className="muted">{boards.length ? it.empty : it.boardHome.emptyHint}</p>
+              <div>
+                <button className="tile-new" onClick={() => setCreating(true)}>
+                  {it.boardHome.newTile}
+                </button>
+              </div>
+            </section>
           ) : (
             <ul className="grid">
+              <li>
+                <button className="tile-new" onClick={() => setCreating(true)}>
+                  {it.boardHome.newTile}
+                </button>
+              </li>
               {shown.map((b) => (
                 <li key={b.id} className="card">
                   <button className="thumb" onClick={() => openBoard(b.id)} aria-label={`${it.open}: ${b.title}`}>
