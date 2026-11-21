@@ -300,7 +300,7 @@ export function Calendar({ team }: { team: Team }) {
   }, [reload]);
 
   return (
-    <section className="stack">
+    <section className="panel stack">
       <div className="row between">
         <label className="check">
           <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />

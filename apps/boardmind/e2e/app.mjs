@@ -200,7 +200,7 @@ try {
   check(true, "dalla barra della suite si va alla squadra, che chiede di crearla");
   await page.getByLabel("Nome della squadra").fill("Juniores U19");
   await page.getByRole("button", { name: "Crea la squadra" }).click();
-  await page.getByRole("heading", { name: "Juniores U19" }).waitFor({ timeout: 5000 });
+  await page.locator(".eyebrow", { hasText: "Juniores U19" }).waitFor({ timeout: 5000 });
   check((await page.getByText("Nessun giocatore in rosa").count()) === 1, "squadra creata, rosa vuota");
   for (const [surname, number, position] of [
     ["Giocatore Uno", "9", "Attaccante centrale"],
@@ -276,7 +276,7 @@ try {
   await nav.getByRole("tab", { name: "Rosa" }).click();
   await page.getByLabel("Nome della squadra").fill("U19 Prova");
   await page.getByRole("button", { name: "Crea la squadra" }).click();
-  await page.getByRole("heading", { name: "U19 Prova" }).waitFor({ timeout: 5000 });
+  await page.locator(".eyebrow", { hasText: "U19 Prova" }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
   await page.getByLabel("Cognome").fill("Giocatore Tre");
   await page.getByRole("button", { name: "Salva", exact: true }).click();
@@ -467,6 +467,7 @@ try {
   const rondo = page.locator("table.list tr", { hasText: "Rondo 5c2 a due tocchi" });
   await rondo.waitFor({ timeout: 10000 });
   check((await page.locator("table.list tr").count()) >= 30, "esercizi base copiati nella libreria della società");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-libreria.png` });
   await rondo.getByRole("button", { name: "Etichette" }).click();
   await page.getByLabel("Obiettivo").selectOption("tactical");
   await page.getByLabel("MD+2").check();
@@ -564,6 +565,8 @@ try {
     "ospite aggiunto alla seduta (senza voto rapido: non è in rosa)",
   );
   await page.getByRole("tab", { name: "Giocatori" }).click();
+  await page.getByRole("link", { name: /Giocatore Tre/ }).waitFor({ timeout: 5000 });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-giocatori.png` });
   await page.getByRole("link", { name: /Giocatore Tre/ }).click();
   await page.locator(".facts").waitFor({ timeout: 5000 });
   check((await page.locator(".facts").textContent()).includes("su 1 voti rapidi"), "il riepilogo conta i voti rapidi");
@@ -652,6 +655,10 @@ try {
   // F11: staff invitation by link, accepted, then role and function changed.
   await nav.getByRole("link", { name: "Squad" }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
+  if (SHOTS) {
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${SHOTS}/app-rosa.png` });
+  }
   await page.getByRole("tab", { name: "Staff" }).click();
   await page.getByRole("button", { name: "Crea l'invito" }).click();
   const invite = await page.getByLabel("Link dell'invito (7 giorni, una persona)").inputValue();
@@ -662,6 +669,7 @@ try {
   await page.getByRole("tab", { name: "Staff" }).waitFor({ timeout: 5000 });
   await page.locator("table.list tr", { hasText: "staff1@example.test" }).waitFor({ timeout: 5000 });
   check(true, "accettato l'invito il nuovo membro è nello staff");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-staff.png` });
   await page.getByLabel("Funzione di staff1@example.test").selectOption("fitness");
   check(
     (await page.getByLabel("Funzione di staff1@example.test").inputValue()) === "fitness",
@@ -1005,7 +1013,7 @@ try {
     "dopo l'importazione presenze e carichi coincidono con TrainMind",
   );
   await page.getByRole("button", { name: "Vai alla squadra" }).click();
-  await page.getByRole("heading", { name: "Juniores Prova" }).waitFor({ timeout: 5000 });
+  await page.locator(".eyebrow", { hasText: "Juniores Prova" }).waitFor({ timeout: 5000 });
   check((await page.locator("table.list tbody tr").count()) === 3, "squadra importata con la sua rosa");
   // Installable app: manifest from the tokens and the service worker of the built app.
   const pwa = await page.evaluate(async () => {

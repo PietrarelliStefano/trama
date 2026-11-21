@@ -375,11 +375,15 @@ export function PlayersPage({ team, canEdit }: { team: Team; canEdit: boolean })
       <h2>{t.title}</h2>
       <p className="muted">{t.intro}</p>
       {!players.length && <p className="muted">{it.modules.train.readiness.noPlayers}</p>}
-      <ul className="library">
+      <ul className="player-grid">
         {players.map((p) => (
           <li key={p.id}>
-            <a className="library-item button" href={`#/settimana/giocatori/${p.id}`}>
-              {p.number !== null && <span className="muted">{p.number}</span>} <b>{playerName(p)}</b>
+            <a href={`#/settimana/giocatori/${p.id}`}>
+              <span className="shirt-no">{p.number ?? "–"}</span>
+              <span className="stack tight">
+                <b>{playerName(p)}</b>
+                <span className="muted small">{p.positions.join(" / ")}</span>
+              </span>
             </a>
           </li>
         ))}

@@ -88,7 +88,6 @@ export function TeamPage({ tab }: { tab: TeamTab }) {
   return (
     <div className="home">
       <SuiteNav current="team" />
-      {!accounts && <p className="notice">{it.team.localNotice}</p>}
       {loading ? (
         <p className="muted pad">{it.team.loading}</p>
       ) : error ? (
@@ -104,7 +103,8 @@ export function TeamPage({ tab }: { tab: TeamTab }) {
         <>
           <header className="top">
             <div className="stack tight">
-              <h1 className="team-name">{team.name}</h1>
+              <div className="eyebrow">{it.modules.squad.eyebrow(team.name)}</div>
+              <h1 className="team-name">{it.team.tabs[tab]}</h1>
               <span className="muted">
                 {[team.season, team.category, team.matchWeekday ? it.weekdays[team.matchWeekday - 1] : null]
                   .filter(Boolean)
@@ -127,6 +127,7 @@ export function TeamPage({ tab }: { tab: TeamTab }) {
               </label>
             )}
           </header>
+          {!accounts && <p className="notice">{it.team.localNotice}</p>}
           {tab === "roster" ? (
             <Roster team={team} />
           ) : tab === "calendar" ? (
