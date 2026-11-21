@@ -154,6 +154,7 @@ alter table public.orgs
 
 | Funzione | Chi | Cosa fa |
 |---|---|---|
+| `match_teams()` | Match collegato | le squadre a cui l'utente può inviare analisi (per sceglierne una dopo l'accesso) |
 | `match_model(p_org)` | Match collegato | principi, sotto-principi, mappatura dei tag e loro versione (`updated_at` massimo): Match scarica solo se è cambiata |
 | `upsert_tag_mapping(p_org, p_rows jsonb)` | analista, allenatore | sostituisce la mappatura dei tag dell'organizzazione |
 | `submit_match_analysis(p_payload jsonb)` | analista, allenatore, vice | crea o sostituisce (stesso `client_id`) l'analisi e i suoi risultati in una transazione; valida principi dell'organizzazione e limiti; restituisce l'id |

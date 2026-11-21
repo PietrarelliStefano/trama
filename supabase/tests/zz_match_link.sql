@@ -104,11 +104,13 @@ select tests.ok('il modello per Match: principi, tag, squadre e versione',
   (select jsonb_array_length(m -> 'principles') = 1 and jsonb_array_length(m -> 'tags') = 1
           and jsonb_array_length(m -> 'teams') = 1 and length(m ->> 'version') = 32
    from public.match_model((select id from tests.link_ids where key = 'org')) m));
+select tests.ok('Match vede le squadre a cui può inviare', (select count(*) from public.match_teams()) = 1 and (select team_name from public.match_teams()) = 'U19');
 select tests.ok('la partita del calendario viene proposta',
   (select event_id from public.suggest_match_event((select id from tests.link_ids where key = 'team'), '2026-11-15', 'avversaria') limit 1)
   = (select id from tests.link_ids where key = 'match'));
 
 :as_fitness
+select tests.ok('chi non può inviare non ha squadre per Match', (select count(*) from public.match_teams()) = 0);
 select tests.ok('lo staff legge le analisi', (select count(*) from public.match_analyses) = 1 and (select count(*) from public.match_findings) = 1);
 :as_other
 select tests.ok('un''altra organizzazione non vede nulla', (select count(*) from public.match_analyses) + (select count(*) from public.match_findings) + (select count(*) from public.tag_principle_map) = 0);
