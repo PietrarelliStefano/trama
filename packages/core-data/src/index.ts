@@ -74,6 +74,7 @@ export type {
   TrainWeek,
   ChatMessage,
   SessionGuest,
+  MatchAnalysis,
   MatchPlan,
   PlanConcept,
   PlanDiagram,

@@ -189,7 +189,8 @@ coda degli invii; nessuna dipendenza nuova nel resto dell'app.
 ### 5.1 Indicatore «da allenare»
 Per un principio, nelle ultime N partite analizzate:
 - `neg90 = clip negative / minuti analizzati × 90`, `pos90` analogo;
-- **da allenare** se `neg90 ≥ 3` e `neg90 > pos90`, oppure se nell'ultima partita `neg90` è almeno il doppio della media delle N partite;
+- **da allenare** se `neg90 ≥ 3` e `neg90 > pos90`, oppure se nell'ultima partita `neg90` è almeno il doppio della media delle N partite
+  (solo con almeno 2 clip negative nell'ultima partita e più negative che positive: una clip isolata non basta, precisazione del 21/11);
 - le soglie stanno nel metodo dell'organizzazione e sono modificabili: dipendono da quanto l'analista è minuzioso nel taggare.
 
 ### 5.2 Andamento

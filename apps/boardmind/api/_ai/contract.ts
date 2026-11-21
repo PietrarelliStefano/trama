@@ -56,6 +56,8 @@ export interface AiContext {
   library: { id: string; name: string; phase: string; minutes: number; principles: string[]; md: string[] }[];
   /** Players available today: field players and goalkeepers, and how many of them train with a limit. */
   available?: { field: number; goalkeepers: number; limited?: number };
+  /** Seen in the last analysed matches (Trama Match), worst first: clips per 90 minutes, by principle name. */
+  matchSeen?: { principle: string; neg90: number; pos90: number; toTrain: boolean }[];
   /** The league table: position and points of the team, and the table as text (team names, no people). */
   standings?: { updated: string; position: number | null; points: number | null; table: string } | null;
   /** The team's method (Train › Metodo), free texts already cleaned of players' names by the app. */

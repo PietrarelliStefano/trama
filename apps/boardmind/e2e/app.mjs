@@ -258,6 +258,7 @@ try {
         { module: "board", tier: "free" },
         { module: "train", tier: "pro" },
         { module: "squad", tier: "pro" },
+        { module: "match", tier: "pro" },
       ]),
     ),
   );
@@ -397,6 +398,41 @@ try {
     /[1-9]\d*′/.test(await cov.locator(".cov-min").textContent()),
     "copertura: minuti sul principio in evidenza dalle sedute",
   );
+  // Match → Train: the summary of an analysed match (as Trama Match sends it) shows what to train.
+  await page.getByLabel("Carica il riepilogo di una partita (.json di Trama Match)").setInputFiles({
+    name: "riepilogo.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        schema: "match-analysis/1",
+        opponent: "Avversaria Video",
+        played_on: "2026-11-14",
+        analyzed_minutes: 90,
+        score_for: 1,
+        score_against: 3,
+        findings: [
+          { principle: "Riaggressione", outcome: "negative", clip_count: 6 },
+          { principle: "Riaggressione", outcome: "positive", clip_count: 1 },
+          { principle: "Principio che non c'è", outcome: "negative", clip_count: 2 },
+        ],
+      }),
+    ),
+  });
+  const seenRow = page.locator("table.seen tr.to-train", { hasText: "Riaggressione" });
+  await seenRow.waitFor({ timeout: 5000 });
+  check(
+    (await seenRow.textContent()).includes("da allenare") &&
+      (await page.locator(".notice", { hasText: "Principi non trovati" }).textContent()).includes(
+        "Principio che non c'è",
+      ),
+    "riepilogo di Trama Match caricato: Riaggressione «da allenare», principio sconosciuto segnalato",
+  );
+  await seenRow.getByRole("button", { name: "Riaggressione" }).click();
+  check(
+    await page.locator("svg.seen-trend rect.bar-negative").first().isVisible(),
+    "andamento del principio partita per partita",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-visti-in-partita.png`, fullPage: true });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-stagione.png`, fullPage: true });
   // Season template (trama-season/1): exported and imported again (no room left: no cycle added, principles reused).
   const [dl] = await Promise.all([

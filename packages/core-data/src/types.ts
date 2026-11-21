@@ -1,4 +1,4 @@
-import type { MatchReview, WeekPlan } from "@mind/method";
+import type { AnalysedMatch, MatchReview, WeekPlan } from "@mind/method";
 import type { Limits, Module, Tier } from "@mind/plans";
 
 /**
@@ -790,4 +790,14 @@ export function readMatchPlan(raw: unknown, defaults: PlanConcept[] = []): Match
       .slice(0, 11),
     notes: str(d.notes, 3000),
   };
+}
+
+// ── Match → Train link (docs/MATCH_TRAIN_COLLEGAMENTO.md) ───────────────
+
+/** A match analysed in Trama Match: counts by principle and outcome, nothing personal. */
+export interface MatchAnalysis extends AnalysedMatch {
+  teamId: string;
+  competition: string | null;
+  scoreFor: number | null;
+  scoreAgainst: number | null;
 }

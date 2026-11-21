@@ -36,6 +36,7 @@ import {
   type SessionTeam,
   type SuggestContext,
   type SuggestReason,
+  matchProblems,
 } from "@mind/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
@@ -668,9 +669,11 @@ export function SessionPanel({
       const data = await loadSeasonData(team);
       const { cycle } = seasonAt(data, day);
       const ids = (xs: Exercise[]) => [...new Set(xs.map((x) => x.drillId).filter((x): x is string => !!x))];
-      const [twoWeeks, week] = await Promise.all([
+      const [twoWeeks, week, analyses] = await Promise.all([
         exercisesBetween(team, addDays(day, -14), addDays(day, -1)),
         exercisesBetween(team, mondayOf(day), addDays(day, -1)),
+        // Principles with problems in the last analysed match (Trama Match): +3 in the suggestions.
+        core.listMatchAnalyses(team.id, 6).catch(() => []),
       ]);
       setSuggestBase({
         cyclePrinciples: cycle?.principles ?? [],
@@ -678,6 +681,7 @@ export function SessionPanel({
         category: team.category,
         usedLastTwoWeeks: ids(twoWeeks),
         usedThisWeek: ids(week),
+        matchProblems: matchProblems(analyses.filter((a) => a.playedOn <= day)),
         names: new Map(data.principles.map((p) => [p.id, p.name])),
       });
     })().catch(() => setSuggestBase(null));

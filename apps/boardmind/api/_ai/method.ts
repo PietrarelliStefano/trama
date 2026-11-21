@@ -265,6 +265,12 @@ export function methodPrompt(ctx: AiContext, kind: AiKind): string {
     parts.push(
       `CLASSIFICA${ctx.standings.updated ? ` (${ctx.standings.updated})` : ""}: ${ctx.standings.position ? `la squadra è ${ctx.standings.position}ª con ${ctx.standings.points ?? "?"} punti. ` : ""}${ctx.standings.table}`,
     );
+  if (ctx.matchSeen?.length && planning)
+    parts.push(
+      `VISTI IN PARTITA (clip contate nell'analisi video delle ultime partite, ogni 90 minuti): ${ctx.matchSeen
+        .map((s) => `${s.principle}: ${s.neg90} negative, ${s.pos90} positive${s.toTrain ? " (DA ALLENARE)" : ""}`)
+        .join("; ")}. Dai la precedenza ai principi «da allenare» nella parte centrale delle sedute.`,
+    );
   const prev = ctx.previousWeek;
   if (prev && planning) {
     parts.push(

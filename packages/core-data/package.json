@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@mind/contracts": "workspace:*",
     "@mind/method": "workspace:*",
     "@mind/plans": "workspace:*",
     "@opentelemetry/api": "1.10.0",

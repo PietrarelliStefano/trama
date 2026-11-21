@@ -20,6 +20,7 @@ import { it } from "../../it";
 import { core } from "../../store";
 import { today } from "../../team/dates";
 import { coverageBetween, loadSeasonData, seasonAt, type SeasonData } from "./season";
+import { SeenInMatches } from "./SeenInMatches";
 
 const t = it.modules.train.season;
 const shortDate = (date: string) => {
@@ -226,7 +227,7 @@ function CycleEditor({
   );
 }
 
-function Coverage({ team, cycle, data }: { team: Team; cycle: Cycle; data: SeasonData }) {
+function Coverage({ team, cycle, data, canEdit }: { team: Team; cycle: Cycle; data: SeasonData; canEdit: boolean }) {
   const [result, setResult] = useState<{ rows: CoverageRow[]; unmatched: number; total: number } | null>(null);
   useEffect(() => {
     setResult(null);
@@ -240,26 +241,34 @@ function Coverage({ team, cycle, data }: { team: Team; cycle: Cycle; data: Seaso
     .sort((a, b) => b.weight - a.weight || b.total - a.total);
   const max = Math.max(1, ...shown.map((r) => r.total));
   return (
-    <section className="panel stack" aria-label={t.coverage}>
-      <h2>{t.coverage}</h2>
-      <p className="muted">{t.coverageIntro(Math.round(result.total))}</p>
-      {!shown.length && <p className="muted">{t.noCoverage}</p>}
-      <ul className="coverage">
-        {shown.map((r) => (
-          <li key={r.principleId} className={r.weight ? "highlighted" : ""}>
-            <span className="cov-name">
-              {name(r.principleId)}
-              {r.weight > 0 && <span className="badge">{t.weightLabel(r.weight)}</span>}
-            </span>
-            <span className="cov-bar">
-              <i style={{ width: `${(r.total / max) * 100}%` }} />
-            </span>
-            <span className="cov-min">{t.minutes(r.total)}</span>
-          </li>
-        ))}
-      </ul>
-      {result.unmatched > 0 && <p className="muted small">{t.unmatched(Math.round(result.unmatched))}</p>}
-    </section>
+    <>
+      <section className="panel stack" aria-label={t.coverage}>
+        <h2>{t.coverage}</h2>
+        <p className="muted">{t.coverageIntro(Math.round(result.total))}</p>
+        {!shown.length && <p className="muted">{t.noCoverage}</p>}
+        <ul className="coverage">
+          {shown.map((r) => (
+            <li key={r.principleId} className={r.weight ? "highlighted" : ""}>
+              <span className="cov-name">
+                {name(r.principleId)}
+                {r.weight > 0 && <span className="badge">{t.weightLabel(r.weight)}</span>}
+              </span>
+              <span className="cov-bar">
+                <i style={{ width: `${(r.total / max) * 100}%` }} />
+              </span>
+              <span className="cov-min">{t.minutes(r.total)}</span>
+            </li>
+          ))}
+        </ul>
+        {result.unmatched > 0 && <p className="muted small">{t.unmatched(Math.round(result.unmatched))}</p>}
+      </section>
+      <SeenInMatches
+        team={team}
+        principles={data.principles}
+        trained={new Map(result.rows.map((r) => [r.principleId, r.total]))}
+        canEdit={canEdit}
+      />
+    </>
   );
 }
 
@@ -413,7 +422,7 @@ export function SeasonPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
       {cycle && (
         <>
           <CycleEditor key={cycle.id} cycle={cycle} data={data} canEdit={canEdit} onChange={reload} />
-          <Coverage team={team} cycle={cycle} data={data} />
+          <Coverage team={team} cycle={cycle} data={data} canEdit={canEdit} />
         </>
       )}
     </>

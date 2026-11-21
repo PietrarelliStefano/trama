@@ -4,6 +4,7 @@
  * database errors into Italian messages.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { matchAnalysisSchema, type MatchAnalysisPayload, type SubmitResult } from "@mind/contracts";
 import {
   readProfile,
   readReview,
@@ -46,6 +47,7 @@ import {
   cleanChat,
   readStandings,
   type SessionGuest,
+  type MatchAnalysis,
   type MatchPlan,
   readMatchPlan,
   type Standings,
@@ -606,6 +608,51 @@ export class CoreData {
         .select("team_id"),
     );
     return { teamId, weekStart, plan, review };
+  }
+
+  // ── Match → Train link ──────────────────────────────────────────────────
+
+  /** The team's analysed matches with their findings, most recent first. */
+  async listMatchAnalyses(teamId: string, limit = 12): Promise<MatchAnalysis[]> {
+    const rows = must(
+      await this.db
+        .from("match_analyses")
+        .select(
+          "id, team_id, event_id, opponent, played_on, competition, score_for, score_against, analyzed_minutes, sent_at, match_findings(principle_id, outcome, clip_count)",
+        )
+        .eq("team_id", teamId)
+        .order("played_on", { ascending: false })
+        .limit(limit),
+    ) as Rows;
+    return rows.map((r) => ({
+      id: r.id as string,
+      teamId: r.team_id as string,
+      eventId: (r.event_id as string | null) ?? null,
+      opponent: r.opponent as string,
+      playedOn: r.played_on as string,
+      competition: (r.competition as string | null) ?? null,
+      scoreFor: (r.score_for as number | null) ?? null,
+      scoreAgainst: (r.score_against as number | null) ?? null,
+      analyzedMinutes: r.analyzed_minutes as number,
+      sentAt: r.sent_at as string,
+      findings: ((r.match_findings as Rows | null) ?? []).map((f) => ({
+        principleId: f.principle_id as string,
+        outcome: f.outcome as "positive" | "negative" | "neutral",
+        clipCount: f.clip_count as number,
+      })),
+    }));
+  }
+
+  /** Sends (or replaces, same `client_id`) the summary of a match: what Trama Match does when linked. */
+  async submitMatchAnalysis(payload: MatchAnalysisPayload): Promise<SubmitResult> {
+    const parsed = matchAnalysisSchema.safeParse(payload);
+    if (!parsed.success) throw new Error(it.errors.badAnalysis);
+    return must(await this.db.rpc("submit_match_analysis", { p_payload: parsed.data })) as SubmitResult;
+  }
+
+  async deleteMatchAnalysis(id: string): Promise<void> {
+    const { error } = await this.db.from("match_analyses").delete().eq("id", id);
+    if (error) throw coreError(error);
   }
 
   /** Guests of these sessions (TrainMind's `ospiti`). */

@@ -20,7 +20,8 @@
     "test:db": "bash scripts/test-db.sh",
     "db:push": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-push.mjs",
     "db:dump": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-dump.mjs",
-    "db:restore-check": "bash scripts/db-restore-check.sh"
+    "db:restore-check": "bash scripts/db-restore-check.sh",
+    "sync:matchmind": "pnpm --filter @mind/contracts sync:matchmind"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

@@ -1,0 +1,22 @@
+{
+  "name": "@mind/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Contratti tra la suite Trama e Trama Match (docs/ARCHITETTURA.md A2): schemi Zod, esportati anche in JSON Schema per il motore Python di Match",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "sync:matchmind": "vite-node scripts/sync-matchmind.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "vite-node": "3.2.4"
+  }
+}

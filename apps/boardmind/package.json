@@ -20,6 +20,7 @@
     "@mind/board-player": "workspace:*",
     "@mind/board-render": "workspace:*",
     "@mind/board-store": "workspace:*",
+    "@mind/contracts": "workspace:*",
     "@mind/core-data": "workspace:*",
     "@mind/lineup": "workspace:*",
     "@mind/method": "workspace:*",
