@@ -20,7 +20,14 @@ function Trend({ analyses, principleId }: { analyses: MatchAnalysis[]; principle
   const W = Math.max(points.length, 1) * 64;
   const H = 90;
   return (
-    <svg className="load-chart seen-trend" viewBox={`0 0 ${W} ${H + 30}`} role="img" aria-label={t.trend}>
+    // With one or two matches the drawing must not grow to the width of the panel.
+    <svg
+      className="load-chart seen-trend"
+      viewBox={`0 0 ${W} ${H + 30}`}
+      style={{ maxWidth: W * 2.2 }}
+      role="img"
+      aria-label={t.trend}
+    >
       {points.map((p, k) => {
         const x = k * 64 + 10;
         const hn = (p.neg90 / max) * H;
