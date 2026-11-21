@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { it } from "./it";
 import { useCoreActive, useEntitlement, useRights } from "./rights";
 import { useSession } from "./session";
+import { useTheme } from "./theme";
 
 /** today, board, train, squad, match, or the core page (shown inside Squad). */
 export type Section = "today" | "board" | "train" | "squad" | "match" | "team";
@@ -70,6 +71,7 @@ function useHash() {
 
 export function SuiteNav({ current }: { current: Section }) {
   const session = useSession();
+  const [theme, setTheme] = useTheme();
   const { entitlements } = useRights();
   const coreActive = useCoreActive();
   const squad = useEntitlement("squad");
@@ -143,6 +145,14 @@ export function SuiteNav({ current }: { current: Section }) {
           </div>
         ))}
         <span className="grow" />
+        <button
+          className="ghost rail-out rail-theme"
+          aria-pressed={theme === "light"}
+          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+        >
+          <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>{" "}
+          {theme === "light" ? n.themeDark : n.themeLight}
+        </button>
         {session.user && (
           <button className="ghost rail-out" onClick={() => void session.signOut()}>
             {it.signOut}

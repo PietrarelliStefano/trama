@@ -105,6 +105,8 @@ export const it = {
       staff: "Staff",
     },
     readOnly: "sola lettura",
+    themeLight: "Tema chiaro",
+    themeDark: "Tema scuro",
   },
   /** Modules switched on by the organisation's rights (docs/ARCHITETTURA.md A3, A13). */
   modules: {
