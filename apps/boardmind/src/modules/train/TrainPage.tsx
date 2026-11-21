@@ -307,7 +307,10 @@ export default function TrainPage() {
   const loads = week ? weekLoads(toWeekEvents(week.items)) : null;
   const prevLoads = previous ? weekLoads(toWeekEvents(previous.items)) : null;
   const opened = week?.items.find((i) => i.event.id === open) ?? null;
+  const matchOfWeek = week?.items.find((i) => i.event.kind === "match") ?? null;
 
+  const change = loads && prevLoads ? weekChange(loads.realWeek.load, prevLoads.realWeek.load) : null;
+  const changeLabel = change === null ? "—" : `${change > 0 ? "+" : ""}${change}%`;
   const print = /^#\/settimana\/stampa\/([\w-]+)/.exec(location.hash)?.[1];
   if (print && team) return <PrintSession team={team} eventId={print} />;
   const field = /^#\/settimana\/campo\/([\w-]+)/.exec(location.hash)?.[1];
@@ -364,9 +367,11 @@ export default function TrainPage() {
         <>
           <header className="top">
             <div className="stack tight">
+              <div className="eyebrow">{t.eyebrow(team.name)}</div>
               <h1 className="team-name">{t.title}</h1>
               <span className="muted">
-                {team.name} · {t.weekOf(shortDate(monday), shortDate(addDays(monday, 6)), isoWeek(monday))}
+                {t.weekOf(shortDate(monday), shortDate(addDays(monday, 6)), isoWeek(monday))}
+                {matchOfWeek && ` · ${t.towards(t.daysLong[matchOfWeek.day], matchOfWeek.event.match?.opponent ?? "")}`}
                 {position && ` · ${it.modules.squad.standings.position(position.pos, position.points)}`}
               </span>
             </div>
@@ -477,7 +482,6 @@ export default function TrainPage() {
               })}
             </div>
           )}
-          {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} />}
           {opened && (
             <SessionPanel
               key={opened.event.id}
@@ -488,28 +492,58 @@ export default function TrainPage() {
               onClose={() => setOpen(null)}
             />
           )}
-          {loads && (
-            <section className="panel stack" aria-label={t.loads}>
-              <h2>{t.loads}</h2>
-              <LoadChart planned={loads.planned} real={loads.real} />
-              <div className="row load-legend">
-                <span>
-                  <i className="swatch bar-planned" /> {t.planned}: <b>{t.ua(loads.plannedWeek.load)}</b>
-                </span>
-                <span>
-                  <i className="swatch bar-real" /> {t.real}: <b>{t.ua(loads.realWeek.load)}</b> ·{" "}
-                  {t.change(prevLoads ? weekChange(loads.realWeek.load, prevLoads.realWeek.load) : null)}
-                </span>
-                <span>
-                  {t.monotony}: {loads.realWeek.monotony?.toFixed(2) ?? "—"} · {t.strain}:{" "}
-                  {loads.realWeek.strain ? Math.round(loads.realWeek.strain) : "—"}
-                </span>
+          {week && !week.items.length && (
+            <section className="panel stack empty-state">
+              <h2>{t.emptyWeek}</h2>
+              <p className="muted">{t.emptyWeekHint}</p>
+              <div>
+                <a className="button ghost" href="#/squadra/calendario">
+                  {it.home.toCalendar}
+                </a>
               </div>
             </section>
           )}
-          <LoadTrend team={team} monday={monday} />
-          <ReadinessPanel team={team} canEdit={canEdit} />
-          {canEdit && <Assistant team={team} monday={monday} />}
+          {/* Two columns: what was done and how the squad is on the left, what the week is for on the right. */}
+          <div className="home-cols">
+            <div className="stack">
+              {loads && (
+                <section className="panel stack" aria-label={t.loads}>
+                  <div className="row between">
+                    <h2>{t.loads}</h2>
+                    <div className="row load-legend">
+                      <span>
+                        <i className="swatch bar-planned" /> {t.planned}: <b>{t.ua(loads.plannedWeek.load)}</b>
+                      </span>
+                      <span>
+                        <i className="swatch bar-real" /> {t.real}: <b>{t.ua(loads.realWeek.load)}</b>
+                      </span>
+                    </div>
+                  </div>
+                  <LoadChart planned={loads.planned} real={loads.real} />
+                  <div className="kpis">
+                    <div className="kpi">
+                      <b>{changeLabel}</b>
+                      <span>{t.kpiChange}</span>
+                    </div>
+                    <div className={`kpi${(loads.realWeek.monotony ?? 0) > 2 ? " warn" : ""}`}>
+                      <b>{loads.realWeek.monotony ? loads.realWeek.monotony.toFixed(1).replace(".", ",") : "—"}</b>
+                      <span>{t.kpiMonotony}</span>
+                    </div>
+                    <div className="kpi">
+                      <b>{loads.realWeek.strain ? Math.round(loads.realWeek.strain) : "—"}</b>
+                      <span>{t.strain}</span>
+                    </div>
+                  </div>
+                </section>
+              )}
+              <ReadinessPanel team={team} canEdit={canEdit} />
+              <LoadTrend team={team} monday={monday} />
+            </div>
+            <div className="stack">
+              {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} />}
+              {canEdit && <Assistant team={team} monday={monday} />}
+            </div>
+          </div>
           {templating && week && (
             <TemplateDialog
               week={week}

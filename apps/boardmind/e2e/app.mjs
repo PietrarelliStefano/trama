@@ -47,7 +47,10 @@ try {
       await page.getByRole("heading", { name: "Trama Football" }).isVisible(),
       "pagina d'accesso con il marchio Trama",
     );
-    check(!(await page.getByRole("button", { name: "Nuova lavagna" }).isVisible()), "senza accesso non si vede l'app");
+    check(
+      !(await page.getByRole("button", { name: "Nuova lavagna", exact: true }).isVisible()),
+      "senza accesso non si vede l'app",
+    );
     await page.goto(`http://localhost:${PORT}/?code=00000000-0000-0000-0000-000000000000#/`);
     await page.getByRole("alert").waitFor({ timeout: 5000 });
     check(
@@ -62,16 +65,16 @@ try {
 
   // The list loads asynchronously (IndexedDB): wait for it instead of checking at once.
   const empty = await page
-    .getByText("Nessuna lavagna qui")
+    .getByRole("heading", { name: "La prima lavagna" })
     .waitFor({ timeout: 5000 })
     .then(
       () => true,
       () => false,
     );
   check(empty, "all'inizio l'elenco è vuoto");
-  await page.getByRole("button", { name: "Nuova lavagna" }).click();
+  await page.getByRole("button", { name: "Nuova lavagna", exact: true }).click();
   await page.getByLabel("Titolo").fill("Uscita dal basso");
-  await page.getByRole("button", { name: "Crea" }).click();
+  await page.getByRole("button", { name: "Crea", exact: true }).click();
   await page.waitForSelector("mind-board-editor");
   check(/#\/b\//.test(page.url()), "creata la lavagna, si apre l'editor");
   const players = await page.evaluate(() => document.querySelector("mind-board-editor").doc.entities.length);

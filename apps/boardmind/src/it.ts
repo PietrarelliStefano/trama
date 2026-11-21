@@ -205,6 +205,13 @@ export const it = {
         method: "Metodo e modello",
       },
       eyebrow: (team: string) => `Train · ${team}`,
+      towards: (day: string, opponent: string) => `partita ${day}${opponent ? ` contro ${opponent}` : ""}`,
+      daysLong: ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
+      kpiChange: "sulla settimana prima",
+      kpiMonotony: "monotonia (meglio sotto 2)",
+      emptyWeek: "Settimana ancora vuota",
+      emptyWeekHint:
+        "Usa «Settimana tipo» qui sopra (i giorni si contano dalla partita in calendario), chiedi una proposta all'assistente o aggiungi una seduta nel giorno che vuoi.",
       pdf: {
         download: "Scarica il PDF",
         field: "PDF da campo",
@@ -805,6 +812,17 @@ export const it = {
       match: "Partita",
       vs: (opponent: string, home: boolean) => (home ? `contro ${opponent}` : `in trasferta contro ${opponent}`),
       tabs: { callup: "Convocazione", lineup: "Distinta", result: "Risultato", plan: "Piano gara" },
+      eyebrow: (team: string) => `Squad · ${team}`,
+      home: "contro",
+      away: "in trasferta contro",
+      played: "giocata",
+      stepsLabel: "Preparazione della partita",
+      stepTodo: "da fare",
+      stepCalled: (n: number, yes: number) => `${n} convocati · ${yes} sì`,
+      stepLineup: (system: string, starters: number, bench: number) => `${system} · ${starters} + ${bench}`,
+      stepPlanReady: "pronto",
+      stepPlanTodo: "da scrivere",
+      stepAfter: "dopo la partita",
       plan: {
         noLineup: "Prima prepara la distinta: il piano gara prende da lì titolari, panchina e capitano.",
         kicker: "Piano gara · Trama Squad",
@@ -1094,6 +1112,16 @@ export const it = {
   duplicate: "Duplica",
   moveTo: "Sposta in",
   newBoard: "Nuova lavagna",
+  boardHome: {
+    eyebrow: "Board · lavagne",
+    count: (boards: number, folders: number) =>
+      `${boards === 1 ? "1 lavagna" : `${boards} lavagne`}${folders ? ` · ${folders === 1 ? "1 cartella" : `${folders} cartelle`}` : ""}`,
+    newTile: "+ Crea una lavagna",
+    emptyTitle: "La prima lavagna",
+    emptyFolder: "Cartella vuota",
+    emptyHint:
+      "Disegna un'idea in fasi, guardala muoversi e scaricala come video o immagine: parti da un campo vuoto o da un modulo.",
+  },
   empty: "Nessuna lavagna qui. Creane una con «Nuova lavagna».",
   cloudNotice: (email: string) => `Lavagne salvate nel tuo account (${email}): le ritrovi su ogni dispositivo.`,
   signOut: "Esci",

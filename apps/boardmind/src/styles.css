@@ -2148,3 +2148,146 @@ table.seen tr.to-train td:first-child {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Product homes (docs/ARCHITETTURA.md §4.1): two columns, the match hero and its four steps, the board gallery */
+.home-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.kpi.warn b {
+  color: var(--mind-warning);
+}
+.empty-state {
+  align-items: flex-start;
+  border-style: dashed;
+}
+.match-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--mind-product-squad);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.match-hero .vs {
+  font: 800 clamp(1.5rem, 3.4vw, 2.3rem) / 1.05 var(--mind-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.match-hero .vs em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.55em;
+  color: var(--muted);
+  vertical-align: middle;
+  margin: 0 0.25em;
+}
+.match-hero .count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.match-hero .count b {
+  font: 800 1.6rem/1 var(--mind-font-display);
+  text-transform: uppercase;
+  color: var(--mind-product-squad);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.steps .step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.steps .step .state {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.steps .step.done .state::before {
+  content: "✓ ";
+  color: var(--mind-product-squad);
+  font-weight: 700;
+}
+.steps .step.on {
+  border-color: var(--mind-product-squad);
+  box-shadow: inset 0 -3px 0 var(--mind-product-squad);
+}
+.board-home {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.board-home .folders {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.board-home .folders button {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+}
+.board-home .folders button.on {
+  background: var(--mind-product-board);
+  border-color: var(--mind-product-board);
+  color: var(--panel);
+  box-shadow: none;
+}
+.board-home .folder-actions {
+  border-top: 0;
+  padding-top: 0;
+  margin: 0 0 0 auto;
+}
+.tile-new {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  border: 1.5px dashed var(--line);
+  border-radius: 14px;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tile-new:hover,
+.tile-new:focus-visible {
+  border-color: var(--mind-product-board);
+  color: var(--ink);
+}
+.empty-state .tile-new {
+  min-height: 0;
+  padding: 14px 22px;
+}
+@media (max-width: 900px) {
+  .home-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.board-home .card {
+  border-radius: 14px;
+}
+.board-home .card .thumb {
+  width: 100%;
+  border-radius: 0;
+}

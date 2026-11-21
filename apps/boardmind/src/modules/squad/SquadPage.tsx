@@ -40,19 +40,23 @@ interface MatchData {
   availability: Availability[];
   /** Trainings of the week before the match: present / total per player. */
   trainings: Map<string, [number, number]>;
+  /** The match plan has something written or drawn. */
+  planReady: boolean;
 }
 
 async function loadMatch(team: Team, e: CalendarEvent): Promise<MatchData> {
   const day = localParts(e.startsAt).date;
   const players = await core.listPlayers(team.id);
-  const [callups, lineup, figures, attendance, availability, week] = await Promise.all([
+  const [callups, lineup, figures, attendance, availability, week, plan] = await Promise.all([
     core.listCallups([e.id]),
     core.getLineup(e.id),
     core.listMatchPlayers([e.id]),
     core.listAttendance(e.id),
     core.listAvailability(players.map((p) => p.id)),
     core.listEvents(team.id, `${addDays(day, -7)}T00:00:00Z`, e.startsAt),
+    core.getMatchPlan(e.id).catch(() => null),
   ]);
+  const planReady = !!plan && (plan.concepts.some((c) => c.text.trim()) || plan.diagrams.length > 0);
   const trainings = new Map<string, [number, number]>();
   const done = week.filter((x) => x.kind === "training");
   const att = await Promise.all(done.map((x) => core.listAttendance(x.id)));
@@ -63,7 +67,7 @@ async function loadMatch(team: Team, e: CalendarEvent): Promise<MatchData> {
     );
     trainings.set(p.id, [present.length, counted.length]);
   }
-  return { players, callups, lineup, figures, attendance, availability, trainings };
+  return { players, callups, lineup, figures, attendance, availability, trainings, planReady };
 }
 
 function Callups({
@@ -698,6 +702,37 @@ function PrintLineup({ team, eventId }: { team: Team; eventId: string }) {
   );
 }
 
+const STEPS = ["callup", "lineup", "plan", "result"] as const;
+
+function countdown(match: CalendarEvent, now: string): string {
+  const day = localParts(match.startsAt).date;
+  if (day < now) return t.played;
+  const days = Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${now}T12:00:00Z`)) / 86_400_000);
+  return it.home.inDays(days);
+}
+
+/** Where each of the four steps of a match stands, in a line. */
+function stepState(step: Tab, match: CalendarEvent, data: MatchData): { text: string; done: boolean } {
+  if (step === "callup") {
+    const called = data.callups.length;
+    return called
+      ? { text: t.stepCalled(called, data.callups.filter((c) => c.response === "yes").length), done: true }
+      : { text: t.stepTodo, done: false };
+  }
+  if (step === "lineup") {
+    const l = data.lineup;
+    return l
+      ? { text: t.stepLineup(l.system, l.slots.filter(Boolean).length, l.bench.length), done: true }
+      : { text: t.stepTodo, done: false };
+  }
+  if (step === "plan")
+    return data.planReady ? { text: t.stepPlanReady, done: true } : { text: t.stepPlanTodo, done: false };
+  const m = match.match;
+  return m?.goalsFor !== undefined && m.goalsAgainst !== undefined
+    ? { text: `${m.goalsFor}–${m.goalsAgainst}`, done: true }
+    : { text: t.stepAfter, done: false };
+}
+
 export default function SquadPage() {
   const { team, loading } = useTeam();
   const right = useEntitlement("squad");
@@ -707,6 +742,7 @@ export default function SquadPage() {
   const [tab, setTab] = useState<Tab>("callup");
   const [data, setData] = useState<MatchData | null>(null);
   const [past, setPast] = useState(false);
+  const [closed, setClosed] = useState(false);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
   // Tabs of Squad in the suite bar: matches, league table, suspensions.
@@ -728,7 +764,12 @@ export default function SquadPage() {
   useEffect(() => {
     void reload();
   }, [reload]);
-  const match = matches?.find((m) => m.id === open) ?? null;
+  // The page opens on the next match: preparing it is what Squad is for.
+  const upcoming = (matches ?? [])
+    .filter((m) => localParts(m.startsAt).date >= today())
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  const openId = open ?? (closed ? null : (upcoming?.id ?? null));
+  const match = matches?.find((m) => m.id === openId) ?? null;
   const loadOpen = useCallback(async () => {
     if (team && match) setData(await loadMatch(team, match));
   }, [team, match]);
@@ -751,10 +792,17 @@ export default function SquadPage() {
     <div className="home">
       <SuiteNav current="squad" />
       <header className="top">
-        <h1 className="team-name">
-          {sub === "classifica" ? it.nav.squad.standings : sub === "squalifiche" ? it.nav.squad.suspensions : t.title}
-        </h1>
-        {team && <span className="muted">{team.name}</span>}
+        <div className="stack tight">
+          {team && <div className="eyebrow">{t.eyebrow(team.name)}</div>}
+          <h1 className="team-name">
+            {sub === "classifica" ? it.nav.squad.standings : sub === "squalifiche" ? it.nav.squad.suspensions : t.title}
+          </h1>
+        </div>
+        {team && !sub && (
+          <a className="button ghost" href="#/squadra/calendario">
+            {t.toCalendar}
+          </a>
+        )}
       </header>
       {loading ? (
         <p className="muted pad">{it.modules.loading}</p>
@@ -776,6 +824,76 @@ export default function SquadPage() {
             <Suspensions team={team} canEdit={canEdit} version={version} />
           ) : (
             <>
+              {match && (
+                <>
+                  <div className="match-hero">
+                    <div>
+                      <div className="vs">
+                        {team.name} <em>{match.match?.home === false ? t.away : t.home}</em>{" "}
+                        {match.match?.opponent ?? t.match}
+                      </div>
+                      <div className="muted">
+                        {dayLabel(match.startsAt)} · {localParts(match.startsAt).time}
+                        {match.match?.competition ? ` · ${match.match.competition}` : ""}
+                      </div>
+                    </div>
+                    <div className="count">
+                      <b>{countdown(match, now)}</b>
+                      <button
+                        className="ghost small"
+                        onClick={() => {
+                          setOpen(null);
+                          setClosed(true);
+                        }}
+                      >
+                        {it.modules.train.close}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="steps" role="tablist" aria-label={t.stepsLabel}>
+                    {STEPS.map((x, k) => {
+                      const s = data ? stepState(x, match, data) : null;
+                      return (
+                        <button
+                          key={x}
+                          role="tab"
+                          aria-selected={tab === x}
+                          className={`step${tab === x ? " on" : ""}${s?.done ? " done" : ""}`}
+                          onClick={() => {
+                            setTab(x);
+                            void loadOpen();
+                          }}
+                        >
+                          <b>
+                            {k + 1} · {t.tabs[x]}
+                          </b>
+                          <span className="state">{s?.text ?? "…"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <section className="panel stack" aria-label={t.match}>
+                    {!data ? (
+                      <p className="muted">{it.modules.loading}</p>
+                    ) : tab === "callup" ? (
+                      <Callups key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+                    ) : tab === "lineup" ? (
+                      <Lineup key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+                    ) : tab === "plan" ? (
+                      <MatchPlanTab
+                        key={match.id}
+                        team={team}
+                        match={match}
+                        players={data.players}
+                        lineup={data.lineup}
+                        canEdit={canEdit}
+                      />
+                    ) : (
+                      <Result key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
+                    )}
+                  </section>
+                </>
+              )}
               <section className="panel stack" aria-label={t.matches}>
                 <div className="row between">
                   <h2>{t.matches}</h2>
@@ -792,7 +910,13 @@ export default function SquadPage() {
                 <ul className="library">
                   {shown.map((m) => (
                     <li key={m.id}>
-                      <button className={`library-item${m.id === open ? " on" : ""}`} onClick={() => setOpen(m.id)}>
+                      <button
+                        className={`library-item${m.id === openId ? " on" : ""}`}
+                        onClick={() => {
+                          setOpen(m.id);
+                          scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                      >
                         <span className="stack tight">
                           <b>
                             {m.match?.opponent ? t.vs(m.match.opponent, m.match.home !== false) : t.match}
@@ -810,47 +934,6 @@ export default function SquadPage() {
                   ))}
                 </ul>
               </section>
-              {match && (
-                <section className="panel stack" aria-label={t.match}>
-                  <div className="row between">
-                    <h2>{match.match?.opponent ? t.vs(match.match.opponent, match.match.home !== false) : t.match}</h2>
-                    <button className="ghost" onClick={() => setOpen(null)}>
-                      {it.modules.train.close}
-                    </button>
-                  </div>
-                  <div className="modes" role="tablist">
-                    {(["callup", "lineup", "result", "plan"] as const).map((x) => (
-                      <button
-                        key={x}
-                        role="tab"
-                        aria-selected={tab === x}
-                        className={tab === x ? "on" : ""}
-                        onClick={() => setTab(x)}
-                      >
-                        {t.tabs[x]}
-                      </button>
-                    ))}
-                  </div>
-                  {!data ? (
-                    <p className="muted">{it.modules.loading}</p>
-                  ) : tab === "callup" ? (
-                    <Callups key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
-                  ) : tab === "lineup" ? (
-                    <Lineup key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
-                  ) : tab === "plan" ? (
-                    <MatchPlanTab
-                      key={match.id}
-                      team={team}
-                      match={match}
-                      players={data.players}
-                      lineup={data.lineup}
-                      canEdit={canEdit}
-                    />
-                  ) : (
-                    <Result key={match.id} match={match} data={data} canEdit={canEdit} onSaved={saved} />
-                  )}
-                </section>
-              )}
             </>
           )}
         </>
