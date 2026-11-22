@@ -1,5 +1,5 @@
 /**
- * `pnpm sync:matchmind [path of the matchmind repo]` (default ../matchmind): writes `vendor/trama/` there with the
+ * `pnpm sync:matchmind [path of the trama-match repo]` (default ../trama-match, else ../matchmind): writes `vendor/trama/` there with the
  * contracts as JSON Schema, the board format (`board/2`) with its limits, the brand tokens, plus a manifest with version and hashes. The files are generated:
  * a test in matchmind can check the hashes to see that nobody edited them by hand (docs/ARCHITETTURA.md A2).
  */
@@ -13,7 +13,11 @@ import { CONTRACTS_VERSION, jsonSchemas } from "../src/index";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
-const target = resolve(process.argv[2] ?? join(root, "../matchmind"));
+const target = resolve(
+  process.argv[2] ??
+    [join(root, "../trama-match"), join(root, "../matchmind")].find((p) => existsSync(join(p, ".git"))) ??
+    join(root, "../trama-match"),
+);
 if (!existsSync(join(target, ".git"))) {
   console.error(`Il repo di Trama Match non è in ${target}: passa il percorso come argomento.`);
   process.exit(1);
@@ -38,10 +42,10 @@ for (const [name, text] of Object.entries(files)) {
 }
 writeFileSync(
   join(out, "MANIFEST.json"),
-  `${JSON.stringify({ generatedBy: "pnpm sync:matchmind (repo mind)", contracts: CONTRACTS_VERSION, files: hashes }, null, 2)}\n`,
+  `${JSON.stringify({ generatedBy: "pnpm sync:matchmind (repo trama)", contracts: CONTRACTS_VERSION, files: hashes }, null, 2)}\n`,
 );
 writeFileSync(
   join(out, "README.md"),
-  "# vendor/trama\n\nFile generati dal repo `mind` con `pnpm sync:matchmind`: contratti del collegamento con la suite (JSON Schema) e token del marchio.\nNon modificarli a mano: `MANIFEST.json` contiene gli hash SHA-256 di ogni file.\n",
+  "# vendor/trama\n\nFile generati dal repo `trama` (la suite) con `pnpm sync:matchmind`: contratti del collegamento con la suite (JSON Schema) e token del marchio.\nNon modificarli a mano: `MANIFEST.json` contiene gli hash SHA-256 di ogni file.\n",
 );
 console.log(`vendor/trama aggiornato in ${target}: ${Object.keys(files).join(", ")}`);
