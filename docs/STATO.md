@@ -113,7 +113,7 @@ L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap
 | BoardMind 3b | Schema Supabase con RLS (testato su Postgres locale), `board-store` (archivio locale IndexedDB), `<mind-board-player>`, app `apps/boardmind` (lavagne, cartelle, modelli, editor, riproduzione, export, salvataggio automatico) | ✅ (PR #9) |
 | BoardMind 3c | Account e cloud: progetto Supabase `mind` (Francoforte) con le migrazioni applicate, `SupabaseBoardStore`, accesso con Google, spostamento delle lavagne del dispositivo nell'account, app online su Vercel | ✅ login vero provato il 20/11; ⏳ test d'integrazione con account di prova |
 | BoardMind 4 | link condiviso in sola lettura e modalità presentazione | ✅ 20/11 (Board v0.2, primo pezzo) |
-| BoardMind 4b | PDF A4, formati 1:1 e 4:5, percorsi curvi, telecamera; piani e pagamenti | da fare |
+| BoardMind 4b | PDF A4, formati 1:1 e 4:5, percorsi curvi, telecamera; piani e pagamenti | 🟡 PDF A4 fatto (22/11); formati 1:1 e 4:5 già nelle impostazioni; restano percorsi curvi, telecamera, pagamenti |
 
 ## Roadmap
 
@@ -137,7 +137,7 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 **`trama_link` in Trama Match (21/11):** fatto nel repo `matchmind` (ramo `trama-link`): accesso PKCE con ritorno sul motore, token nel Portachiavi, modello in cache, mappatura tag → principio, riepilogo per principi e «Invia a Trama» con coda offline; qui la RPC `match_teams()`. **Serve a Stefano:** aggiungere `http://127.0.0.1:8765/**` tra gli URL di ritorno di Supabase (Authentication › URL Configuration) e incollare in Match indirizzo e chiave pubblica di Trama. Restano: principi ed esito sulla singola clip (oggi l'esito è quello della mappatura), clip nelle sedute, «Da partita a lavagna».
 
-**Prossimo blocco:** le pagine interne nella nuova grafica (rosa, calendario, stagione, libreria) (`sync:matchmind`, principi in Match, «visti in partita») e PDF A4 di Trama Board. Pagamenti e sito aspettano Stefano.
+**Prossimo blocco (22/11, lavoro continuo chiesto da Stefano):** fatti principi ed esito sulla clip in Match (repo `matchmind`, v14) e PDF A4 di Board. In coda: piano gara (numeri di maglia negli schemi, mezzo campo per le palle inattive), «Da partita a lavagna» (R6), percorsi curvi di Board, clip nelle sedute (dopo la privacy). Pagamenti e sito aspettano Stefano.
 
 ### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11): chiusa il 21/11
 

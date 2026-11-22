@@ -45,7 +45,9 @@ In concreto:
 - Match scarica il **modello di gioco** dell'organizzazione (principi e sotto-principi con fase) e lo tiene in cache locale con la data di
   aggiornamento. Si aggiorna all'apertura se c'è rete; offline usa la cache.
 - Su ogni clip, oltre ai tag di Match già esistenti, si possono mettere: **uno o più principi** e un **esito** (positivo / negativo /
-  neutro). Scorciatoia: tasto `P` apre la ricerca dei principi, `+` / `−` / `0` per l'esito.
+  neutro). ~~Scorciatoia: tasto `P` apre la ricerca dei principi, `+` / `−` / `0` per l'esito.~~ Cambiato il 22/11: in Match `P` e `0`
+  sono già della pulsantiera (momento ed evento), quindi principi ed esito si scelgono nel riquadro della clip («Principi (Trama)»,
+  ricerca con Invio, tre pulsanti d'esito), senza tasti globali. Fatto in `matchmind` (migrazione v14).
 - **Mappatura dei tag:** l'analista può associare un tag esistente di Match (es. «Perdita palla – riaggressione») a un principio, così le
   clip già taggate prendono il principio senza rifare il lavoro. La mappatura è per organizzazione e si sincronizza.
 - Un principio eliminato in Train resta sulle clip locali come «principio non più nel modello» e non viene inviato.
@@ -276,8 +278,8 @@ serie; nessuna correlazione calcolata, nessuna frase del tipo «l'allenamento ha
 
 ## 10. Decisioni aperte
 
-1. **Modello dei tag in Match:** verificare nel repo `matchmind` come sono salvati i tag delle clip (struttura del progetto locale) per decidere
-   se i principi diventano un tipo di tag o un campo a parte. Proposta: campo a parte, per non mescolare la tassonomia libera di Match con il modello di gioco.
+1. ~~**Modello dei tag in Match**~~ Chiusa il 22/11: campo a parte sulla clip (`event.principles`, `event.outcome`), che vince sulla
+   mappatura del tag nel riepilogo.
 2. Valore di N predefinito per la copertura (3 partite) e soglie di §5.1: da tarare con le analisi della Vis Nova e della Cosov.
 3. Clip allegate: incluse nel piano Train Pro o solo se l'organizzazione ha anche la licenza Match (proposta: solo con Match, perché è Match che le genera).
 4. Riepilogo per giocatore (clip negative e positive per giocatore): utile, ma introduce dati personali di valutazione dalla partita. Rimandato a

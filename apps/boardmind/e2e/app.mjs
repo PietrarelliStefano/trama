@@ -100,6 +100,21 @@ try {
       .then(() => page.getByRole("button", { name: "JSON" }).click()),
   ]);
   check(download.suggestedFilename() === "uscita-dal-basso.json", `export JSON: ${download.suggestedFilename()}`);
+  // A4 PDF (Board v0.2): phases in sequence on a white pitch, the free plan's mark.
+  await page.getByLabel("Campo bianco (per stampare)").check();
+  const [boardPdfFile] = await Promise.all([
+    page.waitForEvent("download", { timeout: 30_000 }),
+    page.getByRole("button", { name: "PDF A4 · fasi in sequenza" }).click(),
+  ]);
+  check(
+    (await import("node:fs"))
+      .readFileSync(await boardPdfFile.path())
+      .subarray(0, 4)
+      .toString() === "%PDF" && boardPdfFile.suggestedFilename() === "uscita-dal-basso.pdf",
+    `PDF A4 della lavagna: ${boardPdfFile.suggestedFilename()}`,
+  );
+  if (SHOTS) await boardPdfFile.saveAs(`${SHOTS}/lavagna.pdf`);
+  await page.locator("summary", { hasText: "Esporta" }).click();
 
   // Shared link and presentation (Board v0.2): read-only page, one phase at a time with the arrows.
   await page.locator("summary", { hasText: "Condividi" }).click();
