@@ -80,6 +80,10 @@ In concreto:
   e la salva nella libreria dell'organizzazione; il principio della clip diventa etichetta della lavagna.
 - Le posizioni delle tracce passano da Match a Board come `BoardDoc` (coordinate in metri, nessuna immagine); l'invio usa la stessa sessione del
   collegamento.
+- *Fatto il 22/11:* in Match «Apri in Trama Board» nel riquadro della clip (`ai/toBoard.ts`, `POST /api/trama/board`). La lavagna va tra quelle
+  personali dell'utente (tabella `boards`, sua RLS: nessuna migrazione), non ancora in una libreria dell'organizzazione (arriva con
+  `boards.org_id`); i principi della clip diventano `meta.tags`. Il formato arriva a Match con `pnpm sync:matchmind` (`board-2.schema.json`,
+  `board-limits.json`).
 
 ---
 

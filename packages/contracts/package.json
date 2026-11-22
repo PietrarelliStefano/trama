@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
-    "vite-node": "3.2.4"
+    "vite-node": "3.2.4",
+    "@mind/board-core": "workspace:*"
   }
 }
