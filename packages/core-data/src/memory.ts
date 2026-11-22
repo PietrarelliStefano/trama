@@ -5,8 +5,8 @@
  */
 import { it } from "./it";
 import type { CoreData } from "./supabase";
-import { matchAnalysisSchema, type MatchAnalysisPayload, type SubmitResult } from "@mind/contracts";
-import { FREE_GRANTS, LIMITS, type Grant } from "@mind/plans";
+import { matchAnalysisSchema, type MatchAnalysisPayload, type SubmitResult } from "@trama/contracts";
+import { FREE_GRANTS, LIMITS, type Grant } from "@trama/plans";
 import {
   readProfile,
   readReview,
@@ -14,7 +14,7 @@ import {
   type MatchReview,
   type TrainProfile,
   type WeekPlan,
-} from "@mind/method";
+} from "@trama/method";
 import type {
   TrainWeek,
   MatchAnalysis,

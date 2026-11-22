@@ -4,7 +4,7 @@
  * database errors into Italian messages.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { matchAnalysisSchema, type MatchAnalysisPayload, type SubmitResult } from "@mind/contracts";
+import { matchAnalysisSchema, type MatchAnalysisPayload, type SubmitResult } from "@trama/contracts";
 import {
   readProfile,
   readReview,
@@ -12,7 +12,7 @@ import {
   type MatchReview,
   type TrainProfile,
   type WeekPlan,
-} from "@mind/method";
+} from "@trama/method";
 import { it } from "./it";
 import {
   attendanceFromRow,

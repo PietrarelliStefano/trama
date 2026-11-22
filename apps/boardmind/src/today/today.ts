@@ -2,10 +2,10 @@
  * «Oggi», the page shared by the products (redesign of 21/11): only what crosses the products or needs an
  * action today. `todos` is pure (what is open, in order); `loadToday` reads the core for a team.
  */
-import type { BoardSummary } from "@mind/board-store";
-import type { AvailabilityStatus, CalendarEvent, MatchAnalysis, Player, Team, TrainSession } from "@mind/core-data";
-import { outOn, recentlyBack, unavailableOn } from "@mind/core-data";
-import { addDays, mondayOf, seenInMatches, weekLoads, type PrincipleSeen } from "@mind/method";
+import type { BoardSummary } from "@trama/board-store";
+import type { AvailabilityStatus, CalendarEvent, MatchAnalysis, Player, Team, TrainSession } from "@trama/core-data";
+import { outOn, recentlyBack, unavailableOn } from "@trama/core-data";
+import { addDays, mondayOf, seenInMatches, weekLoads, type PrincipleSeen } from "@trama/method";
 import { core } from "../store";
 import { localIso, localParts, today } from "../team/dates";
 import { loadWeek, toWeekEvents } from "../modules/train/week";

@@ -24,7 +24,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 │  moduli: Board · Train · Squad ·    planner di seduta (SEO)   │
 │          Club (DS) · Area giocatore                           │
 └──────────────┬────────────────────────────────┬───────────────┘
-               │ pacchetti @mind/*              │
+               │ pacchetti @trama/*              │
 ┌──────────────┴───────────────┐   ┌────────────┴───────────────┐
 │ logica pura: board-core,     │   │ Trama Match (app Mac)      │  repo matchmind
 │ method, lineup, core-data,   │   │  interfaccia React         │
@@ -50,7 +50,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 | # | Decisione | Perché | Alternativa scartata |
 |---|---|---|---|
 | A1 | **Due repo**: `mind` (web, pacchetti, backend, funzioni) e `matchmind` (app Mac) | Match è Python + video + modelli locali, gira offline e ha un altro ciclo di rilascio | monorepo unico: CI pesante e due linguaggi in ogni PR, senza nulla di condiviso a runtime |
-| A2 | Tra i repo solo **contratti versionati**: `@mind/contracts` (schemi Zod esportati anche in JSON Schema) e `@mind/tokens`. Oggi arrivano in `matchmind` come **copia generata** (`pnpm sync:matchmind` scrive `vendor/trama/` con versione e hash; un test di `matchmind` controlla che nessuno li abbia toccati a mano). GitHub Packages solo quando ci sarà un secondo sviluppatore o la vendita | il formato dell'invio di Match e quello di Train non possono divergere senza che un test fallisca; nessun token da gestire sul Mac e nelle sessioni cloud | copiare i tipi a mano; GitHub Packages subito (token personale su ogni macchina e in ogni sessione) |
+| A2 | Tra i repo solo **contratti versionati**: `@trama/contracts` (schemi Zod esportati anche in JSON Schema) e `@trama/tokens`. Oggi arrivano in `matchmind` come **copia generata** (`pnpm sync:matchmind` scrive `vendor/trama/` con versione e hash; un test di `matchmind` controlla che nessuno li abbia toccati a mano). GitHub Packages solo quando ci sarà un secondo sviluppatore o la vendita | il formato dell'invio di Match e quello di Train non possono divergere senza che un test fallisca; nessun token da gestire sul Mac e nelle sessioni cloud | copiare i tipi a mano; GitHub Packages subito (token personale su ogni macchina e in ogni sessione) |
 | A3 | **Un'app web unica** (decisione di Stefano del 20/11: `apps/boardmind` diventa l'app di Trama, la cartella si rinomina solo se servirà) con moduli in `src/modules/<modulo>/`, caricati a richiesta e accesi dai diritti | un login, una navigazione, un deploy; il piano Coach è una lista di diritti, non tre app | un'app per prodotto; moduli come pacchetti separati (troppa cerimonia per codice che usa solo l'app) |
 | A4 | `apps/site` separato: sito, pagine dei piani, lettore delle lavagne condivise, planner di seduta gratuito | SEO e velocità senza caricare l'app; il lettore è `board-player` | pagine pubbliche dentro l'app |
 | A5 | **Area giocatore e genitore nella stessa app**, rotte proprie con un bundle minimo | stesso accesso e stessi consensi; un solo codice per le notifiche | app separata per i giocatori |
@@ -74,7 +74,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
   (`board` con lavagne ed editor; `train` e `squad` come pagine d'attesa), Squadra del nucleo (rosa, calendario, presenze con RPE e
   minuti), spazio personale al primo accesso, `MemoryCoreData` senza account.
 - **Navigazione** (riprogettazione approvata da Stefano il 21/11 su schermate di prova): colonna fissa in `SuiteNav.tsx` con
-  «Oggi» e i prodotti attivi (Train, Squad, Board), ognuno con il suo logo (`packages/tokens/icons`) e il suo colore (`--mind-product-*`);
+  «Oggi» e i prodotti attivi (Train, Squad, Board), ognuno con il suo logo (`packages/tokens/icons`) e il suo colore (`--trama-product-*`);
   sotto il prodotto aperto le sue sezioni: Train › Settimana, Stagione, Metodo e modello, Libreria; Squad › Partite, Calendario,
   Rosa, Classifica, Squalifiche, Staff (Calendario, Rosa e Staff sono nucleo: visibili anche senza `squad`). Su telefono la colonna è una
   barra in basso e le sezioni una striscia in alto. Un prodotto nuovo aggiunge le sue sezioni lì, mai una voce sparsa.
@@ -147,7 +147,7 @@ spostare: niente di Match passa nel monorepo, niente viene semplificato per somi
 
 Cosa aggiungere per entrare nella suite:
 1. **`trama_link`** nel motore (A11): accesso, modello di gioco in cache, coda degli invii, clip per le sedute.
-2. **Principi sulle clip** e mappatura dei tag (`MATCH_TRAIN_COLLEGAMENTO.md` R2), con lo schema da `@mind/contracts`.
+2. **Principi sulle clip** e mappatura dei tag (`MATCH_TRAIN_COLLEGAMENTO.md` R2), con lo schema da `@trama/contracts`.
 3. **Token del marchio** dalla copia generata `vendor/trama/` al posto dei valori scritti in `global.css`.
 4. **Licenza** verificata all'avvio (§12.7): solo quando si vende; fino ad allora Match funziona come oggi.
 
@@ -184,7 +184,7 @@ Il catalogo vive solo in `packages/plans`; il database lo riceve da una migrazio
 
 - Un ramo e una PR per blocco, merge solo con la CI verde; nelle sessioni cloud `gh` autenticato.
 - Una worktree per sessione; prima di iniziare un blocco, la riga «in corso» in `docs/STATO.md`.
-- `matchmind` ha la sua CI; un test di contratto in ciascun repo legge gli stessi esempi di `@mind/contracts`.
+- `matchmind` ha la sua CI; un test di contratto in ciascun repo legge gli stessi esempi di `@trama/contracts`.
 
 ## 5. Flussi principali
 

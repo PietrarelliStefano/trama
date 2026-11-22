@@ -1,11 +1,11 @@
-import type { BoardDoc } from "@mind/board-core";
-import type { BoardSummary, Folder, OrgBoard } from "@mind/board-store";
+import type { BoardDoc } from "@trama/board-core";
+import type { BoardSummary, Folder, OrgBoard } from "@trama/board-store";
 import { useCallback, useEffect, useState } from "react";
 import { openBoard } from "../../App";
 import { formatWhen } from "./format";
 import { it } from "../../it";
 import { NewBoardDialog } from "./NewBoardDialog";
-import { copyArchive } from "@mind/board-store";
+import { copyArchive } from "@trama/board-store";
 import { useSession } from "../../session";
 import { localStore } from "../../store";
 import { SuiteNav } from "../../SuiteNav";

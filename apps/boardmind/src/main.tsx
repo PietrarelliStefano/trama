@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import "@mind/tokens/fonts.css";
-import "@mind/tokens/tokens.css";
+import "@trama/tokens/fonts.css";
+import "@trama/tokens/tokens.css";
 import "./styles.css";
 import { applyTheme } from "./theme";
 

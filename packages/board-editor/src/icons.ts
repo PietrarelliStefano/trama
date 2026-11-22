@@ -1,4 +1,4 @@
-import { field, font, pitchObjects } from "@mind/tokens";
+import { field, font, pitchObjects } from "@trama/tokens";
 
 /** Tool icons: tiny inline SVGs (24×24), drawn with currentColor where it makes sense. */
 

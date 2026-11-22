@@ -6,9 +6,9 @@
  * the board engine.
  * Never wellness, loads or notes on players.
  */
-import { ui } from "@mind/tokens";
+import { ui } from "@trama/tokens";
 import { jsPDF } from "jspdf";
-import type { Exercise } from "@mind/method";
+import type { Exercise } from "@trama/method";
 import { exerciseText, stepsOf } from "./exercises";
 import { it } from "../../it";
 import { addSuiteFonts, type PdfFonts } from "./pdfFonts";
@@ -46,7 +46,7 @@ export type Drawing = { url: string; ratio: number } | null;
 
 /**
  * Text the PDF's fonts can write: with the suite's fonts the Latin set and the typographic signs of their
- * subset (`@mind/tokens/fonts/pdf/README.md`), with the standard font Latin-1 only (signs replaced).
+ * subset (`@trama/tokens/fonts/pdf/README.md`), with the standard font Latin-1 only (signs replaced).
  */
 export const pdfText = (v: unknown, suite = false): string =>
   suite

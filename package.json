@@ -1,5 +1,5 @@
 {
-  "name": "mind",
+  "name": "trama",
   "private": true,
   "type": "module",
   "description": "Suite Mind per allenatori di calcio: BoardMind, TrainMind, ClubMind",
@@ -16,12 +16,12 @@
     "fixtures:trainmind": "node scripts/extract-trainmind-drills.mjs",
     "fixtures:method": "node scripts/extract-trainmind-method.mjs",
     "fixtures:lineup": "node scripts/extract-trainmind-lineup.mjs",
-    "plans:sync": "pnpm --filter @mind/plans sync",
+    "plans:sync": "pnpm --filter @trama/plans sync",
     "test:db": "bash scripts/test-db.sh",
     "db:push": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-push.mjs",
     "db:dump": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-dump.mjs",
     "db:restore-check": "bash scripts/db-restore-check.sh",
-    "sync:matchmind": "pnpm --filter @mind/contracts sync:matchmind"
+    "sync:matchmind": "pnpm --filter @trama/contracts sync:matchmind"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

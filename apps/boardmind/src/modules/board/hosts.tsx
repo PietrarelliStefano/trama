@@ -1,7 +1,7 @@
 /** Thin React wrappers around the Web Components. */
-import type { BoardDoc } from "@mind/board-core";
-import { defineBoardEditor, type BoardChangeDetail, type BoardEditorElement } from "@mind/board-editor";
-import { defineBoardPlayer, type BoardPlayerElement } from "@mind/board-player";
+import type { BoardDoc } from "@trama/board-core";
+import { defineBoardEditor, type BoardChangeDetail, type BoardEditorElement } from "@trama/board-editor";
+import { defineBoardPlayer, type BoardPlayerElement } from "@trama/board-player";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 
 defineBoardEditor();
@@ -28,7 +28,7 @@ export const EditorHost = forwardRef<BoardEditorElement | null, { doc: BoardDoc;
       el.addEventListener("change", on);
       return () => el.removeEventListener("change", on);
     }, [onChange]);
-    return <mind-board-editor ref={ref} class="editor" />;
+    return <trama-board-editor ref={ref} class="editor" />;
   },
 );
 
@@ -40,7 +40,7 @@ export const PlayerHost = forwardRef<BoardPlayerElement | null, { doc: BoardDoc;
       ref.current!.doc = doc;
     }, [doc]);
     return (
-      <mind-board-player
+      <trama-board-player
         ref={ref}
         class="player"
         {...(autoplay ? { autoplay: "" } : {})}
@@ -55,8 +55,8 @@ declare module "react" {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace JSX {
     interface IntrinsicElements {
-      "mind-board-editor": Custom<BoardEditorElement>;
-      "mind-board-player": Custom<BoardPlayerElement> & { autoplay?: string; fill?: string };
+      "trama-board-editor": Custom<BoardEditorElement>;
+      "trama-board-player": Custom<BoardPlayerElement> & { autoplay?: string; fill?: string };
     }
   }
 }

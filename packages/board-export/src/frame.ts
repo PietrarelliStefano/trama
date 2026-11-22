@@ -1,7 +1,7 @@
 /** One export frame: board, caption, title and watermark, on any 2D canvas context. */
-import { moveDuration, stillScene, type BoardDoc, type Scene } from "@mind/board-core";
-import { buildDrawList, drawListToCanvas, FONT_FAMILY, type Ctx2D } from "@mind/board-render";
-import { pitchObjects } from "@mind/tokens";
+import { moveDuration, stillScene, type BoardDoc, type Scene } from "@trama/board-core";
+import { buildDrawList, drawListToCanvas, FONT_FAMILY, type Ctx2D } from "@trama/board-render";
+import { pitchObjects } from "@trama/tokens";
 import { fitText } from "./caption";
 import { drawBanner, teamName } from "./cards";
 import { frameLayout, type FrameLayout } from "./layout";

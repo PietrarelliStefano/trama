@@ -3,9 +3,9 @@
  * readiness as counts, the cycle and its principles, coverage, the library. Never names of players, never
  * wellness values or notes (docs/TRAIN_STAGIONE_E_GIOCATORI.md §8).
  */
-import type { Player, Team } from "@mind/core-data";
-import { outOn, recentlyBack, unavailableOn } from "@mind/core-data";
-import { roleOf } from "@mind/lineup";
+import type { Player, Team } from "@trama/core-data";
+import { outOn, recentlyBack, unavailableOn } from "@trama/core-data";
+import { roleOf } from "@trama/lineup";
 import {
   addDays,
   mainOf,
@@ -14,7 +14,7 @@ import {
   weekLoads,
   type Exercise,
   type MatchReview,
-} from "@mind/method";
+} from "@trama/method";
 import type { AiContext, AiReview } from "../../../../api/_ai/contract";
 import { core } from "../../../store";
 import { localIso, today } from "../../../team/dates";

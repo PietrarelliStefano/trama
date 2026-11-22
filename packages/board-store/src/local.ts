@@ -2,8 +2,8 @@
  * The archive on this device (before accounts exist, and offline later). Documents are validated
  * and migrated on read and write with board-core, like the cloud store will do.
  */
-import { assertBoard, migrate, serializeBoard, stillScene, touch, type BoardDoc } from "@mind/board-core";
-import { renderSvg } from "@mind/board-render";
+import { assertBoard, migrate, serializeBoard, stillScene, touch, type BoardDoc } from "@trama/board-core";
+import { renderSvg } from "@trama/board-render";
 import { IndexedDbBackend, MemoryBackend, type KeyValueBackend } from "./backend";
 import { it } from "./it";
 import type { BoardStore, BoardSummary, Folder, SharedBoard } from "./types";

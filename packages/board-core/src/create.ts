@@ -1,6 +1,6 @@
 /** A new, empty and valid board: full pitch, both teams, one phase. */
 import { it } from "./it";
-import { field, pitchObjects } from "@mind/tokens";
+import { field, pitchObjects } from "@trama/tokens";
 import type { BoardDoc, Team } from "./types";
 
 export interface CreateBoardOptions {

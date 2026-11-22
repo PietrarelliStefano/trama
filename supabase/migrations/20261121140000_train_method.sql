@@ -3,7 +3,7 @@
 -- coach writes it, per phase what the coach wants and what the team does today with a priority, space per
 -- player by type of work, staff, warm-up and final game, the coach's switches for the AI) and the week's
 -- tactical plan and post-match review (TrainMind's `settimane[].sistemaPartita / ideaPartita / feedback`).
--- Both are JSON documents checked by the app (`@mind/core-data`), size-capped here. Read by the team's staff
+-- Both are JSON documents checked by the app (`@trama/core-data`), size-capped here. Read by the team's staff
 -- and viewers, written by whoever plans (private.can_plan) while the organisation has `train`.
 
 create table public.train_profiles (

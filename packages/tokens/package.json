@@ -1,9 +1,9 @@
 {
-  "name": "@mind/tokens",
+  "name": "@trama/tokens",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Design system di Mind (docs/BRAND.md): colori per ruolo, colori del campo, caratteri, forme; variabili CSS e costanti TS",
+  "description": "Design system di Trama (docs/BRAND.md): colori per ruolo, colori del campo, caratteri, forme; variabili CSS e costanti TS",
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./tokens.css",

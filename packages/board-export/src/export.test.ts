@@ -1,5 +1,5 @@
-import { boardWithFormations, createBoard, sceneAt, totalDuration } from "@mind/board-core";
-import type { Ctx2D } from "@mind/board-render";
+import { boardWithFormations, createBoard, sceneAt, totalDuration } from "@trama/board-core";
+import type { Ctx2D } from "@trama/board-render";
 import { afterEach, describe, expect, it } from "vitest";
 import { fitText, type Measure } from "./caption";
 import { drawFrame, layoutFor, rotatesFor } from "./frame";

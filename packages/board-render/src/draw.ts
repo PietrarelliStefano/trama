@@ -2,8 +2,8 @@
  * Scene → draw list. Everything is computed here, in metres; the SVG and Canvas2D backends
  * only translate the primitives (docs/BOARDMIND_PROGETTAZIONE.md §3.2, §6).
  */
-import type { Scene, SceneAnnotation, SceneEntity, Team, Vec } from "@mind/board-core";
-import { field, pitchObjects, ui } from "@mind/tokens";
+import type { Scene, SceneAnnotation, SceneEntity, Team, Vec } from "@trama/board-core";
+import { field, pitchObjects, ui } from "@trama/tokens";
 import { readableOn } from "./color";
 import { cutAtCircle, ellipsePolygon, hatch, pathLength, rectPolygon, samplePath, truncate } from "./geometry";
 import { it } from "./it";

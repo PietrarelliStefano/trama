@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardDocSchema, createBoard } from "@mind/board-core";
+import { boardDocSchema, createBoard } from "@trama/board-core";
 import { lineupSpots, planBoard } from "./planLayout";
 
 describe("starters on the plan's pitch", () => {

@@ -17,8 +17,8 @@ import {
   type MdLabel,
   type TrainProfile,
   type Weekday,
-} from "@mind/method";
-import type { Team } from "@mind/core-data";
+} from "@trama/method";
+import type { Team } from "@trama/core-data";
 import { core } from "../../store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";

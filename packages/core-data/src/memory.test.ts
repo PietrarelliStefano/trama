@@ -1,6 +1,6 @@
 /** The in-memory core behaves like the Supabase one for the app: checks, ordering, cascades. */
 import { describe, expect, it } from "vitest";
-import { EMPTY_WEEK_PLAN } from "@mind/method";
+import { EMPTY_WEEK_PLAN } from "@trama/method";
 import { MemoryCoreData } from "./memory";
 
 describe("MemoryCoreData", () => {

@@ -1,5 +1,5 @@
 /** SVG backend: draw list → SVG string. No DOM needed (Node, workers, PDF pipelines). */
-import type { Scene } from "@mind/board-core";
+import type { Scene } from "@trama/board-core";
 import { buildDrawList, type DrawOptions } from "./draw";
 import { it } from "./it";
 import type { DrawList, Paint, PathCmd, Primitive } from "./primitives";

@@ -481,7 +481,7 @@ Se un gruppo proposto avrebbe un solo giocatore e nessun responsabile, il giocat
   in trasparenza da accettare giorno per giorno.
 - **App giocatore** (ruolo `player`/`guardian`, vista per telefono): «Oggi» con il questionario (meno di 20 secondi), «Sedute» con la
   prossima seduta del proprio gruppo, l'RPE da inserire e le clip allegate.
-- Stringhe in `it.ts`; colori da `@mind/tokens`; semaforo verde `#4DB582`, giallo con l'arancio di avviso `#F08A3C` e icona, rosso
+- Stringhe in `it.ts`; colori da `@trama/tokens`; semaforo verde `#4DB582`, giallo con l'arancio di avviso `#F08A3C` e icona, rosso
   `#F2615C` con icona, mai l'ambra.
 
 ---

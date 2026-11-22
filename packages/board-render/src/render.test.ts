@@ -1,5 +1,5 @@
-import { createBoard, sceneAt, stillScene, type BoardDoc } from "@mind/board-core";
-import { field, pitchObjects } from "@mind/tokens";
+import { createBoard, sceneAt, stillScene, type BoardDoc } from "@trama/board-core";
+import { field, pitchObjects } from "@trama/tokens";
 import { describe, expect, it } from "vitest";
 import { drawListToCanvas, fitView, renderCanvas, toMetres, type Ctx2D } from "./canvas";
 import { buildDrawList } from "./draw";

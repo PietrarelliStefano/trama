@@ -1,5 +1,5 @@
 {
-  "name": "@mind/board-render",
+  "name": "@trama/board-render",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@mind/board-core": "workspace:*",
-    "@mind/tokens": "workspace:*"
+    "@trama/board-core": "workspace:*",
+    "@trama/tokens": "workspace:*"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2"

@@ -1,5 +1,5 @@
 {
-  "name": "@mind/board-core",
+  "name": "@trama/board-core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@mind/tokens": "workspace:*",
+    "@trama/tokens": "workspace:*",
     "zod": "^4.6.7"
   }
 }

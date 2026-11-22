@@ -1,6 +1,6 @@
 /** Colour helpers: readable text on any shirt (§12: light shirts get black numbers and labels). */
 
-import { pitchObjects } from "@mind/tokens";
+import { pitchObjects } from "@trama/tokens";
 
 /** Parses #rgb / #rrggbb (other formats: null). */
 export function parseHex(color: string): [number, number, number] | null {

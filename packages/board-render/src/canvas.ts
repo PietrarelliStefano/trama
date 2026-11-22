@@ -3,7 +3,7 @@
  * Works with on-screen and offscreen canvases. No `ctx.filter`, no `ctx.letterSpacing`:
  * both are missing in Safari/WKWebView.
  */
-import type { Scene } from "@mind/board-core";
+import type { Scene } from "@trama/board-core";
 import { buildDrawList, type DrawOptions } from "./draw";
 import type { DrawList, Primitive } from "./primitives";
 

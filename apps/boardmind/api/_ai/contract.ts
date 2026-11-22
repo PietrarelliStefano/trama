@@ -69,7 +69,7 @@ export interface AiContext {
   previousWeek?: { goal: string; idea: string; review: AiReview | null } | null;
 }
 
-/** Same shape as `TrainProfile` of `@mind/method` (kept here: the function has no dependency). */
+/** Same shape as `TrainProfile` of `@trama/method` (kept here: the function has no dependency). */
 export interface AiMethod {
   level: string;
   systems: { name: string; use: string; stage: "introduction" | "building" | "consolidated" }[];

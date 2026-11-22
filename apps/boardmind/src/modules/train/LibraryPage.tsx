@@ -2,8 +2,8 @@
  * The organisation's library of exercises (F2): tags for the suggestions (principles of the game model,
  * objective, load, players, MD days, age categories). TrainMind's base drills can be copied in to tag them.
  */
-import type { Drill, DrillTags, Principle, Team } from "@mind/core-data";
-import { GAME_PHASES } from "@mind/method";
+import type { Drill, DrillTags, Principle, Team } from "@trama/core-data";
+import { GAME_PHASES } from "@trama/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

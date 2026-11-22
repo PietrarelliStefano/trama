@@ -1,5 +1,5 @@
-import type { AnalysedMatch, MatchReview, WeekPlan } from "@mind/method";
-import type { Limits, Module, Tier } from "@mind/plans";
+import type { AnalysedMatch, MatchReview, WeekPlan } from "@trama/method";
+import type { Limits, Module, Tier } from "@trama/plans";
 
 /**
  * The core's records (docs/TRAINMIND_SCORPORO.md §5, migration 20261120120000_core.sql), as the
@@ -229,7 +229,7 @@ export interface TrainSession {
   md: string | null;
   plannedRpe: number | null;
   focus: string | null;
-  /** Versioned document (`session/1` today): read it with `readSessionDoc` of @mind/method. */
+  /** Versioned document (`session/1` today): read it with `readSessionDoc` of @trama/method. */
   doc: unknown;
 }
 
@@ -289,7 +289,7 @@ export const wellnessFromRow = (r: Row): Wellness => ({
 
 // ── Library of exercises (block 6) ──────────────────────────────────────
 
-/** An exercise of the organisation's library: texts (an `Exercise` of @mind/method) and drawing (`board/n`). */
+/** An exercise of the organisation's library: texts (an `Exercise` of @trama/method) and drawing (`board/n`). */
 export interface Drill {
   id: string;
   orgId: string;
@@ -306,7 +306,7 @@ export interface Drill {
   tags: DrillTags | null;
 }
 
-/** Tags of a library exercise (F2): same shape as `DrillTags` of @mind/method. */
+/** Tags of a library exercise (F2): same shape as `DrillTags` of @trama/method. */
 export interface DrillTags {
   objective: "technical" | "tactical" | "physical" | "mixed" | null;
   loadLevel: number | null;
@@ -614,7 +614,7 @@ export interface InviteInfo {
 
 // ── Parity with TrainMind: the team's method, week plan and post-match review ──
 
-/** A week of Train: the tactical plan and, after the match, the review (documents of `@mind/method`). */
+/** A week of Train: the tactical plan and, after the match, the review (documents of `@trama/method`). */
 export interface TrainWeek {
   teamId: string;
   /** The Monday, ISO date. */

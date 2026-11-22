@@ -1,6 +1,6 @@
 # Trama: note per lo sviluppo
 
-Suite **Trama** (nome esteso Trama Football) per allenatori e analisti di calcio: Trama Board (lavagna tattica animata, nel codice ancora `board`/BoardMind), Trama Train (programmazione della settimana e della stagione, ex TrainMind/Mind Train), Trama Squad (gestione squadra, ex ClubMind/Mind Squad). Trama Match (analisi video, app Mac, ex MatchMind) vive in un repo separato. Nei testi pubblici e nell'interfaccia si usano solo i nomi Trama (`docs/BRAND.md` §1); nel codice restano i nomi tecnici (repo `mind`, pacchetti `@mind/*`, `board-*`).
+Suite **Trama** (nome esteso Trama Football) per allenatori e analisti di calcio: Trama Board (lavagna tattica animata, nel codice ancora `board`/BoardMind), Trama Train (programmazione della settimana e della stagione, ex TrainMind/Mind Train), Trama Squad (gestione squadra, ex ClubMind/Mind Squad). Trama Match (analisi video, app Mac, ex MatchMind) vive in un repo separato. Nei testi pubblici e nell'interfaccia si usano solo i nomi Trama (`docs/BRAND.md` §1); dal 22/11 anche il codice usa Trama (pacchetti `@trama/*`, variabili CSS `--trama-*`, componenti `<trama-board-editor>` / `<trama-board-player>`, app `trama-web`); restano da rinominare insieme a Stefano il repo `mind`, la cartella `apps/boardmind` (è la Root Directory di Vercel) e il dominio `mind-gilt.vercel.app` (piano in `docs/STATO.md`). «TrainMind» resta dove indica l'app da cui si importa.
 
 Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, errori da non ripetere) e aggiornalo alla fine di ogni blocco di lavoro. L'ordine dei lavori è in `docs/ROADMAP.md`; i confini tra app, pacchetti, funzioni server, database e il repo `matchmind` sono in `docs/ARCHITETTURA.md` (un blocco che non ci sta dentro cambia prima quel documento). Le decisioni approvate sono in:
 - `docs/BOARDMIND_PROGETTAZIONE.md`
@@ -17,8 +17,8 @@ Rispettale e aggiornale quando una decisione cambia.
 - Codice, nomi di variabili e commenti: inglese.
 
 ## Design system
-- Colori, caratteri, raggi e ombre vengono **solo** da `@mind/tokens` (`docs/BRAND.md`): costanti TS per canvas ed export, `tokens.css` per le pagine. Un test fallisce se compare un colore scritto a mano.
-- Dopo aver cambiato `packages/tokens/src/tokens.ts`: `pnpm --filter @mind/tokens build:css`.
+- Colori, caratteri, raggi e ombre vengono **solo** da `@trama/tokens` (`docs/BRAND.md`): costanti TS per canvas ed export, `tokens.css` per le pagine. Un test fallisce se compare un colore scritto a mano.
+- Dopo aver cambiato `packages/tokens/src/tokens.ts`: `pnpm --filter @trama/tokens build:css`.
 
 ## Struttura
 - pnpm workspaces, TypeScript `strict`, ESM.

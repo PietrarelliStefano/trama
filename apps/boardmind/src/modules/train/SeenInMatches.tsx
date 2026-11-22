@@ -4,8 +4,8 @@
  * match by match and the minutes trained on the principle in the cycle. No cause and effect is claimed. Until
  * Match is linked the summary of a match can be loaded from a file (`match-analysis/1`).
  */
-import type { MatchAnalysis, Principle, Team } from "@mind/core-data";
-import { principleTrend, seenInMatches } from "@mind/method";
+import type { MatchAnalysis, Principle, Team } from "@trama/core-data";
+import { principleTrend, seenInMatches } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

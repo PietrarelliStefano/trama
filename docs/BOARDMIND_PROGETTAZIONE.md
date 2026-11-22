@@ -83,8 +83,8 @@ mind/
     board-core/      TS puro: modello, validazione, migrazioni, interpolazione, scena
     board-render/    backend Canvas2D e SVG della scena; proiezione per la vista inclinata
     board-export/    MP4 (WebCodecs + mp4-muxer), PNG, SVG, PDF
-    board-editor/    editor come Web Component <mind-board-editor> (senza framework)
-    board-player/    player in sola lettura <mind-board-player>, leggero (per link e siti)
+    board-editor/    editor come Web Component <trama-board-editor> (senza framework)
+    board-player/    player in sola lettura <trama-board-player>, leggero (per link e siti)
     tokens/          colori e caratteri della suite (da brand/tokens.css)
   apps/
     boardmind/       app web (React + TS + Vite), PWA
@@ -488,7 +488,7 @@ Le stime presuppongono sviluppo con Claude Code a ritmo serale/weekend.
 
 ## 16. Interfaccia e grafica
 
-Riferimento di struttura: iTaktiki (visto il 19/11/2026). È un **ridisegno** dell'editor `<mind-board-editor>` già esistente (blocco 2b) e la base del sito.
+Riferimento di struttura: iTaktiki (visto il 19/11/2026). È un **ridisegno** dell'editor `<trama-board-editor>` già esistente (blocco 2b) e la base del sito.
 
 **Formato:** i campi nuovi del modello (§4: `checker`, `labelTop`, `labelBottom`, `photo`, `size`, `color`, `connect`, `pattern`, `stripeGap`, `border`, `dashGap`, `shadow`, `width`, `spotlight.style`, `reveal.mode`) entrano con **`board/2`** e una migrazione da `board/1` che cambia solo la versione: tutti i campi nuovi sono facoltativi (`spotlight` senza `style` vale `focus`), come prevede la regola del repo. Si prende la **disposizione** e il **ritmo** delle pagine, non il marchio: niente rosso come colore principale, niente diagonali agli angoli, niente testi o immagini simili ai loro. Colori, caratteri e icone restano quelli della suite Mind (`brand/BRAND.md` di TrainMind, poi pacchetto `tokens`).
 

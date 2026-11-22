@@ -3,7 +3,7 @@
  * when opened, and appears in the navigation only when the organisation has a right on it.
  * Squad, calendar and attendance are the core, not a module (they show with any active module).
  */
-import type { Module } from "@mind/plans";
+import type { Module } from "@trama/plans";
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 import { it } from "../it";
 

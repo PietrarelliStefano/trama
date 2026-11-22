@@ -1,5 +1,5 @@
 /** The league table (parity with TrainMind's «Classifica»): copied by the coach, read by the AI. */
-import type { StandingRow, Standings as Table, Team } from "@mind/core-data";
+import type { StandingRow, Standings as Table, Team } from "@trama/core-data";
 import { useEffect, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

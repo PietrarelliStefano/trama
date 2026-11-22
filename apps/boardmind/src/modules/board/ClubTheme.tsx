@@ -2,8 +2,8 @@
  * Club theme of the exports (§4.4 `BoardSettings.brand`): crest, colour, crest in the corner.
  * Choosing a crest also takes its strongest colour. The crest is stored inside the board as a small PNG (≤ 256 px), so the document stays light.
  */
-import type { BoardDoc, BoardSettings } from "@mind/board-core";
-import { dominantColor, lookFrom } from "@mind/board-export";
+import type { BoardDoc, BoardSettings } from "@trama/board-core";
+import { dominantColor, lookFrom } from "@trama/board-export";
 import { useState } from "react";
 import { it } from "../../it";
 

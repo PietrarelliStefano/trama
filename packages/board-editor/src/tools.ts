@@ -1,5 +1,5 @@
 /** Editor tools (§7.1) and their keyboard shortcuts (§7.2: 1–9). */
-import type { NewEntity } from "@mind/board-core";
+import type { NewEntity } from "@trama/board-core";
 import { it } from "./it";
 
 export type ArrowStyle = "pass" | "run" | "dribble" | "press" | "long";

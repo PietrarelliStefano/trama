@@ -1,6 +1,6 @@
 /** Still exports (§8): PNG per phase, SVG per phase, JSON, and file names. */
-import { serializeBoard, stillScene, type BoardDoc } from "@mind/board-core";
-import { renderSvg } from "@mind/board-render";
+import { serializeBoard, stillScene, type BoardDoc } from "@trama/board-core";
+import { renderSvg } from "@trama/board-render";
 import { drawFrame, layoutFor, type FrameOptions } from "./frame";
 import { it } from "./it";
 import { frameSize, type Aspect, type Resolution } from "./layout";

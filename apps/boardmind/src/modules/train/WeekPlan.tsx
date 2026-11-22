@@ -3,7 +3,7 @@
  * goal, state and goal of the group, goalkeeping coach; after the match «Com'è andata?» with the coach's
  * review and the AI's analysis of what to train next week, which the next week's proposal reads.
  */
-import type { Team, TrainWeek } from "@mind/core-data";
+import type { Team, TrainWeek } from "@trama/core-data";
 import {
   addDays,
   EMPTY_WEEK_PLAN,
@@ -13,7 +13,7 @@ import {
   type MatchReview,
   type TrainProfile,
   type WeekPlan,
-} from "@mind/method";
+} from "@trama/method";
 import { useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

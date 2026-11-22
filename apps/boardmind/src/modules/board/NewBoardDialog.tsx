@@ -1,5 +1,5 @@
-import { FORMATION_KEYS, type FormationKey } from "@mind/board-core";
-import type { Folder } from "@mind/board-store";
+import { FORMATION_KEYS, type FormationKey } from "@trama/board-core";
+import type { Folder } from "@trama/board-store";
 import { useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { fromTemplate, type Template } from "./templates";

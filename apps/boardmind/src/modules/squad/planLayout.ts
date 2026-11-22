@@ -1,10 +1,10 @@
 /**
  * Where the starters stand on the plan's pitch (vertical, own goal at the bottom): from the system's places
- * (`slotsOf` of `@mind/lineup`, the order of `lineup/1` slots), one row per kind of place. x and y in 0–1,
+ * (`slotsOf` of `@trama/lineup`, the order of `lineup/1` slots), one row per kind of place. x and y in 0–1,
  * y from the own goal line.
  */
-import { applyFormation, type BoardDoc, type Entity } from "@mind/board-core";
-import { slotsOf, type Slot } from "@mind/lineup";
+import { applyFormation, type BoardDoc, type Entity } from "@trama/board-core";
+import { slotsOf, type Slot } from "@trama/lineup";
 
 const ROW: Record<Slot, number> = {
   P: 0.06,

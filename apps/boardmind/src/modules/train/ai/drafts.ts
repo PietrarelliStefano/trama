@@ -1,6 +1,6 @@
 /** From the AI's drafts to Trama Train: exercises copied from the library when the AI chose one, sessions created. */
-import type { Drill, Team } from "@mind/core-data";
-import type { Exercise, MdLabel, Weekday } from "@mind/method";
+import type { Drill, Team } from "@trama/core-data";
+import type { Exercise, MdLabel, Weekday } from "@trama/method";
 import type { AiDraftExercise, AiDrawing, WeekDraft } from "../../../../api/_ai/contract";
 import { exerciseText, stepsOf } from "../exercises";
 import { libraryEntries } from "../exercises";

@@ -1,5 +1,5 @@
 /** The storage contract shared by the local archive and (later) Supabase. */
-import type { BoardDoc } from "@mind/board-core";
+import type { BoardDoc } from "@trama/board-core";
 
 export interface BoardSummary {
   id: string;

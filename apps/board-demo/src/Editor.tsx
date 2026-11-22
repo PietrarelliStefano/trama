@@ -1,10 +1,10 @@
-import type { BoardDoc } from "@mind/board-core";
-import { defineBoardEditor, type BoardChangeDetail, type BoardEditorElement } from "@mind/board-editor";
+import type { BoardDoc } from "@trama/board-core";
+import { defineBoardEditor, type BoardChangeDetail, type BoardEditorElement } from "@trama/board-editor";
 import { useEffect, useRef } from "react";
 
 defineBoardEditor();
 
-/** Thin React wrapper around <mind-board-editor> (the pattern MatchMind will use too). */
+/** Thin React wrapper around <trama-board-editor> (the pattern MatchMind will use too). */
 export function Editor({ doc, onChange }: { doc: BoardDoc; onChange: (doc: BoardDoc) => void }) {
   const ref = useRef<BoardEditorElement>(null);
   const last = useRef<BoardDoc | null>(null);
@@ -29,14 +29,14 @@ export function Editor({ doc, onChange }: { doc: BoardDoc; onChange: (doc: Board
     return () => el.removeEventListener("change", handler);
   }, [onChange]);
 
-  return <mind-board-editor ref={ref} class="editor-host" />;
+  return <trama-board-editor ref={ref} class="editor-host" />;
 }
 
 declare module "react" {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace JSX {
     interface IntrinsicElements {
-      "mind-board-editor": React.DetailedHTMLProps<React.HTMLAttributes<BoardEditorElement>, BoardEditorElement> & {
+      "trama-board-editor": React.DetailedHTMLProps<React.HTMLAttributes<BoardEditorElement>, BoardEditorElement> & {
         class?: string;
       };
     }

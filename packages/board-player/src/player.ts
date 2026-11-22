@@ -1,8 +1,8 @@
 /**
- * `<mind-board-player>` (docs/BOARDMIND_PROGETTAZIONE.md §3.1): plays a board read-only. Light
+ * `<trama-board-player>` (docs/BOARDMIND_PROGETTAZIONE.md §3.1): plays a board read-only. Light
  * on purpose (no editor code), for the app, the shared-link page and embeds on club sites.
  *
- *   <mind-board-player autoplay loop></mind-board-player>
+ *   <trama-board-player autoplay loop></trama-board-player>
  *   player.doc = board;
  *
  * Attributes: `autoplay`, `loop`, `arrows-before` («frecce prima del movimento», §5.4),
@@ -11,9 +11,9 @@
  * Arrows → and ← (or `step(1)` / `step(-1)`) move one phase at a time, like slides: forward plays the
  * movement and stops when the phase is reached, back jumps to the previous phase.
  */
-import { locate, moveDuration, phaseStart, sceneAt, totalDuration, type BoardDoc } from "@mind/board-core";
-import { renderCanvas } from "@mind/board-render";
-import { card, cut, field, font, ui, type UiPalette } from "@mind/tokens";
+import { locate, moveDuration, phaseStart, sceneAt, totalDuration, type BoardDoc } from "@trama/board-core";
+import { renderCanvas } from "@trama/board-render";
+import { card, cut, field, font, ui, type UiPalette } from "@trama/tokens";
 import { it } from "./it";
 
 const SPEEDS = [0.5, 1, 1.5, 2];
@@ -42,7 +42,7 @@ export function presentationStep(doc: BoardDoc, t: number, dir: 1 | -1): { to: n
 const d = ui.dark;
 const l = ui.light;
 
-/** Fallbacks from @mind/tokens; hosts can override them with --mbp-*. Dark by default (BRAND §5). */
+/** Fallbacks from @trama/tokens; hosts can override them with --mbp-*. Dark by default (BRAND §5). */
 const vars = (
   t: UiPalette,
 ) => `--_bg: var(--mbp-bg, ${t.bg}); --_panel: var(--mbp-panel, ${t.panel}); --_ink: var(--mbp-ink, ${t.text});
@@ -323,13 +323,13 @@ export class BoardPlayerElement extends HTMLElement {
   }
 }
 
-/** Registers `<mind-board-player>` (once). */
-export function defineBoardPlayer(tag = "mind-board-player"): void {
+/** Registers `<trama-board-player>` (once). */
+export function defineBoardPlayer(tag = "trama-board-player"): void {
   if (!customElements.get(tag)) customElements.define(tag, class extends BoardPlayerElement {});
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "mind-board-player": BoardPlayerElement;
+    "trama-board-player": BoardPlayerElement;
   }
 }

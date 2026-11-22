@@ -4,11 +4,11 @@
  * open product, its sections. On a phone the rail is a bar at the bottom and the sections a strip at the top.
  * Squad also holds the team's core (squad list, calendar, staff). Expired products stay, marked read-only.
  */
-import type { Module } from "@mind/plans";
-import boardIcon from "@mind/tokens/icons/boardmind-icon-mono.svg?raw";
-import squadIcon from "@mind/tokens/icons/squad-icon-mono.svg?raw";
-import trainIcon from "@mind/tokens/icons/trainmind-icon-mono.svg?raw";
-import markIcon from "@mind/tokens/icons/trama-mark.svg?raw";
+import type { Module } from "@trama/plans";
+import boardIcon from "@trama/tokens/icons/board-icon-mono.svg?raw";
+import squadIcon from "@trama/tokens/icons/squad-icon-mono.svg?raw";
+import trainIcon from "@trama/tokens/icons/train-icon-mono.svg?raw";
+import markIcon from "@trama/tokens/icons/trama-mark.svg?raw";
 import { useEffect, useState } from "react";
 import { it } from "./it";
 import { useCoreActive, useEntitlement, useRights } from "./rights";

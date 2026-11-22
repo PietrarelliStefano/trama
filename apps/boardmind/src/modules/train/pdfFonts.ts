@@ -1,13 +1,13 @@
 /**
  * The suite's fonts in jsPDF (docs/BRAND.md §4): Inter for text, Barlow Condensed for titles, from the TTF files
- * of `@mind/tokens/fonts/pdf` (bundled, never from a CDN). If they cannot be loaded the PDF uses its standard
+ * of `@trama/tokens/fonts/pdf` (bundled, never from a CDN). If they cannot be loaded the PDF uses its standard
  * font, so a PDF is always made.
  */
 import type { jsPDF } from "jspdf";
-import interRegular from "@mind/tokens/fonts/pdf/Inter_400Regular.ttf?url";
-import interBold from "@mind/tokens/fonts/pdf/Inter_700Bold.ttf?url";
-import barlowBold from "@mind/tokens/fonts/pdf/BarlowCondensed_700Bold.ttf?url";
-import barlowExtra from "@mind/tokens/fonts/pdf/BarlowCondensed_800ExtraBold.ttf?url";
+import interRegular from "@trama/tokens/fonts/pdf/Inter_400Regular.ttf?url";
+import interBold from "@trama/tokens/fonts/pdf/Inter_700Bold.ttf?url";
+import barlowBold from "@trama/tokens/fonts/pdf/BarlowCondensed_700Bold.ttf?url";
+import barlowExtra from "@trama/tokens/fonts/pdf/BarlowCondensed_800ExtraBold.ttf?url";
 
 export interface PdfFonts {
   /** Family for body text («normal» and «bold»). */

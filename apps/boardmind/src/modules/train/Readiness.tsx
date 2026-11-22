@@ -2,9 +2,9 @@
  * Today's readiness of the squad (F3): traffic light with reasons, wellness and consent entered by the
  * coach. Health data: shown only to who the database lets see it, never in links, PDFs or AI requests.
  */
-import type { Player, Team, Wellness } from "@mind/core-data";
-import { playerName } from "@mind/core-data";
-import { hooper, type ReadinessReason } from "@mind/method";
+import type { Player, Team, Wellness } from "@trama/core-data";
+import { playerName } from "@trama/core-data";
+import { hooper, type ReadinessReason } from "@trama/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

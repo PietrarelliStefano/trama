@@ -6,7 +6,7 @@ import {
   totalDuration,
   validateBoard,
   type BoardDoc,
-} from "@mind/board-core";
+} from "@trama/board-core";
 import { describe, expect, it } from "vitest";
 import { EditorController } from "./controller";
 import { TOOLS } from "./tools";

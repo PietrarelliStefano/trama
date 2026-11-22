@@ -1,5 +1,5 @@
 /** A shared board (`#/lavagna/<slug>`, §9.1): readable without an account, played and presentable, never editable. */
-import type { SharedBoard } from "@mind/board-store";
+import type { SharedBoard } from "@trama/board-store";
 import { useEffect, useState } from "react";
 import { it } from "../../it";
 import { sharedStore } from "../../store";

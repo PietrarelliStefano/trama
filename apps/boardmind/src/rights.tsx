@@ -2,8 +2,8 @@
  * Rights of the active organisation (my_entitlements, docs/TRAINMIND_SCORPORO.md §12.6): which modules
  * the app shows and with which limits. The database decides; this only reads.
  */
-import type { Entitlement } from "@mind/core-data";
-import type { LimitValue, Module } from "@mind/plans";
+import type { Entitlement } from "@trama/core-data";
+import type { LimitValue, Module } from "@trama/plans";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { core } from "./store";
 import { useTeam } from "./team/team";

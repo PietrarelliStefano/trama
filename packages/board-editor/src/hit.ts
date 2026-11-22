@@ -1,6 +1,6 @@
 /** Hit testing in metres on a resolved scene (entities above annotations, like the drawing). */
-import type { Scene, SceneAnnotation, SceneEntity, Vec } from "@mind/board-core";
-import { metrics } from "@mind/board-render";
+import type { Scene, SceneAnnotation, SceneEntity, Vec } from "@trama/board-core";
+import { metrics } from "@trama/board-render";
 
 export type Hit = { kind: "entity"; id: string } | { kind: "annotation"; id: string; part: "body" | "from" | "to" };
 

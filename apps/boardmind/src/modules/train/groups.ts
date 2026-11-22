@@ -2,9 +2,9 @@
  * What the proposal of the groups (F7, §5.5) needs for a session: who is present, who played 60+ minutes in
  * a match ended less than 48 hours before, red lights, gradual returns, the goalkeeping and fitness coaches.
  */
-import type { CalendarEvent, Member, Player, Team } from "@mind/core-data";
-import { roleOf } from "@mind/lineup";
-import { addDays, type GroupPlayer } from "@mind/method";
+import type { CalendarEvent, Member, Player, Team } from "@trama/core-data";
+import { roleOf } from "@trama/lineup";
+import { addDays, type GroupPlayer } from "@trama/method";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
 import { loadReadiness } from "./readiness";

@@ -1,6 +1,6 @@
 -- The app writes with RETURNING (insert … select … single): every new row must also pass the SELECT
 -- policy in the same statement. Bug of 20/11/2026: a new team was refused. These checks write exactly
--- as @mind/core-data does. Runs last (helpers in schema `tests`).
+-- as @trama/core-data does. Runs last (helpers in schema `tests`).
 
 reset role;
 create schema if not exists tests;

@@ -7,7 +7,7 @@ import { dailyLoads, weekSummary } from "./load";
 import { mdLabel, type MdLabel } from "./md";
 import type { Exercise } from "./session";
 
-/** Teams of a session (`proposeSessionTeams` of @mind/lineup): player ids, sub-groups A/B, goalkeepers. */
+/** Teams of a session (`proposeSessionTeams` of @trama/lineup): player ids, sub-groups A/B, goalkeepers. */
 export interface SessionTeam {
   ids: string[];
   sub: { A: string[]; B: string[] };
