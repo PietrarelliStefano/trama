@@ -1,4 +1,6 @@
 /** Trama core (docs/TRAINMIND_SCORPORO.md §5): types, checks and Supabase access with RLS. */
+export { icsToEvent, parseIcs, planIcsImport, romeOffset } from "./ical";
+export type { IcsEvent, IcsPlan } from "./ical";
 export { dayOf, outOn, recentlyBack, statusOn, unavailableOn } from "./availability";
 export { it as coreStrings } from "./it";
 export { MemoryCoreData } from "./memory";

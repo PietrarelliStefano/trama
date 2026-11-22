@@ -11,7 +11,7 @@ import type {
   Player,
   Team,
 } from "@trama/core-data";
-import { playerName } from "@trama/core-data";
+import { parseIcs, planIcsImport, playerName, type IcsPlan } from "@trama/core-data";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../it";
 import { core } from "../store";
@@ -299,6 +299,80 @@ export function AttendancePanel({
   );
 }
 
+/** «Importa da iCal»: the league's or the club's .ics file, previewed, then created or updated (same uid = same event). */
+function IcsImport({ team, onDone }: { team: Team; onDone: () => void }) {
+  const [plan, setPlan] = useState<IcsPlan | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  return (
+    <div className="stack tight ics-import">
+      <label className="button ghost small">
+        {it.calendar.icsImport}
+        <input
+          type="file"
+          accept=".ics,text/calendar"
+          hidden
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            setError("");
+            setMsg("");
+            try {
+              const events = parseIcs(await file.text());
+              setPlan(planIcsImport(events, await core.listEvents(team.id), [team.name]));
+            } catch {
+              setError(it.calendar.icsBad);
+            }
+          }}
+        />
+      </label>
+      {plan && (
+        <div className="notice stack tight">
+          <span>{it.calendar.icsPlan(plan.matches, plan.trainings, plan.others, plan.update.length)}</span>
+          <div className="row">
+            <button
+              className="primary small"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                try {
+                  for (const input of plan.create) await core.createEvent(team.id, input);
+                  for (const u of plan.update) await core.updateEvent(u.id, u.input);
+                  setMsg(it.calendar.icsDone(plan.create.length, plan.update.length));
+                  setPlan(null);
+                  onDone();
+                } catch (err) {
+                  setError((err as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {it.calendar.icsGo}
+            </button>
+            <button className="ghost small" onClick={() => setPlan(null)}>
+              {it.calendar.close}
+            </button>
+          </div>
+        </div>
+      )}
+      {msg && (
+        <p className="notice" role="status">
+          {msg}
+        </p>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function Calendar({ team }: { team: Team }) {
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
@@ -328,9 +402,12 @@ export function Calendar({ team }: { team: Team }) {
           <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
           {it.calendar.past}
         </label>
-        <button className="primary" onClick={() => setAdding(true)}>
-          {it.calendar.add}
-        </button>
+        <div className="row">
+          <IcsImport team={team} onDone={() => void reload()} />
+          <button className="primary" onClick={() => setAdding(true)}>
+            {it.calendar.add}
+          </button>
+        </div>
       </div>
       {error && (
         <p className="error" role="alert">
