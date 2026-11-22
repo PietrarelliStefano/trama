@@ -20,6 +20,7 @@ import {
 } from "@trama/method";
 import type { Team } from "@trama/core-data";
 import { core } from "../../store";
+import { AnimatePresence, motion, MotionConfig, type Variants } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { useEntitlement } from "../../rights";
@@ -30,7 +31,7 @@ import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
 import { ShareButton } from "./ShareButton";
 import { Assistant } from "./ai/Assistant";
-import { WeekDraftButton } from "./ai/WeekDraftPanel";
+import { WEEK_DRAFT_EVENT, WeekDraftButton } from "./ai/WeekDraftPanel";
 import { GameModel } from "./GameModel";
 import { LibraryPage } from "./LibraryPage";
 import { PlayersPage } from "./PlayersPage";
@@ -230,21 +231,40 @@ function LoadTrend({ team, monday }: { team: Team; monday: string }) {
 
 const TREND_WEEKS = 6;
 
-function LoadChart({ planned, real }: { planned: number[]; real: number[] }) {
+function LoadChart({ planned, real, todayIdx }: { planned: number[]; real: number[]; todayIdx: number }) {
   const max = Math.max(1, ...planned, ...real);
-  const W = 7 * 48;
-  const H = 120;
+  const COL = 64;
+  const W = 7 * COL;
+  const H = 132;
+  const grow = (d: number) => ({
+    initial: { scaleY: 0 },
+    animate: { scaleY: 1 },
+    transition: { duration: 0.45, delay: 0.05 + d * 0.04, ease: [0.22, 1, 0.36, 1] as const },
+    style: { originY: 1, transformBox: "fill-box" as const },
+  });
   return (
-    <svg className="load-chart" viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={t.loads}>
+    <svg className="load-chart" viewBox={`0 0 ${W} ${H + 22}`} role="img" aria-label={t.loads}>
+      {[0.5, 1].map((f) => (
+        <line key={f} className="load-grid" x1={0} x2={W} y1={H - f * H} y2={H - f * H} />
+      ))}
+      <line className="load-base" x1={0} x2={W} y1={H} y2={H} />
       {DAYS.map((d) => {
-        const x = d * 48 + 8;
+        const x = d * COL + COL / 2;
         const hp = (planned[d]! / max) * H;
         const hr = (real[d]! / max) * H;
         return (
-          <g key={d}>
-            <rect className="bar-planned" x={x} y={H - hp} width={14} height={hp} rx={2} />
-            <rect className="bar-real" x={x + 16} y={H - hr} width={14} height={hr} rx={2} />
-            <text x={x + 15} y={H + 14} textAnchor="middle" className="bar-label">
+          <g key={d} className={d === todayIdx ? "is-today" : undefined}>
+            {hp > 0 && (
+              <motion.rect className="bar-planned" x={x - 15} y={H - hp} width={30} height={hp} {...grow(d)}>
+                <title>{`${t.days[d]} · ${t.planned}: ${t.ua(planned[d]!)}`}</title>
+              </motion.rect>
+            )}
+            {hr > 0 && (
+              <motion.rect className="bar-real" x={x - 8} y={H - hr} width={16} height={hr} {...grow(d + 1)}>
+                <title>{`${t.days[d]} · ${t.real}: ${t.ua(real[d]!)}`}</title>
+              </motion.rect>
+            )}
+            <text x={x} y={H + 16} textAnchor="middle" className="bar-label">
               {t.days[d]}
             </text>
           </g>
@@ -254,6 +274,19 @@ function LoadChart({ planned, real }: { planned: number[]; real: number[] }) {
   );
 }
 
+/** Week change: the days slide in from the side the coach is moving to (explains which way time went). */
+const weekSlide: Variants = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 28 }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -28, transition: { duration: 0.12 } }),
+};
+
+const Chevron = ({ left }: { left?: boolean }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="icon">
+    <path d={left ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
+  </svg>
+);
+
 export default function TrainPage() {
   const { team, loading: teamLoading } = useTeam();
   const right = useEntitlement("train");
@@ -261,6 +294,33 @@ export default function TrainPage() {
   const [week, setWeek] = useState<WeekData | null>(null);
   const [previous, setPrevious] = useState<WeekData | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [dir, setDir] = useState(0);
+  const goWeek = (to: string) => {
+    setDir(to > monday ? 1 : to < monday ? -1 : 0);
+    setMonday(to);
+  };
+  // The session sheet: Esc closes it (not while one of its own dialogs is open), focus goes back to the card.
+  const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) setOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  // A week drafted by the assistant is about the whole week: the sheet steps aside to show it.
+  useEffect(() => {
+    const close = () => setOpen(null);
+    addEventListener(WEEK_DRAFT_EVENT, close);
+    return () => removeEventListener(WEEK_DRAFT_EVENT, close);
+  }, []);
+  useEffect(() => {
+    if (!open && opener.current) {
+      opener.current.focus();
+      opener.current = null;
+    }
+  }, [open]);
   const [templating, setTemplating] = useState(false);
   const [error, setError] = useState("");
 
@@ -351,212 +411,300 @@ export default function TrainPage() {
     );
 
   return (
-    <div className="home">
-      <SuiteNav current="train" />
-      {teamLoading ? (
-        <p className="muted pad">{it.modules.loading}</p>
-      ) : !team ? (
-        <section className="panel stack narrow">
-          <h1 className="team-name">{t.title}</h1>
-          <p>{t.noTeam}</p>
-          <p>
-            <a href="#/squadra">{t.toTeam}</a>
-          </p>
-        </section>
-      ) : (
-        <>
-          <header className="top">
-            <div className="stack tight">
-              <div className="eyebrow">{t.eyebrow(team.name)}</div>
-              <h1 className="team-name">{t.title}</h1>
-              <span className="muted">
-                {t.weekOf(shortDate(monday), shortDate(addDays(monday, 6)), isoWeek(monday))}
-                {matchOfWeek && ` · ${t.towards(t.daysLong[matchOfWeek.day], matchOfWeek.event.match?.opponent ?? "")}`}
-                {position && ` · ${it.modules.squad.standings.position(position.pos, position.points)}`}
-              </span>
-            </div>
-            <div className="row">
-              <button className="ghost" aria-label={t.prev} onClick={() => setMonday(addDays(monday, -7))}>
-                ←
-              </button>
-              <button className="ghost" onClick={() => setMonday(mondayOf(today()))}>
+    <MotionConfig reducedMotion="user">
+      <div className={`home week-page${opened ? " sheet-open" : ""}`}>
+        <SuiteNav current="train" />
+        {teamLoading ? (
+          <p className="muted pad">{it.modules.loading}</p>
+        ) : !team ? (
+          <section className="panel stack narrow">
+            <h1 className="team-name">{t.title}</h1>
+            <p>{t.noTeam}</p>
+            <p>
+              <a href="#/squadra">{t.toTeam}</a>
+            </p>
+          </section>
+        ) : (
+          <>
+            <header className="top week-top">
+              <div className="stack tight">
+                <div className="eyebrow">{t.eyebrow(team.name)}</div>
+                <h1 className="team-name">{t.title}</h1>
+                {(matchOfWeek || position) && (
+                  <span className="muted">
+                    {matchOfWeek && t.towards(t.daysLong[matchOfWeek.day], matchOfWeek.event.match?.opponent ?? "")}
+                    {matchOfWeek && position && " · "}
+                    {position && it.modules.squad.standings.position(position.pos, position.points)}
+                  </span>
+                )}
+              </div>
+              <div className="row week-actions">
+                {canEdit && week && (
+                  <button className="primary" onClick={() => setTemplating(true)}>
+                    {t.template}
+                  </button>
+                )}
+                {canEdit && <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />}
+                {canEdit && (
+                  <ShareButton
+                    kind="week"
+                    targetId={team.id}
+                    label={it.modules.train.share.shareWeek}
+                    options={[{ value: monday, label: "" }]}
+                  />
+                )}
+              </div>
+            </header>
+            <div className="week-bar">
+              <div className="week-switch" role="group" aria-label={t.weekNav}>
+                <button aria-label={t.prev} onClick={() => goWeek(addDays(monday, -7))}>
+                  <Chevron left />
+                </button>
+                <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+                  <motion.span
+                    key={monday}
+                    className="week-switch-label"
+                    custom={dir}
+                    variants={weekSlide}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    aria-live="polite"
+                  >
+                    <b>{t.weekNo(isoWeek(monday))}</b>
+                    <span>{t.range(shortDate(monday), shortDate(addDays(monday, 6)))}</span>
+                  </motion.span>
+                </AnimatePresence>
+                <button aria-label={t.next} onClick={() => goWeek(addDays(monday, 7))}>
+                  <Chevron />
+                </button>
+              </div>
+              <button className="ghost this-week" onClick={() => goWeek(mondayOf(today()))}>
                 {t.thisWeek}
               </button>
-              <button className="ghost" aria-label={t.next} onClick={() => setMonday(addDays(monday, 7))}>
-                →
-              </button>
-              {canEdit && week && (
-                <button className="primary" onClick={() => setTemplating(true)}>
-                  {t.template}
-                </button>
-              )}
-              {canEdit && <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />}
-              {canEdit && (
-                <ShareButton
-                  kind="week"
-                  targetId={team.id}
-                  label={it.modules.train.share.shareWeek}
-                  options={[{ value: monday, label: "" }]}
-                />
+              {weekCycle && (
+                <p className="cycle-line">
+                  <span className="badge">{t.cycleChip(weekCycle.name)}</span>{" "}
+                  {weekCycle.principles
+                    .map((c) => seasonData?.principles.find((p) => p.id === c.principleId)?.name)
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               )}
             </div>
-          </header>
-          {weekCycle && (
-            <p className="cycle-line">
-              <span className="badge">{t.cycleChip(weekCycle.name)}</span>{" "}
-              {weekCycle.principles
-                .map((c) => seasonData?.principles.find((p) => p.id === c.principleId)?.name)
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          )}
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          {week?.compressed && <p className="notice warn">{t.compressed}</p>}
-          {week && (
-            <div className="week">
-              {DAYS.map((d) => {
-                const date = addDays(monday, d);
-                const md = week.md[d];
-                const items = week.items.filter((i) => i.day === d);
-                return (
-                  <div key={d} className={`week-day${date === today() ? " today" : ""}`}>
-                    <div className="week-day-head">
-                      <b>{t.days[d]}</b> <span className="muted">{shortDate(date)}</span>
-                      {md && <span className={`md-chip ${MD_INFO[md].kind}`}>{md}</span>}
-                    </div>
-                    {items.map((i) =>
-                      i.event.kind === "match" ? (
-                        <div key={i.event.id} className="week-card match">
-                          <b>{t.match}</b>
-                          {i.event.match?.opponent && <span>{t.vs(i.event.match.opponent)}</span>}
-                          <span className="muted">{localParts(i.event.startsAt).time}</span>
-                        </div>
-                      ) : (
-                        <button
-                          key={i.event.id}
-                          className={`week-card ${i.session?.md ? (MD_INFO[i.session.md as keyof typeof MD_INFO]?.kind ?? "") : ""}`}
-                          onClick={() => setOpen(i.event.id)}
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            {week?.compressed && <p className="notice warn">{t.compressed}</p>}
+            <div className="week-stage">
+              <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+                {week && (
+                  <motion.div
+                    key={week.monday}
+                    className="week"
+                    custom={dir}
+                    variants={weekSlide}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    {DAYS.map((d) => {
+                      const date = addDays(week.monday, d);
+                      const md = week.md[d];
+                      const items = week.items.filter((i) => i.day === d);
+                      const isToday = date === today();
+                      return (
+                        <div
+                          key={d}
+                          className={`week-day${isToday ? " today" : ""}${md === "MD" ? " matchday" : ""}`}
+                          aria-current={isToday ? "date" : undefined}
                         >
-                          <b>{i.event.title ?? t.session}</b>
-                          {week.compressed &&
-                            overCompressedCap(
-                              (i.session?.md ?? null) as MdLabel | null,
-                              i.session?.plannedRpe ?? null,
-                              i.event.durationMin,
-                            ) && <span className="warn-text small">⚠ {t.overCap}</span>}
-                          <span className="muted">
-                            {localParts(i.event.startsAt).time}
-                            {i.event.durationMin ? ` · ${t.minutes(i.event.durationMin)}` : ""}
-                            {i.session?.plannedRpe ? ` · RPE ${i.session.plannedRpe}` : ""}
-                          </span>
-                          {i.present > 0 && <span className="muted">{t.present(i.present)}</span>}
-                        </button>
-                      ),
-                    )}
-                    {canEdit && md !== "MD" && !items.some((i) => i.event.kind === "training") && (
-                      <button
-                        className="add-session"
-                        onClick={async () => {
-                          try {
-                            await addSession(team, week, d, {
-                              time: "18:00",
-                              minutes: 90,
-                              warmUp: profile.rules.activation ? profile.activation : 0,
-                              finalGame: profile.rules.finalGame ? profile.finalGame : 0,
-                            });
-                            await reload();
-                          } catch (e) {
-                            setError((e as Error).message);
-                          }
-                        }}
-                      >
-                        + {t.addSession}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+                          <div className="week-day-head">
+                            <span className="wd">{t.days[d]}</span>
+                            <span className="dnum">{Number(date.slice(8))}</span>
+                            {isToday && <span className="today-tag">{t.todayTag}</span>}
+                            {md && <span className={`md-chip ${MD_INFO[md].kind}`}>{md}</span>}
+                          </div>
+                          {items.map((i) =>
+                            i.event.kind === "match" ? (
+                              <div key={i.event.id} className="week-card match">
+                                <b>{t.match}</b>
+                                {i.event.match?.opponent && <span>{t.vs(i.event.match.opponent)}</span>}
+                                <span className="muted">{localParts(i.event.startsAt).time}</span>
+                              </div>
+                            ) : (
+                              <button
+                                key={i.event.id}
+                                className={`week-card ${i.session?.md ? (MD_INFO[i.session.md as keyof typeof MD_INFO]?.kind ?? "") : ""}${open === i.event.id ? " open" : ""}`}
+                                aria-expanded={open === i.event.id}
+                                onClick={(e) => {
+                                  opener.current = e.currentTarget;
+                                  setOpen(i.event.id);
+                                }}
+                              >
+                                {open === i.event.id && (
+                                  <motion.span
+                                    layoutId="week-open"
+                                    className="open-mark"
+                                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                                  />
+                                )}
+                                <b>{i.event.title ?? t.session}</b>
+                                {week.compressed &&
+                                  overCompressedCap(
+                                    (i.session?.md ?? null) as MdLabel | null,
+                                    i.session?.plannedRpe ?? null,
+                                    i.event.durationMin,
+                                  ) && <span className="warn-text small">⚠ {t.overCap}</span>}
+                                <span className="muted card-meta">
+                                  {localParts(i.event.startsAt).time}
+                                  {i.event.durationMin ? ` · ${t.minutes(i.event.durationMin)}` : ""}
+                                </span>
+                                {i.session?.plannedRpe ? (
+                                  <span className="rpe">
+                                    <span className="rpe-meter" aria-hidden="true">
+                                      <i style={{ width: `${i.session.plannedRpe * 10}%` }} />
+                                    </span>
+                                    RPE {i.session.plannedRpe}
+                                  </span>
+                                ) : null}
+                                {i.present > 0 && <span className="muted card-meta">{t.present(i.present)}</span>}
+                              </button>
+                            ),
+                          )}
+                          {canEdit && md !== "MD" && !items.some((i) => i.event.kind === "training") && (
+                            <button
+                              className="add-session"
+                              onClick={async () => {
+                                try {
+                                  await addSession(team, week, d, {
+                                    time: "18:00",
+                                    minutes: 90,
+                                    warmUp: profile.rules.activation ? profile.activation : 0,
+                                    finalGame: profile.rules.finalGame ? profile.finalGame : 0,
+                                  });
+                                  await reload();
+                                } catch (e) {
+                                  setError((e as Error).message);
+                                }
+                              }}
+                            >
+                              + {t.addSession}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-          )}
-          {opened && (
-            <SessionPanel
-              key={opened.event.id}
-              item={opened}
-              team={team}
-              canEdit={canEdit}
-              onChange={reload}
-              onClose={() => setOpen(null)}
-            />
-          )}
-          {week && !week.items.length && (
-            <section className="panel stack empty-state">
-              <h2>{t.emptyWeek}</h2>
-              <p className="muted">{t.emptyWeekHint}</p>
-              <div>
-                <a className="button ghost" href="#/squadra/calendario">
-                  {it.home.toCalendar}
-                </a>
-              </div>
-            </section>
-          )}
-          {/* Two columns: what was done and how the squad is on the left, what the week is for on the right. */}
-          <div className="home-cols">
-            <div className="stack">
-              {loads && (
-                <section className="panel stack" aria-label={t.loads}>
-                  <div className="row between">
-                    <h2>{t.loads}</h2>
-                    <div className="row load-legend">
-                      <span>
-                        <i className="swatch bar-planned" /> {t.planned}: <b>{t.ua(loads.plannedWeek.load)}</b>
-                      </span>
-                      <span>
-                        <i className="swatch bar-real" /> {t.real}: <b>{t.ua(loads.realWeek.load)}</b>
-                      </span>
-                    </div>
-                  </div>
-                  <LoadChart planned={loads.planned} real={loads.real} />
-                  <div className="kpis">
-                    <div className="kpi">
-                      <b>{changeLabel}</b>
-                      <span>{t.kpiChange}</span>
-                    </div>
-                    <div className={`kpi${(loads.realWeek.monotony ?? 0) > 2 ? " warn" : ""}`}>
-                      <b>{loads.realWeek.monotony ? loads.realWeek.monotony.toFixed(1).replace(".", ",") : "—"}</b>
-                      <span>{t.kpiMonotony}</span>
-                    </div>
-                    <div className="kpi">
-                      <b>{loads.realWeek.strain ? Math.round(loads.realWeek.strain) : "—"}</b>
-                      <span>{t.strain}</span>
-                    </div>
-                  </div>
-                </section>
+            <AnimatePresence>
+              {opened && (
+                <motion.aside
+                  key="session-sheet"
+                  className="session-sheet"
+                  aria-label={t.session}
+                  initial={{ x: "100%", opacity: 0.6 }}
+                  animate={{ x: 0, opacity: 1, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }}
+                  exit={{ x: "100%", opacity: 0.6, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={opened.event.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0, transition: { duration: 0.18 } }}
+                      exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                    >
+                      <SessionPanel
+                        item={opened}
+                        team={team}
+                        canEdit={canEdit}
+                        onChange={reload}
+                        onClose={() => setOpen(null)}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.aside>
               )}
-              <ReadinessPanel team={team} canEdit={canEdit} />
-              <LoadTrend team={team} monday={monday} />
+            </AnimatePresence>
+            {week && !week.items.length && (
+              <section className="panel stack empty-state">
+                <h2>{t.emptyWeek}</h2>
+                <p className="muted">{t.emptyWeekHint}</p>
+                <div>
+                  <a className="button ghost" href="#/squadra/calendario">
+                    {it.home.toCalendar}
+                  </a>
+                </div>
+              </section>
+            )}
+            {/* Two columns: what was done and how the squad is on the left, what the week is for on the right. */}
+            <div className="home-cols">
+              <div className="stack">
+                {loads && (
+                  <section className="panel stack" aria-label={t.loads}>
+                    <div className="row between">
+                      <h2>{t.loads}</h2>
+                      <div className="row load-legend">
+                        <span>
+                          <i className="swatch bar-planned" /> {t.planned}: <b>{t.ua(loads.plannedWeek.load)}</b>
+                        </span>
+                        <span>
+                          <i className="swatch bar-real" /> {t.real}: <b>{t.ua(loads.realWeek.load)}</b>
+                        </span>
+                      </div>
+                    </div>
+                    <p className="load-lead">
+                      {loads.plannedWeek.load > 0
+                        ? t.loadDone(Math.round((loads.realWeek.load / loads.plannedWeek.load) * 100))
+                        : t.loadNone}
+                    </p>
+                    <LoadChart
+                      planned={loads.planned}
+                      real={loads.real}
+                      todayIdx={DAYS.findIndex((d) => addDays(monday, d) === today())}
+                    />
+                    <div className="kpis">
+                      <div className="kpi">
+                        <b>{changeLabel}</b>
+                        <span>{t.kpiChange}</span>
+                      </div>
+                      <div className={`kpi${(loads.realWeek.monotony ?? 0) > 2 ? " warn" : ""}`}>
+                        <b>{loads.realWeek.monotony ? loads.realWeek.monotony.toFixed(1).replace(".", ",") : "—"}</b>
+                        <span>{t.kpiMonotony}</span>
+                      </div>
+                      <div className="kpi">
+                        <b>{loads.realWeek.strain ? Math.round(loads.realWeek.strain) : "—"}</b>
+                        <span>{t.strain}</span>
+                      </div>
+                    </div>
+                  </section>
+                )}
+                <ReadinessPanel team={team} canEdit={canEdit} />
+                <LoadTrend team={team} monday={monday} />
+              </div>
+              <div className="stack">
+                {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} />}
+                {canEdit && <Assistant team={team} monday={monday} />}
+              </div>
             </div>
-            <div className="stack">
-              {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} />}
-              {canEdit && <Assistant team={team} monday={monday} />}
-            </div>
-          </div>
-          {templating && week && (
-            <TemplateDialog
-              week={week}
-              profile={profile}
-              onClose={() => setTemplating(false)}
-              onCreate={async (o) => {
-                await createTemplateWeek(team, week, o);
-                await reload();
-              }}
-            />
-          )}
-        </>
-      )}
-    </div>
+            {templating && week && (
+              <TemplateDialog
+                week={week}
+                profile={profile}
+                onClose={() => setTemplating(false)}
+                onCreate={async (o) => {
+                  await createTemplateWeek(team, week, o);
+                  await reload();
+                }}
+              />
+            )}
+          </>
+        )}
+      </div>
+    </MotionConfig>
   );
 }

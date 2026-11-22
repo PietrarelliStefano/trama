@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",
+    "@supabase/supabase-js": "^2.119.2",
     "@trama/board-core": "workspace:*",
     "@trama/board-editor": "workspace:*",
     "@trama/board-export": "workspace:*",
@@ -26,8 +27,8 @@
     "@trama/method": "workspace:*",
     "@trama/plans": "workspace:*",
     "@trama/tokens": "workspace:*",
-    "@supabase/supabase-js": "^2.119.2",
     "jspdf": "3.0.3",
+    "motion": "^14.14.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
