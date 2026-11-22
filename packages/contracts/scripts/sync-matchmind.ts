@@ -1,12 +1,14 @@
 /**
  * `pnpm sync:matchmind [path of the matchmind repo]` (default ../matchmind): writes `vendor/trama/` there with the
- * contracts as JSON Schema and the brand tokens, plus a manifest with version and hashes. The files are generated:
+ * contracts as JSON Schema, the board format (`board/2`) with its limits, the brand tokens, plus a manifest with version and hashes. The files are generated:
  * a test in matchmind can check the hashes to see that nobody edited them by hand (docs/ARCHITETTURA.md A2).
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { boardDocSchema, LIMITS } from "@mind/board-core";
+import { z } from "zod";
 import { CONTRACTS_VERSION, jsonSchemas } from "../src/index";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -21,6 +23,11 @@ mkdirSync(out, { recursive: true });
 
 const files: Record<string, string> = {};
 for (const [name, schema] of Object.entries(jsonSchemas())) files[name] = `${JSON.stringify(schema, null, 2)}\n`;
+// «Da partita a lavagna» (MATCH_TRAIN_COLLEGAMENTO.md R6): Match writes boards, so it gets their format and the limits
+// that JSON Schema cannot say (the cross-field rules stay in board-core's validateBoard, run when the board is opened).
+files["board-2.schema.json"] =
+  `${JSON.stringify(z.toJSONSchema(boardDocSchema, { io: "input", unrepresentable: "any" }), null, 2)}\n`;
+files["board-limits.json"] = `${JSON.stringify(LIMITS, null, 2)}\n`;
 files["tokens.css"] = readFileSync(join(root, "packages/tokens/tokens.css"), "utf8");
 files["tokens.ts"] = readFileSync(join(root, "packages/tokens/src/tokens.ts"), "utf8");
 

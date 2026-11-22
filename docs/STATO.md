@@ -137,7 +137,7 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 **`trama_link` in Trama Match (21/11):** fatto nel repo `matchmind` (ramo `trama-link`): accesso PKCE con ritorno sul motore, token nel Portachiavi, modello in cache, mappatura tag → principio, riepilogo per principi e «Invia a Trama» con coda offline; qui la RPC `match_teams()`. **Serve a Stefano:** aggiungere `http://127.0.0.1:8765/**` tra gli URL di ritorno di Supabase (Authentication › URL Configuration) e incollare in Match indirizzo e chiave pubblica di Trama. Restano: principi ed esito sulla singola clip (oggi l'esito è quello della mappatura), clip nelle sedute, «Da partita a lavagna».
 
-**Prossimo blocco (22/11, lavoro continuo chiesto da Stefano):** fatti principi ed esito sulla clip in Match (repo `matchmind`, v14) e PDF A4 di Board. In coda: piano gara (numeri di maglia negli schemi, mezzo campo per le palle inattive), «Da partita a lavagna» (R6), percorsi curvi di Board, clip nelle sedute (dopo la privacy). Pagamenti e sito aspettano Stefano.
+**Prossimo blocco (22/11, lavoro continuo chiesto da Stefano):** fatti principi ed esito sulla clip in Match (repo `matchmind`, v14) e PDF A4 di Board. Poi fatti anche gli schemi del piano gara con i nostri titolari e «Da partita a lavagna» (R6, Match ↔ `sync:matchmind` con lo schema della lavagna). In coda: percorsi curvi di Board, libreria delle lavagne della società (`boards.org_id`), clip nelle sedute (dopo la privacy). Pagamenti e sito aspettano Stefano.
 
 ### Parità con TrainMind classic (confronto col codice di TrainMind del 20/11): chiusa il 21/11
 
