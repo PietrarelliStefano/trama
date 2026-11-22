@@ -1,4 +1,5 @@
-import type { BoardSummary, Folder } from "@mind/board-store";
+import type { BoardDoc } from "@mind/board-core";
+import type { BoardSummary, Folder, OrgBoard } from "@mind/board-store";
 import { useCallback, useEffect, useState } from "react";
 import { openBoard } from "../../App";
 import { formatWhen } from "./format";
@@ -8,8 +9,10 @@ import { copyArchive } from "@mind/board-store";
 import { useSession } from "../../session";
 import { localStore } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
+import { useTeam } from "../../team/team";
+import { Presentation } from "./Presentation";
 
-type Filter = { kind: "all" } | { kind: "none" } | { kind: "folder"; id: string };
+type Filter = { kind: "all" } | { kind: "none" } | { kind: "org" } | { kind: "folder"; id: string };
 
 export function Home() {
   const session = useSession();
@@ -22,14 +25,24 @@ export function Home() {
   const [creating, setCreating] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // The organisation's library (only in the account): boards its staff shared.
+  const { orgId } = useTeam();
+  const library = store.kind === "cloud" && !!orgId && !!store.listOrgBoards;
+  const [orgBoards, setOrgBoards] = useState<OrgBoard[]>([]);
+  const [viewing, setViewing] = useState<BoardDoc | null>(null);
 
   const reload = useCallback(async () => {
-    const [b, f] = await Promise.all([store.listBoards(), store.listFolders()]);
+    const [b, f, o] = await Promise.all([
+      store.listBoards(),
+      store.listFolders(),
+      library && orgId ? store.listOrgBoards!(orgId) : Promise.resolve([]),
+    ]);
     setBoards(b);
     setFolders(f);
+    setOrgBoards(o);
     // Signed in: offer to copy the boards kept only in this browser.
     setLocalCount(store.kind === "cloud" ? (await localStore.listBoards()).length : 0);
-  }, [store]);
+  }, [store, library, orgId]);
   useEffect(() => {
     if (session.loading) return;
     setFilter({ kind: "all" });
@@ -44,7 +57,13 @@ export function Home() {
   };
 
   const shown = (boards ?? []).filter((b) =>
-    filter.kind === "all" ? true : filter.kind === "none" ? b.folderId === null : b.folderId === filter.id,
+    filter.kind === "all"
+      ? true
+      : filter.kind === "none"
+        ? b.folderId === null
+        : filter.kind === "folder"
+          ? b.folderId === filter.id
+          : false,
   );
   const currentFolder = filter.kind === "folder" ? folders.find((f) => f.id === filter.id) : undefined;
 
@@ -113,6 +132,11 @@ export function Home() {
           <button className={filter.kind === "none" ? "on" : ""} onClick={() => setFilter({ kind: "none" })}>
             {it.noFolder}
           </button>
+          {library && (
+            <button className={filter.kind === "org" ? "on" : ""} onClick={() => setFilter({ kind: "org" })}>
+              {it.boardHome.org} {orgBoards.length > 0 && <span className="badge">{orgBoards.length}</span>}
+            </button>
+          )}
           {folders.map((f) => (
             <button
               key={f.id}
@@ -144,7 +168,62 @@ export function Home() {
         </nav>
 
         <main>
-          {boards === null ? (
+          {filter.kind === "org" ? (
+            orgBoards.length === 0 ? (
+              <section className="panel stack empty-state">
+                <h2>{it.boardHome.orgEmptyTitle}</h2>
+                <p className="muted">{it.boardHome.orgEmpty}</p>
+              </section>
+            ) : (
+              <ul className="grid">
+                {orgBoards.map((b) => (
+                  <li key={b.id} className="card">
+                    <button
+                      className="thumb"
+                      aria-label={`${it.boardHome.view}: ${b.title}`}
+                      onClick={() =>
+                        b.mine ? openBoard(b.id) : act(async () => setViewing(await store.getOrgBoard!(b.id)))()
+                      }
+                    >
+                      <span dangerouslySetInnerHTML={{ __html: b.thumbnail }} />
+                    </button>
+                    <div className="card-body">
+                      <h2>{b.title}</h2>
+                      <p className="muted">
+                        {it.phases(b.phases)} · {b.mine ? it.boardHome.byMe : it.boardHome.by(b.author)} ·{" "}
+                        {it.edited(formatWhen(b.updatedAt))}
+                      </p>
+                      <div className="card-actions">
+                        {b.mine ? (
+                          <button onClick={act(() => store.setBoardOrg!(b.id, null))}>{it.boardHome.unshareOrg}</button>
+                        ) : (
+                          <>
+                            <button onClick={act(async () => setViewing(await store.getOrgBoard!(b.id)))}>
+                              {it.boardHome.view}
+                            </button>
+                            <button
+                              onClick={act(async () => {
+                                const doc = await store.getOrgBoard!(b.id);
+                                if (!doc) return;
+                                await store.createBoard({
+                                  ...doc,
+                                  id: globalThis.crypto.randomUUID(),
+                                  title: it.boardHome.copyTitle(doc.title),
+                                });
+                                setInfo(it.boardHome.copied(doc.title));
+                              })}
+                            >
+                              {it.boardHome.copy}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : boards === null ? (
             <p className="muted">{it.loading}</p>
           ) : shown.length === 0 ? (
             <section className="panel stack empty-state">
@@ -175,6 +254,15 @@ export function Home() {
                     </p>
                     <div className="card-actions">
                       <button onClick={act(() => store.duplicateBoard(b.id))}>{it.duplicate}</button>
+                      {library && (
+                        <button
+                          className={b.orgId ? "on" : ""}
+                          aria-pressed={!!b.orgId}
+                          onClick={act(() => store.setBoardOrg!(b.id, b.orgId ? null : orgId))}
+                        >
+                          {b.orgId ? it.boardHome.inOrg : it.boardHome.shareOrg}
+                        </button>
+                      )}
                       {folders.length > 0 && (
                         <select
                           aria-label={it.moveTo}
@@ -209,6 +297,7 @@ export function Home() {
           )}
         </main>
       </div>
+      {viewing && <Presentation doc={viewing} onClose={() => setViewing(null)} />}
       <NewBoardDialog
         open={creating}
         folders={folders}

@@ -11,6 +11,21 @@ export interface BoardSummary {
   /** SVG of the first phase, for lists (§9.1 `thumb_path` in the cloud). */
   thumbnail: string;
   phases: number;
+  /** The organisation it is shared with (its library), or null when it is only the author's. */
+  orgId: string | null;
+}
+
+/** A board of the organisation's library: anyone of its staff can view and copy it, only the author changes it. */
+export interface OrgBoard {
+  id: string;
+  title: string;
+  updatedAt: string;
+  thumbnail: string;
+  phases: number;
+  /** True for the signed-in user's own boards. */
+  mine: boolean;
+  /** Who made it, as the organisation knows them (may be empty). */
+  author: string;
 }
 
 /** What a shared link shows (§9.1): the title and the board, nothing else. */
@@ -51,4 +66,10 @@ export interface BoardStore {
   shareOf(id: string): Promise<string | null>;
   /** The board behind a link, also without an account; null for unknown or revoked links. */
   getShared(slug: string): Promise<SharedBoard | null>;
+  /** The organisation's library (only in the account): the boards its staff shared. */
+  listOrgBoards?(orgId: string): Promise<OrgBoard[]>;
+  /** A board of the library, to view or copy; null when not visible. */
+  getOrgBoard?(id: string): Promise<BoardDoc | null>;
+  /** The author puts an own board in the organisation's library (null takes it out). */
+  setBoardOrg?(id: string, orgId: string | null): Promise<void>;
 }

@@ -354,7 +354,7 @@ create table public.board_folders (
 );
 ```
 
-- RLS: proprietario in lettura/scrittura; con `org_id` anche i membri dell'organizzazione con ruolo adatto (modello in `TRAINMIND_SCORPORO.md`).
+- RLS: proprietario in lettura/scrittura; con `org_id` anche i membri dell'organizzazione con ruolo adatto (modello in `TRAINMIND_SCORPORO.md`). *Fatto il 22/11 (`20261122110000_board_org_library.sql`): la tabella resta solo dell'autore; «Metti nella società» (`set_board_org`, solo l'autore e solo se è staff della società) e la libreria «Della società» in Board (`org_boards`, `get_org_board`: staff e osservatori la vedono, la guardano e la copiano tra le proprie, mai modificano l'originale). Test in `supabase/tests/zz_board_library.sql`.*
 - Link condivisi: **niente lettura anonima diretta della tabella**. Una funzione `get_shared_board(slug)` (security definer) restituisce solo `title` e `doc` delle lavagne `visibility = 'link'`.
 - Storage: bucket `board-assets` (loghi, foto dei giocatori) privato con URL firmati; miniature in `board-thumbs`.
 
