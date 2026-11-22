@@ -16,8 +16,8 @@ const PRODUCTS = [
   { key: "board", icon: boardIcon },
 ] as const;
 
-/** The pitch and its action load after the page: the button is there before the board engine. */
-const LoginPitch = lazy(() => import("./login/LoginPitch"));
+/** The board behind the page loads after it: the button is there before the board engine. */
+const LoginFaro = lazy(() => import("./login/LoginFaro"));
 
 export function Login() {
   const session = useSession();
@@ -40,9 +40,9 @@ export function Login() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="login">
-        {/* docs/BRAND.md §10-11: the camera tilts onto the pitch, then the board engine plays one action. */}
+        {/* docs/BRAND.md §10-11: the Faro follows the mouse over a dark tactical board. */}
         <Suspense fallback={null}>
-          <LoginPitch />
+          <LoginFaro />
         </Suspense>
         <motion.div
           className="login-card stack"

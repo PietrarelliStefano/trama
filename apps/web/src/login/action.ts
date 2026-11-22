@@ -170,6 +170,6 @@ export function loginAction(): BoardDoc {
       ],
     },
   ];
-  doc.settings = { ...doc.settings, playerSize: "l", showLabels: true, showTrails: true };
+  doc.settings = { ...doc.settings, playerSize: "m", showLabels: true, showTrails: true };
   return doc;
 }
