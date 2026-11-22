@@ -4,6 +4,21 @@ import { EMPTY_WEEK_PLAN } from "@trama/method";
 import { MemoryCoreData } from "./memory";
 
 describe("MemoryCoreData", () => {
+  it("staff seats as the database: Train Pro 4 counting open invitations, viewers free, no limit without Train", async () => {
+    const pro = new MemoryCoreData("u", undefined, [{ module: "train", tier: "pro" }]);
+    const org = await pro.ensurePersonalOrg();
+    const team = await pro.createTeam(org, { name: "U17", season: "2026/27" });
+    expect(await pro.teamStaffSeats(team.id)).toEqual({ used: 1, seats: 4 });
+    for (const f of ["assistant", "fitness", "goalkeeping"] as const) await pro.createInvite(team.id, "staff", f);
+    await expect(pro.createInvite(team.id, "staff", "analyst")).rejects.toThrow("posti dello staff finiti");
+    await pro.createInvite(team.id, "viewer", null);
+    expect(await pro.teamStaffSeats(team.id)).toEqual({ used: 4, seats: 4 });
+    const free = new MemoryCoreData();
+    const org2 = await free.ensurePersonalOrg();
+    const team2 = await free.createTeam(org2, { name: "U15", season: "2026/27" });
+    expect((await free.teamStaffSeats(team2.id)).seats).toBeNull();
+  });
+
   it("creates the personal space once, teams, players in squad order", async () => {
     const core = new MemoryCoreData();
     const org = await core.ensurePersonalOrg();

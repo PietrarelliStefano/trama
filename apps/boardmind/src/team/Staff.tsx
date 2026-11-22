@@ -21,8 +21,10 @@ export function Staff({ team }: { team: Team }) {
   const [fn, setFn] = useState<StaffFunction | "">("assistant");
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [seats, setSeats] = useState<{ used: number; seats: number | null } | null>(null);
   const reload = useCallback(async () => {
     try {
+      void core.teamStaffSeats(team.id).then(setSeats, () => setSeats(null));
       const all = await core.listMembers(team.orgId);
       setMembers(
         all
@@ -49,6 +51,9 @@ export function Staff({ team }: { team: Team }) {
     <section className="panel stack" aria-label={t.title}>
       <h2>{t.title}</h2>
       <p className="muted">{t.intro}</p>
+      {seats?.seats != null && (
+        <p className={seats.used >= seats.seats ? "notice warn" : "muted small"}>{t.seats(seats.used, seats.seats)}</p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}

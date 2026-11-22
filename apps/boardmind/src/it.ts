@@ -971,6 +971,10 @@ export const it = {
       title: "Staff",
       intro:
         "Chi lavora con la squadra: ruolo di accesso e funzione. Per aggiungere qualcuno crea un invito e mandagli il link.",
+      seats: (used: number, seats: number) =>
+        used >= seats
+          ? `Posti dello staff finiti: ${used} di ${seats} (piano Pro di Trama Train, contano anche gli inviti aperti). Revoca un invito o togli qualcuno per liberarne uno; con il piano Club non ci sono limiti.`
+          : `Posti dello staff: ${used} di ${seats} (contano anche gli inviti aperti).`,
       you: "Tu",
       member: "Membro dello staff",
       roles: { owner: "Proprietario", coach: "Allenatore", staff: "Staff", viewer: "Osservatore" },

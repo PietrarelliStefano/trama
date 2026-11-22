@@ -151,7 +151,7 @@ partita diventano principi da allenare.
   - preparatore dei portieri: gruppo portieri e suoi esercizi;
   - analista: copertura, collegamento con Trama Match, sola lettura delle sedute;
   - team manager: sola lettura (lavora in Trama Squad).
-- Piano Pro di Train: **4 posti staff** per squadra (allenatore + 3), come riferimento il piano Coach di YouCoach (fino a 3 membri).
+- Piano Pro di Train: **4 posti staff** per squadra (allenatore + 3), come riferimento il piano Coach di YouCoach (fino a 3 membri). *Fatto il 22/11 (`20261122193600_staff_seats.sql`): un posto è una persona con ruolo proprietario, allenatore o staff sulla squadra (anche di tutta la società); osservatori e giocatori non contano; gli inviti aperti contano; controllo su inviti, accettazioni e aggiunte dirette; Club senza limite; senza Train nessun conteggio. Nella pagina Staff «Posti dello staff: N di 4».*
 - Decisione del 21/11/2026: lo staff entra con un **link d'invito** (ruolo e funzione, 7 giorni, una persona) creato dal proprietario o
   dall'allenatore, non con un'email: nessun servizio di posta da gestire.
 
