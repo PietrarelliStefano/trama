@@ -36,7 +36,7 @@ Regole:
 - le app si chiamano sempre **Trama + funzione** (funzione in inglese), mai «Mind Match», «MatchMind», «BoardMind» nei testi
   pubblici, nell'interfaccia e negli store;
 - **«Club» è solo il nome del piano** per le società (piani: Free, Pro, Coach, Club), mai di un'app;
-- i nomi vecchi restano dove servono nel codice e nei documenti storici: repo `mind` e `matchmind`, pacchetti `@trama/*` e
+- i nomi vecchi restano dove servono nel codice e nei documenti storici: repo `mind` e `matchmind` (rinominati `trama` e `trama-match` il 22/11), pacchetti `@trama/*` e
   `board-*`, cartelle. Rinominarli non porta nulla all'utente: si valuta solo se un giorno il codice diventa pubblico;
 - un'eventuale app per lo scouting seguirebbe la stessa regola (Trama Scout, blu `#5B97FF`);
 - prima di comprare domini e depositare il marchio serve la ricerca su UIBM/EUIPO (§9).
