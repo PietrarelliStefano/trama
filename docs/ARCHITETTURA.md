@@ -19,7 +19,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 ```
                          CHI LAVORA                                     DOVE
 ┌───────────────────────────────────────────────────────────────┐
-│ app unica (oggi apps/boardmind)     apps/site                 │  repo mind
+│ app unica (oggi apps/web)     apps/site                 │  repo mind
 │  guscio: accesso, diritti, Regia    sito, lavagne condivise,  │
 │  moduli: Board · Train · Squad ·    planner di seduta (SEO)   │
 │          Club (DS) · Area giocatore                           │
@@ -51,7 +51,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 |---|---|---|---|
 | A1 | **Due repo**: `mind` (web, pacchetti, backend, funzioni) e `matchmind` (app Mac) | Match è Python + video + modelli locali, gira offline e ha un altro ciclo di rilascio | monorepo unico: CI pesante e due linguaggi in ogni PR, senza nulla di condiviso a runtime |
 | A2 | Tra i repo solo **contratti versionati**: `@trama/contracts` (schemi Zod esportati anche in JSON Schema) e `@trama/tokens`. Oggi arrivano in `matchmind` come **copia generata** (`pnpm sync:matchmind` scrive `vendor/trama/` con versione e hash; un test di `matchmind` controlla che nessuno li abbia toccati a mano). GitHub Packages solo quando ci sarà un secondo sviluppatore o la vendita | il formato dell'invio di Match e quello di Train non possono divergere senza che un test fallisca; nessun token da gestire sul Mac e nelle sessioni cloud | copiare i tipi a mano; GitHub Packages subito (token personale su ogni macchina e in ogni sessione) |
-| A3 | **Un'app web unica** (decisione di Stefano del 20/11: `apps/boardmind` diventa l'app di Trama, la cartella si rinomina solo se servirà) con moduli in `src/modules/<modulo>/`, caricati a richiesta e accesi dai diritti | un login, una navigazione, un deploy; il piano Coach è una lista di diritti, non tre app | un'app per prodotto; moduli come pacchetti separati (troppa cerimonia per codice che usa solo l'app) |
+| A3 | **Un'app web unica** (decisione di Stefano del 20/11: `apps/web` diventa l'app di Trama, la cartella si rinomina solo se servirà) con moduli in `src/modules/<modulo>/`, caricati a richiesta e accesi dai diritti | un login, una navigazione, un deploy; il piano Coach è una lista di diritti, non tre app | un'app per prodotto; moduli come pacchetti separati (troppa cerimonia per codice che usa solo l'app) |
 | A4 | `apps/site` separato: sito, pagine dei piani, lettore delle lavagne condivise, planner di seduta gratuito | SEO e velocità senza caricare l'app; il lettore è `board-player` | pagine pubbliche dentro l'app |
 | A5 | **Area giocatore e genitore nella stessa app**, rotte proprie con un bundle minimo | stesso accesso e stessi consensi; un solo codice per le notifiche | app separata per i giocatori |
 | A6 | **Funzioni server su Vercel** (cartella `api/` del progetto dell'app, TypeScript), che usano i pacchetti puri | coerente con i documenti di funzione e con `api/ai.js` di TrainMind; stessi tipi del client | Supabase Edge Functions (Deno, secondo ambiente da tenere allineato) |
@@ -67,7 +67,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 
 ## 4. I blocchi, uno per uno
 
-### 4.1 L'app unica (`apps/boardmind`)
+### 4.1 L'app unica (`apps/web`)
 - **Guscio**: accesso con Google (Apple con le app per iPad), scelta dell'organizzazione e della squadra, rotte per modulo, contesto dei diritti
   (`my_entitlements`, `useEntitlement`, `useLimit`), layout Regia, avvisi, salvataggi, errori in italiano.
 - **Oggi** (PR #22 e blocco 3): barra della suite accesa dai diritti (`my_entitlements`), moduli in `src/modules/` caricati a richiesta
