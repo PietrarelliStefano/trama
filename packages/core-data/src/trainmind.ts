@@ -91,6 +91,8 @@ export interface ImportSession {
   notes: string;
   exercises: Exercise[];
   teams: SessionTeam[] | null;
+  /** TrainMind's `ospiti` of the session: players of another team for that training only (never in the squad). */
+  guests: { name: string; positions: string[] }[];
 }
 
 /** A personal drill of TrainMind (its `esercizi`), for the organisation's library. */
@@ -305,6 +307,12 @@ export function planImport(raw: unknown): ImportPlan {
         notes: str(s.note),
         exercises: (Array.isArray(s.esercizi) ? (s.esercizi as Doc[]) : []).map(exerciseOf),
         teams: teamsOf(s),
+        guests: (Array.isArray(s.ospiti) ? (s.ospiti as Doc[]) : [])
+          .map((g) => ({
+            name: str(g.nome).slice(0, 80),
+            positions: [str(g.posizione) || str(g.pos1)].filter(Boolean).map((x) => x.slice(0, 40)),
+          }))
+          .filter((g) => g.name),
       });
       if (!counted(s)) {
         if (s.done === true && s.rpeReale !== null && s.rpeReale !== undefined && s.rpeReale !== "")
@@ -526,7 +534,9 @@ export function compareImport(raw: unknown, plan: Imported): ImportComparison {
 /** Writes a plan into a new team of the organisation; returns the team id and the created events. */
 export async function applyImport(
   core: Pick<CoreApi, "createTeam" | "createPlayer" | "addAvailability" | "createEvent" | "setAttendance"> &
-    Partial<Pick<CoreApi, "saveSession" | "saveDrill" | "saveTrainProfile" | "saveTrainWeek" | "saveStandings">>,
+    Partial<
+      Pick<CoreApi, "saveSession" | "saveDrill" | "saveTrainProfile" | "saveTrainWeek" | "saveStandings" | "addGuest">
+    >,
   orgId: string,
   plan: ImportPlan,
   toIso: (date: string, time: string) => string,
@@ -589,6 +599,13 @@ export async function applyImport(
         warnings.push(`Contenuto della seduta «${e.title ?? e.date}» non importato: ${(err as Error).message}`);
       }
     }
+    if (session && core.addGuest)
+      for (const g of session.guests)
+        try {
+          await core.addGuest(created.id, g);
+        } catch (err) {
+          warnings.push(`Ospite «${g.name}» della seduta del ${e.date} non importato: ${(err as Error).message}`);
+        }
     step();
   }
   if (core.saveDrill)
@@ -666,13 +683,20 @@ export async function applyContent(
     Partial<
       Pick<
         CoreApi,
-        "saveTrainProfile" | "saveTrainWeek" | "getTrainProfile" | "listTrainWeeks" | "saveStandings" | "getStandings"
+        | "saveTrainProfile"
+        | "saveTrainWeek"
+        | "getTrainProfile"
+        | "listTrainWeeks"
+        | "saveStandings"
+        | "getStandings"
+        | "listGuests"
+        | "addGuest"
       >
     >,
   orgId: string,
   teamId: string,
   plan: ImportPlan,
-): Promise<{ sessions: number; drills: number; warnings: string[] }> {
+): Promise<{ sessions: number; drills: number; guests: number; warnings: string[] }> {
   const warnings: string[] = [];
   const stored = await core.listPlayers(teamId);
   const fullName = (p: { firstName: string | null; lastName: string }) =>
@@ -708,6 +732,25 @@ export async function applyContent(
       );
     }
   }
+  // Guests of the sessions, also for sessions completed before guests were imported: only where the event has none.
+  let guests = 0;
+  if (core.listGuests && core.addGuest) {
+    const withGuests = plan.sessions.filter((x) => x.guests.length);
+    const targets = withGuests
+      .map((x) => ({ session: x, event: events.find((e) => e.sourceUid === x.eventKey) }))
+      .filter((x): x is { session: ImportSession; event: CalendarEvent } => !!x.event);
+    const had = new Set((await core.listGuests(targets.map((x) => x.event.id))).map((g) => g.eventId));
+    for (const { session, event } of targets) {
+      if (had.has(event.id)) continue;
+      for (const g of session.guests)
+        try {
+          await core.addGuest(event.id, g);
+          guests++;
+        } catch (err) {
+          warnings.push(`Ospite «${g.name}» non importato: ${(err as Error).message}`);
+        }
+    }
+  }
   const names = new Set((await core.listDrills(orgId)).map((d) => d.name.toLowerCase()));
   let drills = 0;
   for (const d of plan.drills) {
@@ -726,7 +769,7 @@ export async function applyContent(
     }
   }
   warnings.push(...(await importMethod(core, teamId, plan, false)));
-  return { sessions, drills, warnings };
+  return { sessions, drills, guests, warnings };
 }
 
 /**

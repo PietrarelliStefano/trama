@@ -575,6 +575,14 @@ try {
   check(!(await nav.getByRole("tab", { name: "Giocatori" }).count()), "Train non ha più un elenco di giocatori suo");
   await nav.getByRole("link", { name: "Squad" }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
+  const rowTre = page.locator("table.list tr", { hasText: "Giocatore Tre" });
+  await rowTre.getByRole("button", { name: "Modifica" }).click();
+  check(
+    (await page.getByLabel("Cognome").inputValue()) === "Giocatore Tre",
+    "dalla rosa «Modifica» apre i dati del giocatore",
+  );
+  await page.getByRole("button", { name: "Annulla" }).click();
+  await rowTre.getByRole("link", { name: "Stato e scheda" }).waitFor({ timeout: 5000 });
   await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
   await page.getByRole("heading", { name: "Disponibilità" }).waitFor({ timeout: 5000 });
   await page.getByLabel("Stato").selectOption("injured");
@@ -935,7 +943,16 @@ try {
     (await page.locator(".panel p.muted").first().textContent()).includes("4 convocati"),
     "convocazione salvata con le risposte",
   );
+  // Extra players of this match only (22/11): called up, in the line-up, never in the roster.
+  const guestsBox = page.locator("section[aria-label='Aggregati per questa partita']");
+  await guestsBox.getByLabel("Nome dell'aggregato").fill("Aggregato Uno");
+  await guestsBox.getByLabel("Ruolo").selectOption("Ala");
+  await guestsBox.getByRole("button", { name: "+ Aggiungi l'aggregato" }).click();
+  await guestsBox.locator("li", { hasText: "Aggregato Uno" }).waitFor({ timeout: 5000 });
+  check(true, "aggregato aggiunto alla partita");
   await page.getByRole("tab", { name: "Distinta" }).click();
+  await page.locator("option", { hasText: "Aggregato Uno" }).first().waitFor({ state: "attached", timeout: 5000 });
+  check(true, "l'aggregato si può mettere in distinta");
   await page.getByRole("button", { name: "Proponi i titolari" }).click();
   check((await page.getByLabel("Portiere").inputValue()) !== "", "titolari proposti: il portiere in porta");
   await page.getByRole("button", { name: "Salva la distinta" }).click();

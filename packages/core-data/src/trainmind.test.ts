@@ -113,6 +113,7 @@ function backup(): TrainMindBackup {
               done: true,
               rpeReale: 7,
               presenti: ["g1", "g2", "g4"],
+              ospiti: [{ id: "ospite-1", nome: "Ospite Uno", ospite: true, posizione: "Mediano", pos1: "Mediano" }],
               esercizi: [
                 {
                   nome: "Rondo 4c2",
@@ -320,13 +321,18 @@ describe("TrainMind classic backup → core", () => {
       toIso,
     );
     expect(await core.listSessions(events.map((e) => e.id))).toEqual([]);
-    expect(await applyContent(core, org, teamId, plan)).toEqual({ sessions: 5, drills: 1, warnings: [] });
+    expect(plan.sessions.find((x) => x.guests.length)?.guests).toEqual([
+      { name: "Ospite Uno", positions: ["Mediano"] },
+    ]);
+    expect(await applyContent(core, org, teamId, plan)).toEqual({ sessions: 5, drills: 1, guests: 1, warnings: [] });
     expect((await core.getTrainProfile(teamId)).level).toBe("Settore giovanile");
     expect(await core.listTrainWeeks(teamId, "2026-11-09", "2026-11-16")).toHaveLength(1);
     const tension = events.find((e) => e.title === "Tensione · MD+2")!;
     const doc = (await core.listSessions([tension.id]))[0]!.doc as { teams: { ids: string[] }[] };
     expect(doc.teams[1]!.ids).toHaveLength(2);
-    expect(await applyContent(core, org, teamId, plan)).toEqual({ sessions: 0, drills: 0, warnings: [] });
+    expect((await core.listGuests([tension.id])).map((g) => g.name)).toEqual(["Ospite Uno"]);
+    // Once: guests are added only where the session has none.
+    expect(await applyContent(core, org, teamId, plan)).toEqual({ sessions: 0, drills: 0, guests: 0, warnings: [] });
   });
 
   it("does not duplicate events when the same backup is imported into the same team again", async () => {

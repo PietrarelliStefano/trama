@@ -212,8 +212,15 @@ export function Roster({ team }: { team: Team }) {
                     )}
                   </td>
                   <td className="actions">
+                    <button className="small" onClick={() => setEditing(p)}>
+                      {it.roster.editShort}
+                    </button>
+                    <a className="button small" href={`#/squadra/giocatore/${p.id}`}>
+                      {it.roster.statusShort}
+                    </a>
                     <button
-                      className="ghost danger"
+                      className="ghost danger small"
+                      title={it.roster.remove}
                       aria-label={`${it.roster.remove}: ${playerName(p)}`}
                       onClick={async () => {
                         if (!window.confirm(it.roster.confirmRemove(playerName(p)))) return;
@@ -225,7 +232,7 @@ export function Roster({ team }: { team: Team }) {
                         }
                       }}
                     >
-                      {it.roster.remove}
+                      ✕
                     </button>
                   </td>
                 </tr>

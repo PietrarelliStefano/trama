@@ -4,6 +4,7 @@
  * suspensions due from the cards (`suspensionsDue`), registered as availability. Shown with a squad right.
  */
 import type {
+  SessionGuest,
   Attendance,
   Availability,
   CalendarEvent,
@@ -15,7 +16,7 @@ import type {
   Team,
 } from "@mind/core-data";
 import { playerName, unavailableOn } from "@mind/core-data";
-import { lineupPlayer, proposeFormation, slotsOf, suspensionsDue } from "@mind/lineup";
+import { ALL_POSITIONS, lineupPlayer, proposeFormation, slotsOf, suspensionsDue } from "@mind/lineup";
 import { addDays } from "@mind/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
@@ -42,12 +43,27 @@ interface MatchData {
   trainings: Map<string, [number, number]>;
   /** The match plan has something written or drawn. */
   planReady: boolean;
+  /** Extra players of this match only (lent by another team): called up by definition, never in the roster. */
+  guests: Player[];
 }
+
+/** A guest of the match as a player of the line-up and of the plan (same shape as in Train's session). */
+const guestPlayer = (g: SessionGuest, teamId: string): Player => ({
+  id: g.id,
+  teamId,
+  firstName: null,
+  lastName: g.name,
+  number: null,
+  positions: g.positions,
+  foot: null,
+  birthYear: null,
+  userId: null,
+});
 
 async function loadMatch(team: Team, e: CalendarEvent): Promise<MatchData> {
   const day = localParts(e.startsAt).date;
   const players = await core.listPlayers(team.id);
-  const [callups, lineup, figures, attendance, availability, week, plan] = await Promise.all([
+  const [callups, lineup, figures, attendance, availability, week, plan, guests] = await Promise.all([
     core.listCallups([e.id]),
     core.getLineup(e.id),
     core.listMatchPlayers([e.id]),
@@ -55,6 +71,7 @@ async function loadMatch(team: Team, e: CalendarEvent): Promise<MatchData> {
     core.listAvailability(players.map((p) => p.id)),
     core.listEvents(team.id, `${addDays(day, -7)}T00:00:00Z`, e.startsAt),
     core.getMatchPlan(e.id).catch(() => null),
+    core.listGuests([e.id]).catch(() => []),
   ]);
   const planReady = !!plan && (plan.concepts.some((c) => c.text.trim()) || plan.diagrams.length > 0);
   const trainings = new Map<string, [number, number]>();
@@ -67,7 +84,17 @@ async function loadMatch(team: Team, e: CalendarEvent): Promise<MatchData> {
     );
     trainings.set(p.id, [present.length, counted.length]);
   }
-  return { players, callups, lineup, figures, attendance, availability, trainings, planReady };
+  return {
+    players,
+    callups,
+    lineup,
+    figures,
+    attendance,
+    availability,
+    trainings,
+    planReady,
+    guests: guests.map((g) => guestPlayer(g, team.id)),
+  };
 }
 
 function Callups({
@@ -181,6 +208,7 @@ function Callups({
           })}
         </tbody>
       </table>
+      <MatchGuests match={match} guests={data.guests} canEdit={canEdit} onChange={onSaved} />
       {error && (
         <p className="error" role="alert">
           {error}
@@ -225,7 +253,7 @@ function Lineup({
   onSaved: () => void;
 }) {
   const called = data.callups.filter((c) => c.response !== "no").map((c) => c.playerId);
-  const pool = data.players.filter((p) => called.includes(p.id));
+  const pool = [...data.players.filter((p) => called.includes(p.id)), ...data.guests];
   const [doc, setDoc] = useState<LineupDoc>(
     () => data.lineup ?? { schema: "lineup/1", system: "1-4-3-3", slots: slotsOf("1-4-3-3").map(() => ""), bench: [] },
   );
@@ -235,7 +263,7 @@ function Lineup({
   const inSlots = new Set(doc.slots.filter(Boolean));
   const bench = pool.filter((p) => !inSlots.has(p.id)).map((p) => p.id);
   const name = (id: string) => {
-    const p = data.players.find((x) => x.id === id);
+    const p = data.players.find((x) => x.id === id) ?? data.guests.find((x) => x.id === id);
     return p ? `${p.number !== null ? `${p.number} ` : ""}${playerName(p)}` : "—";
   };
   if (!pool.length) return <p className="muted">{t.noCalled}</p>;
@@ -660,7 +688,7 @@ function PrintLineup({ team, eventId }: { team: Team; eventId: string }) {
   const { match, data } = state;
   const doc = data.lineup;
   const name = (id: string) => {
-    const p = data.players.find((x) => x.id === id);
+    const p = data.players.find((x) => x.id === id) ?? data.guests.find((x) => x.id === id);
     return p ? `${p.number ?? ""} ${playerName(p)}${doc?.captain === id ? ` (${t.captainShort})` : ""}` : "—";
   };
   const slots = doc ? slotsOf(doc.system) : [];
@@ -699,6 +727,104 @@ function PrintLineup({ team, eventId }: { team: Team; eventId: string }) {
         <p className="muted">{t.noLineup}</p>
       )}
     </div>
+  );
+}
+
+/** Extra players of one match: name and role, called up by definition; they never enter the roster or the minutes. */
+function MatchGuests({
+  match,
+  guests,
+  canEdit,
+  onChange,
+}: {
+  match: CalendarEvent;
+  guests: Player[];
+  canEdit: boolean;
+  onChange: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [position, setPosition] = useState("");
+  const [error, setError] = useState("");
+  return (
+    <section className="stack tight match-guests" aria-label={t.guests}>
+      <h3>{t.guests}</h3>
+      <p className="muted small">{t.guestsHint}</p>
+      {guests.length > 0 && (
+        <ul className="plain-list">
+          {guests.map((g) => (
+            <li key={g.id}>
+              <span>
+                <b>{g.lastName}</b>
+                {g.positions.length > 0 && <span className="muted"> · {g.positions.join(", ")}</span>}
+              </span>
+              {canEdit && (
+                <button
+                  className="ghost danger small"
+                  aria-label={t.removeGuest(g.lastName)}
+                  onClick={async () => {
+                    try {
+                      await core.removeGuest(g.id);
+                      onChange();
+                    } catch (e) {
+                      setError((e as Error).message);
+                    }
+                  }}
+                >
+                  ✕
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canEdit && (
+        <form
+          className="row wrap"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setError("");
+            try {
+              await core.addGuest(match.id, { name, positions: position ? [position] : [] });
+              setName("");
+              setPosition("");
+              onChange();
+            } catch (err) {
+              setError((err as Error).message);
+            }
+          }}
+        >
+          <label className="field">
+            <span>{t.guestName}</span>
+            <input
+              value={name}
+              maxLength={80}
+              required
+              placeholder={t.guestNameHint}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>{t.guestPosition}</span>
+            <select value={position} onChange={(e) => setPosition(e.target.value)}>
+              <option value="">—</option>
+              {ALL_POSITIONS.map((x) => (
+                <option key={x} value={x}>
+                  {x}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="align-end">
+            + {t.addGuest}
+          </button>
+        </form>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -884,7 +1010,7 @@ export default function SquadPage() {
                         key={match.id}
                         team={team}
                         match={match}
-                        players={data.players}
+                        players={[...data.players, ...data.guests]}
                         lineup={data.lineup}
                         canEdit={canEdit}
                       />
