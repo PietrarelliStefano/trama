@@ -578,17 +578,43 @@ input[type="checkbox"] {
   border-radius: 0;
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
 }
-.login-app {
+.login-apps {
   position: relative;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.login-apps li {
+  display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
-  font: 700 1rem/1 var(--trama-font-display);
+  font: 700 0.85rem/1 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
+}
+.login-app-icon {
+  display: grid;
+  width: 20px;
+  height: 20px;
+}
+.login-app-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.login-apps [data-product="train"] .login-app-icon {
+  color: var(--trama-product-train);
+}
+.login-apps [data-product="squad"] .login-app-icon {
+  color: var(--trama-product-squad);
+}
+.login-apps [data-product="board"] .login-app-icon {
+  color: var(--trama-product-board);
 }
 .login-pitch {
   position: absolute;
@@ -634,22 +660,12 @@ input[type="checkbox"] {
 .login-pitch .player {
   fill: var(--trama-field-team-a);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .login-pitch .focus-ring {
-    animation: login-focus 2.4s ease-in-out infinite;
-    transform-origin: 52.5px 22px;
-  }
-}
-@keyframes login-focus {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.25);
-    opacity: 0.55;
-  }
+.login-pitch .run {
+  fill: none;
+  stroke: var(--trama-field-line-plain);
+  stroke-width: 0.45;
+  stroke-dasharray: 1.4 1.1;
+  stroke-linecap: round;
 }
 
 /* ── The suite: navigation between sections, squad and calendar (20/11/2026) ── */
@@ -3209,4 +3225,12 @@ label.button.small {
 /* On the light theme amber is a light colour: more ink in the mix keeps the eyebrow at ≥ 4.5:1 */
 [data-theme="light"] .eyebrow {
   color: color-mix(in srgb, var(--prod, var(--accent)) 45%, var(--ink));
+}
+@media (max-width: 420px) {
+  .login-apps {
+    gap: 8px 14px;
+  }
+  .login-apps li {
+    letter-spacing: 0.04em;
+  }
 }
