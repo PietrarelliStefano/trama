@@ -2,6 +2,7 @@
  * Import of a TrainMind classic backup into a new team (block 4 of docs/ARCHITETTURA.md §6): summary
  * before writing, then the comparison with TrainMind's own numbers read back from the core.
  */
+import { FilePick } from "../FilePick";
 import {
   applyContent,
   applyImport,
@@ -67,26 +68,23 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
       <h2>{it.importTm.title}</h2>
       {!result && <p className="muted">{it.importTm.intro}</p>}
       {!result && (
-        <label className="field">
-          <span>{it.importTm.file}</span>
-          <input
-            type="file"
-            accept="application/json,.json"
-            onChange={async (e) => {
-              setError("");
-              setPlan(null);
-              const f = e.target.files?.[0];
-              if (!f) return;
-              try {
-                const json: unknown = JSON.parse(await f.text());
-                setPlan(planImport(json));
-                setRaw(json);
-              } catch (err) {
-                setError(err instanceof SyntaxError ? it.importError : (err as Error).message);
-              }
-            }}
-          />
-        </label>
+        <FilePick
+          label={it.importTm.file}
+          accept="application/json,.json"
+          className=""
+          showName
+          onFile={async (f) => {
+            setError("");
+            setPlan(null);
+            try {
+              const json: unknown = JSON.parse(await f.text());
+              setPlan(planImport(json));
+              setRaw(json);
+            } catch (err) {
+              setError(err instanceof SyntaxError ? it.importError : (err as Error).message);
+            }
+          }}
+        />
       )}
       {plan && !result && (
         <>

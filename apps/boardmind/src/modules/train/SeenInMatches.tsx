@@ -8,6 +8,7 @@ import type { MatchAnalysis, Principle, Team } from "@trama/core-data";
 import { principleTrend, seenInMatches } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
+import { FilePick } from "../../FilePick";
 import { core } from "../../store";
 import { resolveAnalysisFile } from "./matchImport";
 
@@ -204,20 +205,7 @@ export function SeenInMatches({
         </p>
       )}
       {notice && <p className="notice">{notice}</p>}
-      {canEdit && (
-        <label className="field small">
-          <span>{t.file}</span>
-          <input
-            type="file"
-            accept="application/json,.json"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void load(f);
-              e.target.value = "";
-            }}
-          />
-        </label>
-      )}
+      {canEdit && <FilePick label={t.file} accept="application/json,.json" onFile={(f) => void load(f)} />}
     </section>
   );
 }

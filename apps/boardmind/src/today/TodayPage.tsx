@@ -62,10 +62,12 @@ export default function TodayPage() {
         <p className="muted pad">{it.modules.loading}</p>
       ) : !team ? (
         <section className="panel stack narrow">
-          <h1 className="team-name">{t.title}</h1>
+          <h2>{t.title}</h2>
           <p>{t.noTeam}</p>
           <p>
-            <a href="#/squadra">{it.modules.train.toTeam}</a>
+            <a className="button primary" href="#/squadra">
+              {it.modules.train.toTeam}
+            </a>
           </p>
         </section>
       ) : (

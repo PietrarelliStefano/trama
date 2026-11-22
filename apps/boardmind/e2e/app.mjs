@@ -363,6 +363,9 @@ try {
   await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(true, "presenze e RPE segnati dentro la seduta di Train");
   // Readiness (F3): nothing without consent; the coach records it and enters wellness with a note.
+  // The session is a sheet over the right side of the page: Esc closes it and gives the week back.
+  await page.keyboard.press("Escape");
+  await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
   const ready = page.locator("li.ready", { hasText: "Giocatore Tre" });
   check((await ready.textContent()).includes("Nessun consenso"), "senza consenso la prontezza è grigia e lo dice");
   await ready.getByRole("button", { name: "Registra consenso" }).click();
@@ -380,6 +383,7 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-settimana.png`, fullPage: true });
   // Session (block 6): exercise from the library, drawing, saved in the org library, teams, print page.
+  await page.locator("button.week-card").first().click();
   const before = await page.locator("li.exercise-row").count();
   await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
   await page.getByLabel("Cerca").fill("rondo");
@@ -503,7 +507,7 @@ try {
     "modello di stagione esportato senza date né giocatori",
   );
   const cyclesBefore = await page.locator(".timeline .cycle").count();
-  await page.locator('label.button input[type="file"]').setInputFiles(tplPath);
+  await page.getByLabel("Importa un modello").setInputFiles(tplPath);
   await page.getByText(/Modello importato/).waitFor({ timeout: 5000 });
   check(
     (await page.locator(".timeline .cycle").count()) === cyclesBefore,
@@ -566,6 +570,8 @@ try {
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByText("Settimana compressa").waitFor({ timeout: 5000 });
+  // Changing week slides the days: wait for the outgoing week to leave before reading the new one.
+  await page.waitForFunction(() => document.querySelectorAll(".week").length === 1);
   const chips = await page.locator(".week-day-head .md-chip").allTextContents();
   check(chips.join(" ") === "MD+2 MD-1 MD MD+1 MD-1 MD MD+1", `settimana compressa rietichettata (${chips.join(" ")})`);
   await page.getByRole("button", { name: "Settimana tipo" }).click();
@@ -1095,7 +1101,7 @@ try {
   await page.reload();
   await page.getByRole("heading", { name: "Importa da TrainMind classic" }).waitFor({ timeout: 5000 });
   await page
-    .getByLabel("Backup di TrainMind (.json)")
+    .getByLabel("Scegli il backup di TrainMind (.json)")
     .setInputFiles(new URL("./fixtures/trainmind-backup.json", import.meta.url).pathname);
   await page.getByText("3 giocatori, 1 partite, 2 allenamenti").waitFor({ timeout: 5000 });
   check(true, "il backup di TrainMind si legge: riepilogo prima di importare");

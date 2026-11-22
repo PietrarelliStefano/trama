@@ -12,6 +12,8 @@ function signInReason(msg: string): string {
 export const it = {
   app: "Trama Board",
   suite: "Trama",
+  noFileChosen: "Nessun file scelto",
+  chooseFile: "Scegli il file",
   home: {
     title: "Oggi",
     eyebrow: (day: string) => `Trama · ${day}`,
@@ -124,6 +126,12 @@ export const it = {
       prev: "Settimana precedente",
       next: "Settimana successiva",
       thisWeek: "Questa settimana",
+      weekNav: "Cambia settimana",
+      weekNo: (n: number) => `Settimana ${n}`,
+      range: (from: string, to: string) => `${from} – ${to}`,
+      todayTag: "Oggi",
+      loadDone: (pct: number) => `${pct}% del carico previsto già svolto`,
+      loadNone: "Nessun carico previsto questa settimana",
       weekOf: (from: string, to: string, n: number) => `Settimana ${n} · ${from} – ${to}`,
       template: "Settimana tipo",
       templateTitle: "Settimana tipo",
@@ -1058,7 +1066,7 @@ export const it = {
     title: "Importa da TrainMind classic",
     intro:
       "Scegli il backup scaricato da TrainMind classic (Impostazioni › Account › Scarica un backup). Diventa una squadra nuova: rosa, disponibilità, partite, sedute con esercizi, disegni e squadre, presenze e RPE; gli esercizi personali vanno nella libreria della società.",
-    file: "Backup di TrainMind (.json)",
+    file: "Scegli il backup di TrainMind (.json)",
     summary: (players: number, matches: number, trainings: number, attendance: number) =>
       `${players} giocatori, ${matches} partite, ${trainings} allenamenti, ${attendance} presenze registrate.`,
     content: (exercises: number, drills: number) =>

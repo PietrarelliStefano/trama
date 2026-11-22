@@ -191,3 +191,16 @@ Trama parla come la grafica di una partita in TV, ma ogni elemento di regia corr
 
 Da evitare: punteggi, cronometri o loghi di emittenti finti; più di un blocco ambra grande per schermata; tagli diagonali su
 tutto (le liste, le tabelle e i campi di testo restano dritti); campo in prospettiva dentro gli strumenti di lavoro.
+
+## 11. Movimento e stati selezionati
+
+> Deciso il 22/11/2026 con la revisione della Settimana di Trama Train (prima pagina rifatta così).
+
+| Regola | Dettaglio |
+|---|---|
+| Libreria | Motion (`motion/react`) nelle app React; `MotionConfig reducedMotion="user"` attorno alla pagina, così con «riduci movimento» restano solo le dissolvenze |
+| Quando | solo se spiega qualcosa: da dove arriva un elemento (pannello laterale), cosa è cambiato (settimana precedente/successiva che scorre nella direzione scelta, riquadro della seduta aperta che si sposta da una scheda all'altra), quanto vale un dato (barre del carico che crescono all'ingresso). Niente dissolvenze su ogni blocco, niente elementi che pulsano |
+| Durate | 150–250 ms per i cambi piccoli, fino a 350 ms per i pannelli; curva d'uscita rapida `[0.22, 1, 0.36, 1]`; molla solo per ciò che segue la mano o un elemento che si sposta |
+| Cosa si anima | solo `transform` e `opacity` |
+| Stati selezionati | interruttori, schede, voti e gruppi selezionati in gesso su scuro e inchiostro su chiaro (`.on`), mai ambra pieno: l'ambra pieno è l'azione principale (§2) |
+| Pannello laterale | i dettagli (la seduta) si aprono in un pannello a destra largo `clamp(520px, 46vw, 720px)`, a tutto schermo sotto i 900 px; non è modale: ciò che c'è accanto resta cliccabile, Esc chiude e il fuoco torna alla scheda |

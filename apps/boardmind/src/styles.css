@@ -43,7 +43,8 @@ summary {
 button,
 select,
 summary,
-a.button {
+a.button,
+label.button {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -64,11 +65,54 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-.primary,
-.on {
+/* Text links: amber as text (docs/BRAND.md §3), never the browser's blue and purple. */
+a:not(.button) {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+a:not(.button):hover {
+  text-decoration-thickness: 2px;
+}
+/* File choosers drawn as buttons (FilePick): input hidden but focusable inside its label. */
+label.button > input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+label.button {
+  position: relative;
+}
+label.button:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+label.button[aria-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.file-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.file-name {
+  font-size: 0.85rem;
+}
+.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+  font-weight: 600;
+}
+/* Selected toggles and tabs: chalk on dark, ink on light. Amber stays for the main action only
+   (docs/BRAND.md §2, §10: at most one big amber block per screen). */
+.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
   font-weight: 600;
 }
 /* Main action as a broadcast bar: cut on the right, no radius (docs/BRAND.md §10). */
@@ -80,6 +124,12 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
 .ghost {
   border-color: transparent;
   background: none;
+}
+a.button.primary,
+label.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 .danger {
   color: var(--danger);
@@ -165,7 +215,7 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   border-radius: 3px;
   background: var(--panel);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 .layout {
   display: grid;
@@ -230,7 +280,7 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   gap: 6px;
 }
 .card-body h2 {
-  font: 800 1.15rem/1.1 var(--trama-font-display);
+  font: 800 1.1rem/1.1 var(--trama-font-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -306,7 +356,7 @@ input[type="checkbox"] {
 }
 .bar .title {
   flex: 1 1 200px;
-  font: 800 1.25rem/1.1 var(--trama-font-display);
+  font: 800 1.1rem/1.1 var(--trama-font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -524,7 +574,7 @@ input[type="checkbox"] {
 .login .big {
   width: 100%;
   min-height: 54px;
-  font-size: 1.05rem;
+  font-size: 1rem;
   border-radius: 0;
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
 }
@@ -535,7 +585,7 @@ input[type="checkbox"] {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 700 0.95rem/1 var(--trama-font-display);
+  font: 700 1rem/1 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -625,8 +675,8 @@ input[type="checkbox"] {
   font-weight: 600;
 }
 .modes a.on {
-  color: var(--accent-ink);
-  background: var(--accent);
+  color: var(--bg);
+  background: var(--ink);
 }
 .panel {
   background: var(--panel);
@@ -775,7 +825,7 @@ table.list tr.diff td {
   color: var(--accent-text);
 }
 .md-chip {
-  font: 600 0.72rem/1 var(--trama-font-mono, monospace);
+  font: 600 0.75rem/1 var(--trama-font-mono, monospace);
   padding: 3px 6px;
   border-radius: 4px;
   background: var(--raised);
@@ -1014,7 +1064,7 @@ ul.library {
 }
 .badge {
   margin-left: 6px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--accent);
@@ -1099,7 +1149,8 @@ ul.library {
     max-width: none;
   }
 }
-a.button {
+a.button,
+label.button {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
@@ -1148,7 +1199,7 @@ a.button {
   white-space: nowrap;
   text-overflow: ellipsis;
   padding: 0 6px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 .timeline .cycle.now {
   font-weight: 700;
@@ -1220,7 +1271,11 @@ tr.unavailable td {
   opacity: 0.7;
 }
 .library-item.on {
-  border-color: var(--accent);
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: inherit;
+  box-shadow: inset 3px 0 0 var(--prod, var(--accent));
 }
 ul.ratings {
   list-style: none;
@@ -1230,9 +1285,9 @@ ul.ratings {
   gap: 4px;
 }
 ul.ratings button.on {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
 }
 .facts {
   display: grid;
@@ -1284,7 +1339,7 @@ ul.evaluations {
   padding: 12px 16px 40px;
   display: grid;
   gap: 12px;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 .field-mode button,
 .field-mode select,
@@ -1708,7 +1763,7 @@ table.standings.edit input[type="number"] {
   font-family: var(--trama-font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: 1.05rem;
+  font-size: 1rem;
   background: transparent;
   border: 1px solid transparent;
   padding: 2px 4px;
@@ -1885,7 +1940,7 @@ table.seen tr.to-train td:first-child {
 }
 .rail-text small {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .suite-product.on {
   background: color-mix(in srgb, var(--c) 14%, transparent);
@@ -1915,7 +1970,7 @@ table.seen tr.to-train td:first-child {
   padding: 5px 8px;
   border-radius: 3px;
   font-weight: 500;
-  font-size: 0.92rem;
+  font-size: 0.85rem;
 }
 .rail-sub a:hover {
   color: var(--ink);
@@ -1940,7 +1995,7 @@ table.seen tr.to-train td:first-child {
   flex-wrap: wrap;
 }
 .eyebrow {
-  font: 700 0.78rem/1 var(--trama-font-display);
+  font: 700 0.75rem/1 var(--trama-font-display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--prod, var(--accent-text));
@@ -2082,7 +2137,7 @@ table.seen tr.to-train td:first-child {
   border-top: 3px solid var(--c);
 }
 .chip {
-  font: 700 0.7rem/1 var(--trama-font-display);
+  font: 700 0.75rem/1 var(--trama-font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 4px 7px;
@@ -2102,12 +2157,12 @@ table.seen tr.to-train td:first-child {
 }
 .kpi b {
   display: block;
-  font: 800 1.7rem/1 var(--trama-font-display);
+  font: 800 1.6rem/1 var(--trama-font-display);
   font-variant-numeric: tabular-nums;
 }
 .kpi span {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 .plain-list {
   list-style: none;
@@ -2135,7 +2190,7 @@ table.seen tr.to-train td:first-child {
   gap: 6px;
   text-decoration: none;
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 .today-board svg {
   width: 100%;
@@ -2217,7 +2272,7 @@ table.seen tr.to-train td:first-child {
   color: var(--ink);
 }
 .steps .step .state {
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 .steps .step.done .state::before {
@@ -2300,6 +2355,7 @@ table.seen tr.to-train td:first-child {
 }
 button,
 a.button,
+label.button,
 .week-card,
 .panel,
 .card,
@@ -2384,9 +2440,6 @@ a.button,
   .home:has(> .rail)::before {
     display: none;
   }
-}
-.library-item.on .muted {
-  color: inherit;
 }
 
 /* ── Shapes of the «Regia» language (docs/BRAND.md §10): straight edges and the diagonal cut, no rounded boxes ── */
@@ -2473,7 +2526,7 @@ dialog {
 }
 .rail-sub a {
   padding: 9px 14px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.25;
 }
 .rail-sub a.on {
@@ -2543,7 +2596,7 @@ dialog {
   border-left: 4px solid var(--prod, var(--accent));
 }
 .player-head h2 {
-  font: 800 1.8rem/1 var(--trama-font-display);
+  font: 800 1.6rem/1 var(--trama-font-display);
   text-transform: uppercase;
 }
 .shirt-no.big {
@@ -2588,7 +2641,419 @@ table.list .badge {
   text-underline-offset: 3px;
 }
 button.small,
-a.button.small {
+a.button.small,
+label.button.small {
   min-height: 32px;
   padding: 4px 10px;
+}
+
+/* ── Trama Train · Settimana (22/11/2026): week switcher, board of the seven days, session sheet, load chart ── */
+.week-page {
+  --sheet-w: clamp(520px, 46vw, 720px);
+  /* Product colour readable as text in both themes (mixed with the text colour). */
+  --prod-text: color-mix(in srgb, var(--prod) 62%, var(--ink));
+}
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.week-page .week-top {
+  align-items: flex-end;
+}
+.week-page .week-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.week-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.week-switch {
+  display: inline-flex;
+  align-items: stretch;
+  height: 44px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.week-switch > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+.week-switch > button:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+.week-switch-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  align-self: center;
+  gap: 8px;
+  min-width: 220px;
+  padding: 0 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.week-switch-label b {
+  font: 800 1.1rem/1 var(--trama-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.week-switch-label span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.week-bar .this-week {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.week-bar .this-week:hover {
+  color: var(--ink);
+}
+.week-bar .cycle-line {
+  margin: 0;
+}
+
+/* The board: seven equal columns divided by hairlines, like a wall planner */
+.week-stage {
+  overflow: hidden;
+}
+.week-page .week {
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.week-page .week-day {
+  min-height: 210px;
+  gap: 8px;
+  padding: 12px 10px 14px;
+  background: var(--panel);
+  border-radius: 0;
+  box-shadow: none;
+}
+.week-page .week-day-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 4px 6px;
+  margin-bottom: 4px;
+}
+.week-page .wd {
+  grid-column: 1 / 3;
+  font: 700 0.75rem/1 var(--trama-font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.week-page .dnum {
+  grid-row: 2;
+  grid-column: 1;
+  font: 800 1.6rem/1 var(--trama-font-display);
+  font-variant-numeric: tabular-nums;
+}
+.week-page .today-tag {
+  grid-row: 2;
+  grid-column: 2;
+  align-self: center;
+  font: 700 0.75rem/1 var(--trama-font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--prod-text);
+}
+.week-page .week-day-head .md-chip {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  align-self: start;
+}
+.week-page .week-day.today {
+  background: color-mix(in srgb, var(--prod) 7%, var(--panel));
+  box-shadow: inset 0 3px 0 var(--prod);
+}
+.week-page .week-day.today .dnum {
+  color: var(--prod-text);
+}
+.week-page .week-day.matchday {
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+}
+
+/* Cards: the MD colour as a left edge and in the RPE meter */
+.week-page .week-card {
+  --k: var(--line);
+  position: relative;
+  gap: 4px;
+  padding: 10px 10px 10px 13px;
+  border: 0;
+  border-radius: 0;
+  clip-path: none;
+  background: var(--raised);
+  box-shadow: inset 3px 0 0 var(--k);
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.week-page .week-card.dur {
+  --k: var(--select);
+}
+.week-page .week-card.ten {
+  --k: var(--danger);
+}
+.week-page .week-card.rec {
+  --k: var(--focus);
+}
+.week-page .week-card.vel,
+.week-page .week-card.att,
+.week-page .week-card.match {
+  --k: var(--accent);
+}
+.week-page button.week-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 3px 0 0 var(--k),
+    var(--trama-shadow-panel);
+}
+.week-page .week-card.open {
+  background: color-mix(in srgb, var(--ink) 9%, var(--raised));
+}
+.week-page .week-card b {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.week-page .card-meta {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.open-mark {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+.rpe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.rpe-meter {
+  position: relative;
+  flex: 1;
+  max-width: 64px;
+  height: 4px;
+  background: var(--line);
+}
+.rpe-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--k);
+}
+.week-page .add-session {
+  min-height: 0;
+  padding: 8px 6px;
+  border: 1px dashed transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: left;
+  opacity: 0.6;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease;
+}
+.week-page .week-day:hover .add-session,
+.week-page .add-session:focus-visible {
+  opacity: 1;
+  border-color: var(--line);
+}
+.week-page .add-session:hover {
+  color: var(--ink);
+  border-color: var(--field-border);
+}
+
+/* The session opens in a sheet on the right; the week stays visible and clickable beside it */
+.session-sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  width: var(--sheet-w);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--trama-shadow-modal);
+}
+.week-page .session-sheet > div > .panel {
+  padding: 0 24px 40px;
+  border: 0;
+  clip-path: none;
+  background: none;
+  box-shadow: none;
+}
+.week-page .session-sheet .panel > .row.between:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -24px 4px;
+  padding: 14px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.week-page.sheet-open .assistant-open,
+.week-page.sheet-open .assistant {
+  right: calc(var(--sheet-w) + 16px);
+}
+
+/* Load: planned as an outlined target, real as the solid bar inside it */
+.week-page .load-chart {
+  max-width: none;
+}
+.load-lead {
+  margin: 0;
+  font: 800 1.1rem/1.2 var(--trama-font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.load-grid {
+  stroke: var(--line);
+  stroke-dasharray: 2 4;
+}
+.load-base {
+  stroke: var(--field-border);
+}
+.week-page .load-chart .bar-planned,
+.week-page .swatch.bar-planned {
+  fill: color-mix(in srgb, var(--ink) 7%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 32%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.week-page .bar-label {
+  font: 600 11px var(--trama-font-text);
+}
+.week-page .is-today .bar-label {
+  fill: var(--prod-text);
+  font-weight: 700;
+}
+.week-page .kpi {
+  padding: 12px 14px;
+}
+
+@media (max-width: 900px) {
+  .week-page .week {
+    gap: 8px;
+    background: none;
+    border: 0;
+  }
+  .week-page .week-day {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 8px 12px;
+    min-height: 0;
+    padding: 10px 12px;
+  }
+  .week-page .week-day > :not(.week-day-head) {
+    grid-column: 2;
+  }
+  .week-page .week-day-head {
+    grid-row: 1 / span 4;
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 0;
+  }
+  .week-page .week-day-head .md-chip {
+    order: 3;
+  }
+  .week-page .add-session {
+    opacity: 1;
+    border-color: var(--line);
+  }
+  .week-switch-label {
+    min-width: 0;
+    flex: 1;
+  }
+  .week-switch {
+    flex: 1;
+  }
+  .session-sheet {
+    width: 100%;
+    border-left: 0;
+  }
+  .week-page .session-sheet > div > .panel {
+    padding: 0 16px 32px;
+  }
+  .week-page .session-sheet .panel > .row.between:first-child {
+    margin: 0 -16px 4px;
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 600px) {
+  .ready {
+    flex-wrap: wrap;
+  }
+  .ready > button {
+    margin-left: 26px;
+  }
+}
+.week-stage {
+  position: relative;
+}
+@media (max-width: 600px) {
+  .ready > .grow {
+    flex-basis: calc(100% - 40px);
+  }
+  .exercise-row {
+    flex-wrap: wrap;
+  }
+  .exercise-row > .grow {
+    flex-basis: calc(100% - 132px);
+  }
+  .exercise-row > .row {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .week-switch {
+    height: 52px;
+  }
+  .week-switch-label {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 0 4px;
+  }
+  /* Sheet header on a phone: the actions scroll sideways instead of wrapping */
+  .week-page .session-sheet .panel > .row.between:first-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .week-page .session-sheet .panel > .row.between:first-child > .row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .week-page .session-sheet .panel > .row.between:first-child > .row > * {
+    flex: none;
+  }
 }
