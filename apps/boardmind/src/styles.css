@@ -101,11 +101,18 @@ label.button[aria-disabled] {
 .file-name {
   font-size: 0.85rem;
 }
-.primary,
-.on {
+.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+  font-weight: 600;
+}
+/* Selected toggles and tabs: chalk on dark, ink on light. Amber stays for the main action only
+   (docs/BRAND.md §2, §10: at most one big amber block per screen). */
+.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
   font-weight: 600;
 }
 /* Main action as a broadcast bar: cut on the right, no radius (docs/BRAND.md §10). */
@@ -668,8 +675,8 @@ input[type="checkbox"] {
   font-weight: 600;
 }
 .modes a.on {
-  color: var(--accent-ink);
-  background: var(--accent);
+  color: var(--bg);
+  background: var(--ink);
 }
 .panel {
   background: var(--panel);
@@ -1264,7 +1271,11 @@ tr.unavailable td {
   opacity: 0.7;
 }
 .library-item.on {
-  border-color: var(--accent);
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: inherit;
+  box-shadow: inset 3px 0 0 var(--prod, var(--accent));
 }
 ul.ratings {
   list-style: none;
@@ -1274,9 +1285,9 @@ ul.ratings {
   gap: 4px;
 }
 ul.ratings button.on {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
 }
 .facts {
   display: grid;
@@ -2429,9 +2440,6 @@ label.button,
   .home:has(> .rail)::before {
     display: none;
   }
-}
-.library-item.on .muted {
-  color: inherit;
 }
 
 /* ── Shapes of the «Regia» language (docs/BRAND.md §10): straight edges and the diagonal cut, no rounded boxes ── */

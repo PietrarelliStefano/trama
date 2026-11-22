@@ -503,7 +503,7 @@ try {
     "modello di stagione esportato senza date né giocatori",
   );
   const cyclesBefore = await page.locator(".timeline .cycle").count();
-  await page.locator('label.button input[type="file"]').setInputFiles(tplPath);
+  await page.getByLabel("Importa un modello").setInputFiles(tplPath);
   await page.getByText(/Modello importato/).waitFor({ timeout: 5000 });
   check(
     (await page.locator(".timeline .cycle").count()) === cyclesBefore,
