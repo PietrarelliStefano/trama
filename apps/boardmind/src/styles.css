@@ -2570,3 +2570,25 @@ dialog {
   border-top: 1px solid var(--line);
   padding-top: 12px;
 }
+
+/* Rosa: visible actions on every row, the name links to the card */
+table.list td.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+table.list td.actions > * + * {
+  margin-left: 6px;
+}
+table.list .badge {
+  white-space: nowrap;
+}
+.player-link {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+button.small,
+a.button.small {
+  min-height: 32px;
+  padding: 4px 10px;
+}

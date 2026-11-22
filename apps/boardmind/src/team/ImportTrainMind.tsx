@@ -20,7 +20,12 @@ import { useTeam } from "./team";
 /** `onStart`: the import began (the page keeps showing this panel until `onClose`, for the comparison). */
 export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; onStart?: () => void }) {
   const { orgId, reload, choose, teams } = useTeam();
-  const [completed, setCompleted] = useState<{ sessions: number; drills: number; warnings: string[] } | null>(null);
+  const [completed, setCompleted] = useState<{
+    sessions: number;
+    drills: number;
+    guests: number;
+    warnings: string[];
+  } | null>(null);
   const [raw, setRaw] = useState<unknown>(null);
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [progress, setProgress] = useState<[number, number] | null>(null);
@@ -120,7 +125,7 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
           )}
           {completed && (
             <div className="notice" role="status">
-              {it.importTm.completed(completed.sessions, completed.drills)}
+              {it.importTm.completed(completed.sessions, completed.drills, completed.guests)}
               {completed.warnings.length > 0 && (
                 <ul>
                   {completed.warnings.map((w) => (

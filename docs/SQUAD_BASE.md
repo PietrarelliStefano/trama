@@ -62,6 +62,15 @@ a ieri (o lo toglie se era iniziato oggi). Le squalifiche continuano a nascere d
 oggi accanto a ogni giocatore (`statusOn`, con le partite del calendario per le squalifiche a giornate). Convocazioni, prontezza
 di Train e «Chi c'è» leggono la stessa tabella `availability` (RLS invariata: scrivono owner, coach, staff).
 
+**Aggregati alla partita (22/11):** giocatori di un'altra squadra per una sola gara, nella convocazione («Aggregati per
+questa partita»: nome e ruolo). Sono convocati per definizione, entrano nella distinta, nella stampa e nel piano gara, mai in
+rosa né nei minuti del risultato. Stessa tabella degli ospiti della seduta (`session_guests`, per evento): su una partita
+scrive anche chi ha `squad` (migrazione `20261122100000_match_guests`, test `zz_squad_guests.sql`); sugli allenamenti
+resta Train. L'importazione da TrainMind porta gli `ospiti` delle sedute (anche «Completa la squadra già importata»,
+solo dove la seduta non ne ha).
+
+La Rosa ha in ogni riga «Modifica» (dati), «Stato e scheda» (disponibilità e scheda) e ✕ (togli dalla rosa).
+
 ## 5. Fuori da questo blocco
 
 Risposta dei giocatori dall'app e notifiche (fase C), classifica e report partita (Squad completa, fase E), statistiche di

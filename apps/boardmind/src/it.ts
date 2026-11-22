@@ -824,6 +824,14 @@ export const it = {
       stepPlanReady: "pronto",
       stepPlanTodo: "da scrivere",
       stepAfter: "dopo la partita",
+      guests: "Aggregati per questa partita",
+      guestsHint:
+        "Giocatori di un'altra squadra solo per questa gara: sono convocati, entrano in distinta e nel piano gara, non entrano in rosa né nei minuti.",
+      guestName: "Nome dell'aggregato",
+      guestNameHint: "Es. Nome (Under 17)",
+      guestPosition: "Ruolo",
+      addGuest: "Aggiungi l'aggregato",
+      removeGuest: (name: string) => `Togli ${name}`,
       plan: {
         noLineup: "Prima prepara la distinta: il piano gara prende da lì titolari, panchina e capitano.",
         kicker: "Piano gara · Trama Squad",
@@ -1055,8 +1063,8 @@ export const it = {
     already: (name: string) =>
       `«${name}» è già stata importata: puoi completarla con il contenuto delle sedute, le squadre e gli esercizi personali, senza duplicare nulla.`,
     complete: "Completa la squadra già importata",
-    completed: (sessions: number, drills: number) =>
-      `Fatto: ${sessions === 1 ? "1 seduta completata" : `${sessions} sedute completate`}, ${drills === 1 ? "1 esercizio aggiunto" : `${drills} esercizi aggiunti`} alla libreria.`,
+    completed: (sessions: number, drills: number, guests: number) =>
+      `Fatto: ${sessions === 1 ? "1 seduta completata" : `${sessions} sedute completate`}, ${drills === 1 ? "1 esercizio aggiunto" : `${drills} esercizi aggiunti`} alla libreria${guests ? `, ${guests === 1 ? "1 ospite" : `${guests} ospiti`} nelle sedute` : ""}.`,
     warnings: "Da sapere",
     go: "Importa",
     importing: (done: number, total: number) => `Importazione… ${done} di ${total}`,
@@ -1091,6 +1099,8 @@ export const it = {
     confirmRemove: (name: string) => `Togliere ${name} dalla rosa? Si perdono anche le sue presenze.`,
     count: (n: number) => (n === 1 ? "1 giocatore" : `${n} giocatori`),
     today: "Oggi",
+    editShort: "Modifica",
+    statusShort: "Stato e scheda",
     roles: { GK: "Portiere", DEF: "Difensore", MID: "Centrocampista", FWD: "Attaccante" },
   },
   calendar: {
