@@ -119,6 +119,8 @@ Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - nome `TRAMA [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app;
 - versione a un colore con `currentColor`.
 
+Marchi di terzi: l'unico è la «G» di Google nel pulsante «Continua con Google» (`packages/tokens/icons/google-g.svg`), con i suoi colori originali su un cerchio bianco come chiedono le linee guida di Google; non si ricolora e non si usa altrove.
+
 Marchio della suite (deciso il 20/11/2026 con il linguaggio «Regia», §10): `TRAMA` in Barlow Condensed **800 corsivo**
 maiuscolo, testo `#1D1503` su un **blocco ambra** con il lato destro tagliato in diagonale (`cut-lg`); sotto, `FOOTBALL` in
 Barlow Condensed 700 spaziato, su una barra Lavagna (`#161A1F`, testo secondario) tagliata allo stesso modo (`cut-md`). Sul
@@ -205,5 +207,5 @@ tutto (le liste, le tabelle e i campi di testo restano dritti); campo in prospet
 | Stati selezionati | interruttori, schede, voti e gruppi selezionati in gesso su scuro e inchiostro su chiaro (`.on`), mai ambra pieno: l'ambra pieno è l'azione principale (§2) |
 | Colore degli stati | nei conteggi il colore dice lo stato (verde selezione = disponibili, arancio avviso = limitati, rosso = fuori, grigio se zero), mai l'ambra come bordo decorativo |
 | Riga sopra il titolo | colore del prodotto mescolato con il testo (62% su scuro, 45% su chiaro) per restare ≥ 4,5:1 anche con l'ambra e il verde |
-| Pagina d'accesso | il campo in prospettiva si anima una volta sola all'apertura (linee, Faro, Focus, scia verso un compagno) e poi resta fermo; mai animazioni in ciclo |
+| Pagina d'accesso | il **campetto animato, leggero** (scelta finale di Stefano il 22/11, dopo aver provato il Faro sulla lavagna e una freccia sola): all'apertura la telecamera parte dall'alto e in 1,2 s si inclina nella vista da partita; poi il motore della lavagna gioca una volta un'azione corta (`apps/web/src/login/action.ts`: 5 nostri e 3 avversari, portiere → 4 → 6 → lancio sul 7 → cross per il 9, frecce che si disegnano, Focus finale sul 9) e resta fermo sull'ultimo fotogramma; mai in ciclo. Campo al 72% di opacità, sotto la pagina. Con «riduci movimento»: campo inclinato e ultimo fotogramma, fermi. Il campo si centra con il CSS, mai con una traslazione dopo la prospettiva (sposterebbe il punto di fuga) |
 | Pannello laterale | i dettagli (la seduta) si aprono in un pannello a destra largo `clamp(520px, 46vw, 720px)`, a tutto schermo sotto i 900 px; non è modale: ciò che c'è accanto resta cliccabile, Esc chiude e il fuoco torna alla scheda |
