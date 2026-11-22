@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { lineupSpots } from "./planLayout";
+import { boardDocSchema, createBoard } from "@mind/board-core";
+import { lineupSpots, planBoard } from "./planLayout";
 
 describe("starters on the plan's pitch", () => {
   it("places a 4-4-2 in rows from the goalkeeper to the strikers", () => {
@@ -19,5 +20,45 @@ describe("starters on the plan's pitch", () => {
       "gk",
       "f",
     ]);
+  });
+});
+
+describe("schemi del piano gara con i nostri titolari", () => {
+  const slots = ["gk", "dc1", "dc2", "ter1", "ter2", "med1", "mez1", "mez2", "est1", "pun1", "est2"];
+  const starters = new Map(
+    slots.map((id, i) => [id, { playerId: id, number: String(i + 1), name: id === "pun1" ? "Nico" : "" }]),
+  );
+
+  it("fasi di gioco: campo intero, i nostri con numero di maglia e nome breve nella nostra metà, l'avversario in 4-4-2", () => {
+    const board = planBoard({
+      base: createBoard({ title: "Uscita" }),
+      system: "1-4-3-3",
+      slots,
+      starters,
+      section: "play",
+    });
+    expect(boardDocSchema.safeParse(board).success).toBe(true);
+    const ours = board.entities.filter((e) => e.team === "A");
+    expect(ours).toHaveLength(11);
+    expect(ours.map((e) => e.label).sort()).toEqual(slots.map((_, i) => String(i + 1)).sort());
+    expect(ours.find((e) => e.label === "10")?.labelBottom).toBe("Nico");
+    expect(ours.filter((e) => e.kind === "goalkeeper")).toHaveLength(1);
+    for (const e of ours) expect(board.phases[0]!.positions[e.id]!.x).toBeLessThanOrEqual(52.5);
+    expect(board.entities.filter((e) => e.team === "B")).toHaveLength(11);
+  });
+
+  it("palle inattive: metà campo d'attacco, dieci dei nostri attorno all'area, undici a difenderla", () => {
+    const board = planBoard({
+      base: createBoard({ title: "Angolo" }),
+      system: "1-4-3-3",
+      slots,
+      starters,
+      section: "setPieces",
+    });
+    expect(boardDocSchema.safeParse(board).success).toBe(true);
+    expect(board.pitch).toMatchObject({ kind: "half", w: 52.5 });
+    expect(board.entities.filter((e) => e.team === "A")).toHaveLength(10);
+    expect(board.entities.filter((e) => e.team === "B")).toHaveLength(11);
+    for (const p of Object.values(board.phases[0]!.positions)) expect(p.x).toBeLessThanOrEqual(52.5);
   });
 });

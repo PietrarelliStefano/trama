@@ -44,7 +44,7 @@ della fase di non possesso, palle inattive con i rigoristi), da rendere graficam
 |---|---|
 | Formazione | presa dalla distinta (`lineup/1`): titolari sul campo verticale con numero di maglia e nome breve, capitano (C) e vice (VC), panchina con i numeri. Il nome breve («Nico», «Preso») si scrive nel piano |
 | Concetti chiave | blocchi titolo + testo; di base «Quando non abbiamo la palla», «Quando abbiamo la palla», «Rinvio del portiere», «Calcio d'inizio» |
-| Schemi | lavagne di Trama Board dentro il piano, ognuna con titolo e nota, in due sezioni: «Fasi di gioco» e «Palle inattive»; si parte dalla formazione della distinta (contro un 4-4-2) o da un campo vuoto e si modificano con l'editor |
+| Schemi | lavagne di Trama Board dentro il piano, ognuna con titolo e nota, in due sezioni: «Fasi di gioco» e «Palle inattive»; si parte dalla formazione della distinta (contro un 4-4-2) o da un campo vuoto e si modificano con l'editor. Dal 22/11 «Dalla formazione» mette i nostri titolari con il loro numero di maglia e il nome breve (`planLayout.planBoard`); nelle «Palle inattive» lo schema è la metà campo d'attacco con dieci dei nostri attorno all'area e undici avversari |
 | Rigoristi | elenco ordinato dei titolari e della panchina |
 | PDF | A4 con i colori e i caratteri della suite (Inter, Barlow Condensed): prima pagina formazione, panchina e concetti; poi due schemi per pagina; in fondo i rigoristi |
 

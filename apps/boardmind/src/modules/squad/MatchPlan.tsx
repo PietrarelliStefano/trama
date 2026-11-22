@@ -4,14 +4,7 @@
  * concepts as cards, the boards of the phases and of the set pieces as large previews (drawn with Trama Board),
  * notes. Saved by itself a moment after each change; downloaded as PDF (`planPdf.ts`).
  */
-import {
-  boardWithFormations,
-  createBoard,
-  FORMATION_KEYS,
-  migrate,
-  type BoardDoc,
-  type FormationKey,
-} from "@mind/board-core";
+import { createBoard, migrate, type BoardDoc } from "@mind/board-core";
 import type { CalendarEvent, LineupDoc, MatchPlan as Plan, Player, Team } from "@mind/core-data";
 import { MAX_PLAN_DIAGRAMS, readMatchPlan } from "@mind/core-data";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -19,17 +12,12 @@ import { it } from "../../it";
 import { core } from "../../store";
 import { dayLabel, localParts } from "../../team/dates";
 import { boardSvg, drawingPng } from "../train/exercises";
-import { lineupSpots } from "./planLayout";
+import { lineupSpots, planBoard } from "./planLayout";
 import { planPdf } from "./planPdf";
 
 const t = it.modules.squad.plan;
 const DrawDialog = lazy(() => import("../train/SessionPanel").then((m) => ({ default: m.DrawDialog })));
 const SAVE_DELAY_MS = 1000;
-
-const formationOf = (system: string): FormationKey => {
-  const key = system.replace(/^1-/, "") as FormationKey;
-  return FORMATION_KEYS.includes(key) ? key : "4-4-2";
-};
 
 const thumb = (board: unknown, title: string) => {
   try {
@@ -206,8 +194,17 @@ export function MatchPlanTab({
 
   const addDiagram = (section: "play" | "setPieces", from: "lineup" | "blank") => {
     const title = section === "play" ? t.newPlay : t.newSetPiece;
+    // Our starters with their shirt numbers and short names (never a formation's generic numbers).
+    const starters = new Map(
+      lineup.slots.filter(Boolean).map((pid) => {
+        const p = byId.get(pid);
+        return [pid, { playerId: pid, number: p?.number != null ? String(p.number) : "", name: labelOf(pid) }] as const;
+      }),
+    );
     const board: BoardDoc =
-      from === "lineup" ? boardWithFormations(formationOf(lineup.system), "4-4-2", { title }) : createBoard({ title });
+      from === "lineup"
+        ? planBoard({ base: createBoard({ title }), system: lineup.system, slots: lineup.slots, starters, section })
+        : createBoard({ title });
     const id = `d${Date.now().toString(36)}`;
     change({ diagrams: [...plan.diagrams, { id, title, section, note: "", board }] });
     setDrawing(id);

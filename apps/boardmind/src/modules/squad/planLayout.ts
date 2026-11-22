@@ -3,6 +3,7 @@
  * (`slotsOf` of `@mind/lineup`, the order of `lineup/1` slots), one row per kind of place. x and y in 0–1,
  * y from the own goal line.
  */
+import { applyFormation, type BoardDoc, type Entity } from "@mind/board-core";
 import { slotsOf, type Slot } from "@mind/lineup";
 
 const ROW: Record<Slot, number> = {
@@ -49,4 +50,90 @@ export function lineupSpots(system: string, slots: readonly string[]): Spot[] {
     });
   }
   return out;
+}
+
+/** Starters as the board needs them: who, which place, shirt number and short name. */
+export interface BoardStarter {
+  playerId: string;
+  number: string;
+  name: string;
+}
+
+/** Where our players start a set piece in the attacking half (52.5 × 68 m, goal on the right): around the box. */
+const SET_PIECE_A: readonly [number, number][] = [
+  [44, 26],
+  [44, 42],
+  [41, 30],
+  [41, 38],
+  [46, 34],
+  [38, 22],
+  [38, 46],
+  [34, 34],
+  [28, 20],
+  [28, 48],
+];
+/** Their players defending it: goalkeeper on the line, zone and markers inside the box. */
+const SET_PIECE_B: readonly [number, number][] = [
+  [51.5, 34],
+  [49.5, 30],
+  [49.5, 38],
+  [47.5, 26],
+  [47.5, 42],
+  [46, 34],
+  [43, 28],
+  [43, 40],
+  [40, 34],
+  [36, 30],
+  [36, 38],
+];
+
+/**
+ * A board of the match plan with our starters (docs/SQUAD_BASE.md §4): their shirt numbers and short names, never the
+ * generic numbers of a formation. «Fasi di gioco»: full pitch, our line-up from the distinta in our half, the opponent
+ * in a 4-4-2. «Palle inattive»: the attacking half, our ten outfield players around the box, eleven defending it.
+ */
+export function planBoard(options: {
+  base: BoardDoc;
+  system: string;
+  slots: readonly string[];
+  starters: ReadonlyMap<string, BoardStarter>;
+  section: "play" | "setPieces";
+}): BoardDoc {
+  const { base, starters } = options;
+  const spots = lineupSpots(options.system, options.slots);
+  const label = (id: string) => {
+    const s = starters.get(id);
+    return { label: s?.number ?? "", ...(s?.name ? { labelBottom: s.name } : {}) };
+  };
+  if (options.section === "play") {
+    const entities: Entity[] = [];
+    const positions: Record<string, { x: number; y: number }> = {};
+    spots.forEach((s, i) => {
+      const id = `a${i + 1}`;
+      entities.push({ id, kind: s.slot === "P" ? "goalkeeper" : "player", team: "A", ...label(s.playerId) });
+      // The plan's pitch is vertical with our goal at the bottom; the board attacks to the right.
+      positions[id] = { x: Math.round(s.y * 55 * 10) / 10, y: Math.round(s.x * 68 * 10) / 10 };
+    });
+    const withUs: BoardDoc = {
+      ...base,
+      entities,
+      phases: base.phases.map((p, i) => (i === 0 ? { ...p, positions } : p)),
+    };
+    return applyFormation(withUs, "B", "4-4-2");
+  }
+  const pitch = { ...base.pitch, kind: "half" as const, w: 52.5, h: 68 };
+  const outfield = spots.filter((s) => s.slot !== "P").sort((a, b) => b.y - a.y);
+  const entities: Entity[] = [];
+  const positions: Record<string, { x: number; y: number }> = {};
+  outfield.slice(0, SET_PIECE_A.length).forEach((s, i) => {
+    const id = `a${i + 1}`;
+    entities.push({ id, kind: "player", team: "A", ...label(s.playerId) });
+    positions[id] = { x: SET_PIECE_A[i]![0], y: SET_PIECE_A[i]![1] };
+  });
+  SET_PIECE_B.forEach(([x, y], i) => {
+    const id = `b${i + 1}`;
+    entities.push({ id, kind: i === 0 ? "goalkeeper" : "player", team: "B", label: String(i + 1) });
+    positions[id] = { x, y };
+  });
+  return { ...base, pitch, entities, phases: base.phases.map((p, i) => (i === 0 ? { ...p, positions } : p)) };
 }
