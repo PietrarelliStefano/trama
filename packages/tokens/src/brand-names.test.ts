@@ -25,8 +25,8 @@ describe("brand names", () => {
   const files = [...visibleTextFiles(join(root, "apps")), ...visibleTextFiles(join(root, "packages"))];
 
   it("finds the files to check", () => {
-    expect(files.some((f) => f.endsWith("apps/boardmind/src/it.ts"))).toBe(true);
-    expect(files.some((f) => f.endsWith("apps/boardmind/index.html"))).toBe(true);
+    expect(files.some((f) => f.endsWith("apps/web/src/it.ts"))).toBe(true);
+    expect(files.some((f) => f.endsWith("apps/web/index.html"))).toBe(true);
   });
 
   it("uses no old suite or app name in visible texts", () => {
