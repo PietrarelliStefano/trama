@@ -113,7 +113,7 @@ L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap
 | BoardMind 3b | Schema Supabase con RLS (testato su Postgres locale), `board-store` (archivio locale IndexedDB), `<mind-board-player>`, app `apps/boardmind` (lavagne, cartelle, modelli, editor, riproduzione, export, salvataggio automatico) | ✅ (PR #9) |
 | BoardMind 3c | Account e cloud: progetto Supabase `mind` (Francoforte) con le migrazioni applicate, `SupabaseBoardStore`, accesso con Google, spostamento delle lavagne del dispositivo nell'account, app online su Vercel | ✅ login vero provato il 20/11; ⏳ test d'integrazione con account di prova |
 | BoardMind 4 | link condiviso in sola lettura e modalità presentazione | ✅ 20/11 (Board v0.2, primo pezzo) |
-| BoardMind 4b | PDF A4, formati 1:1 e 4:5, percorsi curvi, telecamera; piani e pagamenti | 🟡 PDF A4 fatto (22/11); formati 1:1 e 4:5 già nelle impostazioni; restano percorsi curvi, telecamera, pagamenti |
+| BoardMind 4b | PDF A4, formati 1:1 e 4:5, percorsi curvi, telecamera; piani e pagamenti | 🟡 PDF A4 e maniglia delle curve fatti (22/11); formati 1:1 e 4:5 e curve già c'erano; restano telecamera, pagamenti |
 
 ## Roadmap
 
@@ -206,7 +206,7 @@ Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/d
    - **Test con login vero** (`supabase.integration.test.ts`): due account di prova creati a mano (Authentication → Users → Add user, conferma automatica) e passati come `SUPABASE_TEST_USER_A/B`. La parte anonima è già verificata sul progetto.
    - Dopo: miniature in Storage invece che dal documento. Pagina dei link **fatta** il 20/11: `#/lavagna/<slug>` (`SharedBoardPage.tsx`, legge con `BoardStore.getShared`, anche senza account).
 2. PDF A4 (svg2pdf.js + jsPDF, v0.2) ed export in un worker (oggi gira nel thread principale, ~3 s per 12 s di video a 1080p30 in Chromium headless).
-3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), trascinamento del punto `via` delle curve, riordino delle fasi col trascinamento nella striscia.
+3. Editor, da completare: modelli di spazi per esercitazioni (§7.3, rondo, partita a tema, possesso con jolly), riordino delle fasi col trascinamento nella striscia. (Il punto `via` delle curve si trascina dal 22/11: maniglia quadrata con le guide quando è selezionato un giocatore con percorso curvo, `EditorController.viaHandle`.)
 3. Font della suite (Barlow Condensed, Source Sans 3) inclusi nel pacchetto `tokens`, insieme ai colori oggi in `board-render/src/style.ts`.
 3. Sottotitolo dentro il fotogramma (§12: due righe, poi si riduce) quando arriva l'export: oggi la didascalia la mostra l'app sotto la tela.
 

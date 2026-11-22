@@ -82,7 +82,8 @@ type Drag =
   | { kind: "zone"; shape: "rect" | "ellipse"; start: Vec; end: Vec }
   | { kind: "line"; from: Anchor; fromPt: Vec; to: Vec }
   | { kind: "handle"; id: string; part: "from" | "to"; moved: boolean }
-  | { kind: "shift"; id: string; start: Vec; original: Annotation; moved: boolean };
+  | { kind: "shift"; id: string; start: Vec; original: Annotation; moved: boolean }
+  | { kind: "via"; id: string; moved: boolean };
 
 export interface EditorControllerOptions {
   /** Snap positions to the 0.5 m grid (§7.2); Alt inverts it during a drag. */
@@ -324,7 +325,29 @@ export class EditorController {
     this.emit();
   }
 
+  /**
+   * The control point of the selected player's curved path in this phase (§3 v0.2): where it is, and the two ends of the
+   * movement for the guide lines. Null when one player is not selected or the path is straight.
+   */
+  viaHandle(): { id: string; via: Vec; from: Vec; to: Vec } | null {
+    if (this.selection.entities.length !== 1 || this.phase === 0) return null;
+    const id = this.selection.entities[0]!;
+    const via = this.doc.phases[this.phase]!.motion?.[id]?.via;
+    const from = positionAt(this.doc, id, this.phase - 1);
+    const to = positionAt(this.doc, id, this.phase);
+    return via && from && to ? { id, via, from, to } : null;
+  }
+
   private downSelect(p: Vec, mods: Modifiers): void {
+    const handle = this.viaHandle();
+    if (handle) {
+      const scene = this.editScene();
+      const { pr } = metrics(scene.pitch, scene.settings.playerSize);
+      if (Math.hypot(p.x - handle.via.x, p.y - handle.via.y) <= pr * 0.9) {
+        this.drag = { kind: "via", id: handle.id, moved: false };
+        return;
+      }
+    }
     const hit: Hit | undefined = hitTest(this.editScene(), p);
     if (hit?.kind === "entity") {
       let ids = this.selection.entities;
@@ -406,6 +429,14 @@ export class EditorController {
         this.history.update((doc) => this.withEndpoint(doc, d.id, d.part, anchor));
         break;
       }
+      case "via": {
+        if (!d.moved) this.history.begin();
+        d.moved = true;
+        const at = clampToPitch(this.doc.pitch, this.place(p, mods));
+        const motion = { ...this.doc.phases[this.phase]!.motion?.[d.id], via: { x: at.x, y: at.y } };
+        this.history.update((doc) => setMotion(doc, this.phase, d.id, motion));
+        break;
+      }
       case "shift": {
         const dx = p.x - d.start.x;
         const dy = p.y - d.start.y;
@@ -432,6 +463,9 @@ export class EditorController {
       case "handle":
       case "shift":
         if (d.moved) this.history.end(it.actions.edit);
+        break;
+      case "via":
+        if (d.moved) this.history.end(it.actions.curve);
         break;
       case "box":
         break;

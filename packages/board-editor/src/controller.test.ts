@@ -144,6 +144,34 @@ describe("selecting and moving", () => {
   });
 });
 
+describe("curved paths", () => {
+  it("drags the control point of the selected player's curve as one undoable step", () => {
+    const c = new EditorController(boardWithFormations("4-3-3", "4-4-2"));
+    c.addPhase();
+    const from = positionAt(c.doc, "a9", 0)!;
+    drag(c, from, { x: from.x + 10, y: from.y });
+    c.toggleCurve("a9", true);
+    click(c, positionAt(c.doc, "a9", 1)!);
+    const handle = c.viaHandle()!;
+    expect(handle.id).toBe("a9");
+    drag(c, handle.via, { x: handle.via.x + 2, y: handle.via.y + 4 });
+    expect(c.doc.phases[1]!.motion!.a9!.via).toEqual({ x: handle.via.x + 2, y: handle.via.y + 4 });
+    expect(c.history.undoLabel).toBe("Percorso curvo");
+    valid(c.doc);
+    c.undo();
+    expect(c.doc.phases[1]!.motion!.a9!.via).toEqual(handle.via);
+  });
+
+  it("no handle on the first phase, with a straight path or with several players selected", () => {
+    const c = new EditorController(boardWithFormations("4-3-3", "4-4-2"));
+    click(c, positionAt(c.doc, "a9", 0)!);
+    expect(c.viaHandle()).toBeNull();
+    c.addPhase();
+    click(c, positionAt(c.doc, "a9", 1)!);
+    expect(c.viaHandle()).toBeNull();
+  });
+});
+
 describe("arrows, passes, zones and text", () => {
   const board = () => new EditorController(boardWithFormations("4-3-3", "4-4-2"));
 
