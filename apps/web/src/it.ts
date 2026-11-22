@@ -57,6 +57,10 @@ export const it = {
     allBoards: "Tutte le lavagne",
     noBoards: "Ancora nessuna lavagna.",
     who: "Chi c'è",
+    strip: "La settimana",
+    stripMatch: "Partita",
+    stripRest: "Riposo",
+    stripToWeek: "Apri la settimana",
     inSquad: (n: number) => `${n} in rosa`,
     available: "disponibili",
     limited: "limitati",
@@ -78,7 +82,8 @@ export const it = {
   },
   suiteMark: "Football",
   payoff: "La settimana, la lavagna, la partita. Una trama sola.",
-  loginIntro: "Accedi per aprire le tue lavagne: le ritrovi su ogni dispositivo.",
+  loginIntro: "Accedi per ritrovare settimana, partite e lavagne della squadra su ogni dispositivo.",
+  loginProducts: "Le app di Trama sul web",
   /** Navigation of the suite: one app, a section per module. */
   nav: {
     label: "Prodotti della suite",
