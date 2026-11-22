@@ -67,6 +67,8 @@ export interface AiContext {
   /** This week's post-match review (for the analysis), and last week's plan and review (for the next week). */
   review?: AiReview | null;
   previousWeek?: { goal: string; idea: string; review: AiReview | null } | null;
+  /** The week after (assistant only): what is already planned there, the target of `"week": "next"` changes. */
+  nextWeek?: AiContext["week"];
 }
 
 /** Same shape as `TrainProfile` of `@trama/method` (kept here: the function has no dependency). */
@@ -366,6 +368,164 @@ Metti tutti i giocatori indicati in "players" (es. 4c4+3 = 4 A, 4 B, 3 J) in pos
 
 export { methodPrompt, reviewText } from "./method.js";
 
+/**
+ * The assistant as a member of the staff (22/11, TrainMind's «```trainmind» block): when a change is agreed it
+ * closes its answer with the actions in a ```trama block; the app shows them and applies them only when the
+ * coach says so.
+ */
+export const STAFF_ACTIONS_TAG = "```trama";
+const STAFF_ACTIONS = `MODIFICARE LE SEDUTE: se l'allenatore chiede di creare, cambiare, spostare o togliere sedute o esercizi della settimana che ricevi (o se nella discussione concordate una modifica), rispondi normalmente spiegando cosa cambi e perché, poi chiudi il messaggio con UN blocco di codice che inizia con ${STAFF_ACTIONS_TAG} e contiene solo JSON:
+{"actions":[
+ {"type":"new_session","day":1,"title":"","focus":"","minutes":90,"plannedRpe":6,"exercises":[ESERCIZIO]},
+ {"type":"edit_session","day":2,"title":"","focus":"","minutes":90,"plannedRpe":6},
+ {"type":"move_session","day":2,"to":3},
+ {"type":"remove_session","day":4},
+ {"type":"replace_exercise","day":2,"index":1,"exercise":ESERCIZIO},
+ {"type":"add_exercise","day":2,"position":2,"exercise":ESERCIZIO},
+ {"type":"remove_exercise","day":2,"index":3},
+ {"type":"week_goal","text":""},
+ {"type":"match_idea","text":""}
+]}
+ESERCIZIO = {"libraryId":null,"name":"","phase":"attivazione|iniziale|centrale|finale|condizionale","minutes":15,"space":"","players":"numeri esatti con totale","description":"","coaching":"","principle":"","constraints":"","setup":"","conditional":"","system":"","steps":[],"drawing":null}
+"day" è 0=lunedì … 6=domenica della settimana che ricevi (week.events); per cambiare la settimana successiva (nextWeek, quella da impostare dopo la partita) aggiungi a ogni azione "week":"next", e i giorni MD sono quelli di nextWeek.md; "index" e "position" contano da 0 nell'elenco "exercises" di quella seduta. In edit_session metti solo i campi che cambiano. new_session su un giorno che ha già una seduta la sostituisce; nel giorno della partita non si crea nulla. Preferisci gli esercizi della libreria (libraryId con il loro id); per un esercizio nuovo libraryId null e, se puoi, "drawing" con le regole del disegno, altrimenti null.
+Usa solo le azioni necessarie. Non mettere il blocco se state solo discutendo senza una modifica concordata: l'allenatore vede le modifiche e decide se applicarle.`;
+
+/** Which week an action changes: the one in `week` (default) or the one after (`nextWeek`). */
+export type StaffWeek = "this" | "next";
+
+export type StaffAction = { week?: StaffWeek } & (
+  | {
+      type: "new_session";
+      day: number;
+      title: string;
+      focus: string;
+      minutes: number;
+      plannedRpe: number;
+      exercises: AiDraftExercise[];
+    }
+  | { type: "edit_session"; day: number; title?: string; focus?: string; minutes?: number; plannedRpe?: number }
+  | { type: "move_session"; day: number; to: number }
+  | { type: "remove_session"; day: number }
+  | { type: "replace_exercise"; day: number; index: number; exercise: AiDraftExercise }
+  | { type: "add_exercise"; day: number; position: number | null; exercise: AiDraftExercise }
+  | { type: "remove_exercise"; day: number; index: number }
+  | { type: "week_goal"; text: string }
+  | { type: "match_idea"; text: string }
+);
+
+const isDay = (d: unknown): d is number => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6;
+const isIndex = (i: unknown): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < 40;
+const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const num = (v: unknown, lo: number, hi: number) =>
+  typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : undefined;
+
+/** An exercise written by the assistant, with every field (missing ones empty). */
+function staffExercise(raw: unknown): AiDraftExercise | null {
+  const e = raw as Partial<AiDraftExercise> | null;
+  if (!e || typeof e.name !== "string" || !e.name.trim()) return null;
+  return cleanExercise({
+    libraryId: typeof e.libraryId === "string" && e.libraryId ? e.libraryId : null,
+    drawing: e.drawing ?? null,
+    name: e.name.trim().slice(0, 120),
+    phase: e.phase as AiDraftExercise["phase"],
+    minutes: Number(e.minutes) || 10,
+    space: text(e.space, 120),
+    players: text(e.players, 120),
+    description: text(e.description, 2000),
+    coaching: text(e.coaching, 1500),
+    principle: text(e.principle, 200),
+    constraints: text(e.constraints, 1500),
+    setup: text(e.setup, 1500),
+    conditional: text(e.conditional, 1000),
+    system: text(e.system, 60),
+    steps: Array.isArray(e.steps) ? e.steps : [],
+  });
+}
+
+/** One action of the block, checked and kept in range; null when it cannot be done as written. */
+function staffAction(raw: unknown): StaffAction | null {
+  const one = staffActionOf(raw);
+  return one && (raw as { week?: unknown }).week === "next" ? { ...one, week: "next" } : one;
+}
+
+function staffActionOf(raw: unknown): StaffAction | null {
+  const a = raw as Record<string, unknown> | null;
+  if (!a || typeof a.type !== "string") return null;
+  switch (a.type) {
+    case "week_goal":
+    case "match_idea":
+      return text(a.text, 1500) ? { type: a.type, text: text(a.text, 1500) } : null;
+    case "move_session":
+      return isDay(a.day) && isDay(a.to) && a.day !== a.to ? { type: a.type, day: a.day, to: a.to } : null;
+    case "remove_session":
+      return isDay(a.day) ? { type: a.type, day: a.day } : null;
+    case "remove_exercise":
+      return isDay(a.day) && isIndex(a.index) ? { type: a.type, day: a.day, index: a.index } : null;
+    case "replace_exercise": {
+      const exercise = staffExercise(a.exercise);
+      return isDay(a.day) && isIndex(a.index) && exercise
+        ? { type: a.type, day: a.day, index: a.index, exercise }
+        : null;
+    }
+    case "add_exercise": {
+      const exercise = staffExercise(a.exercise);
+      return isDay(a.day) && exercise
+        ? { type: a.type, day: a.day, position: isIndex(a.position) ? a.position : null, exercise }
+        : null;
+    }
+    case "edit_session": {
+      if (!isDay(a.day)) return null;
+      const out: StaffAction = { type: "edit_session", day: a.day };
+      if (text(a.title, 200)) out.title = text(a.title, 200);
+      if (text(a.focus, 500)) out.focus = text(a.focus, 500);
+      const minutes = num(a.minutes, 10, 240);
+      const rpe = num(a.plannedRpe, 1, 10);
+      if (minutes !== undefined) out.minutes = minutes;
+      if (rpe !== undefined) out.plannedRpe = rpe;
+      return Object.keys(out).length > 2 ? out : null;
+    }
+    case "new_session": {
+      if (!isDay(a.day)) return null;
+      const exercises = (Array.isArray(a.exercises) ? a.exercises : []).map(staffExercise).filter((e) => !!e);
+      return {
+        type: "new_session",
+        day: a.day,
+        title: text(a.title, 200) || "Seduta",
+        focus: text(a.focus, 500),
+        minutes: num(a.minutes, 10, 240) ?? (exercises.reduce((t, e) => t + e.minutes, 0) || 90),
+        plannedRpe: num(a.plannedRpe, 1, 10) ?? 5,
+        exercises: exercises.slice(0, 12),
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+/** The actions closing an answer of the assistant (empty without a complete, valid block). */
+export function readStaffActions(answer: string): StaffAction[] {
+  const at = answer.indexOf(STAFF_ACTIONS_TAG);
+  if (at < 0) return [];
+  const rest = answer.slice(at + STAFF_ACTIONS_TAG.length);
+  const end = rest.indexOf("```");
+  if (end < 0) return [];
+  try {
+    const parsed = JSON.parse(rest.slice(0, end).trim()) as { actions?: unknown };
+    return (Array.isArray(parsed.actions) ? parsed.actions : [])
+      .map(staffAction)
+      .filter((x): x is StaffAction => !!x)
+      .slice(0, 20);
+  } catch {
+    return [];
+  }
+}
+
+/** What the coach reads of an answer: the text before the block of actions (also while it is arriving). */
+export function staffText(answer: string): string {
+  const at = answer.indexOf(STAFF_ACTIONS_TAG);
+  return (at < 0 ? answer : answer.slice(0, at)).trim();
+}
+
 export const SYSTEM: Record<AiKind, string> = {
   week: `${METHOD}
 Proponi la settimana successiva: per ogni giorno di allenamento il tipo di seduta (giorno MD), obiettivo, RPE previsto, minuti ed esercizi.
@@ -391,7 +551,9 @@ La partita è finita: leggi il feedback del mister e indica cosa allenare la set
 Collega le priorità al modello di gioco (VOGLIO/OGGI) e alle fasi con voto più basso; tieni conto dei minuti giocati per il carico dei primi giorni.
 Rispondi con una sintesi di 2-3 frasi, 3 priorità concrete e allenabili in ordine, l'obiettivo tattico della prossima settimana in una frase, un'indicazione sul carico dei primi giorni e 3-5 righe di indicazioni per progettare la settimana. Non usare nomi di giocatori.`,
   chat: `${METHOD}
-Rispondi alle domande dell'allenatore sulla sua settimana, sui carichi, sui principi e sugli esercizi, usando i dati della squadra che ricevi. Se proponi esercizi, descrivili in modo che si possano fare in campo (spazio, giocatori, regole, punti di coaching).`,
+Lavori come un membro dello staff: rispondi alle domande dell'allenatore sulla sua settimana, sui carichi, sui principi e sugli esercizi, usando i dati della squadra che ricevi. Se proponi esercizi, descrivili in modo che si possano fare in campo (spazio, giocatori, regole, punti di coaching).
+Quando si imposta la settimana parti dal feedback dell'ultima partita (SETTIMANA PRECEDENTE e PARTITA DI QUESTA SETTIMANA), da ciò che emerge dall'analisi video (matchSeen) e da ciò che racconta l'allenatore, poi carichi e prontezza: di' in due righe cosa ne ricavi e cosa proponi.
+${STAFF_ACTIONS}`,
 };
 
 /** The request to the model: the anonymous picture of the team, then what the coach asks. */

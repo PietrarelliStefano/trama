@@ -627,6 +627,10 @@ export interface TrainWeek {
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  /** The week (Monday) an answer was about: its proposed changes apply there. */
+  week?: string;
+  /** How many of the proposed changes were applied (set once the coach applies them). */
+  applied?: number;
 }
 
 /** At most the last 60 messages, texts capped (the database caps the size too). */
@@ -637,7 +641,12 @@ export function cleanChat(list: unknown): ChatMessage[] {
         !!m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content !== "",
     )
     .slice(-60)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 12000) }));
+    .map((m) => ({
+      role: m.role,
+      content: m.content.slice(0, 12000),
+      ...(typeof m.week === "string" && /^\d{4}-\d{2}-\d{2}$/.test(m.week) ? { week: m.week } : {}),
+      ...(Number.isInteger(m.applied) && (m.applied as number) >= 0 ? { applied: m.applied } : {}),
+    }));
 }
 
 /** A saved conversation of the assistant (TrainMind's «Storico»): the person's own, at most `MAX_CHAT_THREADS`. */

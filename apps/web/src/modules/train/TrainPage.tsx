@@ -30,7 +30,7 @@ import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
 import { ShareButton } from "./ShareButton";
-import { setChatWeek } from "./ai/chatStore";
+import { setChatWeek, WEEK_CHANGED_EVENT } from "./ai/chatStore";
 import { WEEK_DRAFT_EVENT, WeekDraftButton } from "./ai/WeekDraftPanel";
 import { GameModel } from "./GameModel";
 import { LibraryPage } from "./LibraryPage";
@@ -338,6 +338,12 @@ export default function TrainPage() {
       setError((e as Error).message);
     }
   }, [team, monday]);
+  // The assistant changed the sessions (staff actions): the week shows them at once.
+  useEffect(() => {
+    const on = () => void reload();
+    addEventListener(WEEK_CHANGED_EVENT, on);
+    return () => removeEventListener(WEEK_CHANGED_EVENT, on);
+  }, [reload]);
   // Read the week again when coming back from the field mode, a print page or another tab.
   const hashNow = location.hash;
   useEffect(() => {

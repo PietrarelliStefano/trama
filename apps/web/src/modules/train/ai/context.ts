@@ -21,7 +21,7 @@ import { localIso, today } from "../../../team/dates";
 import { libraryEntries } from "../exercises";
 import { loadReadiness } from "../readiness";
 import { coverageBetween, loadSeasonData, seasonAt } from "../season";
-import { loadWeek, toWeekEvents } from "../week";
+import { loadWeek, toWeekEvents, type WeekData } from "../week";
 
 const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
 const ex = (e: Exercise) => ({
@@ -77,8 +77,32 @@ const reviewOf = (r: MatchReview, minutes: NonNullable<AiReview["minutes"]> | nu
   return { ...rest, minutes };
 };
 
-export async function aiContext(team: Team, monday: string): Promise<AiContext> {
-  const [week, previous, players, season, drills, profile, trainWeeks] = await Promise.all([
+/** The events of a week as the AI reads them (exercises of the main group, in order: the assistant's indexes). */
+function eventsOf(items: WeekData["items"], md: WeekData["md"]): AiContext["week"]["events"] {
+  return items.map((i) => ({
+    day: i.day,
+    kind: i.event.kind,
+    md: i.session?.md ?? md[i.day] ?? null,
+    title: i.event.title,
+    minutes: i.event.durationMin,
+    plannedRpe: i.session?.plannedRpe ?? null,
+    focus: i.session?.focus ?? null,
+    present: i.present,
+    meanRpe: mean(i.rpes),
+    exercises: (() => {
+      const doc = readSessionDoc(i.session?.doc);
+      return doc ? mainOf(doc).items.map(ex) : [];
+    })(),
+    ...(i.event.kind === "match" ? { opponent: i.event.match?.opponent ?? null } : {}),
+  }));
+}
+
+/**
+ * `next`: also the week after (the assistant plans it with the staff after the match, 22/11); its sessions can be
+ * the target of the assistant's changes.
+ */
+export async function aiContext(team: Team, monday: string, opts: { next?: boolean } = {}): Promise<AiContext> {
+  const [week, previous, players, season, drills, profile, trainWeeks, following] = await Promise.all([
     loadWeek(team, monday),
     loadWeek(team, addDays(monday, -7)),
     core.listPlayers(team.id),
@@ -86,6 +110,7 @@ export async function aiContext(team: Team, monday: string): Promise<AiContext> 
     core.listDrills(team.orgId).catch(() => []),
     core.getTrainProfile(team.id).catch(() => null),
     core.listTrainWeeks(team.id, addDays(monday, -7), monday).catch(() => []),
+    opts.next ? loadWeek(team, addDays(monday, 7)) : Promise.resolve(null),
   ]);
   const thisWeek = trainWeeks.find((w) => w.weekStart === monday);
   const lastWeek = trainWeeks.find((w) => w.weekStart === addDays(monday, -7));
@@ -159,26 +184,21 @@ export async function aiContext(team: Team, monday: string): Promise<AiContext> 
         available: players.length - out.size,
         unavailable,
       },
+      ...(following
+        ? {
+            nextWeek: {
+              monday: following.monday,
+              compressed: following.compressed,
+              md: following.md,
+              events: eventsOf(following.items, following.md),
+            },
+          }
+        : {}),
       week: {
         monday,
         compressed: week.compressed,
         md: week.md,
-        events: week.items.map((i) => ({
-          day: i.day,
-          kind: i.event.kind,
-          md: i.session?.md ?? week.md[i.day] ?? null,
-          title: i.event.title,
-          minutes: i.event.durationMin,
-          plannedRpe: i.session?.plannedRpe ?? null,
-          focus: i.session?.focus ?? null,
-          present: i.present,
-          meanRpe: mean(i.rpes),
-          exercises: (() => {
-            const doc = readSessionDoc(i.session?.doc);
-            return doc ? mainOf(doc).items.map(ex) : [];
-          })(),
-          ...(i.event.kind === "match" ? { opponent: i.event.match?.opponent ?? null } : {}),
-        })),
+        events: eventsOf(week.items, week.md),
       },
       loads: {
         plannedWeek: Math.round(loads.plannedWeek.load),
