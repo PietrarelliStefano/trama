@@ -49,7 +49,7 @@ BoardMind è sia un **prodotto a sé** (venduto da solo, con un piano gratuito) 
 
 ### v0.2
 - Link condiviso in sola lettura con player (`#/lavagna/<slug>`: `#/b/<id>` è l'editor), modalità presentazione a schermo intero (frecce ← → una fase alla volta).
-- PDF A4 (una pagina per fase o striscia di fasi), SVG vettoriale per gli ebook.
+- PDF A4 (una pagina per fase o striscia di fasi), SVG vettoriale per gli ebook. *Fatto il 22/11 (`modules/board/boardPdf.ts`): disegno dal motore su canvas (non svg2pdf), caratteri della suite, «Campo bianco» per stampare, marchio «Fatto con Trama Board» sul piano gratuito; in sequenza due campi interi per pagina (tre per un mezzo campo).*
 - Percorsi curvi (punto di controllo per giocatore e fase), telecamera che segue la palla o un riquadro.
 - Formati 1:1 e 4:5, 1080p60, marchio e colori del club, sottotitolo per fase.
 - Effetti sul giocatore: **Focus** (anello luminoso nel colore della squadra) e **Faro** (cono di luce dall'alto), come il faretto di MatchMind.

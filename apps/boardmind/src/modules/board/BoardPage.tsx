@@ -10,6 +10,8 @@ import { Presentation } from "./Presentation";
 import { ShareBoard } from "./ShareBoard";
 import { it } from "../../it";
 import { useSession } from "../../session";
+import { useEntitlement } from "../../rights";
+import { boardPdf } from "./boardPdf";
 
 type SaveState =
   { kind: "saved"; at: Date } | { kind: "pending" } | { kind: "saving" } | { kind: "error"; message: string };
@@ -30,6 +32,9 @@ export function BoardPage({ id }: { id: string }) {
   const [mode, setMode] = useState<"edit" | "play">("edit");
   const [save, setSave] = useState<SaveState>({ kind: "saved", at: new Date() });
   const [progress, setProgress] = useState<number | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [paper, setPaper] = useState(false);
+  const boardRight = useEntitlement("board");
   const [message, setMessage] = useState("");
   const [presenting, setPresenting] = useState(false);
   // What the video adds to the board (STATO block B): cards before it, numbered banner per phase.
@@ -186,6 +191,34 @@ export function BoardPage({ id }: { id: string }) {
               {it.exportPng}
             </button>
             <button onClick={() => download(exportSvg(doc, phase), fileName(doc, "svg", phase))}>{it.exportSvg}</button>
+            {(["page", "strip"] as const).map((layout) => (
+              <button
+                key={layout}
+                disabled={pdfBusy}
+                onClick={async () => {
+                  setPdfBusy(true);
+                  setMessage("");
+                  try {
+                    const blob = await boardPdf(doc, {
+                      layout,
+                      paper,
+                      watermark: !boardRight.active || boardRight.tier === "free",
+                    });
+                    download(blob, fileName(doc, "pdf"));
+                  } catch (e) {
+                    setMessage((e as Error).message);
+                  } finally {
+                    setPdfBusy(false);
+                  }
+                }}
+              >
+                {pdfBusy ? it.pdfPreparing : layout === "page" ? it.exportPdfPage : it.exportPdfStrip}
+              </button>
+            ))}
+            <label className="row">
+              <input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} />
+              {it.pdfPaper}
+            </label>
             <button onClick={() => download(exportJson(doc), fileName(doc, "json"))}>{it.exportJson}</button>
             <fieldset className="cards">
               <legend>{it.videoCards}</legend>
