@@ -1,7 +1,7 @@
 /**
- * `pnpm sync:matchmind [path of the trama-match repo]` (default ../trama-match, else ../matchmind): writes `vendor/trama/` there with the
+ * `pnpm sync:match [path of the trama-match repo]` (`sync:matchmind` is the old name, still there) (default ../trama-match, else ../matchmind): writes `vendor/trama/` there with the
  * contracts as JSON Schema, the board format (`board/2`) with its limits, the brand tokens, plus a manifest with version and hashes. The files are generated:
- * a test in matchmind can check the hashes to see that nobody edited them by hand (docs/ARCHITETTURA.md A2).
+ * a test in trama-match can check the hashes to see that nobody edited them by hand (docs/ARCHITETTURA.md A2).
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -42,10 +42,10 @@ for (const [name, text] of Object.entries(files)) {
 }
 writeFileSync(
   join(out, "MANIFEST.json"),
-  `${JSON.stringify({ generatedBy: "pnpm sync:matchmind (repo trama)", contracts: CONTRACTS_VERSION, files: hashes }, null, 2)}\n`,
+  `${JSON.stringify({ generatedBy: "pnpm sync:match (repo trama)", contracts: CONTRACTS_VERSION, files: hashes }, null, 2)}\n`,
 );
 writeFileSync(
   join(out, "README.md"),
-  "# vendor/trama\n\nFile generati dal repo `trama` (la suite) con `pnpm sync:matchmind`: contratti del collegamento con la suite (JSON Schema) e token del marchio.\nNon modificarli a mano: `MANIFEST.json` contiene gli hash SHA-256 di ogni file.\n",
+  "# vendor/trama\n\nFile generati dal repo `trama` (la suite) con `pnpm sync:match`: contratti del collegamento con la suite (JSON Schema) e token del marchio.\nNon modificarli a mano: `MANIFEST.json` contiene gli hash SHA-256 di ogni file.\n",
 );
 console.log(`vendor/trama aggiornato in ${target}: ${Object.keys(files).join(", ")}`);

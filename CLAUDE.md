@@ -25,7 +25,7 @@ Rispettale e aggiornale quando una decisione cambia.
 - `packages/`: librerie condivise.
   - `board-core`: TS puro, **nessuna dipendenza dal DOM**. Modello `BoardDoc`, validazione (Zod), migrazioni, interpolazione, `sceneAt(doc, t)`.
   - `board-render`: backend Canvas2D e SVG della scena.
-  - `board-export`, `board-editor` (Web Component), `board-player`, `tokens`, `plans`, `contracts`, `core-data`, `method`, `lineup`: si aggiungono nelle fasi indicate dai documenti. `contracts` (schemi condivisi con `matchmind`) e `tokens` arrivano a `matchmind` come copia generata (`pnpm sync:matchmind`).
+  - `board-export`, `board-editor` (Web Component), `board-player`, `tokens`, `plans`, `contracts`, `core-data`, `method`, `lineup`: si aggiungono nelle fasi indicate dai documenti. `contracts` (schemi condivisi con `trama-match`) e `tokens` arrivano a `trama-match` come copia generata (`pnpm sync:match`).
   - `method` e `lineup` contengono la logica pura di Train (carichi, prontezza, giorni MD, suggerimenti, proposta dei gruppi): le RPC SQL corrispondenti devono dare gli stessi risultati, con un test di confronto.
 - `apps/`: app (React 18 + TS + Vite). Le app usano i pacchetti, mai il contrario.
 - `supabase/`: migrazioni SQL (si **aggiungono** in coda, non si modificano quelle già applicate), test RLS.
