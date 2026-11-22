@@ -3057,3 +3057,8 @@ label.button.small {
     flex: none;
   }
 }
+
+.rail-text small.rail-ai {
+  color: var(--trama-product-train);
+  font-weight: 600;
+}

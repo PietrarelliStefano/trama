@@ -282,6 +282,11 @@ export const it = {
         proposeWeek: "Proponi la prossima settimana con l'AI",
         generateSession: "Genera gli esercizi con l'AI",
         thinking: "L'AI sta lavorando…",
+        thinkingFor: (seconds: number) => `L'AI prepara la settimana… ${seconds} s`,
+        thinkingNote:
+          "Di solito ci vuole meno di un minuto. Puoi cambiare pagina: la proposta ti aspetta qui, e la colonna a sinistra ti dice quando è pronta.",
+        weekWorking: "l'AI prepara la settimana…",
+        weekReady: "settimana AI pronta",
         draftTitle: "Settimana proposta dall'AI",
         draftNote: (monday: string) =>
           `Bozza per la settimana dal ${monday}: accetta i giorni che ti convincono, poi modifica le sedute come vuoi. All'AI arrivano solo numeri, giorni MD, principi ed esercizi, mai i nomi.`,

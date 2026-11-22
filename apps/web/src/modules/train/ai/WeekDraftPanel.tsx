@@ -8,11 +8,11 @@ import { useEffect, useState } from "react";
 import type { WeekDraft } from "../../../../api/_ai/contract";
 import { it } from "../../../it";
 import { core } from "../../../store";
-import type { WeekData } from "../week";
 import { aiContext } from "./context";
 import { proposeWeek } from "./aiClient";
 import { applyDraftDay } from "./drafts";
 import { loadWeek } from "../week";
+import { clearWeekJob, startWeekJob, useElapsed, useWeekJob } from "./weekJob";
 
 export const WEEK_DRAFT_EVENT = "trama:week-draft";
 
@@ -20,32 +20,21 @@ const t = it.modules.train.ai;
 const days = it.modules.train.days;
 
 export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monday: string; onApplied: () => void }) {
-  const [draft, setDraft] = useState<WeekDraft | null>(null);
-  const [target, setTarget] = useState<WeekData | null>(null);
-  const [busy, setBusy] = useState(false);
+  // The request runs outside the page (weekJob): changing section does not stop it, the draft waits here.
+  const job = useWeekJob<WeekDraft>();
+  const elapsed = useElapsed(job);
+  const mine = job.teamId === team.id;
+  const draft = mine && job.status === "done" ? job.draft : null;
+  const busy = job.status === "running";
   const [error, setError] = useState("");
   const [done, setDone] = useState<Set<number>>(new Set());
-  const [drills, setDrills] = useState<Drill[]>([]);
-  const next = addDays(monday, 7);
+  const from = mine && job.monday ? job.monday : monday;
+  const next = addDays(from, 7);
 
-  const ask = async (request = "") => {
-    setBusy(true);
+  const ask = (request = "") => {
     setError("");
     setDone(new Set());
-    try {
-      const [ctx, w, d] = await Promise.all([
-        aiContext(team, monday),
-        loadWeek(team, next),
-        core.listDrills(team.orgId).catch(() => []),
-      ]);
-      setTarget(w);
-      setDrills(d);
-      setDraft(await proposeWeek(team.id, ctx, request));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
+    startWeekJob(team.id, monday, async () => proposeWeek(team.id, await aiContext(team, monday), request));
   };
   useEffect(() => {
     const on = (e: Event) => void ask(String((e as CustomEvent<string>).detail ?? ""));
@@ -53,7 +42,12 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
     return () => removeEventListener(WEEK_DRAFT_EVENT, on);
   });
   const accept = async (k: number) => {
-    if (!draft || !target) return;
+    if (!draft) return;
+    // Read when accepting: the week may have changed while the AI was working.
+    const [target, drills] = await Promise.all([
+      loadWeek(team, next),
+      core.listDrills(team.orgId).catch((): Drill[] => []),
+    ]);
     const ok = await applyDraftDay(team, target, draft.days[k]!, drills);
     setDone((s) => new Set(s).add(k));
     if (!ok) setError(t.dayBusy(days[draft.days[k]!.day]!));
@@ -63,18 +57,19 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
   return (
     <>
       <button className="ai-button" onClick={() => void ask()} disabled={busy}>
-        {busy ? t.thinking : t.proposeWeek}
+        {busy ? t.thinkingFor(elapsed) : t.proposeWeek}
       </button>
-      {error && (
+      {busy && <p className="muted small">{t.thinkingNote}</p>}
+      {(error || (mine && job.status === "error" && job.error)) && (
         <p className="error" role="alert">
-          {error}
+          {error || job.error}
         </p>
       )}
       {draft && (
         <section className="panel stack ai-draft" aria-label={t.draftTitle}>
           <div className="row between">
             <h2>{t.draftTitle}</h2>
-            <button className="ghost" onClick={() => setDraft(null)}>
+            <button className="ghost" onClick={() => clearWeekJob()}>
               {it.modules.train.close}
             </button>
           </div>

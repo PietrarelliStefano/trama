@@ -276,6 +276,16 @@ const exerciseSchema = {
   },
 } as const;
 
+/**
+ * Exercises of a whole week: everything but the drawing. Drawing every new exercise of four or five sessions made the
+ * answer thousands of tokens long (minutes of waiting, 22/11); the drawing is asked later, one exercise at a time.
+ */
+const weekExerciseSchema = {
+  ...exerciseSchema,
+  required: exerciseSchema.required.filter((k) => k !== "drawing"),
+  properties: Object.fromEntries(Object.entries(exerciseSchema.properties).filter(([k]) => k !== "drawing")),
+};
+
 export const WEEK_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -296,7 +306,7 @@ export const WEEK_SCHEMA = {
           focus: { type: "string" },
           plannedRpe: { type: "integer" },
           minutes: { type: "integer" },
-          exercises: { type: "array", items: exerciseSchema },
+          exercises: { type: "array", items: weekExerciseSchema },
         },
       },
     },
@@ -359,9 +369,9 @@ export { methodPrompt, reviewText } from "./method.js";
 export const SYSTEM: Record<AiKind, string> = {
   week: `${METHOD}
 Proponi la settimana successiva: per ogni giorno di allenamento il tipo di seduta (giorno MD), obiettivo, RPE previsto, minuti ed esercizi.
-Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano, con libraryId null e descrizione completa.
+Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano, con libraryId null.
 Le osservazioni (da 3 a 5) spiegano le scelte partendo da carichi, prontezza, copertura dei principi e partita.
-${DRAWING}`,
+Non disegnare gli esercizi (il disegno si chiede dopo, esercizio per esercizio) e scrivi i campi di testo in modo breve: una o due frasi ciascuno.`,
   session: `${METHOD}
 Costruisci una seduta per il giorno indicato: attivazione, esercizi centrali coerenti con il giorno MD e con i principi del ciclo, partita finale.
 Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano. I minuti devono sommare la durata richiesta.
