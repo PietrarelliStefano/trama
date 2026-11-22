@@ -1,9 +1,10 @@
 /** From the AI's drafts to Trama Train: exercises copied from the library when the AI chose one, sessions created. */
-import type { Drill, Team } from "@trama/core-data";
-import type { Exercise, MdLabel, Weekday } from "@trama/method";
+import type { Drill, SessionInput, Team } from "@trama/core-data";
+import { sessionDoc, type Exercise, type MdLabel, type Weekday } from "@trama/method";
 import type { AiDraftExercise, AiDrawing, WeekDraft } from "../../../../api/_ai/contract";
 import { exerciseText, stepsOf } from "../exercises";
 import { libraryEntries } from "../exercises";
+import { core } from "../../../store";
 import { writeSession, type WeekData } from "../week";
 
 export function draftExercise(d: AiDraftExercise, drills: readonly Drill[]): Exercise {
@@ -67,16 +68,40 @@ export function describeExercise(e: Exercise): string {
 
 const MD = new Set(["MD+1", "MD+2", "MD+3", "MD-3", "MD-2", "MD-1"]);
 
-/** Creates the session of one day of the AI's week (days that already have a training are left alone). */
+/**
+ * Puts the AI's session of one day in the week. A day that already has a training gets the proposal in its place
+ * (same event, so time, place and attendance stay; 22/11: «viene indicato creata ma non si sostituisce»); a day
+ * with a match is left alone.
+ */
 export async function applyDraftDay(
   team: Team,
   week: WeekData,
   day: WeekDraft["days"][number],
   drills: readonly Drill[],
   time = "18:00",
-): Promise<boolean> {
-  if (week.items.some((i) => i.day === day.day && i.event.kind !== "other")) return false;
+): Promise<"created" | "replaced" | "match"> {
+  if (week.items.some((i) => i.day === day.day && i.event.kind === "match")) return "match";
   const md = (MD.has(day.md) ? day.md : (week.md[day.day] ?? "MD-3")) as MdLabel;
+  const exercises = day.exercises.map((e) => draftExercise(e, drills));
+  const existing = week.items.find((i) => i.day === day.day && i.event.kind === "training");
+  if (existing) {
+    const e = existing.event;
+    await core.updateEvent(e.id, {
+      kind: e.kind,
+      startsAt: e.startsAt,
+      durationMin: day.minutes,
+      title: day.title,
+      location: e.location,
+      match: e.match,
+    });
+    await core.saveSession(e.id, {
+      md,
+      plannedRpe: day.plannedRpe,
+      focus: day.focus,
+      doc: sessionDoc(exercises) as unknown as SessionInput["doc"],
+    });
+    return "replaced";
+  }
   await writeSession(
     team,
     week.monday,
@@ -89,9 +114,9 @@ export async function applyDraftDay(
       focus: day.focus,
       minutes: day.minutes,
       rpe: day.plannedRpe,
-      exercises: day.exercises.map((e) => draftExercise(e, drills)),
+      exercises,
     },
     time,
   );
-  return true;
+  return "created";
 }

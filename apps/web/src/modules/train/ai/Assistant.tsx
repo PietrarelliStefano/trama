@@ -1,73 +1,47 @@
 /**
  * The assistant of Trama Train: a chat about the team's week, loads, principles and exercises, with the
- * anonymous picture of the week (never names). Answers are streamed. The conversation is kept per user and
- * team (TrainMind's `chat`); an answer can become the next week's proposal («Trasforma in settimana»).
+ * anonymous picture of the week (never names). Answers are streamed. The state lives in `chatStore` (it survives
+ * a change of page, 22/11) and every conversation is saved («Storico», TrainMind's `chat`); an answer can become
+ * the next week's proposal («Trasforma in settimana»). Mounted once by the suite's shell on every page.
  */
 import type { Team } from "@trama/core-data";
-import { useEffect, useRef, useState } from "react";
-import type { AiContext } from "../../../../api/_ai/contract";
+import { useEffect, useRef } from "react";
 import { it } from "../../../it";
 import { core } from "../../../store";
-import { askAssistant } from "./aiClient";
+import { chatTeam, deleteChat, loadChat, newChat, openChat, sendChat, showHistory, useChat } from "./chatStore";
+import { proposeWeek } from "./aiClient";
 import { aiContext, scrubNames } from "./context";
-import { WEEK_DRAFT_EVENT } from "./WeekDraftPanel";
+import { startWeekJob } from "./weekJob";
+
+/** Closes the session sheet of the week page when the proposal starts (TrainPage listens). */
+const WEEK_DRAFT_EVENT = "trama:week-draft";
 
 const t = it.modules.train.ai;
-type Msg = { role: "user" | "assistant"; content: string };
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export function Assistant({ team, monday, canPlan = true }: { team: Team; monday: string; canPlan?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([]);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const ctx = useRef<{ monday: string; context: AiContext } | null>(null);
+export default function Assistant({ team, canPlan = true }: { team: Team; canPlan?: boolean }) {
+  const chat = useChat();
   const end = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => chatTeam(team.id), [team.id]);
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: "end" });
-  }, [messages]);
-  // The conversation kept in the account, read when the assistant opens.
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    core.getChat(team.id).then(
-      (m) => live && setMessages((now) => (now.length ? now : m)),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [open, team.id]);
-  const keep = (list: Msg[]) => void core.saveChat(team.id, list).catch(() => undefined);
+  }, [chat.messages, chat.open]);
+  if (chat.teamId !== team.id) return null;
 
-  const send = async (text: string) => {
-    const q = text.trim();
-    if (!q || busy) return;
-    setError("");
-    setInput("");
-    const history: Msg[] = [...messages, { role: "user", content: q }];
-    setMessages([...history, { role: "assistant", content: "" }]);
-    setBusy(true);
-    try {
-      if (ctx.current?.monday !== monday) ctx.current = { monday, context: await aiContext(team, monday) };
-      let last = "";
-      await askAssistant(team.id, ctx.current.context, history.slice(-30), (answer) => {
-        last = answer;
-        setMessages([...history, { role: "assistant", content: answer }]);
-      });
-      keep([...history, { role: "assistant", content: last }]);
-    } catch (e) {
-      setError((e as Error).message);
-      setMessages(history);
-    } finally {
-      setBusy(false);
-    }
+  const send = () => {
+    const el = input.current;
+    if (!el || !el.value.trim() || chat.busy) return;
+    const text = el.value;
+    el.value = "";
+    void sendChat(team, text);
   };
 
-  if (!open)
+  if (!chat.open)
     return (
-      <button className="assistant-open ai-button" onClick={() => setOpen(true)}>
-        {t.assistant}
+      <button className="assistant-open ai-button" onClick={() => openChat(true)}>
+        {chat.busy ? `${t.assistant} · ${t.thinking}` : t.assistant}
       </button>
     );
   return (
@@ -75,86 +49,111 @@ export function Assistant({ team, monday, canPlan = true }: { team: Team; monday
       <div className="row between">
         <h2>{t.assistant}</h2>
         <div className="row tight">
-          {messages.length > 0 && (
-            <button
-              className="ghost"
-              disabled={busy}
-              onClick={() => {
-                setMessages([]);
-                keep([]);
-              }}
-            >
+          <button className="ghost" onClick={() => void showHistory(!chat.showHistory)}>
+            {chat.showHistory ? t.backToChat : t.history}
+          </button>
+          {chat.messages.length > 0 && !chat.showHistory && (
+            <button className="ghost" disabled={chat.busy} onClick={newChat}>
               {t.newChat}
             </button>
           )}
-          <button className="ghost" onClick={() => setOpen(false)}>
-            {it.modules.train.close}
+          <button className="sheet-close" aria-label={it.modules.train.close} onClick={() => openChat(false)}>
+            ✕
           </button>
         </div>
       </div>
-      <p className="muted small">{t.assistantNote}</p>
-      <div className="assistant-log stack tight">
-        {!messages.length && (
-          <div className="stack tight">
-            {t.suggestions.map((s) => (
-              <button key={s} className="ghost suggestion" onClick={() => void send(s)}>
-                {s}
+      {chat.showHistory ? (
+        <div className="assistant-log stack tight" aria-label={t.savedChats}>
+          <h3>{t.savedChats}</h3>
+          {!chat.history.length && <p className="muted">{t.noChats}</p>}
+          {chat.history.map((c) => (
+            <div key={c.id} className={`row between chat-thread${c.id === chat.threadId ? " on" : ""}`}>
+              <button className="ghost grow chat-thread-open" onClick={() => void loadChat(c.id)}>
+                <span>{c.title || t.untitled}</span>
+                <small className="muted">{when(c.updatedAt)}</small>
               </button>
-            ))}
-          </div>
-        )}
-        {messages.map((m, k) => (
-          <div key={k} className={`bubble from-${m.role}`}>
-            {m.content || (busy && k === messages.length - 1 ? t.thinking : "")}
-            {m.role === "assistant" && m.content && !(busy && k === messages.length - 1) && canPlan && (
-              <div className="row end">
-                <button
-                  className="ghost small"
-                  onClick={async () => {
-                    // What was agreed goes to the week's proposal, without the squad's names.
-                    const players = await core.listPlayers(team.id).catch(() => []);
-                    dispatchEvent(new CustomEvent(WEEK_DRAFT_EVENT, { detail: scrubNames(m.content, players) }));
-                    setOpen(false);
-                  }}
-                >
-                  {t.toWeek}
-                </button>
+              <button className="ghost" aria-label={t.deleteChat} onClick={() => void deleteChat(c.id)}>
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <p className="muted small">{t.assistantNote}</p>
+          <div className="assistant-log stack tight">
+            {!chat.messages.length && (
+              <div className="stack tight">
+                {t.suggestions.map((s) => (
+                  <button key={s} className="ghost suggestion" onClick={() => void sendChat(team, s)}>
+                    {s}
+                  </button>
+                ))}
               </div>
             )}
+            {chat.messages.map((m, k) => {
+              const streaming = chat.busy && k === chat.messages.length - 1;
+              return (
+                <div key={k} className={`bubble from-${m.role}`}>
+                  {m.content || (streaming ? t.thinking : "")}
+                  {m.role === "assistant" && m.content && !streaming && canPlan && (
+                    <div className="row end">
+                      <button
+                        className="ghost small"
+                        onClick={async () => {
+                          // What was agreed goes to the week's proposal, without the squad's names. The proposal
+                          // runs as a job of the app (weekJob) and waits in Train › Settimana.
+                          const players = await core.listPlayers(team.id).catch(() => []);
+                          const request = scrubNames(m.content, players);
+                          const monday = chat.monday;
+                          startWeekJob(team.id, monday, async () =>
+                            proposeWeek(team.id, await aiContext(team, monday), request),
+                          );
+                          dispatchEvent(new CustomEvent(WEEK_DRAFT_EVENT));
+                          location.hash = "#/settimana";
+                          openChat(false);
+                        }}
+                      >
+                        {t.toWeek}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <div ref={end} />
           </div>
-        ))}
-        <div ref={end} />
-      </div>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send(input);
-        }}
-      >
-        <textarea
-          className="grow"
-          rows={2}
-          aria-label={t.ask}
-          placeholder={t.askPlaceholder}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+          {chat.error && (
+            <p className="error" role="alert">
+              {chat.error}
+            </p>
+          )}
+          <form
+            className="row"
+            onSubmit={(e) => {
               e.preventDefault();
-              void send(input);
-            }
-          }}
-        />
-        <button type="submit" className="primary" disabled={busy || !input.trim()}>
-          {t.send}
-        </button>
-      </form>
+              send();
+            }}
+          >
+            <textarea
+              ref={input}
+              className="grow"
+              rows={2}
+              aria-label={t.ask}
+              placeholder={t.askPlaceholder}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  send();
+                }
+              }}
+            />
+            <button type="submit" className="primary" disabled={chat.busy}>
+              {t.send}
+            </button>
+          </form>
+        </>
+      )}
     </aside>
   );
 }

@@ -27,20 +27,28 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
   const draft = mine && job.status === "done" ? job.draft : null;
   const busy = job.status === "running";
   const [error, setError] = useState("");
-  const [done, setDone] = useState<Set<number>>(new Set());
+  const [done, setDone] = useState<Map<number, "created" | "replaced">>(new Map());
   const from = mine && job.monday ? job.monday : monday;
   const next = addDays(from, 7);
+  // Days of the target week that already have a training: the proposal takes their place.
+  const [existing, setExisting] = useState<Set<number>>(new Set());
+  useEffect(() => {
+    if (!draft) return;
+    let live = true;
+    loadWeek(team, next).then(
+      (w) => live && setExisting(new Set(w.items.filter((i) => i.event.kind === "training").map((i) => i.day))),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [draft, team, next, done]);
 
   const ask = (request = "") => {
     setError("");
-    setDone(new Set());
+    setDone(new Map());
     startWeekJob(team.id, monday, async () => proposeWeek(team.id, await aiContext(team, monday), request));
   };
-  useEffect(() => {
-    const on = (e: Event) => void ask(String((e as CustomEvent<string>).detail ?? ""));
-    addEventListener(WEEK_DRAFT_EVENT, on);
-    return () => removeEventListener(WEEK_DRAFT_EVENT, on);
-  });
   const accept = async (k: number) => {
     if (!draft) return;
     // Read when accepting: the week may have changed while the AI was working.
@@ -48,9 +56,9 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
       loadWeek(team, next),
       core.listDrills(team.orgId).catch((): Drill[] => []),
     ]);
-    const ok = await applyDraftDay(team, target, draft.days[k]!, drills);
-    setDone((s) => new Set(s).add(k));
-    if (!ok) setError(t.dayBusy(days[draft.days[k]!.day]!));
+    const how = await applyDraftDay(team, target, draft.days[k]!, drills);
+    if (how === "match") setError(t.dayBusy(days[draft.days[k]!.day]!));
+    else setDone((s) => new Map(s).set(k, how));
     onApplied();
   };
 
@@ -104,8 +112,9 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
                     </li>
                   ))}
                 </ol>
+                {existing.has(d.day) && !done.has(k) && <span className="muted small">{t.replacesSession}</span>}
                 <button disabled={done.has(k)} onClick={() => void accept(k)}>
-                  {done.has(k) ? t.accepted : t.accept}
+                  {done.get(k) === "replaced" ? t.replaced : done.has(k) ? t.accepted : t.accept}
                 </button>
               </article>
             ))}

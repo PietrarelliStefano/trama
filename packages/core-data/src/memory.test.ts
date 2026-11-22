@@ -339,6 +339,31 @@ describe("assistant's conversation in memory", () => {
     expect(chat).toHaveLength(60);
     expect(chat.at(-1)).toEqual({ role: "assistant", content: "m69" });
   });
+
+  it("keeps every conversation with its title, newest first, at most 30", async () => {
+    let clock = 0;
+    const core = new MemoryCoreData("u", () => new Date(Date.UTC(2026, 10, 23, 9, 0, clock++)).toISOString());
+    const a = await core.saveChatThread("t", [{ role: "user", content: "  Come   va il carico?\n" }]);
+    expect(a.title).toBe("Come va il carico?");
+    const b = await core.saveChatThread("t", [{ role: "user", content: "Rientri" }]);
+    await core.saveChatThread(
+      "t",
+      [
+        { role: "user", content: "Come va il carico?" },
+        { role: "assistant", content: "Bene" },
+      ],
+      a.id,
+    );
+    expect((await core.listChatThreads("t")).map((c) => c.id)).toEqual([a.id, b.id]);
+    expect((await core.getChatThread(a.id))?.messages).toHaveLength(2);
+    expect(await core.listChatThreads("other")).toEqual([]);
+    for (let i = 0; i < 31; i++) await core.saveChatThread("t", [{ role: "user", content: `q${i}` }]);
+    const list = await core.listChatThreads("t");
+    expect(list).toHaveLength(30);
+    expect(list.some((c) => c.id === b.id)).toBe(false);
+    await core.deleteChatThread(list[0]!.id);
+    expect(await core.getChatThread(list[0]!.id)).toBeNull();
+  });
 });
 
 describe("match plan in memory", () => {

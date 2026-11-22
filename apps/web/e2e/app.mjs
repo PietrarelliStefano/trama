@@ -904,11 +904,17 @@ try {
       !/Giocatore|Tre para/.test(c0.method.notes),
     `all'AI arrivano metodo, regole e idea tattica, con i nomi tolti dalle note («${c0.method?.notes}»)`,
   );
+  // Asking again: the new proposal takes the place of the sessions already there, never beside them (22/11).
+  await page.getByRole("button", { name: "Proponi la prossima settimana con l'AI" }).click();
+  await page.getByText("Prende il posto della seduta già in programma").first().waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Crea tutte le sedute" }).click();
+  await page.getByRole("button", { name: "Sostituita" }).nth(1).waitFor({ timeout: 5000 });
+  check(true, "una nuova proposta sostituisce le sedute già create");
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.locator("button.week-card", { hasText: "Ripresa AI" }).waitFor({ timeout: 5000 });
   check(
     (await page.locator("button.week-card", { hasText: "Durata AI" }).count()) === 1,
-    "settimana proposta dall'AI creata come sedute",
+    "settimana proposta dall'AI creata come sedute, senza doppioni",
   );
   await page.locator("button.week-card", { hasText: "Ripresa AI" }).click();
   check(
@@ -957,6 +963,18 @@ try {
   await page.getByRole("button", { name: "Invia" }).click();
   await page.locator(".bubble.from-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
   check(true, "l'assistente risponde");
+  // The conversation is the app's: another page and back, it is still there; it is also in «Storico».
+  await nav.getByRole("link", { name: "Squad" }).click();
+  check(
+    await page.locator(".bubble.from-assistant", { hasText: "in linea" }).isVisible(),
+    "cambiando pagina l'assistente resta aperto con la conversazione",
+  );
+  await page.locator(".assistant").getByRole("button", { name: "Storico" }).click();
+  await page.locator(".chat-thread", { hasText: "Come va il carico?" }).waitFor({ timeout: 5000 });
+  check(true, "la conversazione è nello storico");
+  await page.locator(".chat-thread-open", { hasText: "Come va il carico?" }).click();
+  await nav.getByRole("link", { name: "Train" }).click();
+  await page.locator(".bubble.from-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-ai.png` });
   await page.getByRole("button", { name: "Trasforma in settimana" }).click();
   await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });

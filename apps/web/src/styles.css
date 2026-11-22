@@ -1473,6 +1473,22 @@ ul.field-rpe {
   display: flex;
   flex-direction: column;
 }
+.chat-thread {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.chat-thread.on .chat-thread-open span {
+  font-weight: 600;
+}
+.chat-thread-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+}
 .assistant-log {
   flex: 1;
   min-height: 120px;
@@ -2639,8 +2655,11 @@ label.button.small {
 }
 
 /* ── Trama Train · Settimana (22/11/2026): week switcher, board of the seven days, session sheet, load chart ── */
-.week-page {
+:root {
+  /* Width of the session sheet: also read by the assistant, which the shell mounts outside the week page. */
   --sheet-w: clamp(520px, 46vw, 720px);
+}
+.week-page {
   /* Product colour readable as text in both themes (mixed with the text colour). */
   --prod-text: color-mix(in srgb, var(--prod) 62%, var(--ink));
 }
@@ -2937,8 +2956,8 @@ label.button.small {
   min-width: 0;
   margin: 0;
 }
-.week-page.sheet-open .assistant-open,
-.week-page.sheet-open .assistant {
+body:has(.week-page.sheet-open) .assistant-open,
+body:has(.week-page.sheet-open) .assistant {
   right: calc(var(--sheet-w) + 16px);
 }
 
@@ -3015,6 +3034,11 @@ label.button.small {
   }
   .week-switch {
     flex: 1;
+  }
+  /* The sheet covers the screen: the assistant waits until it is closed. */
+  body:has(.week-page.sheet-open) .assistant-open,
+  body:has(.week-page.sheet-open) .assistant {
+    display: none;
   }
   .session-sheet {
     width: 100%;

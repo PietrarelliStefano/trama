@@ -44,7 +44,11 @@ import {
   type Principle,
   type TrainWeek,
   type ChatMessage,
+  type ChatThread,
+  type ChatThreadSummary,
+  chatTitle,
   cleanChat,
+  MAX_CHAT_THREADS,
   readStandings,
   type SessionGuest,
   type MatchAnalysis,
@@ -715,6 +719,43 @@ export class CoreData {
         .upsert({ team_id: teamId, messages: cleanChat(messages) }, { onConflict: "team_id,user_id" })
         .select("team_id"),
     );
+  }
+
+  /** The person's saved conversations with the assistant for this team, newest first. */
+  async listChatThreads(teamId: string): Promise<ChatThreadSummary[]> {
+    const rows = must(
+      await this.db
+        .from("train_chat_threads")
+        .select("id, title, updated_at")
+        .eq("team_id", teamId)
+        .order("updated_at", { ascending: false })
+        .limit(MAX_CHAT_THREADS),
+    ) as { id: string; title: string; updated_at: string }[];
+    return rows.map((r) => ({ id: r.id, title: r.title, updatedAt: r.updated_at }));
+  }
+
+  async getChatThread(id: string): Promise<ChatThread | null> {
+    const r = maybe(
+      await this.db.from("train_chat_threads").select("id, title, updated_at, messages").eq("id", id).maybeSingle(),
+    ) as { id: string; title: string; updated_at: string; messages: unknown } | null;
+    return r ? { id: r.id, title: r.title, updatedAt: r.updated_at, messages: cleanChat(r.messages) } : null;
+  }
+
+  /** Saves a conversation (a new one without `id`); the title is its first question. */
+  async saveChatThread(teamId: string, messages: ChatMessage[], id?: string): Promise<ChatThreadSummary> {
+    const clean = cleanChat(messages);
+    const q = id
+      ? this.db.from("train_chat_threads").update({ messages: clean }).eq("id", id)
+      : this.db.from("train_chat_threads").insert({ team_id: teamId, title: chatTitle(clean), messages: clean });
+    const rows = must(await q.select("id, title, updated_at")) as { id: string; title: string; updated_at: string }[];
+    const r = rows[0];
+    if (!r) throw new Error(it.errors.notFound);
+    return { id: r.id, title: r.title, updatedAt: r.updated_at };
+  }
+
+  async deleteChatThread(id: string): Promise<void> {
+    const { error } = await this.db.from("train_chat_threads").delete().eq("id", id);
+    if (error) throw coreError(error);
   }
 
   // ── Train F1: game model, season, cycles ───────────────────────────────

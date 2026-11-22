@@ -20,6 +20,8 @@ import type {
   MatchAnalysis,
   MatchPlan,
   ChatMessage,
+  ChatThread,
+  ChatThreadSummary,
   SessionGuest,
   Standings,
   Attendance,
@@ -54,7 +56,7 @@ import type {
   InviteInfo,
   StaffFunction,
 } from "./types";
-import { cleanChat, readMatchPlan, readStandings } from "./types";
+import { chatTitle, cleanChat, MAX_CHAT_THREADS, readMatchPlan, readStandings } from "./types";
 import {
   attendanceInput,
   availabilityInput,
@@ -116,6 +118,7 @@ export class MemoryCoreData implements CoreApi {
   private profiles = new Map<string, TrainProfile>();
   private trainWeeks: TrainWeek[] = [];
   private chats = new Map<string, ChatMessage[]>();
+  private threads: (ChatThread & { teamId: string })[] = [];
   private guests: SessionGuest[] = [];
   private analyses: (MatchAnalysis & { clientId: string })[] = [];
   private plans = new Map<string, MatchPlan>();
@@ -546,6 +549,40 @@ export class MemoryCoreData implements CoreApi {
 
   async saveChat(teamId: string, messages: ChatMessage[]): Promise<void> {
     this.chats.set(teamId, cleanChat(messages));
+  }
+
+  async listChatThreads(teamId: string): Promise<ChatThreadSummary[]> {
+    return this.threads
+      .filter((c) => c.teamId === teamId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .slice(0, MAX_CHAT_THREADS)
+      .map(({ id, title, updatedAt }) => ({ id, title, updatedAt }));
+  }
+
+  async getChatThread(id: string): Promise<ChatThread | null> {
+    const c = this.threads.find((x) => x.id === id);
+    return c ? { id: c.id, title: c.title, updatedAt: c.updatedAt, messages: structuredClone(c.messages) } : null;
+  }
+
+  async saveChatThread(teamId: string, messages: ChatMessage[], id?: string): Promise<ChatThreadSummary> {
+    const clean = cleanChat(messages);
+    const old = id ? this.threads.find((x) => x.id === id) : undefined;
+    const row = {
+      id: old?.id ?? this.id(),
+      teamId,
+      title: old?.title || chatTitle(clean),
+      updatedAt: this.now(),
+      messages: clean,
+    };
+    this.threads = [...this.threads.filter((x) => x.id !== row.id), row];
+    // As the database's trigger: only the most recent ones of the person and team stay.
+    const keep = new Set((await this.listChatThreads(teamId)).map((c) => c.id));
+    this.threads = this.threads.filter((c) => c.teamId !== teamId || keep.has(c.id));
+    return { id: row.id, title: row.title, updatedAt: row.updatedAt };
+  }
+
+  async deleteChatThread(id: string): Promise<void> {
+    this.threads = this.threads.filter((c) => c.id !== id);
   }
 
   async getTrainProfile(teamId: string): Promise<TrainProfile> {

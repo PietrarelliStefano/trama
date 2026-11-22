@@ -30,7 +30,7 @@ import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
 import { ShareButton } from "./ShareButton";
-import { Assistant } from "./ai/Assistant";
+import { setChatWeek } from "./ai/chatStore";
 import { WEEK_DRAFT_EVENT, WeekDraftButton } from "./ai/WeekDraftPanel";
 import { GameModel } from "./GameModel";
 import { LibraryPage } from "./LibraryPage";
@@ -309,6 +309,8 @@ export default function TrainPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+  // The assistant (mounted by the shell on every page) talks about the week open here.
+  useEffect(() => setChatWeek(monday), [monday]);
   // A week drafted by the assistant is about the whole week: the sheet steps aside to show it.
   useEffect(() => {
     const close = () => setOpen(null);
@@ -688,7 +690,6 @@ export default function TrainPage() {
               </div>
               <div className="stack">
                 {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} />}
-                {canEdit && <Assistant team={team} monday={monday} />}
               </div>
             </div>
             {templating && week && (

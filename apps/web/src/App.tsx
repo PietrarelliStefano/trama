@@ -8,9 +8,10 @@ import { RightsProvider, useEntitlement, useRights } from "./rights";
 import { SessionProvider, useSession } from "./session";
 import { SuiteNav } from "./SuiteNav";
 import { TeamPage, type TeamTab } from "./team/TeamPage";
-import { TeamProvider } from "./team/team";
+import { TeamProvider, useTeam } from "./team/team";
 
 const TodayPage = lazy(() => import("./today/TodayPage"));
+const Assistant = lazy(() => import("./modules/train/ai/Assistant"));
 const BoardPage = lazy(() => import("./modules/board/BoardPage").then((m) => ({ default: m.BoardPage })));
 
 type Route =
@@ -114,6 +115,27 @@ function Pages() {
   );
 }
 
+/**
+ * The assistant of Train, on every page of the suite (as TrainMind's button): its conversation lives in the app,
+ * so moving between pages keeps it. Not on the pages made for printing or the field.
+ */
+function AssistantHost() {
+  const { team } = useTeam();
+  const train = useEntitlement("train");
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  if (!team || !train.active || /^#\/settimana\/(stampa|campo)\//.test(hash)) return null;
+  return (
+    <Suspense fallback={null}>
+      <Assistant team={team} />
+    </Suspense>
+  );
+}
+
 /** With accounts, nothing but the sign-in page until the account is known; without, the local archive. */
 const SharedPage = lazy(() => import("./modules/train/SharedPage"));
 const SharedBoardPage = lazy(() => import("./modules/board/SharedBoardPage"));
@@ -184,6 +206,7 @@ function Gate() {
     <TeamProvider>
       <RightsProvider>
         <Pages />
+        <AssistantHost />
       </RightsProvider>
     </TeamProvider>
   );
