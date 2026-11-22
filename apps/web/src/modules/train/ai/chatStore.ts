@@ -118,16 +118,18 @@ export async function sendChat(team: Team, text: string): Promise<void> {
   const q = text.trim();
   if (!q || state.busy) return;
   const history: ChatMessage[] = [...state.messages, { role: "user", content: q }];
-  set({ messages: [...history, { role: "assistant", content: "" }], busy: true, error: "", showHistory: false });
+  const week = state.monday;
+  set({ messages: [...history, { role: "assistant", content: "", week }], busy: true, error: "", showHistory: false });
   const still = () => state.teamId === team.id;
   try {
-    const context = await aiContext(team, state.monday);
+    const context = await aiContext(team, week, { next: true });
     let last = "";
-    await askAssistant(team.id, context, history.slice(-30), (answer) => {
+    const asked = history.slice(-30).map(({ role, content }) => ({ role, content }));
+    await askAssistant(team.id, context, asked, (answer) => {
       last = answer;
-      if (still()) set({ messages: [...history, { role: "assistant", content: answer }] });
+      if (still()) set({ messages: [...history, { role: "assistant", content: answer, week }] });
     });
-    const done: ChatMessage[] = [...history, { role: "assistant", content: last }];
+    const done: ChatMessage[] = [...history, { role: "assistant", content: last, week }];
     const saved = await core.saveChatThread(team.id, done, state.threadId ?? undefined).catch(() => null);
     if (still()) {
       if (saved) remember(team.id, saved.id);
@@ -136,6 +138,17 @@ export async function sendChat(team: Team, text: string): Promise<void> {
   } catch (e) {
     if (still()) set({ messages: history, busy: false, error: (e as Error).message });
   }
+}
+
+/** Event the week page listens to: the assistant changed its sessions. */
+export const WEEK_CHANGED_EVENT = "trama:week-changed";
+
+/** Marks the changes of answer `index` as applied (the card then says so) and saves the conversation. */
+export async function markApplied(team: Team, index: number, applied: number): Promise<void> {
+  const messages = state.messages.map((m, k) => (k === index ? { ...m, applied } : m));
+  set({ messages });
+  dispatchEvent(new CustomEvent(WEEK_CHANGED_EVENT));
+  if (state.threadId) await core.saveChatThread(team.id, messages, state.threadId).catch(() => undefined);
 }
 
 export function useChat(): ChatState {

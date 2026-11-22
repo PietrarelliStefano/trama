@@ -277,6 +277,13 @@ export function methodPrompt(ctx: AiContext, kind: AiKind): string {
       `SETTIMANA PRECEDENTE: obiettivo "${prev.goal || "-"}".${prev.review ? `\n${reviewText(prev.review, prev.idea)}` : ""}`,
     );
   }
+  // The assistant plans with the staff: the match of the week already played (its feedback) is where it starts.
+  if (kind === "chat" && ctx.review) {
+    const match = ctx.week.events.find((e) => e.kind === "match");
+    parts.push(
+      `PARTITA DI QUESTA SETTIMANA (già giocata):\n${reviewText(ctx.review, ctx.plan?.idea ?? "", match?.opponent)}`,
+    );
+  }
   if (kind === "review" && ctx.review) {
     const match = ctx.week.events.find((e) => e.kind === "match");
     parts.push(

@@ -857,6 +857,24 @@ try {
           exercises: [ex("Attivazione AI", "attivazione", 10), ex("Centrale AI", "centrale", 30)],
         },
       });
+    // The assistant as staff: asked to work on the sessions, it closes the answer with the changes (22/11).
+    if (body.kind === "chat" && /staff/.test(body.messages.at(-1).content)) {
+      const actions = [
+        { type: "edit_session", week: "next", day: 1, title: "Ripresa staff", plannedRpe: 5 },
+        {
+          type: "add_exercise",
+          week: "next",
+          day: 1,
+          position: 0,
+          exercise: { libraryId: null, name: "Attivazione staff", phase: "attivazione", minutes: 10, players: "tutti" },
+        },
+        { type: "week_goal", week: "next", text: "Riaggressione nei 5 secondi" },
+      ];
+      return route.fulfill({
+        contentType: "text/plain; charset=utf-8",
+        body: `Dal feedback della partita: più riaggressione, carico più basso martedì.\n\n\`\`\`trama\n${JSON.stringify({ actions })}\n\`\`\``,
+      });
+    }
     return route.fulfill({
       contentType: "text/plain; charset=utf-8",
       body: "Il carico è in linea con la settimana scorsa.",
@@ -975,6 +993,27 @@ try {
   await page.locator(".chat-thread-open", { hasText: "Come va il carico?" }).click();
   await nav.getByRole("link", { name: "Train" }).click();
   await page.locator(".bubble.from-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
+  // As a member of the staff: it proposes changes to the sessions, the coach applies them, the week shows them.
+  await page.getByLabel("Domanda all'assistente").fill("Lavora da staff sulla prossima settimana");
+  await page.getByRole("button", { name: "Invia" }).click();
+  const card = page.locator(".staff-card").last();
+  await card.waitFor({ timeout: 5000 });
+  check(
+    (await card.locator("li").count()) === 3 && !(await page.locator(".bubble", { hasText: "```trama" }).count()),
+    "l'assistente propone le modifiche alle sedute in una scheda, senza mostrare il codice",
+  );
+  await card.getByRole("button", { name: "Applica" }).click();
+  await card.getByText("✓ 3 modifiche applicate").waitFor({ timeout: 5000 });
+  await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.locator("button.week-card", { hasText: "Ripresa staff" }).click();
+  check(
+    (await page.locator("li.exercise-row").first().textContent()).includes("Attivazione staff"),
+    "le modifiche dell'assistente sono nella seduta (titolo ed esercizio aggiunto in testa)",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Settimana precedente" }).click();
+  await page.getByRole("button", { name: "Assistente" }).click();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-ai.png` });
   await page.getByRole("button", { name: "Trasforma in settimana" }).click();
   await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });

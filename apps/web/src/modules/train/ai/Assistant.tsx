@@ -8,7 +8,19 @@ import type { Team } from "@trama/core-data";
 import { useEffect, useRef } from "react";
 import { it } from "../../../it";
 import { core } from "../../../store";
-import { chatTeam, deleteChat, loadChat, newChat, openChat, sendChat, showHistory, useChat } from "./chatStore";
+import { readStaffActions, staffText } from "../../../../api/_ai/contract";
+import {
+  chatTeam,
+  deleteChat,
+  loadChat,
+  markApplied,
+  newChat,
+  openChat,
+  sendChat,
+  showHistory,
+  useChat,
+} from "./chatStore";
+import { StaffCard } from "./StaffCard";
 import { proposeWeek } from "./aiClient";
 import { aiContext, scrubNames } from "./context";
 import { startWeekJob } from "./weekJob";
@@ -95,29 +107,48 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
               const streaming = chat.busy && k === chat.messages.length - 1;
               return (
                 <div key={k} className={`bubble from-${m.role}`}>
-                  {m.content || (streaming ? t.thinking : "")}
-                  {m.role === "assistant" && m.content && !streaming && canPlan && (
-                    <div className="row end">
-                      <button
-                        className="ghost small"
-                        onClick={async () => {
-                          // What was agreed goes to the week's proposal, without the squad's names. The proposal
-                          // runs as a job of the app (weekJob) and waits in Train › Settimana.
-                          const players = await core.listPlayers(team.id).catch(() => []);
-                          const request = scrubNames(m.content, players);
-                          const monday = chat.monday;
-                          startWeekJob(team.id, monday, async () =>
-                            proposeWeek(team.id, await aiContext(team, monday), request),
-                          );
-                          dispatchEvent(new CustomEvent(WEEK_DRAFT_EVENT));
-                          location.hash = "#/settimana";
-                          openChat(false);
-                        }}
-                      >
-                        {t.toWeek}
-                      </button>
-                    </div>
-                  )}
+                  {(m.role === "assistant" ? staffText(m.content) : m.content) || (streaming ? t.thinking : "")}
+                  {m.role === "assistant" &&
+                    !streaming &&
+                    (() => {
+                      const actions = readStaffActions(m.content);
+                      return actions.length ? (
+                        <StaffCard
+                          team={team}
+                          monday={m.week ?? chat.monday}
+                          actions={actions}
+                          applied={m.applied}
+                          canApply={canPlan}
+                          onApplied={(n) => void markApplied(team, k, n)}
+                        />
+                      ) : null;
+                    })()}
+                  {m.role === "assistant" &&
+                    m.content &&
+                    !streaming &&
+                    canPlan &&
+                    !readStaffActions(m.content).length && (
+                      <div className="row end">
+                        <button
+                          className="ghost small"
+                          onClick={async () => {
+                            // What was agreed goes to the week's proposal, without the squad's names. The proposal
+                            // runs as a job of the app (weekJob) and waits in Train › Settimana.
+                            const players = await core.listPlayers(team.id).catch(() => []);
+                            const request = scrubNames(m.content, players);
+                            const monday = chat.monday;
+                            startWeekJob(team.id, monday, async () =>
+                              proposeWeek(team.id, await aiContext(team, monday), staffText(request)),
+                            );
+                            dispatchEvent(new CustomEvent(WEEK_DRAFT_EVENT));
+                            location.hash = "#/settimana";
+                            openChat(false);
+                          }}
+                        >
+                          {t.toWeek}
+                        </button>
+                      </div>
+                    )}
                 </div>
               );
             })}
