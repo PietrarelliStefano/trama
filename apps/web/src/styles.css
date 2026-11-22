@@ -594,11 +594,19 @@ input[type="checkbox"] {
   color: var(--ink);
 }
 .login .big {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   width: 100%;
   min-height: 54px;
   font-size: 1rem;
   border-radius: 0;
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
+}
+.google-g {
+  flex: none;
+  display: block;
 }
 .login-stage {
   position: absolute;

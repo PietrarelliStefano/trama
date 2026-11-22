@@ -2,6 +2,7 @@
  * The only page shown before signing in (decision of 20/11/2026): the suite's mark, its payoff and
  * «Continua con Google». Nothing of the app is visible until the account is known.
  */
+import googleG from "@trama/tokens/icons/google-g.svg";
 import { motion, MotionConfig } from "motion/react";
 import { lazy, Suspense, useState } from "react";
 import { it } from "./it";
@@ -54,6 +55,8 @@ export function Login() {
             </p>
           )}
           <button type="button" className="primary big" onClick={google} disabled={busy}>
+            {/* Google's own mark, unaltered, as its sign-in guidelines ask (docs/BRAND.md §6). */}
+            <img className="google-g" src={googleG} alt="" width={24} height={24} />
             {it.signInGoogle}
           </button>
         </motion.div>
