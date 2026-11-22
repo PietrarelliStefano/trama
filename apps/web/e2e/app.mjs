@@ -363,7 +363,12 @@ try {
   await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(true, "presenze e RPE segnati dentro la seduta di Train");
   // Readiness (F3): nothing without consent; the coach records it and enters wellness with a note.
-  // The session is a sheet over the right side of the page: Esc closes it and gives the week back.
+  // The session is a sheet over the right side of the page: the ✕ in its header is always on screen (22/11), and
+  // Esc closes it too, giving the week back.
+  check(
+    await page.locator(".session-sheet").getByRole("button", { name: "Chiudi" }).isVisible(),
+    "la seduta aperta ha sempre il pulsante per chiuderla",
+  );
   await page.keyboard.press("Escape");
   await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
   const ready = page.locator("li.ready", { hasText: "Giocatore Tre" });

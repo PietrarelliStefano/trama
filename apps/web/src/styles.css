@@ -2908,6 +2908,35 @@ label.button.small {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
+.sheet-close {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  line-height: 1;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sheet-close:hover {
+  background: var(--line);
+}
+.sheet-actions {
+  flex-wrap: wrap;
+}
+.week-page .session-sheet .panel > .row.between:first-child {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.week-page .session-sheet .panel > .row.between:first-child h2 {
+  min-width: 0;
+  margin: 0;
+}
 .week-page.sheet-open .assistant-open,
 .week-page.sheet-open .assistant {
   right: calc(var(--sheet-w) + 16px);
@@ -3033,20 +3062,7 @@ label.button.small {
     gap: 2px;
     padding: 0 4px;
   }
-  /* Sheet header on a phone: the actions scroll sideways instead of wrapping */
-  .week-page .session-sheet .panel > .row.between:first-child {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-  .week-page .session-sheet .panel > .row.between:first-child > .row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .week-page .session-sheet .panel > .row.between:first-child > .row > * {
-    flex: none;
-  }
+  /* Sheet header on a phone: title and ✕ on one line; the actions below wrap (22/11: ✕ was scrolled away) */
 }
 
 .rail-text small.rail-ai {

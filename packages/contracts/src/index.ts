@@ -2,7 +2,7 @@
  * Contracts between the suite and Trama Match (docs/MATCH_TRAIN_COLLEGAMENTO.md §4): what Match sends
  * (`match-analysis/1`: counts by principle and outcome, never video, frames, tracks or player names) and what it
  * downloads (`match-model/1`: the game model, the tag mapping, the teams). The database checks the same rules in
- * `submit_match_analysis` and `match_model`; Match gets these schemas as JSON Schema (`pnpm sync:matchmind`).
+ * `submit_match_analysis` and `match_model`; Match gets these schemas as JSON Schema (`pnpm sync:match`).
  */
 import { z } from "zod";
 
