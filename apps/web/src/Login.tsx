@@ -16,8 +16,8 @@ const PRODUCTS = [
   { key: "board", icon: boardIcon },
 ] as const;
 
-/** The arrow behind the page loads after it: the button never waits for it. */
-const LoginArrow = lazy(() => import("./login/LoginArrow"));
+/** The pitch and its action load after the page: the button is there before the board engine. */
+const LoginPitch = lazy(() => import("./login/LoginPitch"));
 
 export function Login() {
   const session = useSession();
@@ -40,9 +40,9 @@ export function Login() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="login">
-        {/* docs/BRAND.md §11: one big tactical arrow, drawn by moving the mouse along it. */}
+        {/* docs/BRAND.md §10-11: the camera tilts onto the pitch, then the board engine plays one action. */}
         <Suspense fallback={null}>
-          <LoginArrow />
+          <LoginPitch />
         </Suspense>
         <motion.div
           className="login-card stack"
