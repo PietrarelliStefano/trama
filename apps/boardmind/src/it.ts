@@ -1124,6 +1124,13 @@ export const it = {
     attendance: "Presenze",
     attendanceOf: (title: string) => `Presenze · ${title}`,
     attendanceRpe: "Presenze e RPE",
+    icsImport: "Importa da iCal (.ics)",
+    icsBad: "Il file non è un calendario iCal (.ics).",
+    icsPlan: (matches: number, trainings: number, others: number, updates: number) =>
+      `Nel file: ${matches === 1 ? "1 partita" : `${matches} partite`}, ${trainings === 1 ? "1 allenamento" : `${trainings} allenamenti`}, ${others === 1 ? "1 altro evento" : `${others} altri eventi`}${updates ? ` (${updates} già importati: si aggiornano, i risultati restano)` : ""}. Le partite si riconoscono dal nome della squadra.`,
+    icsGo: "Importa nel calendario",
+    icsDone: (created: number, updated: number) =>
+      `Fatto: ${created === 1 ? "1 evento aggiunto" : `${created} eventi aggiunti`}${updated ? `, ${updated} aggiornati` : ""}.`,
     statuses: {
       present: "Presente",
       late: "In ritardo",

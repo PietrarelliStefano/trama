@@ -256,6 +256,38 @@ try {
   await page.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(await page.getByText("2 presenti su 2").isVisible(), "presenze e RPE salvati");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-calendario.png`, fullPage: true });
+  // iCal import (core): the league's fixtures, imported twice without duplicates.
+  const ics = Buffer.from(
+    [
+      "BEGIN:VCALENDAR",
+      "BEGIN:VEVENT",
+      "UID:g1@lega.example",
+      "DTSTART;TZID=Europe/Rome:20301201T150000",
+      "SUMMARY:Juniores U19 - Squadra Alfa",
+      "END:VEVENT",
+      "BEGIN:VEVENT",
+      "UID:g2@lega.example",
+      "DTSTART;TZID=Europe/Rome:20301208T110000",
+      "SUMMARY:Squadra Beta - Juniores U19",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n"),
+  );
+  for (const round of [1, 2]) {
+    await page
+      .getByLabel("Importa da iCal (.ics)")
+      .setInputFiles({ name: "campionato.ics", mimeType: "text/calendar", buffer: ics });
+    await page.getByText(/Nel file: 2 partite/).waitFor({ timeout: 5000 });
+    await page.getByRole("button", { name: "Importa nel calendario" }).click();
+    await page
+      .getByText(round === 1 ? "Fatto: 2 eventi aggiunti." : "Fatto: 0 eventi aggiunti, 2 aggiornati.")
+      .waitFor({ timeout: 5000 });
+  }
+  check(
+    (await page.locator(".event", { hasText: "Squadra Alfa" }).count()) === 1 &&
+      (await page.locator(".event", { hasText: "Squadra Beta" }).count()) === 1,
+    "calendario iCal importato due volte senza doppioni, partite riconosciute",
+  );
 
   // ── Modules from the rights (block 3): board: free only → no Train ──
   const nav = page.getByRole("navigation", { name: "Prodotti della suite" });
