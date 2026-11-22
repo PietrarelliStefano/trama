@@ -137,6 +137,8 @@ Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026
 
 **`trama_link` in Trama Match (21/11):** fatto nel repo `matchmind` (ramo `trama-link`): accesso PKCE con ritorno sul motore, token nel Portachiavi, modello in cache, mappatura tag → principio, riepilogo per principi e «Invia a Trama» con coda offline; qui la RPC `match_teams()`. **Serve a Stefano:** aggiungere `http://127.0.0.1:8765/**` tra gli URL di ritorno di Supabase (Authentication › URL Configuration) e incollare in Match indirizzo e chiave pubblica di Trama. Fatti poi (22/11) principi ed esito sulla clip e «Da partita a lavagna»; resta: clip nelle sedute (dopo la privacy).
 
+**F11 chiuso (22/11):** permessi per funzione già fatti il 21/11 (sedute, gruppi, benessere, Match, modalità campo); aggiunti i 4 posti staff del piano Pro (`20261122193600_staff_seats.sql`, limiti di Train nel catalogo con `plans:sync`, test `zz_staff_seats.sql`, conteggio nella pagina Staff).
+
 **Rinomina di «mind» (22/11, chiesta da Stefano):** fatta nel codice: pacchetti `@trama/*`, variabili `--trama-*`, `<trama-board-editor>` / `<trama-board-player>`, app `trama-web`, icone `board-icon` / `train-icon` / `match-icon`, colori delle app `match/train/board/squad/scout`. Resta, da fare insieme perché tocca impostazioni fuori dal repo:
 1. GitHub: repo `mind` → `trama` e `MatchMind` → `trama-match` (Settings › General › Repository name; GitHub reindirizza i vecchi indirizzi, Vercel segue).
 2. Vercel: nuovo indirizzo (es. un dominio Trama o `trama-….vercel.app`), poi su Supabase Site URL e URL di ritorno, e in Match `app_url` (di base ancora `https://mind-gilt.vercel.app`).

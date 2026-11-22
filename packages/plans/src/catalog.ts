@@ -44,8 +44,8 @@ export const PRODUCTS: readonly Product[] = [];
 
 /**
  * Limits per module and tier. Only the tiers that some plan grants are written: today board/free
- * (BOARDMIND_PROGETTAZIONE §9.3, revised 19/11/2026: generous free plan, small mark on the video).
- * Train (TRAIN_STAGIONE_E_GIOCATORI §7), Squad and Match get theirs with their paid plans.
+ * (BOARDMIND_PROGETTAZIONE §9.3, revised 19/11/2026: generous free plan, small mark on the video) and Train
+ * (TRAIN_STAGIONE_E_GIOCATORI §7). Squad and Match get theirs with their paid plans.
  */
 export const LIMITS: Readonly<Record<Module, Partial<Record<Tier, Limits>>>> = {
   board: {
@@ -61,7 +61,12 @@ export const LIMITS: Readonly<Record<Module, Partial<Record<Tier, Limits>>>> = {
       ai_monthly: 3,
     },
   },
-  train: {},
+  // TRAIN_STAGIONE_E_GIOCATORI §7. Only `staff_seats` is checked by the database today (22/11/2026); the others are
+  // written so that the plans are complete when they are sold. -1 = unlimited.
+  train: {
+    pro: { staff_seats: 4, player_accounts_max: 35, share_links_active_max: 50, week_reviews_monthly: 4 },
+    club: { staff_seats: -1, player_accounts_max: -1, share_links_active_max: -1, week_reviews_monthly: 4 },
+  },
   squad: {},
   match: {},
 };

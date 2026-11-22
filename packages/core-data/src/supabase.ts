@@ -130,7 +130,7 @@ export function coreError(error: DbError): Error {
   if (/accesso richiesto/.test(msg)) return new Error(it.errors.signIn);
   // Messages raised by the core's triggers are written for people.
   if (
-    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio|partita|link|settimana|permessi insufficienti|invito|ruolo/.test(
+    /squadra|proprietario|organizzazione|giocatore|allenamento|seduta|benessere|consenso|ciclo|stagione|principi|sotto-principio|partita|link|settimana|permessi insufficienti|invito|ruolo|posti dello staff/.test(
       msg,
     )
   )
@@ -1102,6 +1102,14 @@ export class CoreData {
   async revokeInvite(slug: string): Promise<void> {
     const { error } = await this.db.rpc("revoke_invite", { p_slug: slug });
     if (error) throw coreError(error);
+  }
+
+  /** Staff seats of the team (F11): used, open invitations included, and the plan's limit (null = no limit). */
+  async teamStaffSeats(teamId: string): Promise<{ used: number; seats: number | null }> {
+    const { data, error } = await this.db.rpc("team_staff_seats", { p_team: teamId });
+    if (error) throw coreError(error);
+    const row = (data as { used: number; seats: number | null }[] | null)?.[0];
+    return { used: row?.used ?? 0, seats: row?.seats ?? null };
   }
 
   async inviteInfo(slug: string): Promise<InviteInfo | null> {
