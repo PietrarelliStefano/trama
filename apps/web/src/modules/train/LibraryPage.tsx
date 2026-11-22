@@ -249,6 +249,10 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
         </div>
       )}
       {!drills.length && <p className="muted">{t.empty}</p>}
+      {/* One notice with the count instead of a warning on every row. */}
+      {drills.some((d) => !d.tags) && (
+        <p className="notice warn">{t.untaggedSummary(drills.filter((d) => !d.tags).length)}</p>
+      )}
       <table className="list">
         <tbody>
           {drills.map((d) => (
@@ -256,10 +260,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
               <td>
                 <b>{d.name}</b>
                 <br />
-                <span className={`small ${d.tags ? "muted" : "warn-text"}`}>
-                  {!d.tags && <span aria-hidden="true">⚠ </span>}
-                  {summary(d)}
-                </span>
+                <span className="small muted">{summary(d)}</span>
               </td>
               <td className="muted">{d.minutes ? `${d.minutes}′` : ""}</td>
               {canEdit && (

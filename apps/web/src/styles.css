@@ -66,11 +66,12 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   outline-offset: 2px;
 }
 /* Text links: amber as text (docs/BRAND.md §3), never the browser's blue and purple. */
-a:not(.button) {
+/* :where() keeps this rule at zero specificity: links with their own class (names, cards) keep their colour */
+:where(a:not(.button)) {
   color: var(--accent-text);
   text-underline-offset: 3px;
 }
-a:not(.button):hover {
+:where(a:not(.button)):hover {
   text-decoration-thickness: 2px;
 }
 /* File choosers drawn as buttons (FilePick): input hidden but focusable inside its label. */
@@ -287,7 +288,7 @@ label.button.primary {
 .card:hover,
 .card:focus-within {
   border-color: var(--line);
-  box-shadow: inset 0 -4px 0 var(--accent);
+  box-shadow: inset 0 -4px 0 var(--prod, var(--accent));
 }
 .card-body p {
   margin: 0;
@@ -303,6 +304,17 @@ label.button.primary {
   min-height: 32px;
   padding: 4px 10px;
   font-size: 0.85rem;
+}
+/* The folder on its own row, full width; under it the actions, «Elimina» quiet at the end */
+.card-actions select {
+  flex: 1 1 100%;
+  order: -1;
+  min-width: 0;
+}
+.card-actions .danger {
+  margin-left: auto;
+  border-color: transparent;
+  background: none;
 }
 dialog {
   border: 1px solid var(--line);
@@ -323,9 +335,10 @@ fieldset {
   gap: 8px;
   margin: 0;
 }
+/* Ticks are confirmations: green selection (docs/BRAND.md §3), amber stays for the main action */
 input[type="radio"],
 input[type="checkbox"] {
-  accent-color: var(--accent);
+  accent-color: var(--select);
 }
 .radio {
   display: flex;
@@ -730,7 +743,7 @@ table.list input.tiny:not([type="radio"]):not([type="file"]) {
 .check input {
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: var(--select);
 }
 .events {
   list-style: none;
@@ -757,7 +770,7 @@ table.list input.tiny:not([type="radio"]):not([type="file"]) {
   border-left-color: var(--select);
 }
 .event.on {
-  border-color: var(--accent);
+  border-color: var(--ink);
 }
 .event-main {
   flex: 1;
@@ -948,7 +961,7 @@ ul.readiness {
   background: var(--danger);
 }
 .ready.yellow .light {
-  background: var(--accent);
+  background: var(--trama-warning);
 }
 .ready.green .light {
   background: var(--select);
@@ -1052,13 +1065,15 @@ ul.library {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* Neutral by default: a badge is a label, not an action. Colour only for a state (.ok, .warn) */
 .badge {
   margin-left: 6px;
   font-size: 0.75rem;
   padding: 2px 6px;
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 ul.library {
   max-height: 60vh;
@@ -1230,7 +1245,7 @@ ul.coverage li {
   background: var(--muted);
 }
 ul.coverage li.highlighted .cov-bar i {
-  background: var(--accent);
+  background: var(--prod, var(--select));
 }
 .cov-min {
   text-align: right;
@@ -1246,7 +1261,7 @@ ul.coverage li.highlighted .cov-bar i {
   margin-left: 16px;
 }
 .suggested {
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--prod, var(--line));
   padding-left: 8px;
 }
 .lineup-grid {
@@ -1287,7 +1302,7 @@ ul.ratings button.on {
 .facts > div {
   display: flex;
   flex-direction: column;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--prod, var(--line));
   padding-left: 8px;
 }
 .facts b {
@@ -1573,7 +1588,7 @@ ul.field-rpe {
 }
 .week-plan .callout,
 .review-analysis {
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--prod, var(--line));
   padding: 6px 10px;
   background: var(--panel);
 }
@@ -1682,9 +1697,10 @@ table.standings.edit input[type="number"] {
   text-anchor: middle;
   dominant-baseline: central;
 }
+/* Selection on the pitch is green (docs/BRAND.md §3) */
 .plan-player.on .disc,
 .plan-player:focus-visible .disc {
-  stroke: var(--accent);
+  stroke: var(--select);
   stroke-width: 1;
 }
 .plan-side {
@@ -1702,13 +1718,13 @@ table.standings.edit input[type="number"] {
   background: var(--bg);
 }
 .plan-selected {
-  border-color: var(--accent);
+  border-color: var(--ink);
 }
 .plan-title {
   font-family: var(--trama-font-display);
   font-weight: 800;
   text-transform: uppercase;
-  border-bottom: 2px solid var(--accent);
+  border-bottom: 2px solid var(--prod, var(--line));
   align-self: flex-start;
   padding-bottom: 2px;
   margin: 0;
@@ -1731,7 +1747,7 @@ table.standings.edit input[type="number"] {
   font-weight: 700;
 }
 .plan-bench button.on {
-  border-color: var(--accent);
+  border-color: var(--ink);
 }
 .plan-num {
   display: inline-grid;
@@ -1756,7 +1772,7 @@ table.standings.edit input[type="number"] {
 }
 .plan-concept {
   position: relative;
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--prod, var(--line));
   background: var(--bg);
   border-radius: 3px;
   padding: 10px 12px;
@@ -3239,4 +3255,17 @@ body:has(.week-page.sheet-open) .assistant {
 /* On the light theme amber is a light colour: more ink in the mix keeps the eyebrow at ≥ 4.5:1 */
 [data-theme="light"] .eyebrow {
   color: color-mix(in srgb, var(--prod, var(--accent)) 45%, var(--ink));
+}
+
+/* Table headers stay on one line ("Anno di nascita" wrapped on three) */
+th {
+  white-space: nowrap;
+}
+/* Warnings: orange with an icon, never colour alone (docs/BRAND.md §3) */
+.notice.warn {
+  border-left: 3px solid var(--trama-warning);
+}
+.notice.warn::before {
+  content: "⚠ ";
+  color: var(--trama-warning);
 }
