@@ -854,28 +854,29 @@ export function SessionPanel({
           )}{" "}
           {item.event.title ?? t.session}
         </h2>
-        <div className="row">
-          {canPlanAll && (
-            <ShareButton
-              kind="session"
-              targetId={item.event.id}
-              label={it.modules.train.share.shareSession}
-              options={[
-                { value: "", label: it.modules.train.share.allGroups },
-                ...doc.groups.map((g) => ({ value: g.id, label: g.name })),
-              ]}
-            />
-          )}
-          <a className="button" href={`#/settimana/campo/${item.event.id}`}>
-            {it.modules.train.field.open}
-          </a>
-          <a className="button" href={`#/settimana/stampa/${item.event.id}`}>
-            {s.print}
-          </a>
-          <button className="ghost" onClick={onClose}>
-            {t.close}
-          </button>
-        </div>
+        {/* Always in the corner of the sticky header, on a phone too (22/11: «non ho modo di chiudere»). */}
+        <button className="sheet-close" onClick={onClose} aria-label={t.close} title={`${t.close} (Esc)`}>
+          ✕
+        </button>
+      </div>
+      <div className="row sheet-actions">
+        {canPlanAll && (
+          <ShareButton
+            kind="session"
+            targetId={item.event.id}
+            label={it.modules.train.share.shareSession}
+            options={[
+              { value: "", label: it.modules.train.share.allGroups },
+              ...doc.groups.map((g) => ({ value: g.id, label: g.name })),
+            ]}
+          />
+        )}
+        <a className="button" href={`#/settimana/campo/${item.event.id}`}>
+          {it.modules.train.field.open}
+        </a>
+        <a className="button" href={`#/settimana/stampa/${item.event.id}`}>
+          {s.print}
+        </a>
       </div>
       <div className="row">
         <label className="field grow">
