@@ -75,9 +75,15 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
   minuti), spazio personale al primo accesso, `MemoryCoreData` senza account.
 - **Navigazione** (riprogettazione approvata da Stefano il 21/11 su schermate di prova): colonna fissa in `SuiteNav.tsx` con
   «Oggi» e i prodotti attivi (Train, Squad, Board), ognuno con il suo logo (`packages/tokens/icons`) e il suo colore (`--mind-product-*`);
-  sotto il prodotto aperto le sue sezioni: Train › Settimana, Stagione, Metodo e modello, Giocatori, Libreria; Squad › Partite, Calendario,
+  sotto il prodotto aperto le sue sezioni: Train › Settimana, Stagione, Metodo e modello, Libreria; Squad › Partite, Calendario,
   Rosa, Classifica, Squalifiche, Staff (Calendario, Rosa e Staff sono nucleo: visibili anche senza `squad`). Su telefono la colonna è una
   barra in basso e le sezioni una striscia in alto. Un prodotto nuovo aggiunge le sue sezioni lì, mai una voce sparsa.
+- **Il giocatore** (decisione di Stefano del 22/11, dopo le sovrapposizioni tra Train e Squad): una sola scheda, aperta da
+  Squad › Rosa (`#/squadra/giocatore/<id>`, nucleo). Contiene i dati (numero, ruoli, piede, anno), la **disponibilità** (infortunato,
+  malato, in dubbio, assente, squalificato, dal giorno al rientro previsto, nota libera senza diagnosi) e, solo con Train, il riepilogo
+  della stagione, le valutazioni e la stampa per il colloquio. Train non ha più un elenco suo: i vecchi indirizzi
+  `#/settimana/giocatori/…` portano alla scheda. Le **presenze e l'RPE di una seduta** si segnano dentro la seduta di Train (stesso dato
+  di `attendance`); il calendario di Squad le tiene per chi non ha Train e per le partite.
 - **«Oggi»** (`src/today/`, `#/oggi`, pagina d'ingresso dopo l'accesso): solo ciò che attraversa i prodotti o chiede un'azione oggi
   (cose da fare con il colore del prodotto, seduta di oggi, prossima partita, chi c'è, la settimana in numeri, «da allenare», lavagne
   recenti). Il dettaglio resta dentro i prodotti; l'assistente AI resta in Train.

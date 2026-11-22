@@ -135,14 +135,22 @@ function EventDialog({ onSave, onClose }: { onSave: (e: EventInput) => Promise<v
 
 type Row = { status: AttendanceStatus | ""; rpe: string; minutes: string };
 
-function AttendancePanel({
+/**
+ * Attendance, RPE and minutes of one event. Also inside Train's session (`embedded`): same data, no frame of its own
+ * (docs/ARCHITETTURA.md §4.1).
+ */
+export function AttendancePanel({
   event,
   players,
   onClose,
+  onSaved,
+  embedded = false,
 }: {
   event: CalendarEvent;
   players: Player[];
-  onClose: () => void;
+  onClose?: () => void;
+  onSaved?: () => void;
+  embedded?: boolean;
 }) {
   const [rows, setRows] = useState<Record<string, Row>>({});
   const [info, setInfo] = useState("");
@@ -170,12 +178,17 @@ function AttendancePanel({
   const present = Object.values(rows).filter((r) => r.status === "present" || r.status === "late").length;
 
   return (
-    <section className="panel stack" aria-label={it.calendar.attendanceOf(titleOf(event))}>
+    <section
+      className={embedded ? "stack" : "panel stack"}
+      aria-label={embedded ? it.calendar.attendance : it.calendar.attendanceOf(titleOf(event))}
+    >
       <div className="row between">
-        <h2>{it.calendar.attendanceOf(titleOf(event))}</h2>
-        <button className="ghost" onClick={onClose}>
-          {it.calendar.close}
-        </button>
+        {embedded ? <h3>{it.calendar.attendanceRpe}</h3> : <h2>{it.calendar.attendanceOf(titleOf(event))}</h2>}
+        {onClose && (
+          <button className="ghost" onClick={onClose}>
+            {it.calendar.close}
+          </button>
+        )}
       </div>
       {!players.length ? (
         <p className="muted">{it.calendar.noPlayers}</p>
@@ -263,6 +276,7 @@ function AttendancePanel({
                     }));
                   await core.setAttendance(event.id, entries);
                   setInfo(it.calendar.savedAttendance);
+                  onSaved?.();
                 } catch (e) {
                   setError((e as Error).message);
                 }

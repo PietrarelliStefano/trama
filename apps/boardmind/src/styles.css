@@ -2532,3 +2532,41 @@ dialog {
 .player-grid a {
   flex: 1;
 }
+/* The player's card (SQUAD_BASE §4.1) */
+.player-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  background: var(--panel);
+  border-left: 4px solid var(--prod, var(--accent));
+}
+.player-head h2 {
+  font: 800 1.8rem/1 var(--mind-font-display);
+  text-transform: uppercase;
+}
+.shirt-no.big {
+  font-size: 3rem;
+  min-width: 2.2ch;
+}
+.badge.ok {
+  color: var(--select);
+}
+.badge.warn::before {
+  content: "⚠ ";
+}
+.player-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.player-link:hover,
+.player-link:focus-visible {
+  color: var(--prod, var(--accent-text));
+  text-decoration: underline;
+}
+.availability-form {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
