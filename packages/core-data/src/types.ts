@@ -640,6 +640,23 @@ export function cleanChat(list: unknown): ChatMessage[] {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 12000) }));
 }
 
+/** A saved conversation of the assistant (TrainMind's «Storico»): the person's own, at most `MAX_CHAT_THREADS`. */
+export interface ChatThreadSummary {
+  id: string;
+  title: string;
+  updatedAt: string;
+}
+export interface ChatThread extends ChatThreadSummary {
+  messages: ChatMessage[];
+}
+export const MAX_CHAT_THREADS = 30;
+
+/** The title of a conversation: its first question, on one line (empty when there is none yet). */
+export function chatTitle(messages: readonly ChatMessage[]): string {
+  const first = messages.find((m) => m.role === "user")?.content ?? "";
+  return first.replace(/\s+/g, " ").trim().slice(0, 70);
+}
+
 /** A player added to one session only (TrainMind's `ospiti`): name and positions, not in the squad. */
 export interface SessionGuest {
   id: string;
