@@ -1004,6 +1004,22 @@ export class MemoryCoreData implements CoreApi {
     };
   }
 
+  /** Same rule as the database (`team_staff_seats`): owner, coaches and staff of the team plus open staff invitations. */
+  async teamStaffSeats(teamId: string): Promise<{ used: number; seats: number | null }> {
+    const team = this.teams.find((t) => t.id === teamId);
+    if (!team) throw notFound();
+    const members = (await this.listMembers(team.orgId)).filter(
+      (m) => (m.teamId === null || m.teamId === teamId) && ["owner", "coach", "staff"].includes(m.role),
+    );
+    const open = this.invites.filter(
+      (i) => i.teamId === teamId && i.role !== "viewer" && !i.used && !i.revoked && i.expiresAt > this.now(),
+    ).length;
+    const train = this.grants.filter((g) => g.module === "train").map((g) => LIMITS.train[g.tier]?.staff_seats);
+    const limit = train.length ? Math.max(...train.map((v) => (typeof v === "number" ? v : -1))) : -1;
+    const unlimited = train.some((v) => v === -1 || v === undefined) || limit < 0;
+    return { used: new Set(members.map((m) => m.userId)).size + open, seats: unlimited ? null : limit };
+  }
+
   async createInvite(
     teamId: string,
     role: "coach" | "staff" | "viewer",
@@ -1011,6 +1027,13 @@ export class MemoryCoreData implements CoreApi {
   ): Promise<string> {
     const team = this.teams.find((t) => t.id === teamId);
     if (!team) throw notFound();
+    if (role !== "viewer") {
+      const s = await this.teamStaffSeats(teamId);
+      if (s.seats !== null && s.used >= s.seats)
+        throw new Error(
+          `posti dello staff finiti: il piano Pro di Trama Train ne ha ${s.seats} per squadra (contano anche gli inviti aperti)`,
+        );
+    }
     const slug = `i${this.id().replace(/-/g, "")}`;
     const expiresAt = new Date(Date.parse(this.now()) + 7 * 86400000).toISOString();
     this.invites.push({

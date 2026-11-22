@@ -747,7 +747,10 @@ try {
     await page.screenshot({ path: `${SHOTS}/app-rosa.png` });
   }
   await page.getByRole("tab", { name: "Staff" }).click();
+  await page.getByText("Posti dello staff: 1 di 4").waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Crea l'invito" }).click();
+  await page.getByText("Posti dello staff: 2 di 4").waitFor({ timeout: 5000 });
+  check(true, "posti dello staff del piano Pro contati, invito aperto compreso");
   const invite = await page.getByLabel("Link dell'invito (7 giorni, una persona)").inputValue();
   check(/#\/invito\/[\w-]{10,}$/.test(invite), "invito nello staff creato");
   await page.goto(invite);
