@@ -3,6 +3,7 @@
  * Board editor), the library (the organisation's and TrainMind's base drills), the teams of the day and
  * the print page. Everything is saved in the session document (`session/1`).
  */
+import { AttendancePanel } from "../../team/Calendar";
 import type { BoardDoc } from "@mind/board-core";
 import type { BoardEditorElement } from "@mind/board-editor";
 import {
@@ -1273,9 +1274,7 @@ export function SessionPanel({
       )}
       {doc.teams && <TeamsView teams={doc.teams} players={players} />}
 
-      <p className="muted">
-        {t.attendanceHint} <a href="#/squadra/calendario">{t.toCalendar}</a>
-      </p>
+      <AttendancePanel event={item.event} players={players} onSaved={onChange} embedded />
       {error && (
         <p className="error" role="alert">
           {error}

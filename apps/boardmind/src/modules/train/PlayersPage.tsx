@@ -214,7 +214,18 @@ function Compare({ evaluations }: { evaluations: Evaluation[] }) {
   );
 }
 
-export function PlayerDetail({ team, player, canEdit }: { team: Team; player: Player; canEdit: boolean }) {
+export function PlayerDetail({
+  team,
+  player,
+  canEdit,
+  embedded = false,
+}: {
+  team: Team;
+  player: Player;
+  canEdit: boolean;
+  /** Inside the player's card of Squad: no name nor back link, Train's parts only. */
+  embedded?: boolean;
+}) {
   const [summary, setSummary] = useState<PlayerSummary | null>(null);
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
   const [evaluations, setEvaluations] = useState<Evaluation[]>([]);
@@ -250,16 +261,18 @@ export function PlayerDetail({ team, player, canEdit }: { team: Team; player: Pl
     return made;
   };
   return (
-    <section className="panel stack" aria-label={playerName(player)}>
+    <section className="panel stack" aria-label={embedded ? t.inTrain : playerName(player)}>
       <div className="row between">
-        <h2>{playerName(player)}</h2>
+        <h2>{embedded ? t.inTrain : playerName(player)}</h2>
         <div className="row">
           <a className="button" href={`#/settimana/giocatori/${player.id}/stampa`}>
             {t.print}
           </a>
-          <a className="button ghost" href="#/settimana/giocatori">
-            {t.back}
-          </a>
+          {!embedded && (
+            <a className="button ghost" href="#/squadra">
+              {t.back}
+            </a>
+          )}
         </div>
       </div>
       {range && <p className="muted">{t.period(range.from, range.to)}</p>}
@@ -325,7 +338,7 @@ export function PrintPlayer({ team, player }: { team: Team; player: Player }) {
   return (
     <div className="print-page">
       <div className="row between no-print">
-        <a href={`#/settimana/giocatori/${player.id}`}>← {playerName(player)}</a>
+        <a href={`#/squadra/giocatore/${player.id}`}>← {playerName(player)}</a>
         <button className="primary" onClick={() => window.print()}>
           {t.printNow}
         </button>

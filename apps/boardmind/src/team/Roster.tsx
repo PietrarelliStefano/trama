@@ -1,6 +1,7 @@
 /** Rosa: the players of the team, added and edited in a dialog (only the birth year for minors). */
-import type { Foot, Player, PlayerInput, Team } from "@mind/core-data";
-import { playerName } from "@mind/core-data";
+import type { Availability, Foot, Player, PlayerInput, Team } from "@mind/core-data";
+import { playerName, statusOn } from "@mind/core-data";
+import { today } from "./dates";
 import { ALL_POSITIONS, roleOf } from "@mind/lineup";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../it";
@@ -8,7 +9,7 @@ import { core } from "../store";
 
 const FEET: Foot[] = ["right", "left", "both"];
 
-function PlayerDialog({
+export function PlayerDialog({
   player,
   onSave,
   onClose,
@@ -134,12 +135,22 @@ export function Roster({ team }: { team: Team }) {
   const [players, setPlayers] = useState<Player[] | null>(null);
   const [editing, setEditing] = useState<Player | "new" | null>(null);
   const [error, setError] = useState("");
+  const [availability, setAvailability] = useState<Availability[]>([]);
+  const [matchDays, setMatchDays] = useState<string[]>([]);
 
   const reload = useCallback(
     () =>
       core
         .listPlayers(team.id)
-        .then(setPlayers)
+        .then(async (list) => {
+          setPlayers(list);
+          const [av, events] = await Promise.all([
+            core.listAvailability(list.map((p) => p.id)),
+            core.listEvents(team.id),
+          ]);
+          setAvailability(av);
+          setMatchDays(events.filter((e) => e.kind === "match").map((e) => e.startsAt.slice(0, 10)));
+        })
         .catch((e: Error) => setError(e.message)),
     [team.id],
   );
@@ -170,23 +181,36 @@ export function Roster({ team }: { team: Team }) {
               <th>{it.roster.position}</th>
               <th>{it.roster.foot}</th>
               <th className="num">{it.roster.birthYear}</th>
+              <th>{it.roster.today}</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {players.map((p) => {
               const role = roleOf(p.positions);
+              const status = statusOn(
+                availability.filter((a) => a.playerId === p.id),
+                today(),
+                matchDays,
+              );
               return (
                 <tr key={p.id}>
                   <td className="num">{p.number ?? ""}</td>
                   <td>
-                    <button className="link" onClick={() => setEditing(p)}>
+                    <a className="player-link" href={`#/squadra/giocatore/${p.id}`}>
                       {playerName(p)}
-                    </button>
+                    </a>
                   </td>
                   <td>{p.positions.join(" / ") || (role ? it.roster.roles[role] : "")}</td>
                   <td>{p.foot ? it.roster.feet[p.foot] : ""}</td>
                   <td className="num">{p.birthYear ?? ""}</td>
+                  <td>
+                    {status ? (
+                      <span className="badge warn">{it.team.player.statuses[status]}</span>
+                    ) : (
+                      <span className="muted small">{it.team.player.available}</span>
+                    )}
+                  </td>
                   <td className="actions">
                     <button
                       className="ghost danger"

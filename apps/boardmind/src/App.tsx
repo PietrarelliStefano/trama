@@ -15,7 +15,7 @@ const BoardPage = lazy(() => import("./modules/board/BoardPage").then((m) => ({ 
 
 type Route =
   | { page: "board"; board: string }
-  | { page: "team"; tab: TeamTab }
+  | { page: "team"; tab: TeamTab; player?: string }
   | { page: "today" }
   | { page: "module"; entry: ModuleEntry }
   | { page: "unknown" };
@@ -30,6 +30,9 @@ function useRoute(): Route {
     const m = /^#\/b\/([^/?#]+)/.exec(h);
     if (m) return { page: "board", board: decodeURIComponent(m[1]!) };
     if (h.startsWith("#/oggi")) return { page: "today" };
+    const card = /^#\/(?:squadra\/giocatore|settimana\/giocatori)\/([\w-]+)$/.exec(h);
+    if (card) return { page: "team", tab: "player", player: card[1]! };
+    if (/^#\/settimana\/giocatori\/?$/.test(h)) return { page: "team", tab: "roster" };
     if (h.startsWith("#/squadra"))
       return {
         page: "team",
@@ -89,7 +92,7 @@ function ModuleGate({ module, children }: { module: Module; children: ReactNode 
 
 function Pages() {
   const route = useRoute();
-  if (route.page === "team") return <TeamPage tab={route.tab} />;
+  if (route.page === "team") return <TeamPage tab={route.tab} {...(route.player ? { player: route.player } : {})} />;
   if (route.page === "today")
     return (
       <Suspense fallback={<Loading />}>

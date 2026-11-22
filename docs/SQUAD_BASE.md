@@ -54,6 +54,14 @@ diagrams: { id, title, section: "play" | "setPieces", note, board: BoardDoc }[] 
 notes }`. Le lavagne sono copie dentro il piano (lo staff non vede le lavagne personali degli altri) e si leggono con
 `migrate` di `board-core`.
 
+## 4.1 Disponibilità e scheda del giocatore (aggiunto il 22/11/2026)
+
+La disponibilità si segna nella scheda del giocatore (Rosa › nome): stato, dal giorno, rientro previsto (facoltativo; nel dato
+`to_date` è l'ultimo giorno fuori, quindi rientro − 1), nota libera (mai una diagnosi obbligatoria). «È rientrato» chiude il periodo
+a ieri (o lo toglie se era iniziato oggi). Le squalifiche continuano a nascere dai cartellini (§1). La Rosa mostra lo stato di
+oggi accanto a ogni giocatore (`statusOn`, con le partite del calendario per le squalifiche a giornate). Convocazioni, prontezza
+di Train e «Chi c'è» leggono la stessa tabella `availability` (RLS invariata: scrivono owner, coach, staff).
+
 ## 5. Fuori da questo blocco
 
 Risposta dei giocatori dall'app e notifiche (fase C), classifica e report partita (Squad completa, fase E), statistiche di

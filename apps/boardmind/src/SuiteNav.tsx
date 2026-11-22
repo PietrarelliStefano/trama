@@ -42,13 +42,12 @@ function tabsOf(product: Product, squadRight: boolean): Tab[] {
       { href: "#/settimana", label: n.train.week, match: /^#\/settimana(\/(campo|stampa)\/.*)?$/ },
       { href: "#/settimana/stagione", label: n.train.season },
       { href: "#/settimana/metodo", label: n.train.method, match: /^#\/settimana\/(metodo|modello)/ },
-      { href: "#/settimana/giocatori", label: n.train.players },
       { href: "#/settimana/libreria", label: n.train.library },
     ];
   return [
     ...(squadRight ? [{ href: "#/partite", label: n.squad.matches, match: /^#\/partite(\/stampa\/.*)?$/ }] : []),
     { href: "#/squadra/calendario", label: n.squad.calendar },
-    { href: "#/squadra", label: n.squad.roster, match: /^#\/squadra$/ },
+    { href: "#/squadra", label: n.squad.roster, match: /^#\/(squadra|squadra\/giocatore\/.*|settimana\/giocatori.*)$/ },
     ...(squadRight
       ? [
           { href: "#/partite/classifica", label: n.squad.standings },

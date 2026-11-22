@@ -211,7 +211,7 @@ try {
     await page.getByLabel("N.", { exact: true }).fill(number);
     await page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }).selectOption(position);
     await page.getByRole("button", { name: "Salva", exact: true }).click();
-    await page.getByRole("button", { name: surname, exact: true }).waitFor({ timeout: 5000 });
+    await page.getByRole("link", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
   check(
     (await page.locator("table.list tbody tr td:nth-child(2)").allTextContents()).join() ===
@@ -280,7 +280,7 @@ try {
   await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
   await page.getByLabel("Cognome").fill("Giocatore Tre");
   await page.getByRole("button", { name: "Salva", exact: true }).click();
-  await page.getByRole("button", { name: "Giocatore Tre", exact: true }).waitFor({ timeout: 5000 });
+  await page.getByRole("link", { name: "Giocatore Tre", exact: true }).waitFor({ timeout: 5000 });
   for (const [surname, position] of [
     ["Giocatore Quattro", "Difensore"],
     ["Giocatore Cinque", "Portiere"],
@@ -290,7 +290,7 @@ try {
     await page.getByLabel("Cognome").fill(surname);
     await page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }).selectOption(position);
     await page.getByRole("button", { name: "Salva", exact: true }).click();
-    await page.getByRole("button", { name: surname, exact: true }).waitFor({ timeout: 5000 });
+    await page.getByRole("link", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
   await nav.getByRole("link", { name: "Train" }).click();
   await page.getByRole("button", { name: "Settimana tipo" }).click();
@@ -308,6 +308,13 @@ try {
     /[1-9]\d* UA/.test(await page.locator(".load-legend").textContent()),
     "carico previsto della settimana calcolato",
   );
+  // Attendance and RPE inside the session (one place for the player, 22/11): the same data as the calendar.
+  const sessionAttendance = page.locator("section[aria-label='Presenze']");
+  await sessionAttendance.getByRole("button", { name: "Tutti presenti" }).click();
+  await sessionAttendance.getByLabel("RPE: Giocatore Tre").fill("6");
+  await sessionAttendance.getByRole("button", { name: "Salva presenze" }).click();
+  await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
+  check(true, "presenze e RPE segnati dentro la seduta di Train");
   // Readiness (F3): nothing without consent; the coach records it and enters wellness with a note.
   const ready = page.locator("li.ready", { hasText: "Giocatore Tre" });
   check((await ready.textContent()).includes("Nessun consenso"), "senza consenso la prontezza è grigia e lo dice");
@@ -564,10 +571,29 @@ try {
     (await page.getByRole("button", { name: "Ospite Under: Sopra" }).count()) === 0,
     "ospite aggiunto alla seduta (senza voto rapido: non è in rosa)",
   );
-  await page.getByRole("tab", { name: "Giocatori" }).click();
-  await page.getByRole("link", { name: /Giocatore Tre/ }).waitFor({ timeout: 5000 });
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-giocatori.png` });
-  await page.getByRole("link", { name: /Giocatore Tre/ }).click();
+  // One card per player, from Squad › Rosa (22/11): data, availability, and Train's summary and evaluations.
+  check(!(await nav.getByRole("tab", { name: "Giocatori" }).count()), "Train non ha più un elenco di giocatori suo");
+  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("tab", { name: "Rosa" }).click();
+  await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
+  await page.getByRole("heading", { name: "Disponibilità" }).waitFor({ timeout: 5000 });
+  await page.getByLabel("Stato").selectOption("injured");
+  await page.getByLabel("Rientro previsto (facoltativo)").fill(at(10));
+  await page.getByLabel("Nota").fill("caviglia");
+  await page.getByRole("button", { name: "Segna" }).click();
+  await page.locator(".player-head .badge", { hasText: "Infortunato" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("section[aria-label='Disponibilità'] li").first().textContent()).includes("rientro"),
+    "infortunio segnato nella scheda con la data di rientro",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-scheda.png`, fullPage: true });
+  await page.getByRole("link", { name: "← Rosa" }).click();
+  await page.locator("table.list tr", { hasText: "Giocatore Tre" }).getByText("Infortunato").waitFor({ timeout: 5000 });
+  check(true, "la rosa mostra chi è fuori oggi");
+  await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
+  await page.getByRole("button", { name: "È rientrato" }).click();
+  await page.locator(".player-head .badge", { hasText: "Disponibile" }).waitFor({ timeout: 5000 });
+  check(true, "«È rientrato» lo rimette disponibile");
   await page.locator(".facts").waitFor({ timeout: 5000 });
   check((await page.locator(".facts").textContent()).includes("su 1 voti rapidi"), "il riepilogo conta i voti rapidi");
   for (const score of ["3", "4"]) {

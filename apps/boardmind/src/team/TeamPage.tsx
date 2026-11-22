@@ -3,6 +3,8 @@ import { useState } from "react";
 import { it } from "../it";
 import { useSession } from "../session";
 import { SuiteNav } from "../SuiteNav";
+import { useCoreActive } from "../rights";
+import { PlayerCard } from "./PlayerCard";
 import { Calendar } from "./Calendar";
 import { seasonOf } from "./dates";
 import { ImportTrainMind } from "./ImportTrainMind";
@@ -10,7 +12,7 @@ import { Roster } from "./Roster";
 import { Staff } from "./Staff";
 import { useTeam } from "./team";
 
-export type TeamTab = "roster" | "calendar" | "staff";
+export type TeamTab = "roster" | "calendar" | "staff" | "player";
 
 function CreateTeam() {
   const { createTeam } = useTeam();
@@ -81,10 +83,11 @@ function CreateTeam() {
   );
 }
 
-export function TeamPage({ tab }: { tab: TeamTab }) {
+export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
   const { accounts } = useSession();
   const { loading, error, team, teams, choose } = useTeam();
   const [importing, setImporting] = useState(false);
+  const coreActive = useCoreActive();
   return (
     <div className="home">
       <SuiteNav current="team" />
@@ -128,7 +131,9 @@ export function TeamPage({ tab }: { tab: TeamTab }) {
             )}
           </header>
           {!accounts && <p className="notice">{it.team.localNotice}</p>}
-          {tab === "roster" ? (
+          {tab === "player" && player ? (
+            <PlayerCard key={player} team={team} playerId={player} canEdit={coreActive} />
+          ) : tab === "roster" ? (
             <Roster team={team} />
           ) : tab === "calendar" ? (
             <Calendar team={team} />
