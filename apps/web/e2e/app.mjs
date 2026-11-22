@@ -795,6 +795,8 @@ try {
       coaching: "Coaching",
       principle: "Riaggressione",
     });
+    // The week takes a while, as the real one: the request must survive a change of section.
+    if (body.kind === "week") await new Promise((r) => setTimeout(r, 1500));
     if (body.kind === "week")
       return route.fulfill({
         json: {
@@ -874,7 +876,13 @@ try {
   await page.locator(".week-plan").getByText("Salvato").waitFor({ timeout: 5000 });
   check(true, "partita della settimana salvata (sistema e idea tattica)");
   await page.getByRole("button", { name: "Proponi la prossima settimana con l'AI" }).click();
+  await page.getByRole("button", { name: /L'AI prepara la settimana… \d+ s/ }).waitFor({ timeout: 5000 });
+  // Changing section does not stop it: the rail says when it is ready, the draft waits in Settimana.
+  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByText("settimana AI pronta").waitFor({ timeout: 10_000 });
+  await nav.getByRole("link", { name: "Train" }).click();
   await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });
+  check(true, "la proposta della settimana continua cambiando pagina e la ritrovi in Settimana");
   await page.getByRole("button", { name: "Crea tutte le sedute" }).click();
   await page.getByRole("button", { name: "Creata" }).nth(1).waitFor({ timeout: 5000 });
   const sent = JSON.stringify(aiBodies[0]);

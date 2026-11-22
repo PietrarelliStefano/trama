@@ -14,6 +14,7 @@ import { it } from "./it";
 import { useCoreActive, useEntitlement, useRights } from "./rights";
 import { useSession } from "./session";
 import { useTheme } from "./theme";
+import { useWeekJob } from "./modules/train/ai/weekJob";
 
 /** today, board, train, squad, match, or the core page (shown inside Squad). */
 export type Section = "today" | "board" | "train" | "squad" | "match" | "team";
@@ -71,6 +72,8 @@ function useHash() {
 export function SuiteNav({ current }: { current: Section }) {
   const session = useSession();
   const [theme, setTheme] = useTheme();
+  // The AI's week proposal keeps going in any section: the rail says when it is ready.
+  const aiWeek = useWeekJob();
   const { entitlements } = useRights();
   const coreActive = useCoreActive();
   const squad = useEntitlement("squad");
@@ -133,7 +136,17 @@ export function SuiteNav({ current }: { current: Section }) {
               <span className="rail-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[p.id] }} />
               <span className="rail-text">
                 <b>{p.label}</b>
-                <small>{p.readOnly ? n.readOnly : p.hint}</small>
+                <small
+                  className={p.id === "train" && aiWeek.status !== "idle" && aiWeek.status !== "error" ? "rail-ai" : ""}
+                >
+                  {p.readOnly
+                    ? n.readOnly
+                    : p.id === "train" && aiWeek.status === "running"
+                      ? it.modules.train.ai.weekWorking
+                      : p.id === "train" && aiWeek.status === "done"
+                        ? it.modules.train.ai.weekReady
+                        : p.hint}
+                </small>
               </span>
             </a>
             {product === p.id && tabs.length > 1 && (

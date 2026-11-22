@@ -250,16 +250,17 @@ describe("the coach's method in the prompts", () => {
 });
 
 describe("the AI on single pieces", () => {
-  it("every exercise schema asks for the drawing (strict schemas drop unknown keys)", () => {
+  it("exercise and session schemas ask for the drawing (strict schemas drop unknown keys); the week does not", () => {
     const exercise = EXERCISE_SCHEMA.properties.exercise as { required: readonly string[]; properties: object };
-    for (const schema of [
-      exercise,
-      SESSION_SCHEMA.properties.exercises.items,
-      WEEK_SCHEMA.properties.days.items.properties.exercises.items,
-    ]) {
+    for (const schema of [exercise, SESSION_SCHEMA.properties.exercises.items]) {
       expect(schema.required).toContain("drawing");
       expect(Object.keys(schema.properties)).toEqual(expect.arrayContaining([...schema.required]));
     }
+    // A whole week with drawings took minutes (22/11): drawings are asked later, one exercise at a time.
+    const week = WEEK_SCHEMA.properties.days.items.properties.exercises.items;
+    expect(week.required).not.toContain("drawing");
+    expect(Object.keys(week.properties)).not.toContain("drawing");
+    expect(Object.keys(week.properties)).toEqual(expect.arrayContaining([...week.required]));
   });
 
   it("reads one exercise and one drawing, and puts the drawing on the exercise", () => {
