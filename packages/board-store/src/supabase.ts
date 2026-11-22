@@ -7,13 +7,14 @@ import { assertBoard, migrate, touch, type BoardDoc } from "@mind/board-core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { it } from "./it";
 import { thumbnailOf } from "./local";
-import type { BoardStore, BoardSummary, Folder, SharedBoard } from "./types";
+import type { BoardStore, BoardSummary, Folder, OrgBoard, SharedBoard } from "./types";
 
 interface BoardRow {
   id: string;
   title: string;
   doc: unknown;
   folder_id: string | null;
+  org_id: string | null;
   updated_at: string;
   created_at: string;
 }
@@ -23,7 +24,7 @@ interface FolderRow {
   name: string;
 }
 
-const COLUMNS = "id, title, doc, folder_id, updated_at, created_at";
+const COLUMNS = "id, title, doc, folder_id, org_id, updated_at, created_at";
 
 export interface SupabaseStoreOptions {
   /** New ids (tests); board ids are UUIDs (the table's primary key). */
@@ -62,6 +63,7 @@ export class SupabaseBoardStore implements BoardStore {
       createdAt: row.created_at,
       thumbnail: thumbnailOf(doc),
       phases: doc.phases.length,
+      orgId: row.org_id ?? null,
     };
   }
 
@@ -158,6 +160,37 @@ export class SupabaseBoardStore implements BoardStore {
     if (error) fail(error);
     const row = (data as { title: string; doc: unknown }[] | null)?.[0];
     return row ? { title: row.title, doc: migrate(row.doc) } : null;
+  }
+
+  async listOrgBoards(orgId: string): Promise<OrgBoard[]> {
+    const { data, error } = await this.db.rpc("org_boards", { p_org: orgId });
+    if (error) fail(error);
+    return (
+      (data ?? []) as { id: string; title: string; doc: unknown; updated_at: string; mine: boolean; author: string }[]
+    ).map((r) => {
+      const doc = migrate(r.doc);
+      return {
+        id: r.id,
+        title: r.title,
+        updatedAt: r.updated_at,
+        thumbnail: thumbnailOf(doc),
+        phases: doc.phases.length,
+        mine: r.mine,
+        author: r.author ?? "",
+      };
+    });
+  }
+
+  async getOrgBoard(id: string): Promise<BoardDoc | null> {
+    const { data, error } = await this.db.rpc("get_org_board", { p_board: id });
+    if (error) fail(error);
+    const row = (data as { doc: unknown }[] | null)?.[0];
+    return row ? migrate(row.doc) : null;
+  }
+
+  async setBoardOrg(id: string, orgId: string | null): Promise<void> {
+    const { error } = await this.db.rpc("set_board_org", { p_board: id, p_org: orgId });
+    if (error) fail(error);
   }
 
   private static folderName(name: string): string {

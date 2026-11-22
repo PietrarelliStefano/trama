@@ -63,6 +63,7 @@ export class LocalBoardStore implements BoardStore {
       updatedAt: doc.meta.updatedAt,
       createdAt,
       thumbnail: thumbnailOf(doc),
+      orgId: null,
       phases: doc.phases.length,
     };
   }
