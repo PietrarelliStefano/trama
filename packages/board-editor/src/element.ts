@@ -570,6 +570,33 @@ export class BoardEditorElement extends HTMLElement {
       else if (a.type === "text") handle(a.at);
       else if (a.type === "spotlight") handle(a);
     }
+    // Curved path of the selected player: guides from the two ends and a square handle on the control point.
+    const via = this.ctrl.viaHandle();
+    if (via) {
+      out.push({
+        t: "path",
+        d: [
+          { c: "M", x: via.from.x, y: via.from.y },
+          { c: "L", x: via.via.x, y: via.via.y },
+          { c: "L", x: via.to.x, y: via.to.y },
+        ],
+        fill: "none",
+        stroke: hl,
+        lw: lw * 0.5,
+        dash: [pr * 0.3, pr * 0.3],
+      });
+      const s = pr * 0.8;
+      out.push({
+        t: "rect",
+        x: via.via.x - s / 2,
+        y: via.via.y - s / 2,
+        w: s,
+        h: s,
+        fill: hl,
+        stroke: pitchObjects.ink,
+        lw: lw * 0.6,
+      });
+    }
     return out;
   }
 

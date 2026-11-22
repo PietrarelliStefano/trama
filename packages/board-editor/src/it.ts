@@ -41,6 +41,7 @@ export const it = {
 
   actions: {
     move: "Sposta",
+    curve: "Percorso curvo",
     add: "Aggiungi",
     delete: "Elimina",
     duplicate: "Duplica",
