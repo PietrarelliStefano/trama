@@ -1092,7 +1092,7 @@ try {
   await page.reload();
   await page.getByRole("heading", { name: "Importa da TrainMind classic" }).waitFor({ timeout: 5000 });
   await page
-    .getByLabel("Backup di TrainMind (.json)")
+    .getByLabel("Scegli il backup di TrainMind (.json)")
     .setInputFiles(new URL("./fixtures/trainmind-backup.json", import.meta.url).pathname);
   await page.getByText("3 giocatori, 1 partite, 2 allenamenti").waitFor({ timeout: 5000 });
   check(true, "il backup di TrainMind si legge: riepilogo prima di importare");

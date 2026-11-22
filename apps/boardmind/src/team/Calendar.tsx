@@ -312,7 +312,6 @@ function IcsImport({ team, onDone }: { team: Team; onDone: () => void }) {
         <input
           type="file"
           accept=".ics,text/calendar"
-          hidden
           onChange={async (e) => {
             const file = e.target.files?.[0];
             e.target.value = "";

@@ -2,6 +2,7 @@ import { FORMATION_KEYS, type FormationKey } from "@trama/board-core";
 import type { Folder } from "@trama/board-store";
 import { useEffect, useRef, useState } from "react";
 import { it } from "../../it";
+import { FilePick } from "../../FilePick";
 import { fromTemplate, type Template } from "./templates";
 import { useSession } from "../../session";
 
@@ -127,14 +128,15 @@ export function NewBoardDialog({
           </div>
         )}
         {kind === "import" && (
-          <label className="field">
+          <div className="field">
             <span>{it.file}</span>
-            <input
-              type="file"
+            <FilePick
+              label={it.chooseFile}
               accept="application/json,.json"
-              onChange={async (e) => setJson((await e.target.files?.[0]?.text()) ?? "")}
+              showName
+              onFile={async (f) => setJson(await f.text())}
             />
-          </label>
+          </div>
         )}
         {folders.length > 0 && (
           <label className="field">

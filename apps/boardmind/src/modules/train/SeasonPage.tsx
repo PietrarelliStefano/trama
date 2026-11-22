@@ -365,7 +365,6 @@ export function SeasonPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
               <input
                 type="file"
                 accept="application/json,.json"
-                hidden
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
                   e.target.value = "";

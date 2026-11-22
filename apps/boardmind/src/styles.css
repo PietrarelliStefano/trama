@@ -43,7 +43,8 @@ summary {
 button,
 select,
 summary,
-a.button {
+a.button,
+label.button {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -64,6 +65,42 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+/* Text links: amber as text (docs/BRAND.md §3), never the browser's blue and purple. */
+a:not(.button) {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+a:not(.button):hover {
+  text-decoration-thickness: 2px;
+}
+/* File choosers drawn as buttons (FilePick): input hidden but focusable inside its label. */
+label.button > input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+label.button {
+  position: relative;
+}
+label.button:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+label.button[aria-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.file-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.file-name {
+  font-size: 0.85rem;
+}
 .primary,
 .on {
   background: var(--accent);
@@ -80,6 +117,12 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
 .ghost {
   border-color: transparent;
   background: none;
+}
+a.button.primary,
+label.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 .danger {
   color: var(--danger);
@@ -165,7 +208,7 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   border-radius: 3px;
   background: var(--panel);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 .layout {
   display: grid;
@@ -230,7 +273,7 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   gap: 6px;
 }
 .card-body h2 {
-  font: 800 1.15rem/1.1 var(--trama-font-display);
+  font: 800 1.1rem/1.1 var(--trama-font-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -306,7 +349,7 @@ input[type="checkbox"] {
 }
 .bar .title {
   flex: 1 1 200px;
-  font: 800 1.25rem/1.1 var(--trama-font-display);
+  font: 800 1.1rem/1.1 var(--trama-font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -524,7 +567,7 @@ input[type="checkbox"] {
 .login .big {
   width: 100%;
   min-height: 54px;
-  font-size: 1.05rem;
+  font-size: 1rem;
   border-radius: 0;
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
 }
@@ -535,7 +578,7 @@ input[type="checkbox"] {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 700 0.95rem/1 var(--trama-font-display);
+  font: 700 1rem/1 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -775,7 +818,7 @@ table.list tr.diff td {
   color: var(--accent-text);
 }
 .md-chip {
-  font: 600 0.72rem/1 var(--trama-font-mono, monospace);
+  font: 600 0.75rem/1 var(--trama-font-mono, monospace);
   padding: 3px 6px;
   border-radius: 4px;
   background: var(--raised);
@@ -1014,7 +1057,7 @@ ul.library {
 }
 .badge {
   margin-left: 6px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--accent);
@@ -1099,7 +1142,8 @@ ul.library {
     max-width: none;
   }
 }
-a.button {
+a.button,
+label.button {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
@@ -1148,7 +1192,7 @@ a.button {
   white-space: nowrap;
   text-overflow: ellipsis;
   padding: 0 6px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 .timeline .cycle.now {
   font-weight: 700;
@@ -1284,7 +1328,7 @@ ul.evaluations {
   padding: 12px 16px 40px;
   display: grid;
   gap: 12px;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 .field-mode button,
 .field-mode select,
@@ -1708,7 +1752,7 @@ table.standings.edit input[type="number"] {
   font-family: var(--trama-font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: 1.05rem;
+  font-size: 1rem;
   background: transparent;
   border: 1px solid transparent;
   padding: 2px 4px;
@@ -1885,7 +1929,7 @@ table.seen tr.to-train td:first-child {
 }
 .rail-text small {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .suite-product.on {
   background: color-mix(in srgb, var(--c) 14%, transparent);
@@ -1915,7 +1959,7 @@ table.seen tr.to-train td:first-child {
   padding: 5px 8px;
   border-radius: 3px;
   font-weight: 500;
-  font-size: 0.92rem;
+  font-size: 0.85rem;
 }
 .rail-sub a:hover {
   color: var(--ink);
@@ -1940,7 +1984,7 @@ table.seen tr.to-train td:first-child {
   flex-wrap: wrap;
 }
 .eyebrow {
-  font: 700 0.78rem/1 var(--trama-font-display);
+  font: 700 0.75rem/1 var(--trama-font-display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--prod, var(--accent-text));
@@ -2082,7 +2126,7 @@ table.seen tr.to-train td:first-child {
   border-top: 3px solid var(--c);
 }
 .chip {
-  font: 700 0.7rem/1 var(--trama-font-display);
+  font: 700 0.75rem/1 var(--trama-font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 4px 7px;
@@ -2102,12 +2146,12 @@ table.seen tr.to-train td:first-child {
 }
 .kpi b {
   display: block;
-  font: 800 1.7rem/1 var(--trama-font-display);
+  font: 800 1.6rem/1 var(--trama-font-display);
   font-variant-numeric: tabular-nums;
 }
 .kpi span {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 .plain-list {
   list-style: none;
@@ -2135,7 +2179,7 @@ table.seen tr.to-train td:first-child {
   gap: 6px;
   text-decoration: none;
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 .today-board svg {
   width: 100%;
@@ -2217,7 +2261,7 @@ table.seen tr.to-train td:first-child {
   color: var(--ink);
 }
 .steps .step .state {
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 .steps .step.done .state::before {
@@ -2300,6 +2344,7 @@ table.seen tr.to-train td:first-child {
 }
 button,
 a.button,
+label.button,
 .week-card,
 .panel,
 .card,
@@ -2473,7 +2518,7 @@ dialog {
 }
 .rail-sub a {
   padding: 9px 14px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.25;
 }
 .rail-sub a.on {
@@ -2543,7 +2588,7 @@ dialog {
   border-left: 4px solid var(--prod, var(--accent));
 }
 .player-head h2 {
-  font: 800 1.8rem/1 var(--trama-font-display);
+  font: 800 1.6rem/1 var(--trama-font-display);
   text-transform: uppercase;
 }
 .shirt-no.big {
@@ -2588,7 +2633,8 @@ table.list .badge {
   text-underline-offset: 3px;
 }
 button.small,
-a.button.small {
+a.button.small,
+label.button.small {
   min-height: 32px;
   padding: 4px 10px;
 }

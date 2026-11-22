@@ -98,7 +98,7 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
           {error}
         </p>
       ) : !team || importing ? (
-        <div className="stack">
+        <div className="stack narrow">
           {!team && <CreateTeam />}
           <ImportTrainMind onStart={() => setImporting(true)} onClose={() => setImporting(false)} />
         </div>
