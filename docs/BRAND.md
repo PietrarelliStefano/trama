@@ -203,4 +203,6 @@ tutto (le liste, le tabelle e i campi di testo restano dritti); campo in prospet
 | Durate | 150–250 ms per i cambi piccoli, fino a 350 ms per i pannelli; curva d'uscita rapida `[0.22, 1, 0.36, 1]`; molla solo per ciò che segue la mano o un elemento che si sposta |
 | Cosa si anima | solo `transform` e `opacity` |
 | Stati selezionati | interruttori, schede, voti e gruppi selezionati in gesso su scuro e inchiostro su chiaro (`.on`), mai ambra pieno: l'ambra pieno è l'azione principale (§2) |
+| Colore degli stati | nei conteggi il colore dice lo stato (verde selezione = disponibili, arancio avviso = limitati, rosso = fuori, grigio se zero), mai l'ambra come bordo decorativo |
+| Riga sopra il titolo | colore del prodotto mescolato con il testo (62% su scuro, 45% su chiaro) per restare ≥ 4,5:1 anche con l'ambra e il verde |
 | Pannello laterale | i dettagli (la seduta) si aprono in un pannello a destra largo `clamp(520px, 46vw, 720px)`, a tutto schermo sotto i 900 px; non è modale: ciò che c'è accanto resta cliccabile, Esc chiude e il fuoco torna alla scheda |

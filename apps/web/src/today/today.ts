@@ -5,7 +5,7 @@
 import type { BoardSummary } from "@trama/board-store";
 import type { AvailabilityStatus, CalendarEvent, MatchAnalysis, Player, Team, TrainSession } from "@trama/core-data";
 import { outOn, recentlyBack, unavailableOn } from "@trama/core-data";
-import { addDays, mondayOf, seenInMatches, weekLoads, type PrincipleSeen } from "@trama/method";
+import { addDays, MD_INFO, mondayOf, seenInMatches, weekLoads, type MdLabel, type PrincipleSeen } from "@trama/method";
 import { core } from "../store";
 import { localIso, localParts, today } from "../team/dates";
 import { loadWeek, toWeekEvents } from "../modules/train/week";
@@ -60,12 +60,23 @@ export function todos(i: TodoInput): Todo[] {
   return out;
 }
 
+export interface TodayDay {
+  date: string;
+  md: string | null;
+  /** Title and planned RPE of the training of the day, if any. */
+  session: { title: string | null; rpe: number | null; kind: string | null } | null;
+  /** Opponent of the match of the day, "" when unknown, null when there is no match. */
+  match: string | null;
+}
+
 export interface TodayData {
   todos: Todo[];
   session: { event: CalendarEvent; session: TrainSession | null; exercises: number } | null;
   nextMatch: { event: CalendarEvent; days: number; hasLineup: boolean; planReady: boolean } | null;
   squad: { total: number; available: number; limited: number; out: { player: Player; status: AvailabilityStatus }[] };
   week: { planned: number; real: number; monotony: number | null } | null;
+  /** Today and the six days after it, for the strip at the top (Train only): MD label, session, match. */
+  days: TodayDay[] | null;
   position: { pos: number; points: number } | null;
   toTrain: PrincipleSeen[];
   principleNames: Map<string, string>;
@@ -107,7 +118,7 @@ export async function loadToday(
       .sort((a, b) => b.startsAt.localeCompare(a.startsAt))[0] ?? null;
 
   const quiet = <T>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
-  const [sessions, callups, lineup, plan, lastAtt, weeks, week, standings, analyses, principles, boards] =
+  const [sessions, callups, lineup, plan, lastAtt, weeks, week, nextWeek, standings, analyses, principles, boards] =
     await Promise.all([
       rights.train && todayTraining ? quiet(core.listSessions([todayTraining.id]), []) : [],
       rights.squad && nextMatchEvent ? quiet(core.listCallups([nextMatchEvent.id]), []) : [],
@@ -118,6 +129,8 @@ export async function loadToday(
         ? quiet(core.listTrainWeeks(team.id, mondayOf(dateOf(lastMatchEvent)), mondayOf(dateOf(lastMatchEvent))), [])
         : [],
       rights.train ? quiet(loadWeek(team, mondayOf(day)), null) : null,
+      // The strip runs from today for seven days: it reaches into next week from Tuesday on.
+      rights.train && mondayOf(day) !== day ? quiet(loadWeek(team, addDays(mondayOf(day), 7)), null) : null,
       quiet(core.getStandings(team.id), null),
       rights.train ? quiet(core.listMatchAnalyses(team.id, 6), [] as MatchAnalysis[]) : [],
       rights.train ? quiet(core.listPrinciples(team.orgId), []) : [],
@@ -170,6 +183,29 @@ export async function loadToday(
           real: Math.round(loads.realWeek.load),
           monotony: loads.realWeek.monotony,
         }
+      : null,
+    days: week
+      ? Array.from({ length: 7 }, (_, k): TodayDay | null => {
+          const date = addDays(day, k);
+          const wk = date < addDays(week.monday, 7) ? week : nextWeek;
+          if (!wk) return null;
+          const d = daysBetween(wk.monday, date);
+          const items = wk.items.filter((i) => i.day === d);
+          const training = items.find((i) => i.event.kind === "training");
+          const match = items.find((i) => i.event.kind === "match");
+          return {
+            date,
+            md: wk.md[d] ?? null,
+            session: training
+              ? {
+                  title: training.event.title ?? null,
+                  rpe: training.session?.plannedRpe ?? null,
+                  kind: training.session?.md ? (MD_INFO[training.session.md as MdLabel]?.kind ?? null) : null,
+                }
+              : null,
+            match: match ? (match.event.match?.opponent ?? "") : null,
+          };
+        }).filter((x): x is TodayDay => x !== null)
       : null,
     position: standings && mine >= 0 ? { pos: mine + 1, points: standings.rows[mine]!.points } : null,
     toTrain: seenInMatches(analyses, 3)
