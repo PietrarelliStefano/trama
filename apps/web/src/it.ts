@@ -454,7 +454,9 @@ export const it = {
           "Gli esercizi della società con le etichette: i «Suggeriti» della seduta li ordinano per principi del ciclo, giorno MD e giocatori presenti.",
         empty: "La libreria è vuota: salva un esercizio da una seduta o copia qui gli esercizi base.",
         copyBase: "Copia in libreria gli esercizi base",
-        untagged: "Senza etichette: non entra nei suggerimenti",
+        untagged: "senza etichette",
+        untaggedSummary: (n: number) =>
+          `${n === 1 ? "1 esercizio senza etichette non entra" : `${n} esercizi senza etichette non entrano`} nei «Suggeriti» della seduta: aggiungile con «Etichette».`,
         tags: "Etichette",
         tagsTitle: (name: string) => `Etichette · ${name}`,
         objective: "Obiettivo",
