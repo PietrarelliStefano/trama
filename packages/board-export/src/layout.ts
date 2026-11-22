@@ -3,7 +3,7 @@
  * an optional title above, inside a frame of the board's aspect ratio. In 9:16 the pitch is
  * turned upright (frame.ts, `rotatesFor`), between the title and the caption.
  */
-import type { BoardSettings } from "@mind/board-core";
+import type { BoardSettings } from "@trama/board-core";
 
 export type Aspect = BoardSettings["aspect"];
 export type Resolution = 1080 | 2160;

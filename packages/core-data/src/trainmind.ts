@@ -3,7 +3,7 @@
  * block 4 of docs/ARCHITETTURA.md §6). Pure: `planImport` reads the backup and returns what to create;
  * `applyImport` writes it through a `CoreApi` (Supabase with the user's rights, or memory); `compareImport`
  * checks the result against TrainMind's own rules: attendance per player (TrainMind's `attendance`) and
- * real load per week (`dailyLoads` of @mind/method, the same results as TrainMind's).
+ * real load per week (`dailyLoads` of @trama/method, the same results as TrainMind's).
  *
  * What is carried over: team (name, category, match day), squad (name, birth year, positions, foot),
  * availability (injured, suspended, absent, doubtful until the return date), matches, the sessions of the
@@ -26,7 +26,7 @@ import {
   type SessionTeam,
   type TrainProfile,
   type WeekPlan,
-} from "@mind/method";
+} from "@trama/method";
 import type { CoreApi } from "./memory";
 import type { SessionInput } from "./validate";
 import { standingsFromTrainMind } from "./types";

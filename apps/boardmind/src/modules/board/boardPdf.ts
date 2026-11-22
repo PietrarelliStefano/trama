@@ -3,10 +3,10 @@
  * sequence (portrait, two per page), each with its number and caption. «Campo bianco» draws the pitch on paper
  * (`surface: "print"`) to save ink. The free plan carries the mark «Fatto con Trama Board». Text in the suite's fonts.
  */
-import type { BoardDoc } from "@mind/board-core";
-import { stillScene } from "@mind/board-core";
-import { buildDrawList, renderCanvas } from "@mind/board-render";
-import { ui } from "@mind/tokens";
+import type { BoardDoc } from "@trama/board-core";
+import { stillScene } from "@trama/board-core";
+import { buildDrawList, renderCanvas } from "@trama/board-render";
+import { ui } from "@trama/tokens";
 import { jsPDF } from "jspdf";
 import { it } from "../../it";
 import { pdfText } from "../train/pdf";

@@ -1,9 +1,9 @@
 /**
- * `<mind-board-editor>` (docs/BOARDMIND_PROGETTAZIONE.md §3.1, §7): the board editor as a Web
+ * `<trama-board-editor>` (docs/BOARDMIND_PROGETTAZIONE.md §3.1, §7): the board editor as a Web
  * Component without framework, so TrainMind (plain JS) and MatchMind (React, with a thin
  * wrapper) can both host it.
  *
- *   const el = document.createElement("mind-board-editor");
+ *   const el = document.createElement("trama-board-editor");
  *   el.doc = board;                                   // BoardDoc
  *   el.addEventListener("change", (e) => save(e.detail.doc));
  *
@@ -26,7 +26,7 @@ import {
   type Entity,
   type FormationKey,
   type Vec,
-} from "@mind/board-core";
+} from "@trama/board-core";
 import {
   buildDrawList,
   drawListToCanvas,
@@ -36,8 +36,8 @@ import {
   type Camera,
   type Primitive,
   type Viewport,
-} from "@mind/board-render";
-import { pitchObjects, swatches, ui } from "@mind/tokens";
+} from "@trama/board-render";
+import { pitchObjects, swatches, ui } from "@trama/tokens";
 import { EditorController } from "./controller";
 import { ICONS } from "./icons";
 import { it } from "./it";
@@ -1573,13 +1573,13 @@ function pitchSize(
   }
 }
 
-/** Registers `<mind-board-editor>` (once). */
-export function defineBoardEditor(tag = "mind-board-editor"): void {
+/** Registers `<trama-board-editor>` (once). */
+export function defineBoardEditor(tag = "trama-board-editor"): void {
   if (!customElements.get(tag)) customElements.define(tag, class extends BoardEditorElement {});
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "mind-board-editor": BoardEditorElement;
+    "trama-board-editor": BoardEditorElement;
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@mind/board-export",
+  "name": "@trama/board-export",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,9 +12,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@mind/board-core": "workspace:*",
-    "@mind/board-render": "workspace:*",
-    "@mind/tokens": "workspace:*",
+    "@trama/board-core": "workspace:*",
+    "@trama/board-render": "workspace:*",
+    "@trama/tokens": "workspace:*",
     "mp4-muxer": "^5.2.2",
     "webm-muxer": "^5.1.4"
   }

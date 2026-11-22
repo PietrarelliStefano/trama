@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { boardDocSchema, LIMITS } from "@mind/board-core";
+import { boardDocSchema, LIMITS } from "@trama/board-core";
 import { z } from "zod";
 import { CONTRACTS_VERSION, jsonSchemas } from "../src/index";
 

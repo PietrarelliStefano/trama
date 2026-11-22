@@ -4,7 +4,7 @@
  * taken offline. Never wellness values. Everything is deleted at logout (`clearField`). Where IndexedDB is
  * missing (private windows) a memory store keeps the page working until it closes.
  */
-import type { FieldOp, FieldOpResult } from "@mind/core-data";
+import type { FieldOp, FieldOpResult } from "@trama/core-data";
 import { core } from "../../../store";
 
 const DB = "trama-field";

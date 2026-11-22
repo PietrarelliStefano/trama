@@ -1,5 +1,5 @@
 /** Geometry for the draw list: partial paths (draw-in reveal) and hatching clipped to a shape. */
-import type { Vec } from "@mind/board-core";
+import type { Vec } from "@trama/board-core";
 
 /** Points of a straight or quadratic path, densely sampled, with cumulative lengths. */
 export function samplePath(points: readonly Vec[], via?: Vec): { pts: Vec[]; cum: number[] } {

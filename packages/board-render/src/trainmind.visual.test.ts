@@ -10,7 +10,7 @@
  * visible on very small spaces (worst block measured: 22%, worst image: 0.57%). Text is not
  * rasterised (no system fonts) on either side.
  */
-import { fromTrainMind, stillScene, type BoardDoc, type TrainMindSchema } from "@mind/board-core";
+import { fromTrainMind, stillScene, type BoardDoc, type TrainMindSchema } from "@trama/board-core";
 import { Resvg } from "@resvg/resvg-js";
 import { describe, expect, it } from "vitest";
 import library from "../../board-core/src/fixtures/trainmind-base-drills.json";

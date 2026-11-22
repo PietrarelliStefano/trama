@@ -2,7 +2,7 @@
  * Browser walk-through of the app with Playwright's Chromium.
  * With accounts (Supabase variables in .env.local) only the sign-in page is reachable without
  * Google, so the walk-through uses a build without them (the environment wins over .env files):
- *   VITE_SUPABASE_URL= pnpm --filter boardmind build && pnpm --filter boardmind e2e
+ *   VITE_SUPABASE_URL= pnpm --filter trama-web build && pnpm --filter trama-web e2e
  * A build with accounts checks the sign-in page only.
  * New board from formations → edit → autosave → list → reload (IndexedDB keeps it) → duplicate →
  * folder → move → play → export JSON → delete. Not in CI yet (needs a browser).
@@ -75,12 +75,12 @@ try {
   await page.getByRole("button", { name: "Nuova lavagna", exact: true }).click();
   await page.getByLabel("Titolo").fill("Uscita dal basso");
   await page.getByRole("button", { name: "Crea", exact: true }).click();
-  await page.waitForSelector("mind-board-editor");
+  await page.waitForSelector("trama-board-editor");
   check(/#\/b\//.test(page.url()), "creata la lavagna, si apre l'editor");
-  const players = await page.evaluate(() => document.querySelector("mind-board-editor").doc.entities.length);
+  const players = await page.evaluate(() => document.querySelector("trama-board-editor").doc.entities.length);
   check(players === 22, `modello con due squadre schierate: ${players} giocatori (criterio 1)`);
 
-  const editor = page.locator("mind-board-editor");
+  const editor = page.locator("trama-board-editor");
   await editor.focus();
   await page.keyboard.press("n");
   await page.waitForSelector(".status.saved", { timeout: 5000 });
@@ -88,7 +88,7 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-board.png` });
 
   await page.getByRole("tab", { name: "Riproduci" }).click();
-  check(await page.locator("mind-board-player").isVisible(), "modalità Riproduci con il player");
+  check(await page.locator("trama-board-player").isVisible(), "modalità Riproduci con il player");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-player.png` });
   await page.getByRole("tab", { name: "Modifica" }).click();
 
@@ -126,14 +126,14 @@ try {
   await page.goto(boardLink);
   await page.getByRole("heading", { name: "Uscita dal basso" }).waitFor({ timeout: 5000 });
   check(
-    (await page.locator("mind-board-player").isVisible()) && (await page.locator("mind-board-editor").count()) === 0,
+    (await page.locator("trama-board-player").isVisible()) && (await page.locator("trama-board-editor").count()) === 0,
     "il link apre la lavagna nel player, senza editor",
   );
   await page.getByRole("button", { name: "Presenta" }).click();
-  await page.locator(".presentation mind-board-player").waitFor();
-  const startedAt = await page.locator(".presentation mind-board-player").evaluate((p) => p.currentTime);
+  await page.locator(".presentation trama-board-player").waitFor();
+  const startedAt = await page.locator(".presentation trama-board-player").evaluate((p) => p.currentTime);
   await page.keyboard.press("ArrowRight");
-  await page.waitForFunction(() => document.querySelector(".presentation mind-board-player").currentTime > 0, null, {
+  await page.waitForFunction(() => document.querySelector(".presentation trama-board-player").currentTime > 0, null, {
     timeout: 10_000,
   });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-presentation.png` });
@@ -147,7 +147,7 @@ try {
   await page.getByText("Questo link non esiste").waitFor({ timeout: 5000 });
   check(true, "tolto il link, la pagina non mostra più la lavagna");
   await page.goto(editorUrl);
-  await page.locator("mind-board-editor").waitFor();
+  await page.locator("trama-board-editor").waitFor();
 
   // Club theme and cards (STATO block B): a crest, the title card, a line-up and the banner in the video.
   const menu = page.locator(".export .menu");
@@ -356,7 +356,7 @@ try {
   check(true, "esercizio aggiunto dalla libreria base");
   await page.locator("li.exercise-row").last().getByRole("button", { name: "Modifica" }).click();
   await page.getByRole("button", { name: /^(Modifica il disegno|Disegna)$/ }).click();
-  await page.locator("dialog.full mind-board-editor").waitFor({ timeout: 5000 });
+  await page.locator("dialog.full trama-board-editor").waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Usa questo disegno" }).click();
   check(await page.locator("dialog.wide .drawing svg").isVisible(), "il disegno dell'esercizio si fa con la lavagna");
   await page.getByRole("button", { name: "Salva in libreria" }).click();
@@ -981,7 +981,7 @@ try {
   await page.getByRole("tab", { name: "Piano gara" }).click();
   await page.getByLabel("Testo del concetto 1").fill("Blocco compatto 4-4-1-1, aggressivi sulla seconda palla.");
   await page.getByRole("button", { name: "Dalla formazione" }).first().click();
-  await page.locator("dialog.full mind-board-editor").waitFor({ timeout: 10_000 });
+  await page.locator("dialog.full trama-board-editor").waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: "Usa questo disegno" }).click();
   await page.getByLabel("Titolo dello schema").fill("Non possesso su rinvio dal fondo");
   await page.locator(".plan-player").first().click();

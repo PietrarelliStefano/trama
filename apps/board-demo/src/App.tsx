@@ -8,9 +8,9 @@ import {
   type BoardSettings,
   type Pitch,
   type TrainMindSchema,
-} from "@mind/board-core";
-import library from "@mind/board-core/fixtures/trainmind-base-drills.json";
-import { renderCanvas } from "@mind/board-render";
+} from "@trama/board-core";
+import library from "@trama/board-core/fixtures/trainmind-base-drills.json";
+import { renderCanvas } from "@trama/board-render";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { demoBoard } from "./demoBoard";
 import { Editor } from "./Editor";

@@ -3,7 +3,7 @@
  * anonymous picture of the week (never names). Answers are streamed. The conversation is kept per user and
  * team (TrainMind's `chat`); an answer can become the next week's proposal («Trasforma in settimana»).
  */
-import type { Team } from "@mind/core-data";
+import type { Team } from "@trama/core-data";
 import { useEffect, useRef, useState } from "react";
 import type { AiContext } from "../../../../api/_ai/contract";
 import { it } from "../../../it";

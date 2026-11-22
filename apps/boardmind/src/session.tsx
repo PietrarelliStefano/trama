@@ -1,5 +1,5 @@
 /** Session: who is signed in and which archive the app uses. */
-import type { BoardStore } from "@mind/board-store";
+import type { BoardStore } from "@trama/board-store";
 import type { User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { cloudStore, localStore, supabase } from "./store";

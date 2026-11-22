@@ -2,7 +2,7 @@
  * The core against the real Supabase project (publishable key only, RLS for real). Needs the
  * migration 20261120120000_core.sql applied and a test account created by hand:
  *   SUPABASE_TEST_URL=https://<ref>.supabase.co SUPABASE_TEST_KEY=sb_publishable_... \
- *   SUPABASE_TEST_USER_A=email:password NODE_USE_ENV_PROXY=1 pnpm --filter @mind/core-data test
+ *   SUPABASE_TEST_USER_A=email:password NODE_USE_ENV_PROXY=1 pnpm --filter @trama/core-data test
  * Skipped when the variables are missing (CI). Everything created is deleted at the end.
  */
 import { createClient } from "@supabase/supabase-js";

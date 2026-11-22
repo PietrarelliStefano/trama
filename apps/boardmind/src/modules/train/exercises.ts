@@ -2,12 +2,12 @@
  * Exercises of a session and of the library: drawing (Trama Board document, or TrainMind's old schema
  * converted), SVG preview, copy from a library exercise and back, teams of the session.
  */
-import { createBoard, fromTrainMind, migrate, stillScene, type BoardDoc } from "@mind/board-core";
-import { buildDrawList, renderCanvas, renderSvg } from "@mind/board-render";
-import type { Drill, DrillInput, Player } from "@mind/core-data";
-import { lineupPlayer, mulberry32, proposeSessionTeams, sessionSystems } from "@mind/lineup";
-import { BASE_DRILLS, drillCopy, type Exercise, type SessionTeam } from "@mind/method";
-import baseDrawings from "@mind/board-core/fixtures/trainmind-base-drills.json";
+import { createBoard, fromTrainMind, migrate, stillScene, type BoardDoc } from "@trama/board-core";
+import { buildDrawList, renderCanvas, renderSvg } from "@trama/board-render";
+import type { Drill, DrillInput, Player } from "@trama/core-data";
+import { lineupPlayer, mulberry32, proposeSessionTeams, sessionSystems } from "@trama/lineup";
+import { BASE_DRILLS, drillCopy, type Exercise, type SessionTeam } from "@trama/method";
+import baseDrawings from "@trama/board-core/fixtures/trainmind-base-drills.json";
 
 /**
  * Drawings of TrainMind's base drills, including the ones TrainMind draws automatically (`auto`): by id

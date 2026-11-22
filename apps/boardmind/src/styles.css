@@ -1,20 +1,20 @@
 :root {
-  /* Roles from @mind/tokens (docs/BRAND.md): dark by default, light with data-theme="light". */
-  --bg: var(--mind-bg);
-  --panel: var(--mind-panel);
-  --raised: var(--mind-panel-raised);
-  --ink: var(--mind-text);
-  --muted: var(--mind-text-muted);
-  --line: var(--mind-line);
-  --field-border: var(--mind-field-border);
-  --accent: var(--mind-accent);
-  --accent-ink: var(--mind-accent-ink);
-  --accent-text: var(--mind-accent-text);
-  --select: var(--mind-select);
-  --focus: var(--mind-focus);
-  --danger: var(--mind-danger);
-  --field: var(--mind-field-grass-dark);
-  font-family: var(--mind-font-text);
+  /* Roles from @trama/tokens (docs/BRAND.md): dark by default, light with data-theme="light". */
+  --bg: var(--trama-bg);
+  --panel: var(--trama-panel);
+  --raised: var(--trama-panel-raised);
+  --ink: var(--trama-text);
+  --muted: var(--trama-text-muted);
+  --line: var(--trama-line);
+  --field-border: var(--trama-field-border);
+  --accent: var(--trama-accent);
+  --accent-ink: var(--trama-accent-ink);
+  --accent-text: var(--trama-accent-text);
+  --select: var(--trama-select);
+  --focus: var(--trama-focus);
+  --danger: var(--trama-danger);
+  --field: var(--trama-field-grass-dark);
+  font-family: var(--trama-font-text);
 }
 * {
   box-sizing: border-box;
@@ -74,8 +74,8 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
 /* Main action as a broadcast bar: cut on the right, no radius (docs/BRAND.md §10). */
 .primary {
   border-radius: 0;
-  padding-right: calc(12px + var(--mind-cut-sm));
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-sm)) 100%, 0 100%);
+  padding-right: calc(12px + var(--trama-cut-sm));
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-sm)) 100%, 0 100%);
 }
 .ghost {
   border-color: transparent;
@@ -144,11 +144,11 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   display: flex;
   align-items: center;
   min-height: 40px;
-  padding: 0 calc(16px + var(--mind-cut-md)) 0 16px;
+  padding: 0 calc(16px + var(--trama-cut-md)) 0 16px;
   background: var(--panel);
   box-shadow: inset 6px 0 0 var(--accent);
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
-  font: 800 1.6rem/1 var(--mind-font-display);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
+  font: 800 1.6rem/1 var(--trama-font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -230,7 +230,7 @@ input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
   gap: 6px;
 }
 .card-body h2 {
-  font: 800 1.15rem/1.1 var(--mind-font-display);
+  font: 800 1.15rem/1.1 var(--trama-font-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -263,7 +263,7 @@ dialog {
   padding: 20px;
 }
 dialog::backdrop {
-  background: var(--mind-scrim);
+  background: var(--trama-scrim);
 }
 fieldset {
   border: 1px solid var(--line);
@@ -306,7 +306,7 @@ input[type="checkbox"] {
 }
 .bar .title {
   flex: 1 1 200px;
-  font: 800 1.25rem/1.1 var(--mind-font-display);
+  font: 800 1.25rem/1.1 var(--trama-font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -357,7 +357,7 @@ input[type="checkbox"] {
   border-radius: 0;
   box-shadow:
     inset 0 4px 0 var(--accent),
-    var(--mind-shadow-panel);
+    var(--trama-shadow-panel);
 }
 .export .menu button,
 .share .menu button {
@@ -421,7 +421,7 @@ input[type="checkbox"] {
 }
 .export legend {
   padding: 0;
-  font-family: var(--mind-font-display);
+  font-family: var(--trama-font-display);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -490,23 +490,23 @@ input[type="checkbox"] {
   text-transform: uppercase;
 }
 .wordmark-name {
-  padding: 0.06em calc(var(--mind-cut-lg) + 0.18em) 0 0.18em;
+  padding: 0.06em calc(var(--trama-cut-lg) + 0.18em) 0 0.18em;
   background: var(--accent);
   color: var(--accent-ink);
-  font: italic 800 5.25rem/0.95 var(--mind-font-display);
+  font: italic 800 5.25rem/0.95 var(--trama-font-display);
   letter-spacing: 0.02em;
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-lg)) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-lg)) 100%, 0 100%);
 }
 .wordmark-sub {
   display: flex;
   align-items: center;
   height: 34px;
-  padding: 0 calc(var(--mind-cut-md) + 1.2em) 0 0.9em;
+  padding: 0 calc(var(--trama-cut-md) + 1.2em) 0 0.9em;
   background: var(--panel);
   color: var(--muted);
-  font: 700 1rem/1 var(--mind-font-display);
+  font: 700 1rem/1 var(--trama-font-display);
   letter-spacing: 0.34em;
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
 }
 /* On the light ground a white bar disappears: the bar goes dark, like a broadcast caption. */
 [data-theme="light"] .wordmark-sub {
@@ -516,7 +516,7 @@ input[type="checkbox"] {
 .payoff {
   margin: 0;
   text-wrap: balance;
-  font: 700 1.6rem/1.08 var(--mind-font-display);
+  font: 700 1.6rem/1.08 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.01em;
   color: var(--ink);
@@ -526,7 +526,7 @@ input[type="checkbox"] {
   min-height: 54px;
   font-size: 1.05rem;
   border-radius: 0;
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
 }
 .login-app {
   position: relative;
@@ -535,7 +535,7 @@ input[type="checkbox"] {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 700 0.95rem/1 var(--mind-font-display);
+  font: 700 0.95rem/1 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -557,23 +557,23 @@ input[type="checkbox"] {
   height: 100%;
 }
 .login-pitch .grass {
-  fill: var(--mind-field-grass-dark);
+  fill: var(--trama-field-grass-dark);
 }
 .login-pitch .grass-stripe {
-  fill: var(--mind-field-grass);
+  fill: var(--trama-field-grass);
   fill-opacity: 0.1;
 }
 .login-pitch .lines {
   fill: none;
-  stroke: var(--mind-field-line);
+  stroke: var(--trama-field-line);
   stroke-width: 0.35;
 }
 .login-pitch .faro-core {
-  stop-color: var(--mind-field-line-plain);
+  stop-color: var(--trama-field-line-plain);
   stop-opacity: 0.55;
 }
 .login-pitch .faro-edge {
-  stop-color: var(--mind-field-line-plain);
+  stop-color: var(--trama-field-line-plain);
   stop-opacity: 0;
 }
 .login-pitch .focus-ring {
@@ -582,7 +582,7 @@ input[type="checkbox"] {
   stroke-width: 0.5;
 }
 .login-pitch .player {
-  fill: var(--mind-field-team-a);
+  fill: var(--trama-field-team-a);
 }
 @media (prefers-reduced-motion: no-preference) {
   .login-pitch .focus-ring {
@@ -614,7 +614,7 @@ input[type="checkbox"] {
 }
 .team-name {
   margin: 0;
-  font: 800 1.6rem/1 var(--mind-font-display);
+  font: 800 1.6rem/1 var(--trama-font-display);
   text-transform: uppercase;
 }
 .modes a {
@@ -775,7 +775,7 @@ table.list tr.diff td {
   color: var(--accent-text);
 }
 .md-chip {
-  font: 600 0.72rem/1 var(--mind-font-mono, monospace);
+  font: 600 0.72rem/1 var(--trama-font-mono, monospace);
   padding: 3px 6px;
   border-radius: 4px;
   background: var(--raised);
@@ -1134,7 +1134,7 @@ a.button {
   position: relative;
   height: 46px;
   background: var(--raised);
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
 }
 .timeline .cycle {
   position: absolute;
@@ -1199,7 +1199,7 @@ ul.coverage li.highlighted .cov-bar i {
   margin: 0;
 }
 .warn-text {
-  color: var(--mind-warning);
+  color: var(--trama-warning);
 }
 .check.sub {
   margin-left: 16px;
@@ -1246,7 +1246,7 @@ ul.ratings button.on {
   padding-left: 8px;
 }
 .facts b {
-  font: 800 1.6rem/1.1 var(--mind-font-display, sans-serif);
+  font: 800 1.6rem/1.1 var(--trama-font-display, sans-serif);
 }
 .facts span {
   color: var(--muted);
@@ -1311,7 +1311,7 @@ ul.evaluations {
   color: var(--select);
 }
 .sync.waiting {
-  color: var(--mind-warning);
+  color: var(--trama-warning);
 }
 .tiles {
   display: grid;
@@ -1333,7 +1333,7 @@ ul.evaluations {
 }
 .tile-num {
   grid-row: span 2;
-  font: 800 1.6rem/1 var(--mind-font-display, sans-serif);
+  font: 800 1.6rem/1 var(--trama-font-display, sans-serif);
   align-self: center;
 }
 .tile-status {
@@ -1345,8 +1345,8 @@ ul.evaluations {
   box-shadow: inset 4px 0 0 var(--select);
 }
 .tile.late .tile-main {
-  border-color: var(--mind-warning);
-  box-shadow: inset 4px 0 0 var(--mind-warning);
+  border-color: var(--trama-warning);
+  box-shadow: inset 4px 0 0 var(--trama-warning);
 }
 .tile.absent .tile-main {
   opacity: 0.6;
@@ -1357,7 +1357,7 @@ ul.evaluations {
   padding: 10px;
 }
 .field-clock {
-  font: 800 2rem/1 var(--mind-font-display, sans-serif);
+  font: 800 2rem/1 var(--trama-font-display, sans-serif);
   font-variant-numeric: tabular-nums;
   min-width: 5ch;
 }
@@ -1416,7 +1416,7 @@ ul.field-rpe {
   right: 16px;
   bottom: 16px;
   z-index: 5;
-  box-shadow: var(--mind-shadow-md, none);
+  box-shadow: var(--trama-shadow-md, none);
 }
 .assistant {
   position: fixed;
@@ -1583,14 +1583,14 @@ table.standings.edit input[type="number"] {
   margin: 0 auto;
 }
 .plan-pitch .grass {
-  fill: var(--mind-field-grass);
+  fill: var(--trama-field-grass);
 }
 .plan-pitch .stripe {
-  fill: var(--mind-field-grass-stripe);
+  fill: var(--trama-field-grass-stripe);
 }
 .plan-pitch .lines * {
   fill: none;
-  stroke: var(--mind-field-line);
+  stroke: var(--trama-field-line);
   stroke-width: 0.35;
 }
 .plan-player {
@@ -1598,24 +1598,24 @@ table.standings.edit input[type="number"] {
   outline: none;
 }
 .plan-player .disc {
-  fill: var(--mind-field-team-a);
-  stroke: var(--mind-field-team-a-border);
+  fill: var(--trama-field-team-a);
+  stroke: var(--trama-field-team-a-border);
   stroke-width: 0.45;
 }
 .plan-player .num {
-  fill: var(--mind-field-paper);
-  font-family: var(--mind-font-display);
+  fill: var(--trama-field-paper);
+  font-family: var(--trama-font-display);
   font-weight: 800;
   font-size: 3.6px;
   text-anchor: middle;
   dominant-baseline: central;
 }
 .plan-player .pill {
-  fill: var(--mind-field-paper);
+  fill: var(--trama-field-paper);
 }
 .plan-player .name {
-  fill: var(--mind-field-paper-line);
-  font-family: var(--mind-font-text);
+  fill: var(--trama-field-paper-line);
+  font-family: var(--trama-font-text);
   font-weight: 700;
   font-size: 2.1px;
   text-anchor: middle;
@@ -1644,7 +1644,7 @@ table.standings.edit input[type="number"] {
   border-color: var(--accent);
 }
 .plan-title {
-  font-family: var(--mind-font-display);
+  font-family: var(--trama-font-display);
   font-weight: 800;
   text-transform: uppercase;
   border-bottom: 2px solid var(--accent);
@@ -1678,9 +1678,9 @@ table.standings.edit input[type="number"] {
   min-width: 1.9em;
   height: 1.9em;
   border-radius: 50%;
-  background: var(--mind-field-team-a);
-  color: var(--mind-field-paper);
-  font-family: var(--mind-font-display);
+  background: var(--trama-field-team-a);
+  color: var(--trama-field-paper);
+  font-family: var(--trama-font-display);
   font-weight: 800;
 }
 .plan-block {
@@ -1705,7 +1705,7 @@ table.standings.edit input[type="number"] {
 }
 .plan-concept-title,
 .plan-diagram-title {
-  font-family: var(--mind-font-display);
+  font-family: var(--trama-font-display);
   font-weight: 800;
   text-transform: uppercase;
   font-size: 1.05rem;
@@ -1779,7 +1779,7 @@ table.seen tr.to-train td:first-child {
 }
 .badge.warn {
   background: var(--danger);
-  color: var(--mind-danger-ink);
+  color: var(--trama-danger-ink);
 }
 .seen-matches {
   list-style: none;
@@ -1798,13 +1798,13 @@ table.seen tr.to-train td:first-child {
   gap: 18px;
 }
 .home:has(> .rail[data-product="train"]) {
-  --prod: var(--mind-product-train);
+  --prod: var(--trama-product-train);
 }
 .home:has(> .rail[data-product="squad"]) {
-  --prod: var(--mind-product-squad);
+  --prod: var(--trama-product-squad);
 }
 .home:has(> .rail[data-product="board"]) {
-  --prod: var(--mind-product-board);
+  --prod: var(--trama-product-board);
 }
 .rail {
   position: fixed;
@@ -1828,7 +1828,7 @@ table.seen tr.to-train td:first-child {
   align-items: center;
   gap: 10px;
   padding: 2px 8px 14px;
-  font: 800 1.4rem/1 var(--mind-font-display);
+  font: 800 1.4rem/1 var(--trama-font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1852,13 +1852,13 @@ table.seen tr.to-train td:first-child {
   border-radius: 3px;
 }
 .suite-product[data-product="train"] {
-  --c: var(--mind-product-train);
+  --c: var(--trama-product-train);
 }
 .suite-product[data-product="squad"] {
-  --c: var(--mind-product-squad);
+  --c: var(--trama-product-squad);
 }
 .suite-product[data-product="board"] {
-  --c: var(--mind-product-board);
+  --c: var(--trama-product-board);
 }
 .suite-product:hover {
   background: var(--raised);
@@ -1879,7 +1879,7 @@ table.seen tr.to-train td:first-child {
 }
 .rail-text b {
   display: block;
-  font: 800 1.1rem/1 var(--mind-font-display);
+  font: 800 1.1rem/1 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -1940,7 +1940,7 @@ table.seen tr.to-train td:first-child {
   flex-wrap: wrap;
 }
 .eyebrow {
-  font: 700 0.78rem/1 var(--mind-font-display);
+  font: 700 0.78rem/1 var(--trama-font-display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--prod, var(--accent-text));
@@ -1949,7 +1949,7 @@ table.seen tr.to-train td:first-child {
 .home:has(> .rail) .panel > h2,
 .home:has(> .rail) .panel > .row > h2,
 .home:has(> .rail) .panel > header h2 {
-  font: 800 1.1rem/1.1 var(--mind-font-display);
+  font: 800 1.1rem/1.1 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -2059,14 +2059,14 @@ table.seen tr.to-train td:first-child {
 }
 .todo-list li[data-product="train"],
 .product-card[data-product="train"] {
-  --c: var(--mind-product-train);
+  --c: var(--trama-product-train);
 }
 .todo-list li[data-product="squad"],
 .product-card[data-product="squad"] {
-  --c: var(--mind-product-squad);
+  --c: var(--trama-product-squad);
 }
 .product-card[data-product="board"] {
-  --c: var(--mind-product-board);
+  --c: var(--trama-product-board);
 }
 .todo-list i {
   width: 10px;
@@ -2082,7 +2082,7 @@ table.seen tr.to-train td:first-child {
   border-top: 3px solid var(--c);
 }
 .chip {
-  font: 700 0.7rem/1 var(--mind-font-display);
+  font: 700 0.7rem/1 var(--trama-font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 4px 7px;
@@ -2102,7 +2102,7 @@ table.seen tr.to-train td:first-child {
 }
 .kpi b {
   display: block;
-  font: 800 1.7rem/1 var(--mind-font-display);
+  font: 800 1.7rem/1 var(--trama-font-display);
   font-variant-numeric: tabular-nums;
 }
 .kpi span {
@@ -2157,7 +2157,7 @@ table.seen tr.to-train td:first-child {
   align-items: start;
 }
 .kpi.warn b {
-  color: var(--mind-warning);
+  color: var(--trama-warning);
 }
 .empty-state {
   align-items: flex-start;
@@ -2171,12 +2171,12 @@ table.seen tr.to-train td:first-child {
   flex-wrap: wrap;
   padding: 20px 22px;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--mind-product-squad);
+  border-left: 4px solid var(--trama-product-squad);
   border-radius: 3px;
   background: var(--panel);
 }
 .match-hero .vs {
-  font: 800 clamp(1.5rem, 3.4vw, 2.3rem) / 1.05 var(--mind-font-display);
+  font: 800 clamp(1.5rem, 3.4vw, 2.3rem) / 1.05 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.01em;
 }
@@ -2195,9 +2195,9 @@ table.seen tr.to-train td:first-child {
   gap: 6px;
 }
 .match-hero .count b {
-  font: 800 1.6rem/1 var(--mind-font-display);
+  font: 800 1.6rem/1 var(--trama-font-display);
   text-transform: uppercase;
-  color: var(--mind-product-squad);
+  color: var(--trama-product-squad);
 }
 .steps {
   display: grid;
@@ -2222,12 +2222,12 @@ table.seen tr.to-train td:first-child {
 }
 .steps .step.done .state::before {
   content: "✓ ";
-  color: var(--mind-product-squad);
+  color: var(--trama-product-squad);
   font-weight: 700;
 }
 .steps .step.on {
-  border-color: var(--mind-product-squad);
-  box-shadow: inset 0 -3px 0 var(--mind-product-squad);
+  border-color: var(--trama-product-squad);
+  box-shadow: inset 0 -3px 0 var(--trama-product-squad);
 }
 .board-home {
   display: flex;
@@ -2246,8 +2246,8 @@ table.seen tr.to-train td:first-child {
   padding: 6px 14px;
 }
 .board-home .folders button.on {
-  background: var(--mind-product-board);
-  border-color: var(--mind-product-board);
+  background: var(--trama-product-board);
+  border-color: var(--trama-product-board);
   color: var(--panel);
   box-shadow: none;
 }
@@ -2268,7 +2268,7 @@ table.seen tr.to-train td:first-child {
 }
 .tile-new:hover,
 .tile-new:focus-visible {
-  border-color: var(--mind-product-board);
+  border-color: var(--trama-product-board);
   color: var(--ink);
 }
 .empty-state .tile-new {
@@ -2331,11 +2331,11 @@ a.button,
 [data-theme="dark"] .week-card,
 [data-theme="dark"] .board-home .card {
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
-  box-shadow: var(--mind-shadow-panel);
+  box-shadow: var(--trama-shadow-panel);
 }
 [data-theme="dark"] .match-hero {
   background:
-    linear-gradient(100deg, color-mix(in srgb, var(--mind-product-squad) 18%, transparent), transparent 55%),
+    linear-gradient(100deg, color-mix(in srgb, var(--trama-product-squad) 18%, transparent), transparent 55%),
     var(--panel);
 }
 .week-card:hover,
@@ -2425,20 +2425,20 @@ dialog {
 }
 .match-hero {
   border: 0;
-  border-left: 4px solid var(--mind-product-squad);
-  padding-right: calc(22px + var(--mind-cut-lg));
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-lg)) 100%, 0 100%);
+  border-left: 4px solid var(--trama-product-squad);
+  padding-right: calc(22px + var(--trama-cut-lg));
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-lg)) 100%, 0 100%);
 }
 .steps {
   gap: 4px;
 }
 .steps .step {
   border: 0;
-  padding: 14px calc(14px + var(--mind-cut-md)) 14px 18px;
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%);
+  padding: 14px calc(14px + var(--trama-cut-md)) 14px 18px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
 }
 .steps .step.on {
-  background: var(--mind-product-squad);
+  background: var(--trama-product-squad);
   color: var(--bg);
   box-shadow: none;
 }
@@ -2522,7 +2522,7 @@ dialog {
 }
 .shirt-no {
   min-width: 2ch;
-  font: 800 1.6rem/1 var(--mind-font-display);
+  font: 800 1.6rem/1 var(--trama-font-display);
   color: var(--prod, var(--accent-text));
   text-align: right;
 }
@@ -2543,7 +2543,7 @@ dialog {
   border-left: 4px solid var(--prod, var(--accent));
 }
 .player-head h2 {
-  font: 800 1.8rem/1 var(--mind-font-display);
+  font: 800 1.8rem/1 var(--trama-font-display);
   text-transform: uppercase;
 }
 .shirt-no.big {

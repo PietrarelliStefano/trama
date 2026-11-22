@@ -1,6 +1,6 @@
 /** Drawing of the board/2 additions (docs/BOARDMIND_PROGETTAZIONE.md §16.2, §16.3, §12). */
-import { createBoard, sceneAt, stillScene, type BoardDoc } from "@mind/board-core";
-import { pitchObjects } from "@mind/tokens";
+import { createBoard, sceneAt, stillScene, type BoardDoc } from "@trama/board-core";
+import { pitchObjects } from "@trama/tokens";
 import { describe, expect, it } from "vitest";
 import { contrast, readableOn } from "./color";
 import { buildDrawList, TAG_FILL } from "./draw";

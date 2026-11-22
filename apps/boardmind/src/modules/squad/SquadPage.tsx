@@ -14,10 +14,10 @@ import type {
   MatchPlayer,
   Player,
   Team,
-} from "@mind/core-data";
-import { playerName, unavailableOn } from "@mind/core-data";
-import { ALL_POSITIONS, lineupPlayer, proposeFormation, slotsOf, suspensionsDue } from "@mind/lineup";
-import { addDays } from "@mind/method";
+} from "@trama/core-data";
+import { playerName, unavailableOn } from "@trama/core-data";
+import { ALL_POSITIONS, lineupPlayer, proposeFormation, slotsOf, suspensionsDue } from "@trama/lineup";
+import { addDays } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
 import { useEntitlement } from "../../rights";

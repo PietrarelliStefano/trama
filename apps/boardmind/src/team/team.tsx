@@ -2,7 +2,7 @@
  * The active team of the suite: the user's organisation (personal space for now) and its teams,
  * from the core. The chosen team is remembered on this device.
  */
-import type { Team, TeamInput } from "@mind/core-data";
+import type { Team, TeamInput } from "@trama/core-data";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { it } from "../it";
 import { useSession } from "../session";

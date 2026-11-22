@@ -1,5 +1,5 @@
 /**
- * docs/BRAND.md / STATO block A: no colour is written by hand outside @mind/tokens. Scans the
+ * docs/BRAND.md / STATO block A: no colour is written by hand outside @trama/tokens. Scans the
  * sources of every package and app (code and CSS, comments excluded).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -32,7 +32,7 @@ function sources(dir: string, out: string[] = []): string[] {
 /** Code without comments (line, block and JSDoc). */
 const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
 
-describe("colours come from @mind/tokens", () => {
+describe("colours come from @trama/tokens", () => {
   it("no hex or rgb colour written by hand in packages and apps", () => {
     const files = [...sources(join(root, "packages")), ...sources(join(root, "apps"))]
       .map((f) => relative(root, f).replaceAll("\\", "/"))

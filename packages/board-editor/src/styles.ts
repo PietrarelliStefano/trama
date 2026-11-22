@@ -1,12 +1,12 @@
 /**
- * Styles of <mind-board-editor> (docs/BOARDMIND_PROGETTAZIONE.md §16.1): the pitch fills the
+ * Styles of <trama-board-editor> (docs/BOARDMIND_PROGETTAZIONE.md §16.1): the pitch fills the
  * whole editor and the interface floats above it in dark, semi-transparent panels, in the visual
  * language «Regia» (docs/BRAND.md §10): bars cut on the right, panel headings as bars with an amber
  * rule, the phase strip as a broadcast timeline.
  * Hosts can theme it through the --mbe-* custom properties (and `theme="light"` for light panels).
  * Internal variables are prefixed `--_` (see docs/STATO.md: never reuse a host's names).
  */
-import { cut, field, font, radius, shadow, ui } from "@mind/tokens";
+import { cut, field, font, radius, shadow, ui } from "@trama/tokens";
 
 const d = ui.dark;
 const l = ui.light;

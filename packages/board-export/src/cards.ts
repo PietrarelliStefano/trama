@@ -2,7 +2,7 @@
  * Video cards and banner of the export (STATO block B), drawn as in MatchMind's montage
  * (`app/src/editor/graphics.ts`: `drawTitleCard`, `drawLineupCard`, `drawBanner`) but inside the
  * export frame of any aspect: 16:9 uses MatchMind's 1920×1080 layout, square and tall frames
- * stack the same pieces. Fonts and colours from docs/BRAND.md (`@mind/tokens`).
+ * stack the same pieces. Fonts and colours from docs/BRAND.md (`@trama/tokens`).
  *
  * No `ctx.letterSpacing` (missing in Safari/WKWebView): spaced headings are drawn letter by letter.
  */
@@ -13,9 +13,9 @@ import {
   type BoardDoc,
   type TeamId,
   type Vec,
-} from "@mind/board-core";
-import { luminance, type Ctx2D } from "@mind/board-render";
-import { card, cut, field, font } from "@mind/tokens";
+} from "@trama/board-core";
+import { luminance, type Ctx2D } from "@trama/board-render";
+import { card, cut, field, font } from "@trama/tokens";
 import { fitText, type Measure } from "./caption";
 import { it } from "./it";
 import type { Box } from "./layout";

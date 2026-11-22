@@ -32,19 +32,19 @@ importers:
 
   apps/board-demo:
     dependencies:
-      '@mind/board-core':
+      '@trama/board-core':
         specifier: workspace:*
         version: link:../../packages/board-core
-      '@mind/board-editor':
+      '@trama/board-editor':
         specifier: workspace:*
         version: link:../../packages/board-editor
-      '@mind/board-export':
+      '@trama/board-export':
         specifier: workspace:*
         version: link:../../packages/board-export
-      '@mind/board-render':
+      '@trama/board-render':
         specifier: workspace:*
         version: link:../../packages/board-render
-      '@mind/tokens':
+      '@trama/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
       react:
@@ -72,45 +72,45 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.12.0
         version: 1.12.0(zod@4.6.7)
-      '@mind/board-core':
-        specifier: workspace:*
-        version: link:../../packages/board-core
-      '@mind/board-editor':
-        specifier: workspace:*
-        version: link:../../packages/board-editor
-      '@mind/board-export':
-        specifier: workspace:*
-        version: link:../../packages/board-export
-      '@mind/board-player':
-        specifier: workspace:*
-        version: link:../../packages/board-player
-      '@mind/board-render':
-        specifier: workspace:*
-        version: link:../../packages/board-render
-      '@mind/board-store':
-        specifier: workspace:*
-        version: link:../../packages/board-store
-      '@mind/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@mind/core-data':
-        specifier: workspace:*
-        version: link:../../packages/core-data
-      '@mind/lineup':
-        specifier: workspace:*
-        version: link:../../packages/lineup
-      '@mind/method':
-        specifier: workspace:*
-        version: link:../../packages/method
-      '@mind/plans':
-        specifier: workspace:*
-        version: link:../../packages/plans
-      '@mind/tokens':
-        specifier: workspace:*
-        version: link:../../packages/tokens
       '@supabase/supabase-js':
         specifier: ^2.119.2
         version: 2.119.2(@opentelemetry/api@1.10.0)
+      '@trama/board-core':
+        specifier: workspace:*
+        version: link:../../packages/board-core
+      '@trama/board-editor':
+        specifier: workspace:*
+        version: link:../../packages/board-editor
+      '@trama/board-export':
+        specifier: workspace:*
+        version: link:../../packages/board-export
+      '@trama/board-player':
+        specifier: workspace:*
+        version: link:../../packages/board-player
+      '@trama/board-render':
+        specifier: workspace:*
+        version: link:../../packages/board-render
+      '@trama/board-store':
+        specifier: workspace:*
+        version: link:../../packages/board-store
+      '@trama/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@trama/core-data':
+        specifier: workspace:*
+        version: link:../../packages/core-data
+      '@trama/lineup':
+        specifier: workspace:*
+        version: link:../../packages/lineup
+      '@trama/method':
+        specifier: workspace:*
+        version: link:../../packages/method
+      '@trama/plans':
+        specifier: workspace:*
+        version: link:../../packages/plans
+      '@trama/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       jspdf:
         specifier: 3.0.3
         version: 3.0.3
@@ -139,7 +139,7 @@ importers:
 
   packages/board-core:
     dependencies:
-      '@mind/tokens':
+      '@trama/tokens':
         specifier: workspace:*
         version: link:../tokens
       zod:
@@ -148,13 +148,13 @@ importers:
 
   packages/board-editor:
     dependencies:
-      '@mind/board-core':
+      '@trama/board-core':
         specifier: workspace:*
         version: link:../board-core
-      '@mind/board-render':
+      '@trama/board-render':
         specifier: workspace:*
         version: link:../board-render
-      '@mind/tokens':
+      '@trama/tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:
@@ -164,13 +164,13 @@ importers:
 
   packages/board-export:
     dependencies:
-      '@mind/board-core':
+      '@trama/board-core':
         specifier: workspace:*
         version: link:../board-core
-      '@mind/board-render':
+      '@trama/board-render':
         specifier: workspace:*
         version: link:../board-render
-      '@mind/tokens':
+      '@trama/tokens':
         specifier: workspace:*
         version: link:../tokens
       mp4-muxer:
@@ -182,13 +182,13 @@ importers:
 
   packages/board-player:
     dependencies:
-      '@mind/board-core':
+      '@trama/board-core':
         specifier: workspace:*
         version: link:../board-core
-      '@mind/board-render':
+      '@trama/board-render':
         specifier: workspace:*
         version: link:../board-render
-      '@mind/tokens':
+      '@trama/tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:
@@ -198,10 +198,10 @@ importers:
 
   packages/board-render:
     dependencies:
-      '@mind/board-core':
+      '@trama/board-core':
         specifier: workspace:*
         version: link:../board-core
-      '@mind/tokens':
+      '@trama/tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:
@@ -211,18 +211,18 @@ importers:
 
   packages/board-store:
     dependencies:
-      '@mind/board-core':
-        specifier: workspace:*
-        version: link:../board-core
-      '@mind/board-render':
-        specifier: workspace:*
-        version: link:../board-render
       '@opentelemetry/api':
         specifier: 1.10.0
         version: 1.10.0
       '@supabase/supabase-js':
         specifier: ^2.119.2
         version: 2.119.2(@opentelemetry/api@1.10.0)
+      '@trama/board-core':
+        specifier: workspace:*
+        version: link:../board-core
+      '@trama/board-render':
+        specifier: workspace:*
+        version: link:../board-render
     devDependencies:
       fake-indexeddb:
         specifier: ^6.2.8
@@ -234,7 +234,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@mind/board-core':
+      '@trama/board-core':
         specifier: workspace:*
         version: link:../board-core
       '@types/node':
@@ -246,21 +246,21 @@ importers:
 
   packages/core-data:
     dependencies:
-      '@mind/contracts':
-        specifier: workspace:*
-        version: link:../contracts
-      '@mind/method':
-        specifier: workspace:*
-        version: link:../method
-      '@mind/plans':
-        specifier: workspace:*
-        version: link:../plans
       '@opentelemetry/api':
         specifier: 1.10.0
         version: 1.10.0
       '@supabase/supabase-js':
         specifier: ^2.119.2
         version: 2.119.2(@opentelemetry/api@1.10.0)
+      '@trama/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@trama/method':
+        specifier: workspace:*
+        version: link:../method
+      '@trama/plans':
+        specifier: workspace:*
+        version: link:../plans
       zod:
         specifier: ^4.6.7
         version: 4.6.7

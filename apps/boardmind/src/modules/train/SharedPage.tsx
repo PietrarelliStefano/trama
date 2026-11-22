@@ -3,8 +3,8 @@
  * place, focus, exercises and drawings of their group) or the week for the sporting director (sessions,
  * attendance as counts, team RPE and load). Never staff notes, names or wellness.
  */
-import type { SharedSession, SharedWeek } from "@mind/core-data";
-import type { Exercise } from "@mind/method";
+import type { SharedSession, SharedWeek } from "@trama/core-data";
+import type { Exercise } from "@trama/method";
 import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

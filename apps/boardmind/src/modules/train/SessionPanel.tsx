@@ -4,8 +4,8 @@
  * the print page. Everything is saved in the session document (`session/1`).
  */
 import { AttendancePanel } from "../../team/Calendar";
-import type { BoardDoc } from "@mind/board-core";
-import type { BoardEditorElement } from "@mind/board-editor";
+import type { BoardDoc } from "@trama/board-core";
+import type { BoardEditorElement } from "@trama/board-editor";
 import {
   outOn,
   recentlyBack,
@@ -15,8 +15,8 @@ import {
   type SessionInput,
   type SessionRating,
   type Team,
-} from "@mind/core-data";
-import { playerName } from "@mind/core-data";
+} from "@trama/core-data";
+import { playerName } from "@trama/core-data";
 import {
   addDays,
   MD_INFO,
@@ -38,7 +38,7 @@ import {
   type SuggestContext,
   type SuggestReason,
   matchProblems,
-} from "@mind/method";
+} from "@trama/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -64,7 +64,7 @@ import { ShareButton } from "./ShareButton";
 import { adaptSession, drawExercise, proposeExercise, proposeSession } from "./ai/aiClient";
 import { aiContext, scrubNames } from "./ai/context";
 import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
-import { ALL_POSITIONS, roleOf } from "@mind/lineup";
+import { ALL_POSITIONS, roleOf } from "@trama/lineup";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import { timersOf, type WeekItem } from "./week";
 

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { boardWithFormations, totalDuration, type BoardDoc } from "@mind/board-core";
+import { boardWithFormations, totalDuration, type BoardDoc } from "@trama/board-core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { defineBoardPlayer, phaseReached, presentationStep } from "./player";
 
@@ -19,7 +19,7 @@ function board(): BoardDoc {
 }
 
 function mount(attrs: Record<string, string> = {}) {
-  const el = document.createElement("mind-board-player");
+  const el = document.createElement("trama-board-player");
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
   document.body.append(el);
   const root = el.shadowRoot!;
@@ -30,7 +30,7 @@ function mount(attrs: Record<string, string> = {}) {
   };
 }
 
-describe("<mind-board-player>", () => {
+describe("<trama-board-player>", () => {
   it("shows the controls, the timeline and one button per phase", () => {
     const { el, $, $$ } = mount();
     el.doc = board();

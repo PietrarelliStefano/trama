@@ -10,7 +10,7 @@ import {
   readImported,
   type ImportComparison,
   type ImportPlan,
-} from "@mind/core-data";
+} from "@trama/core-data";
 import { useState } from "react";
 import { it } from "../it";
 import { core } from "../store";

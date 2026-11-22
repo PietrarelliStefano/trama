@@ -3,7 +3,7 @@
  * not linked yet: the file may name the principles instead of giving their ids, and leave the team out. Pure:
  * gives the payload for `submit_match_analysis` and the principles it could not find.
  */
-import { matchAnalysisSchema, type MatchAnalysisPayload } from "@mind/contracts";
+import { matchAnalysisSchema, type MatchAnalysisPayload } from "@trama/contracts";
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().replace(/\s+/g, " ").toLowerCase();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

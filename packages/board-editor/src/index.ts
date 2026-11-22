@@ -1,4 +1,4 @@
-/** BoardMind editor: `<mind-board-editor>` Web Component and its DOM-free controller (§7). */
+/** BoardMind editor: `<trama-board-editor>` Web Component and its DOM-free controller (§7). */
 export { BoardEditorElement, defineBoardEditor } from "./element";
 export type { BoardChangeDetail } from "./element";
 export { EditorController } from "./controller";

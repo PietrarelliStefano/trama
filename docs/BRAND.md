@@ -2,7 +2,7 @@
 
 > Stato: **approvato**. Design system del 19 novembre 2026; nome, payoff e domini decisi il 20 novembre 2026 (§1, §9); linguaggio visivo «Regia» deciso il 20 novembre 2026 (§10).
 > Fonte unica per tutte le app della suite: sostituisce come riferimento `brand/BRAND.md` del repo TrainMind
-> (che resta per le icone di TrainMind classic). I valori diventano codice nel pacchetto `@mind/tokens` (vedi `docs/STATO.md`).
+> (che resta per le icone di TrainMind classic). I valori diventano codice nel pacchetto `@trama/tokens` (vedi `docs/STATO.md`).
 > Storia dei nomi: Mind → Mind XI (20/11 mattina) → **Trama** (20/11). «Mind» abbandonato perché nelle ricerche e sugli store
 > appartiene alla salute mentale e `mindxi.com` è già registrato da terzi (giugno 2026).
 
@@ -36,7 +36,7 @@ Regole:
 - le app si chiamano sempre **Trama + funzione** (funzione in inglese), mai «Mind Match», «MatchMind», «BoardMind» nei testi
   pubblici, nell'interfaccia e negli store;
 - **«Club» è solo il nome del piano** per le società (piani: Free, Pro, Coach, Club), mai di un'app;
-- i nomi vecchi restano dove servono nel codice e nei documenti storici: repo `mind` e `matchmind`, pacchetti `@mind/*` e
+- i nomi vecchi restano dove servono nel codice e nei documenti storici: repo `mind` e `matchmind`, pacchetti `@trama/*` e
   `board-*`, cartelle. Rinominarli non porta nulla all'utente: si valuta solo se un giorno il codice diventa pubblico;
 - un'eventuale app per lo scouting seguirebbe la stessa regola (Trama Scout, blu `#5B97FF`);
 - prima di comprare domini e depositare il marchio serve la ricerca su UIBM/EUIPO (§9).
@@ -139,8 +139,8 @@ Il filetto ambra della v2 è abbandonato: a metà altezza sembrava un testo barr
 
 | Progetto | Cosa cambia |
 |---|---|
-| `mind` (Trama Board e futuri) | pacchetto `@mind/tokens` (variabili CSS, costanti TS, font, temi scuro/chiaro); editor e demo passano a Inter e ai token; stringhe dell'interfaccia (`it.ts`) con i nomi Trama |
-| MatchMind | azioni da blu `--primary` ad ambra con testo scuro (verificare il contrasto); `--warn` ad arancio `#F08A3C`; usare i token di `@mind/tokens` quando pubblicato; nome visibile «Trama Match» |
+| `mind` (Trama Board e futuri) | pacchetto `@trama/tokens` (variabili CSS, costanti TS, font, temi scuro/chiaro); editor e demo passano a Inter e ai token; stringhe dell'interfaccia (`it.ts`) con i nomi Trama |
+| MatchMind | azioni da blu `--primary` ad ambra con testo scuro (verificare il contrasto); `--warn` ad arancio `#F08A3C`; usare i token di `@trama/tokens` quando pubblicato; nome visibile «Trama Match» |
 | TrainMind classic | `tokens.css` aggiornato (Inter, ambra per l'azione principale); allineamento completo con lo scorporo |
 | Sito ed ebook | stessi token; riferimento visivo nell'artifact «Mind» (Design System, https://claude.ai/artifact/2XNKoaVqnJEfNTXRkAUY2T), da rinominare in «Trama»; i valori del tema chiaro sono verificati sul contrasto AA |
 
@@ -179,7 +179,7 @@ Trama parla come la grafica di una partita in TV, ma ogni elemento di regia corr
 
 | Elemento | Regola |
 |---|---|
-| Barre | blocchi pieni con il **lato destro tagliato in diagonale** (token `cut`: `sm` 8 px, `md` 12 px, `lg` 22 px; CSS `clip-path: polygon(0 0, 100% 0, calc(100% - var(--mind-cut-md)) 100%, 0 100%)`). Una barra con un dato si compone di due pezzi affiancati: blocco corto chiaro o ambra (numero, marchio) + barra Lavagna (testo) |
+| Barre | blocchi pieni con il **lato destro tagliato in diagonale** (token `cut`: `sm` 8 px, `md` 12 px, `lg` 22 px; CSS `clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%)`). Una barra con un dato si compone di due pezzi affiancati: blocco corto chiaro o ambra (numero, marchio) + barra Lavagna (testo) |
 | Pulsante principale | ambra pieno, testo `#1D1503`, taglio `cut-md`, niente raggio. Pulsanti secondari, campi di testo, interruttori e controlli piccoli restano con i raggi di §5 |
 | Pannelli flottanti | testata come una barra (filetto ambra verticale a sinistra + titolo in Barlow Condensed 800 maiuscolo), corpo Lavagna al 92% |
 | Riquadro di fase | numero della fase su blocco chiaro (`#F2F4F6`, testo `#0F1215`) + barra con nome della fase e durata in ambra; è lo stesso del banner numerato dei video |

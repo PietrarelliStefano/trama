@@ -13,7 +13,7 @@ describe("tokens.css", () => {
   it("has every interface role in both themes", () => {
     const css = tokensCss();
     for (const role of Object.keys(ui.dark))
-      expect(css).toContain(`--mind-${role.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:`);
+      expect(css).toContain(`--trama-${role.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:`);
     expect(Object.keys(ui.light)).toEqual(Object.keys(ui.dark));
   });
 });

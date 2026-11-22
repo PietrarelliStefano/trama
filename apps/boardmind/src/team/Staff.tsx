@@ -3,7 +3,7 @@
  * email needed: whoever opens the link signed in joins the team). The database decides who may change what
  * (owner, or coach for the non-owners of their team).
  */
-import { STAFF_FUNCTIONS, type InviteInfo, type Member, type StaffFunction, type Team } from "@mind/core-data";
+import { STAFF_FUNCTIONS, type InviteInfo, type Member, type StaffFunction, type Team } from "@trama/core-data";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../it";
 import { useSession } from "../session";

@@ -2,8 +2,8 @@
  * The week proposed by the AI (F12): observations, principles, one card per day to accept or leave. The
  * assistant can ask for it with what was agreed in the chat (event `trama:week-draft`, TrainMind's applyPlan).
  */
-import type { Drill, Team } from "@mind/core-data";
-import { addDays } from "@mind/method";
+import type { Drill, Team } from "@trama/core-data";
+import { addDays } from "@trama/method";
 import { useEffect, useState } from "react";
 import type { WeekDraft } from "../../../../api/_ai/contract";
 import { it } from "../../../it";

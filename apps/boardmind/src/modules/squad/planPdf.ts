@@ -2,9 +2,9 @@
  * PDF of the match plan (docs/SQUAD_BASE.md §4), on the model of the coach's «Piano gara»: first page with the
  * starting eleven on a vertical pitch (numbers, short names, captain and vice), bench, penalty takers and the key
  * concepts; then the boards of the phases and of the set pieces, two per page, with their notes. A4, suite
- * colours (`@mind/tokens`) and fonts (`pdfFonts.ts`).
+ * colours (`@trama/tokens`) and fonts (`pdfFonts.ts`).
  */
-import { field, ui } from "@mind/tokens";
+import { field, ui } from "@trama/tokens";
 import { jsPDF } from "jspdf";
 import { it } from "../../it";
 import { pdfText } from "../train/pdf";

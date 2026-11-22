@@ -1,10 +1,10 @@
 /**
  * Data of a player's season summary (F8): events, attendance, call-ups, line-ups, figures, availability and
- * quick ratings of the period, read with the staff's rights; the numbers are `playerSummary` of @mind/method.
+ * quick ratings of the period, read with the staff's rights; the numbers are `playerSummary` of @trama/method.
  * Never wellness or staff notes.
  */
-import type { Team } from "@mind/core-data";
-import { addDays, playerSummary, type PlayerSummary } from "@mind/method";
+import type { Team } from "@trama/core-data";
+import { addDays, playerSummary, type PlayerSummary } from "@trama/method";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
 

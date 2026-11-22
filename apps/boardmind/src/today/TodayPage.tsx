@@ -3,7 +3,7 @@
  * place), today's session, the next match, who is there, the week in three numbers, what the matches say to
  * train and the recent boards. Details stay inside each product.
  */
-import { playerName } from "@mind/core-data";
+import { playerName } from "@trama/core-data";
 import { useEffect, useState } from "react";
 import { it } from "../it";
 import { useEntitlement } from "../rights";

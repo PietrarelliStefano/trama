@@ -4,9 +4,9 @@
  * is kept on the device when opened online, every action goes into a queue and is applied once when the
  * network is back (`apply_field_ops`). On the device only the session's data, never wellness.
  */
-import type { Team } from "@mind/core-data";
-import { playerName } from "@mind/core-data";
-import { readSessionDoc, type SessionDocV2 } from "@mind/method";
+import type { Team } from "@trama/core-data";
+import { playerName } from "@trama/core-data";
+import { readSessionDoc, type SessionDocV2 } from "@trama/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../../it";
 import { core } from "../../../store";

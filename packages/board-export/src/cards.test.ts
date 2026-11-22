@@ -1,7 +1,7 @@
 /** Cards, banner and club theme of the export (STATO block B). */
-import { applyFormation, boardWithFormations, createBoard, formationPositions, sceneAt } from "@mind/board-core";
-import { contrast, luminance, type Ctx2D } from "@mind/board-render";
-import { card, ui } from "@mind/tokens";
+import { applyFormation, boardWithFormations, createBoard, formationPositions, sceneAt } from "@trama/board-core";
+import { contrast, luminance, type Ctx2D } from "@trama/board-render";
+import { card, ui } from "@trama/tokens";
 import { describe, expect, it } from "vitest";
 import { drawBanner, drawLineupCard, drawTitleCard, formationOf, lineupOf, lineupPitch, titleCardOf } from "./cards";
 import { drawFrame, layoutFor } from "./frame";

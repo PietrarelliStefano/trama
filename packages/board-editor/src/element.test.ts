@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-import { boardWithFormations, createBoard, type BoardDoc } from "@mind/board-core";
+import { boardWithFormations, createBoard, type BoardDoc } from "@trama/board-core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { defineBoardEditor } from "./element";
 
 beforeAll(() => defineBoardEditor());
 
 function mount(doc: BoardDoc = boardWithFormations("4-3-3", "4-4-2")) {
-  const el = document.createElement("mind-board-editor");
+  const el = document.createElement("trama-board-editor");
   document.body.append(el);
   el.doc = doc;
   const changes: BoardDoc[] = [];
@@ -23,11 +23,11 @@ function mount(doc: BoardDoc = boardWithFormations("4-3-3", "4-4-2")) {
 const key = (el: HTMLElement, k: string, init: KeyboardEventInit = {}) =>
   el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, composed: true, ...init }));
 
-describe("<mind-board-editor>", () => {
+describe("<trama-board-editor>", () => {
   it("registers once and builds tools, pitch, inspector and phase strip", () => {
     defineBoardEditor();
     const { $, $$ } = mount();
-    expect(customElements.get("mind-board-editor")).toBeDefined();
+    expect(customElements.get("trama-board-editor")).toBeDefined();
     expect($$(".tool").length).toBeGreaterThanOrEqual(26);
     expect($("canvas")).not.toBeNull();
     expect($$(".thumb")).toHaveLength(1);
@@ -91,7 +91,7 @@ describe("<mind-board-editor>", () => {
   });
 });
 
-describe("<mind-board-editor> layout of §16.1", () => {
+describe("<trama-board-editor> layout of §16.1", () => {
   it("opens a group of tools in a flyout and closes it when a tool is chosen", () => {
     const { el, $, $$ } = mount();
     const arrows = $('.launcher[data-group="arrows"]')!;

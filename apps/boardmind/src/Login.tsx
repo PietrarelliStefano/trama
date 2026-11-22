@@ -2,7 +2,7 @@
  * The only page shown before signing in (decision of 20/11/2026): the suite's mark, its payoff and
  * «Continua con Google». Nothing of the app is visible until the account is known.
  */
-import icon from "@mind/tokens/icons/boardmind-icon.svg";
+import icon from "@trama/tokens/icons/board-icon.svg";
 import { useState } from "react";
 import { it } from "./it";
 import { useSession } from "./session";

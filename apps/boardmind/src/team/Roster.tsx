@@ -1,8 +1,8 @@
 /** Rosa: the players of the team, added and edited in a dialog (only the birth year for minors). */
-import type { Availability, Foot, Player, PlayerInput, Team } from "@mind/core-data";
-import { playerName, statusOn } from "@mind/core-data";
+import type { Availability, Foot, Player, PlayerInput, Team } from "@trama/core-data";
+import { playerName, statusOn } from "@trama/core-data";
 import { today } from "./dates";
-import { ALL_POSITIONS, roleOf } from "@mind/lineup";
+import { ALL_POSITIONS, roleOf } from "@trama/lineup";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../it";
 import { core } from "../store";

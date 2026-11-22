@@ -1,5 +1,5 @@
 /** Pitch drawing: surface, stripes and regulation lines (port of TrainMind's `svgBoard`). */
-import type { Pitch } from "@mind/board-core";
+import type { Pitch } from "@trama/board-core";
 import type { PathCmd, Primitive } from "./primitives";
 import { SURFACES, type Metrics } from "./style";
 

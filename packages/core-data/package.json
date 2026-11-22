@@ -1,5 +1,5 @@
 {
-  "name": "@mind/core-data",
+  "name": "@trama/core-data",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,9 +12,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@mind/contracts": "workspace:*",
-    "@mind/method": "workspace:*",
-    "@mind/plans": "workspace:*",
+    "@trama/contracts": "workspace:*",
+    "@trama/method": "workspace:*",
+    "@trama/plans": "workspace:*",
     "@opentelemetry/api": "1.10.0",
     "@supabase/supabase-js": "^2.119.2",
     "zod": "^4.6.7"

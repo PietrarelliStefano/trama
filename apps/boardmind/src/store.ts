@@ -2,9 +2,9 @@
  * Where boards live (§9): in the account when signed in to Supabase, otherwise in this browser.
  * Without VITE_SUPABASE_URL / VITE_SUPABASE_KEY the app is local only.
  */
-import { browserStore, SupabaseBoardStore, type BoardStore } from "@mind/board-store";
-import { CoreData, MemoryCoreData, type CoreApi } from "@mind/core-data";
-import type { Grant } from "@mind/plans";
+import { browserStore, SupabaseBoardStore, type BoardStore } from "@trama/board-store";
+import { CoreData, MemoryCoreData, type CoreApi } from "@trama/core-data";
+import type { Grant } from "@trama/plans";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;

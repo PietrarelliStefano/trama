@@ -1,6 +1,6 @@
 /** AI of Trama Train: never names towards the AI (contract check and anonymous context), drafts kept in range. */
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_PROFILE, EMPTY_WEEK_PLAN } from "@mind/method";
+import { DEFAULT_PROFILE, EMPTY_WEEK_PLAN } from "@trama/method";
 import {
   EXERCISE_SCHEMA,
   findNames,
@@ -19,7 +19,7 @@ import { aiContext, scrubNames } from "./context";
 
 // The core in memory, without the browser's archive (no IndexedDB under Node).
 vi.mock("../../../store", async () => {
-  const { MemoryCoreData } = await import("@mind/core-data");
+  const { MemoryCoreData } = await import("@trama/core-data");
   return { core: new MemoryCoreData(undefined, undefined, [{ module: "train", tier: "pro" }]), supabase: null };
 });
 

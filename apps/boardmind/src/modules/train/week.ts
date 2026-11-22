@@ -1,8 +1,8 @@
 /**
  * Data of one week of Train for a team: events of the calendar (Monday to Sunday, local time), Train's
- * sessions and the RPE of who was there; plus the actions that create sessions from @mind/method.
+ * sessions and the RPE of who was there; plus the actions that create sessions from @trama/method.
  */
-import type { CalendarEvent, SessionInput, SessionTimer, Team, TrainSession } from "@mind/core-data";
+import type { CalendarEvent, SessionInput, SessionTimer, Team, TrainSession } from "@trama/core-data";
 import {
   addDays,
   calendarWeekMd,
@@ -19,7 +19,7 @@ import {
   type PlannedSession,
   type Weekday,
   type WeekEvent,
-} from "@mind/method";
+} from "@trama/method";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
 

@@ -1,14 +1,14 @@
 :root {
-  /* Roles from @mind/tokens (docs/BRAND.md): dark by default, light with data-theme="light". */
-  --bg: var(--mind-bg);
-  --panel: var(--mind-panel);
-  --ink: var(--mind-text);
-  --muted: var(--mind-text-muted);
-  --line: var(--mind-line);
-  --accent: var(--mind-accent);
-  --accent-ink: var(--mind-accent-ink);
-  --focus: var(--mind-focus);
-  font-family: var(--mind-font-text);
+  /* Roles from @trama/tokens (docs/BRAND.md): dark by default, light with data-theme="light". */
+  --bg: var(--trama-bg);
+  --panel: var(--trama-panel);
+  --ink: var(--trama-text);
+  --muted: var(--trama-text-muted);
+  --line: var(--trama-line);
+  --accent: var(--trama-accent);
+  --accent-ink: var(--trama-accent-ink);
+  --focus: var(--trama-focus);
+  font-family: var(--trama-font-text);
 }
 * {
   box-sizing: border-box;

@@ -1,5 +1,5 @@
 {
-  "name": "@mind/contracts",
+  "name": "@trama/contracts",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,6 +18,6 @@
   "devDependencies": {
     "@types/node": "^22.20.5",
     "vite-node": "3.2.4",
-    "@mind/board-core": "workspace:*"
+    "@trama/board-core": "workspace:*"
   }
 }

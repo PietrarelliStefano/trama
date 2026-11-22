@@ -13,11 +13,11 @@
     "e2e": "node e2e/export.mjs"
   },
   "dependencies": {
-    "@mind/board-core": "workspace:*",
-    "@mind/board-editor": "workspace:*",
-    "@mind/board-export": "workspace:*",
-    "@mind/board-render": "workspace:*",
-    "@mind/tokens": "workspace:*",
+    "@trama/board-core": "workspace:*",
+    "@trama/board-editor": "workspace:*",
+    "@trama/board-export": "workspace:*",
+    "@trama/board-render": "workspace:*",
+    "@trama/tokens": "workspace:*",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },

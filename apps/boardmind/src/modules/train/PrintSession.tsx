@@ -4,9 +4,9 @@
  * or notes on players. Opened from the session (`#/settimana/stampa/<event id>`), printed with the browser
  * or downloaded as PDF (full sheet or field version, as in TrainMind: `pdf.ts`).
  */
-import type { CalendarEvent, Player, SessionGuest, Team, TrainSession, TrainWeek } from "@mind/core-data";
-import { playerName } from "@mind/core-data";
-import { mondayOf, readSessionDoc, type Exercise } from "@mind/method";
+import type { CalendarEvent, Player, SessionGuest, Team, TrainSession, TrainWeek } from "@trama/core-data";
+import { playerName } from "@trama/core-data";
+import { mondayOf, readSessionDoc, type Exercise } from "@trama/method";
 import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

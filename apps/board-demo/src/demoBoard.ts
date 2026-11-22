@@ -3,8 +3,8 @@
  * Exercises every part of the engine: carry, pass, lofted pass, curved run, arrows, a zone
  * anchored to four players, captions. Anonymous: players are numbers.
  */
-import { field } from "@mind/tokens";
-import { assertBoard, createBoard, type BoardDoc, type Entity } from "@mind/board-core";
+import { field } from "@trama/tokens";
+import { assertBoard, createBoard, type BoardDoc, type Entity } from "@trama/board-core";
 
 const A: Array<[string, string, number, number]> = [
   ["a1", "1", 5, 34],

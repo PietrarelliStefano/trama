@@ -50,9 +50,9 @@ import {
   type Scene,
   type SceneAnnotation,
   type Vec,
-} from "@mind/board-core";
-import { pitchObjects } from "@mind/tokens";
-import { metrics } from "@mind/board-render";
+} from "@trama/board-core";
+import { pitchObjects } from "@trama/tokens";
+import { metrics } from "@trama/board-render";
 import { entitiesInBox, hitEntity, hitTest, type Hit } from "./hit";
 import { it } from "./it";
 import { TOOLS, toolByKey, type ArrowStyle, type Tool } from "./tools";

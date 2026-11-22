@@ -9,7 +9,7 @@
 | Funzione | Come |
 |---|---|
 | Convocazione | sulla partita (`events.kind = 'match'`) lo staff sceglie i convocati dalla rosa, vedendo disponibilità (infortuni, squalifiche) e presenze agli allenamenti della settimana; segna la risposta di ognuno (in attesa, sì, no, forse) con una nota breve. Oggi la risposta la segna lo staff (telefono, WhatsApp); dalla fase C il giocatore o il genitore rispondono da sé |
-| Distinta | modulo (`1-4-3-3`…), titolari per posto con la proposta di `proposeFormation` (`@mind/lineup`) dai convocati che hanno detto sì, panchina, capitano, numeri di maglia della rosa; stampa A4 |
+| Distinta | modulo (`1-4-3-3`…), titolari per posto con la proposta di `proposeFormation` (`@trama/lineup`) dai convocati che hanno detto sì, panchina, capitano, numeri di maglia della rosa; stampa A4 |
 | Risultato e minuti | gol fatti e subiti su `events.match`; minuti giocati su `attendance.minutes` (entrano nel carico di Train); per giocatore gol, assist, ammonizioni (0–2) ed espulsione |
 | Squalifiche | regola per squadra (ammonizioni per una giornata, di base 5; espulsione = 1 giornata); dopo ogni risultato Trama propone le squalifiche maturate e le registra come disponibilità `suspended` con il numero di giornate (`availability.matches`), che il calendario già conta |
 
@@ -32,7 +32,7 @@ né le note.
 
 ## 3. Logica pura
 
-In `@mind/lineup`: `suspensionsDue(matches, rule)` dà, partita dopo partita, le squalifiche maturate (ogni `yellow_limit`
+In `@trama/lineup`: `suspensionsDue(matches, rule)` dà, partita dopo partita, le squalifiche maturate (ogni `yellow_limit`
 ammonizioni sommate nella stagione, o un'espulsione), con il motivo; le squalifiche già registrate non si ripropongono.
 
 ## 4. Piano gara (aggiunto il 21/11/2026)

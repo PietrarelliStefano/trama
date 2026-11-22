@@ -3,7 +3,7 @@
  * model in the coach's words, session structure, style of the days, per phase what the coach wants and what
  * the team does today, space per player, staff, warm-up and final game, the coach's switches for the AI.
  */
-import type { Team } from "@mind/core-data";
+import type { Team } from "@trama/core-data";
 import {
   AI_RULES,
   GAME_PHASES,
@@ -12,7 +12,7 @@ import {
   SPACE_TYPES,
   SYSTEM_STAGES,
   type TrainProfile,
-} from "@mind/method";
+} from "@trama/method";
 import { useEffect, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

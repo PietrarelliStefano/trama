@@ -3,7 +3,7 @@
  * Labels never cover a disc, the ball or another label; arrows anchored to a player stop at the
  * disc's edge, so their head shows; the ball is drawn above arrows and links.
  */
-import { boardWithFormations, createBoard, stillScene, type BoardDoc, type Scene } from "@mind/board-core";
+import { boardWithFormations, createBoard, stillScene, type BoardDoc, type Scene } from "@trama/board-core";
 import { describe, expect, it } from "vitest";
 import { richBoard } from "../../board-core/src/fixtures";
 import { arrowHeadAreas, buildDrawList, layoutTags, type TagBox } from "./draw";

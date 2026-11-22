@@ -3,14 +3,14 @@
  * secret key), as real users do: RLS is exercised for real (criterion 10).
  *
  *   SUPABASE_TEST_URL=https://<ref>.supabase.co SUPABASE_TEST_KEY=sb_publishable_... \
- *   NODE_USE_ENV_PROXY=1 pnpm --filter @mind/board-store test
+ *   NODE_USE_ENV_PROXY=1 pnpm --filter @trama/board-store test
  *
  * The anonymous checks need only that. The signed-in checks also need two test accounts created
  * by hand in the project (Authentication → Users → Add user, «Auto confirm»):
  *   SUPABASE_TEST_USER_A=email:password  SUPABASE_TEST_USER_B=email:password
  * Their boards and folders are deleted at the end. Skipped when the variables are missing (CI).
  */
-import { boardWithFormations, createBoard } from "@mind/board-core";
+import { boardWithFormations, createBoard } from "@trama/board-core";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { memoryStore } from "./local";

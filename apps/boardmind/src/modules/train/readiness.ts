@@ -1,10 +1,10 @@
 /**
  * Data of today's readiness for a team (F3, §5.2): consents, wellness of the last 28 days and
  * per-player daily loads of the last 35 days (RPE × minutes from attendance), read with the staff's
- * rights; the traffic light itself is `readiness` of @mind/method.
+ * rights; the traffic light itself is `readiness` of @trama/method.
  */
-import type { Consent, Player, Team, Wellness } from "@mind/core-data";
-import { addDays, loadRatio, playerMinutes, readSessionDoc, readiness, type Readiness } from "@mind/method";
+import type { Consent, Player, Team, Wellness } from "@trama/core-data";
+import { addDays, loadRatio, playerMinutes, readSessionDoc, readiness, type Readiness } from "@trama/method";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
 import { timersOf } from "./week";

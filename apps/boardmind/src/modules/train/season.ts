@@ -3,8 +3,8 @@
  * exercises of a period (from the sessions of the calendar) for the coverage of the principles, by the
  * library tags of the exercise when it has them.
  */
-import type { Principle, Season, Team } from "@mind/core-data";
-import { addDays, coverage, cycleOf, mainOf, readSessionDoc, type Exercise } from "@mind/method";
+import type { Principle, Season, Team } from "@trama/core-data";
+import { addDays, coverage, cycleOf, mainOf, readSessionDoc, type Exercise } from "@trama/method";
 import { core } from "../../store";
 import { localIso } from "../../team/dates";
 

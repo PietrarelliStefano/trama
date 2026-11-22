@@ -3,7 +3,7 @@
  * available, otherwise a clear Italian error. Every frame carries its exact timestamp
  * (`frame × 1/fps`), never the wall clock; the export can be aborted and never leaves half a file.
  */
-import { sceneAt, totalDuration, type BoardDoc, type TeamId } from "@mind/board-core";
+import { sceneAt, totalDuration, type BoardDoc, type TeamId } from "@trama/board-core";
 import { ArrayBufferTarget as Mp4Target, Muxer as Mp4Muxer } from "mp4-muxer";
 import { ArrayBufferTarget as WebmTarget, Muxer as WebmMuxer } from "webm-muxer";
 import { CARD_FONTS, drawLineupCard, drawTitleCard, lineupOf, titleCardOf, type TitleCardInfo } from "./cards";

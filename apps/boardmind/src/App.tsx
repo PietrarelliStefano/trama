@@ -1,4 +1,4 @@
-import type { Module } from "@mind/plans";
+import type { Module } from "@trama/plans";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { it } from "./it";
 import { Login } from "./Login";

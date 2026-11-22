@@ -1,6 +1,6 @@
 /**
  * Installable app (Train F6: the session of the day on the phone, also without network). At build time it
- * writes the web manifest (colours from @mind/tokens), the icon (the Trama mark) and a service worker that
+ * writes the web manifest (colours from @trama/tokens), the icon (the Trama mark) and a service worker that
  * keeps the app's own files: navigation goes to the network first and falls back to the saved page;
  * hashed assets come from the cache; other origins (Supabase) are never touched. Data stay in the app's own
  * stores (IndexedDB of the field mode), never in the service worker.
@@ -16,12 +16,12 @@ const precached = (f: string) => !f.endsWith(".map") && !/\.woff$/.test(f) && !/
 
 /**
  * Background of the dark theme from the generated tokens.css (the config is loaded by Node, which cannot
- * read the TypeScript sources of @mind/tokens): the first `--mind-bg` is the dark one.
+ * read the TypeScript sources of @trama/tokens): the first `--trama-bg` is the dark one.
  */
 function darkBackground(): string {
-  const css = readFileSync(require.resolve("@mind/tokens/tokens.css"), "utf8");
-  const m = /--mind-bg:\s*([^;]+);/.exec(css);
-  if (!m) throw new Error("tokens.css senza --mind-bg");
+  const css = readFileSync(require.resolve("@trama/tokens/tokens.css"), "utf8");
+  const m = /--trama-bg:\s*([^;]+);/.exec(css);
+  if (!m) throw new Error("tokens.css senza --trama-bg");
   return m[1]!.trim();
 }
 
@@ -30,7 +30,7 @@ export function tramaPwa(): Plugin {
     name: "trama-pwa",
     apply: "build",
     generateBundle(_, bundle) {
-      const icon = readFileSync(require.resolve("@mind/tokens/icons/trama-mark.svg"), "utf8");
+      const icon = readFileSync(require.resolve("@trama/tokens/icons/trama-mark.svg"), "utf8");
       this.emitFile({ type: "asset", fileName: "icon.svg", source: icon });
       this.emitFile({
         type: "asset",

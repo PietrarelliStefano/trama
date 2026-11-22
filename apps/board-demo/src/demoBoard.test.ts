@@ -1,4 +1,4 @@
-import { totalDuration, validateBoard } from "@mind/board-core";
+import { totalDuration, validateBoard } from "@trama/board-core";
 import { describe, expect, it } from "vitest";
 import { demoBoard } from "./demoBoard";
 

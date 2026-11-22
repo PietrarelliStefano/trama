@@ -3,9 +3,9 @@
  * Data and availability belong to the core (any active module); the season summary and the evaluations of Train appear
  * only when the organisation has Train. No diagnosis is ever asked: the note is free text.
  */
-import type { Availability, AvailabilityStatus, Player, Team } from "@mind/core-data";
-import { playerName, statusOn } from "@mind/core-data";
-import { addDays } from "@mind/method";
+import type { Availability, AvailabilityStatus, Player, Team } from "@trama/core-data";
+import { playerName, statusOn } from "@trama/core-data";
+import { addDays } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../it";
 import { PlayerDetail } from "../modules/train/PlayersPage";

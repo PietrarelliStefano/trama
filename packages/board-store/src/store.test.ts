@@ -1,4 +1,4 @@
-import { boardWithFormations, BoardValidationError, createBoard } from "@mind/board-core";
+import { boardWithFormations, BoardValidationError, createBoard } from "@trama/board-core";
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it } from "vitest";
 import { IndexedDbBackend, MemoryBackend } from "./backend";

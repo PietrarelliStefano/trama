@@ -3,7 +3,7 @@
  * The interface is Italian only (docs/STATO.md, 18/11/2026).
  */
 
-import { field } from "@mind/tokens";
+import { field } from "@trama/tokens";
 
 const fmtList = (values: readonly unknown[]): string =>
   values.map((v) => (typeof v === "string" ? `"${v}"` : String(v))).join(", ");

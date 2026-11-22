@@ -5,7 +5,7 @@
  * snapshots for undo/redo.
  */
 import { DEFAULT_HOLD, DEFAULT_TEAMS } from "./create";
-import { ui } from "@mind/tokens";
+import { ui } from "@trama/tokens";
 import { LIMITS } from "./limits";
 import type {
   Anchor,

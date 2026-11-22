@@ -6,7 +6,7 @@ import {
   setPitch,
   type BoardDoc,
   type FormationKey,
-} from "@mind/board-core";
+} from "@trama/board-core";
 
 export type Template =
   | { kind: "full" }

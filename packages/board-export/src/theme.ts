@@ -5,9 +5,9 @@
  * its hue, the background is a near-black with a hint of it, and without a colour the strongest
  * colour of the crest is used.
  */
-import type { BoardDoc } from "@mind/board-core";
-import { luminance } from "@mind/board-render";
-import { card, ui } from "@mind/tokens";
+import type { BoardDoc } from "@trama/board-core";
+import { luminance } from "@trama/board-render";
+import { card, ui } from "@trama/tokens";
 
 export interface ExportLook {
   /** The club colour, readable on `background`. */

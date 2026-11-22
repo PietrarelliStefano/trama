@@ -2,8 +2,16 @@
  * Calendario: trainings and matches of the team, and the attendance of each one (status, RPE,
  * minutes for matches). From today on by default; past events on request.
  */
-import type { Attendance, AttendanceStatus, CalendarEvent, EventInput, EventKind, Player, Team } from "@mind/core-data";
-import { playerName } from "@mind/core-data";
+import type {
+  Attendance,
+  AttendanceStatus,
+  CalendarEvent,
+  EventInput,
+  EventKind,
+  Player,
+  Team,
+} from "@trama/core-data";
+import { playerName } from "@trama/core-data";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../it";
 import { core } from "../store";

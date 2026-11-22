@@ -2,8 +2,8 @@
  * Presentation mode (v0.2): the board full screen, one phase at a time with the arrows (the player's
  * `step`), for the team talk. Esc (the browser's) or the button closes it.
  */
-import type { BoardDoc } from "@mind/board-core";
-import type { BoardPlayerElement } from "@mind/board-player";
+import type { BoardDoc } from "@trama/board-core";
+import type { BoardPlayerElement } from "@trama/board-player";
 import { useEffect, useRef } from "react";
 import { it } from "../../it";
 import { PlayerHost } from "./hosts";

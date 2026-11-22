@@ -7,7 +7,7 @@
  * rotated in the scene *before* drawing, so labels, pills and texts stay upright and above or
  * below their player.
  */
-import type { Scene, SceneAnnotation, SceneEntity, Vec } from "@mind/board-core";
+import type { Scene, SceneAnnotation, SceneEntity, Vec } from "@trama/board-core";
 import type { PathCmd, Primitive } from "./primitives";
 
 const turn =

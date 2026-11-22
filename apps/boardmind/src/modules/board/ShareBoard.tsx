@@ -1,5 +1,5 @@
 /** The read-only link of a board (§9.1, v0.2): create, copy, open, revoke. */
-import type { BoardStore } from "@mind/board-store";
+import type { BoardStore } from "@trama/board-store";
 import { useEffect, useState } from "react";
 import { it } from "../../it";
 

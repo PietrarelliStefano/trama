@@ -2,7 +2,7 @@
  * docs/BRAND.md §1: visible texts use only the Trama names. Scans every Italian strings file (`it.ts`)
  * and the page titles of the apps for the old names (Mind, Mind XI, BoardMind, MatchMind, ClubMind).
  * TrainMind stays allowed: it is the name of the old app ("TrainMind classic") that users import from.
- * Code names (`@mind/*`, `boardmind`, package and folder names) are not visible texts and are not scanned.
+ * Code names (`@trama/*`, `boardmind`, package and folder names) are not visible texts and are not scanned.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";

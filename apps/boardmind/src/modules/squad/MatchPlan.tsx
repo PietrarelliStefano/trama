@@ -4,9 +4,9 @@
  * concepts as cards, the boards of the phases and of the set pieces as large previews (drawn with Trama Board),
  * notes. Saved by itself a moment after each change; downloaded as PDF (`planPdf.ts`).
  */
-import { createBoard, migrate, type BoardDoc } from "@mind/board-core";
-import type { CalendarEvent, LineupDoc, MatchPlan as Plan, Player, Team } from "@mind/core-data";
-import { MAX_PLAN_DIAGRAMS, readMatchPlan } from "@mind/core-data";
+import { createBoard, migrate, type BoardDoc } from "@trama/board-core";
+import type { CalendarEvent, LineupDoc, MatchPlan as Plan, Player, Team } from "@trama/core-data";
+import { MAX_PLAN_DIAGRAMS, readMatchPlan } from "@trama/core-data";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";

@@ -3,8 +3,8 @@
  * (app/src/board.js), so converted exercises look the same (criterion 7 of §13).
  * They move to the shared `tokens` package when it exists.
  */
-import type { BoardSettings, Pitch } from "@mind/board-core";
-import { field, font, pitchObjects } from "@mind/tokens";
+import type { BoardSettings, Pitch } from "@trama/board-core";
+import { field, font, pitchObjects } from "@trama/tokens";
 
 /** Numbers and labels on the pitch: Barlow Condensed (BRAND §4), condensed so numbers fit the discs. */
 export const FONT_FAMILY = font.display;
@@ -18,7 +18,7 @@ export const SURFACES: Record<Pitch["surface"], { base: string; stripe?: string;
   print: { base: field.paper, line: field.paperLine },
 };
 
-/** Colours of objects and effects on the pitch (from @mind/tokens, docs/BRAND.md). */
+/** Colours of objects and effects on the pitch (from @trama/tokens, docs/BRAND.md). */
 export const COLORS = {
   white: pitchObjects.white,
   goalkeeper: pitchObjects.goalkeeper,

@@ -3,7 +3,7 @@
  * (supabase/migrations). Same contract and same behaviour as the local archive: documents are
  * validated before writing and validated + migrated after reading.
  */
-import { assertBoard, migrate, touch, type BoardDoc } from "@mind/board-core";
+import { assertBoard, migrate, touch, type BoardDoc } from "@trama/board-core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { it } from "./it";
 import { thumbnailOf } from "./local";

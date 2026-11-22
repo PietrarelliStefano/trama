@@ -3,9 +3,9 @@
  * weekly load, days unavailable, quick ratings), the evaluations on the organisation's form with the
  * comparison of two, and the print page for families and the club (no wellness, no staff notes).
  */
-import type { Evaluation, EvaluationCriterion, EvaluationTemplate, Player, Team } from "@mind/core-data";
-import { playerName } from "@mind/core-data";
-import { compareEvaluations, type PlayerSummary } from "@mind/method";
+import type { Evaluation, EvaluationCriterion, EvaluationTemplate, Player, Team } from "@trama/core-data";
+import { playerName } from "@trama/core-data";
+import { compareEvaluations, type PlayerSummary } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
