@@ -16,8 +16,8 @@ const PRODUCTS = [
   { key: "board", icon: boardIcon },
 ] as const;
 
-/** The board behind the page loads after it: the button is there before the board engine. */
-const LoginFaro = lazy(() => import("./login/LoginFaro"));
+/** The arrow behind the page loads after it: the button never waits for it. */
+const LoginArrow = lazy(() => import("./login/LoginArrow"));
 
 export function Login() {
   const session = useSession();
@@ -40,9 +40,9 @@ export function Login() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="login">
-        {/* docs/BRAND.md §10-11: the Faro follows the mouse over a dark tactical board. */}
+        {/* docs/BRAND.md §11: one big tactical arrow, drawn by moving the mouse along it. */}
         <Suspense fallback={null}>
-          <LoginFaro />
+          <LoginArrow />
         </Suspense>
         <motion.div
           className="login-card stack"
