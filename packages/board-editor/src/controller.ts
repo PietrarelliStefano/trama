@@ -24,6 +24,8 @@ import {
   setBall,
   setMotion,
   setPhase,
+  setPhaseCamera,
+  type PhaseCamera,
   setPitch,
   setPresence,
   setSettings,
@@ -716,6 +718,11 @@ export class EditorController {
     this.act(patch.caption !== undefined ? it.actions.caption : it.actions.phaseTiming, (doc) =>
       setPhase(doc, this.phase, patch),
     );
+  }
+
+  /** The camera of the current phase (board/3); `undefined` keeps the previous phase's. */
+  setPhaseCamera(camera: PhaseCamera | undefined): void {
+    this.act(it.actions.camera, (doc) => setPhaseCamera(doc, this.phase, camera));
   }
 
   setBallRule(ball: BallMotion | undefined): void {

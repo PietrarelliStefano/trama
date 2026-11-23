@@ -18,6 +18,7 @@ import type {
   Phase,
   Pitch,
   Pos,
+  PhaseCamera,
   Team,
 } from "./types";
 
@@ -310,6 +311,14 @@ export function setPhase(doc: BoardDoc, i: number, patch: PhasePatch): BoardDoc 
     const out: Phase = { ...ph, ...patch };
     if (patch.caption !== undefined && patch.caption.trim() === "") delete out.caption;
     return out;
+  });
+}
+
+/** Sets or clears (`undefined`: the previous phase's) the camera of phase `i` (board/3). */
+export function setPhaseCamera(doc: BoardDoc, i: number, camera: PhaseCamera | undefined): BoardDoc {
+  return updatePhase(doc, i, (ph) => {
+    const { camera: _c, ...rest } = ph;
+    return camera ? { ...rest, camera } : rest;
   });
 }
 

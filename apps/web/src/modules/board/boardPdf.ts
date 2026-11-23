@@ -69,7 +69,7 @@ export const onPaper = (doc: BoardDoc): BoardDoc => ({ ...doc, pitch: { ...doc.p
 
 async function phaseImage(doc: BoardDoc, phase: number, width: number): Promise<{ url: string; ratio: number }> {
   const scene = stillScene(doc, phase);
-  const { w, h } = buildDrawList(scene).view;
+  const { w, h } = buildDrawList(scene, { followCamera: false }).view;
   const ratio = h / w;
   const canvas = document.createElement("canvas");
   canvas.width = width;

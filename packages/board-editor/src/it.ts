@@ -40,6 +40,7 @@ export const it = {
   },
 
   actions: {
+    camera: "Telecamera",
     move: "Sposta",
     curve: "Percorso curvo",
     add: "Aggiungi",
@@ -125,6 +126,19 @@ export const it = {
     arrival: "Arrivo (% della fase)",
     easing: "Andatura",
     easings: { inOut: "morbida", linear: "costante", out: "frenata" },
+    camera: "Telecamera (Riproduci e video)",
+    cameras: {
+      inherit: "come la fase prima",
+      fit: "tutto il campo",
+      ball15: "segue la palla (1,5×)",
+      ball2: "segue la palla (2×)",
+      left: "metà campo sinistra",
+      right: "metà campo destra",
+      middle: "centrocampo",
+      boxLeft: "area sinistra",
+      boxRight: "area destra",
+      custom: "riquadro personalizzato",
+    },
     curve: "Percorso curvo",
     enters: "Entra in questa fase",
     exits: "Esce in questa fase",

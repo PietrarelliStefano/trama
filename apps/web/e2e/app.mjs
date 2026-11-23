@@ -92,6 +92,9 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-player.png` });
   await page.getByRole("tab", { name: "Modifica" }).click();
 
+  // Phase camera (board/3): chosen in the phase's panel, saved in the board, followed in «Riproduci» and videos.
+  await page.locator("trama-board-editor").getByLabel("Telecamera (Riproduci e video)").selectOption("ball2");
+  await page.waitForSelector(".status.saved", { timeout: 5000 });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page
@@ -100,6 +103,11 @@ try {
       .then(() => page.getByRole("button", { name: "JSON" }).click()),
   ]);
   check(download.suggestedFilename() === "uscita-dal-basso.json", `export JSON: ${download.suggestedFilename()}`);
+  const exported = JSON.parse((await import("node:fs")).readFileSync(await download.path(), "utf8"));
+  check(
+    exported.schema === "board/3" && exported.phases.some((p) => p.camera?.mode === "ball" && p.camera.zoom === 2),
+    "telecamera della fase salvata nella lavagna (board/3)",
+  );
   // A4 PDF (Board v0.2): phases in sequence on a white pitch, the free plan's mark.
   await page.getByLabel("Campo bianco (per stampare)").check();
   const [boardPdfFile] = await Promise.all([

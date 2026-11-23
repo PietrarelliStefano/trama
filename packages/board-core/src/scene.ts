@@ -3,6 +3,7 @@
  * Pure function: same document and instant, same scene. Preview, export and tests all go through
  * here. The document is assumed valid (`validateBoard`); missing references are skipped, not thrown.
  */
+import { cameraAt, type CameraRect } from "./camera";
 import { DEFAULT_EASING, ease } from "./easing";
 import { clamp01, lerpAngle, lerpDegrees, lerpVec, quadPoint, quadTangent, unit, type Vec } from "./geometry";
 import { BALL_OFFSET_RADII, discRadius } from "./size";
@@ -138,6 +139,8 @@ export interface Scene {
   /** In drawing order: zones, lines, arrows (`under`), then texts and spotlights (`over`). */
   annotations: SceneAnnotation[];
   caption?: string;
+  /** The rectangle the phase camera shows (board/3); absent when the board has no camera: the whole pitch. */
+  camera?: CameraRect;
 }
 
 export interface SceneOptions {
@@ -610,7 +613,13 @@ function buildScene(doc: BoardDoc, point: TimelinePoint, options: SceneOptions, 
     entities,
     annotations,
     ...(phase.caption !== undefined ? { caption: phase.caption } : {}),
+    ...cameraOf(doc, i, p, ballId ? where.get(ballId) : undefined),
   };
+}
+
+function cameraOf(doc: BoardDoc, i: number, p: number, ball: Vec | undefined): { camera?: CameraRect } {
+  const camera = cameraAt(doc, i, p, ball);
+  return camera ? { camera } : {};
 }
 
 function sceneEntity(

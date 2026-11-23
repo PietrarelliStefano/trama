@@ -8,7 +8,7 @@ import type { BoardDoc } from "./types";
 import { assertBoard } from "./validate";
 
 /** Latest version of the format this build understands. */
-export const CURRENT_VERSION = 2;
+export const CURRENT_VERSION = 3;
 
 export type RawBoard = Record<string, unknown>;
 export type Migration = (doc: RawBoard) => RawBoard;
@@ -21,6 +21,11 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = Object.freeze({
    * reveal), so a board/1 document is already a valid board/2 one once the version changes.
    */
   1: (doc) => ({ ...doc, schema: "board/2" }),
+  /**
+   * board/2 → board/3 (23/11/2026): board/3 only adds the optional camera of a phase, so a board/2 document
+   * (Trama Match writes them) is a valid board/3 one once the version changes.
+   */
+  2: (doc) => ({ ...doc, schema: "board/3" }),
 });
 
 /** The document comes from a newer version of the app: open it read-only and ask to update. */

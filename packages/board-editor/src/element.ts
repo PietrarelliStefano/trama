@@ -26,6 +26,7 @@ import {
   type Entity,
   type FormationKey,
   type Vec,
+  type PhaseCamera,
 } from "@trama/board-core";
 import {
   buildDrawList,
@@ -480,7 +481,12 @@ export class BoardEditorElement extends HTMLElement {
     const preview = this.ctrl.preview();
     const scene = preview ? { ...base, annotations: [...base.annotations, preview] } : base;
     this.caption.textContent = doc.phases[this.ctrl.phase]!.caption ?? "";
-    const list = buildDrawList(scene, { selected: this.ctrl.selection.entities, ghost: this.ctrl.ghosts() });
+    // Editing: always the whole pitch (the phase camera is seen in «Riproduci» and in the exports).
+    const list = buildDrawList(scene, {
+      selected: this.ctrl.selection.entities,
+      ghost: this.ctrl.ghosts(),
+      followCamera: false,
+    });
     list.primitives.push(...this.overlays(scene));
     this.viewport = this.paint(ctx, list, width, height, dpr);
   }
@@ -1169,6 +1175,20 @@ export class BoardEditorElement extends HTMLElement {
         this.text(ph.caption ?? "", (v) => c.setPhaseProps({ caption: v })),
       ),
     );
+    // The phase camera (board/3): seen in «Riproduci» and in the videos; editing always shows the whole pitch.
+    const presets = cameraPresets(c.doc.pitch.w, c.doc.pitch.h);
+    const current = cameraKey(ph.camera, presets);
+    const options = { ...it.inspector.cameras } as Record<CameraKey, string>;
+    if (current !== "custom") delete (options as Partial<Record<CameraKey, string>>).custom;
+    out.push(
+      this.field(
+        it.inspector.camera,
+        this.select<CameraKey>(current, options, (v) => {
+          if (v === "custom") return;
+          c.setPhaseCamera(v === "inherit" ? undefined : presets[v]);
+        }),
+      ),
+    );
     out.push(
       h(
         "div",
@@ -1582,4 +1602,29 @@ declare global {
   interface HTMLElementTagNameMap {
     "trama-board-editor": BoardEditorElement;
   }
+}
+
+type CameraKey = keyof typeof it.inspector.cameras;
+
+/** The cameras the inspector offers, on a pitch of `w × h` metres (frames as the usual zones of the game). */
+function cameraPresets(w: number, h: number): Record<Exclude<CameraKey, "inherit" | "custom">, PhaseCamera> {
+  const box = { w: Math.min(36, w / 2), h: Math.min(44, h) };
+  return {
+    fit: { mode: "fit" },
+    ball15: { mode: "ball", zoom: 1.5 },
+    ball2: { mode: "ball", zoom: 2 },
+    left: { mode: "frame", x: 0, y: 0, w: w / 2, h },
+    right: { mode: "frame", x: w / 2, y: 0, w: w / 2, h },
+    middle: { mode: "frame", x: w / 4, y: 0, w: w / 2, h },
+    boxLeft: { mode: "frame", x: 0, y: (h - box.h) / 2, w: box.w, h: box.h },
+    boxRight: { mode: "frame", x: w - box.w, y: (h - box.h) / 2, w: box.w, h: box.h },
+  };
+}
+
+/** Which preset a phase camera is («custom» for a frame drawn elsewhere, «inherit» when there is none). */
+function cameraKey(cam: PhaseCamera | undefined, presets: ReturnType<typeof cameraPresets>): CameraKey {
+  if (!cam) return "inherit";
+  const same = (a: PhaseCamera, b: PhaseCamera) => JSON.stringify(a) === JSON.stringify(b);
+  const found = (Object.keys(presets) as (keyof typeof presets)[]).find((k) => same(presets[k], cam));
+  return found ?? "custom";
 }

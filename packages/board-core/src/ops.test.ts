@@ -242,3 +242,15 @@ describe("annotations and document", () => {
     valid(addEntity(withN, { kind: "player", team: "N" }, 0, { x: 50, y: 34 }).doc);
   });
 });
+
+describe("phase camera (board/3)", () => {
+  it("is set on a phase and cleared back to the previous phase's", async () => {
+    const { createBoard, setPhaseCamera, validateBoard } = await import("./index");
+    const doc = createBoard({ id: "b", now: "2026-11-23T10:00:00.000Z" });
+    const withCam = setPhaseCamera(doc, 0, { mode: "ball", zoom: 2 });
+    expect(withCam.phases[0]!.camera).toEqual({ mode: "ball", zoom: 2 });
+    expect(doc.phases[0]!.camera).toBeUndefined();
+    expect(validateBoard(withCam).ok).toBe(true);
+    expect("camera" in setPhaseCamera(withCam, 0, undefined).phases[0]!).toBe(false);
+  });
+});

@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { boardDocSchema, LIMITS } from "@trama/board-core";
+import { boardDocSchemaV2, LIMITS } from "@trama/board-core";
 import { z } from "zod";
 import { CONTRACTS_VERSION, jsonSchemas } from "../src/index";
 
@@ -30,7 +30,8 @@ for (const [name, schema] of Object.entries(jsonSchemas())) files[name] = `${JSO
 // «Da partita a lavagna» (MATCH_TRAIN_COLLEGAMENTO.md R6): Match writes boards, so it gets their format and the limits
 // that JSON Schema cannot say (the cross-field rules stay in board-core's validateBoard, run when the board is opened).
 files["board-2.schema.json"] =
-  `${JSON.stringify(z.toJSONSchema(boardDocSchema, { io: "input", unrepresentable: "any" }), null, 2)}\n`;
+  // Match writes `board/2` (no cameras); the suite opens it through the 2 → 3 migration.
+  `${JSON.stringify(z.toJSONSchema(boardDocSchemaV2, { io: "input", unrepresentable: "any" }), null, 2)}\n`;
 files["board-limits.json"] = `${JSON.stringify(LIMITS, null, 2)}\n`;
 files["tokens.css"] = readFileSync(join(root, "packages/tokens/tokens.css"), "utf8");
 files["tokens.ts"] = readFileSync(join(root, "packages/tokens/src/tokens.ts"), "utf8");
