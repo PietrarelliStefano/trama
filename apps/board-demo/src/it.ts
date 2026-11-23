@@ -136,6 +136,15 @@ export const it = {
       { label: "MD", planned: 0, real: null, match: true },
     ],
     pitchLabel: "Uscita dal basso",
+    monthEntries: {
+      "2026-11-03": [{ label: "18:00 Allenamento", tone: "training" }],
+      "2026-11-05": [{ label: "18:00 Allenamento", tone: "training" }],
+      "2026-11-08": [{ label: "15:00 Partita contro Alfa", tone: "match" }],
+      "2026-11-24": [
+        { label: "18:00 Allenamento", tone: "training" },
+        { label: "20:00 Riunione staff", tone: "other" },
+      ],
+    },
     steps: [
       { label: "Convocazione", detail: "18 convocati · 16 sì", state: "done" },
       { label: "Distinta", detail: "4-3-3 · 11 + 7", state: "done" },
