@@ -67,7 +67,7 @@ export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList
       : pitchPrimitives(scene.pitch, m)),
   );
   const byId = new Map(scene.entities.map((e) => [e.id, e]));
-  const ctx: AnnotationContext = { m, view, teams, byId };
+  const ctx: AnnotationContext = { m, view, teams, byId, t: scene.t };
 
   const over: SceneAnnotation[] = [];
   for (const a of scene.annotations) {
@@ -561,7 +561,12 @@ interface AnnotationContext {
   view: DrawList["view"];
   teams: Map<string, Team>;
   byId: Map<string, SceneEntity>;
+  /** Instant of the scene: the lights of Focus and Faro move with it (same t, same picture). */
+  t: number;
 }
+
+/** A light that breathes: 0–1 with a period of `period` seconds. */
+const pulse = (t: number, period: number) => 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / period);
 
 const polyline = (pts: readonly Vec[], close = false): PathCmd[] => {
   const d: PathCmd[] = pts.map((p, k) => ({ c: k ? "L" : "M", x: p.x, y: p.y }));
@@ -804,7 +809,8 @@ function annotation(out: Primitive[], a: SceneAnnotation, ctx: AnnotationContext
           fillRule: "evenodd",
         });
         const top = view.y;
-        const spread = r * 0.35;
+        // The beam sways a little and the pool breathes (MatchMind's «faro 3D»).
+        const spread = r * (0.33 + 0.06 * pulse(ctx.t, 2.4));
         push({
           t: "path",
           d: [
@@ -817,11 +823,36 @@ function annotation(out: Primitive[], a: SceneAnnotation, ctx: AnnotationContext
           fill: COLORS.white,
           opacity: 0.16,
         });
-        push({ t: "ellipse", cx: a.x, cy: a.y, rx: r, ry: r * 0.8, fill: COLORS.white, opacity: 0.18 });
+        push({
+          t: "ellipse",
+          cx: a.x,
+          cy: a.y,
+          rx: r,
+          ry: r * 0.8,
+          fill: COLORS.white,
+          opacity: 0.15 + 0.07 * pulse(ctx.t, 1.6),
+        });
         break;
       }
-      // Focus: a glowing ring in the player's colour (§16.2).
-      push({ t: "circle", cx: a.x, cy: a.y, r: r * 1.15, fill: glow, opacity: 0.18 });
+      // Focus: a glowing ring in the player's colour that breathes, with two arcs of light turning around it
+      // (§16.2, MatchMind's «luce che ruota»).
+      push({ t: "circle", cx: a.x, cy: a.y, r: r * (1.12 + 0.08 * pulse(ctx.t, 1.2)), fill: glow, opacity: 0.18 });
+      const turn = ctx.t * 1.6;
+      for (const start of [turn, turn + Math.PI]) {
+        const R = r * 1.28;
+        push({
+          t: "path",
+          d: [
+            { c: "M", x: a.x + R * Math.cos(start), y: a.y + R * Math.sin(start) },
+            { c: "A", cx: a.x, cy: a.y, r: R, a0: start, a1: start + Math.PI / 3 },
+          ],
+          fill: "none",
+          stroke: glow,
+          lw: lw * 1.6,
+          cap: "round",
+          opacity: 0.9,
+        });
+      }
       push({ t: "circle", cx: a.x, cy: a.y, r, fill: "none", stroke: glow, lw: lw * 2.2 });
       push({
         t: "circle",
