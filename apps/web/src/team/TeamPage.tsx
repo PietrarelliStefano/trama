@@ -85,7 +85,7 @@ function CreateTeam() {
 
 export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
   const { accounts } = useSession();
-  const { loading, error, team, teams, choose } = useTeam();
+  const { loading, error, team } = useTeam();
   const [importing, setImporting] = useState(false);
   const coreActive = useCoreActive();
   return (
@@ -117,18 +117,6 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
             <button className="ghost" onClick={() => setImporting(true)}>
               {it.importTm.open}
             </button>
-            {teams.length > 1 && (
-              <label className="row">
-                <span className="muted">{it.team.switchTeam}</span>
-                <select value={team.id} onChange={(e) => choose(e.target.value)}>
-                  {teams.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
           </header>
           {!accounts && <p className="notice">{it.team.localNotice}</p>}
           {tab === "player" && player ? (

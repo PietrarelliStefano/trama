@@ -3,6 +3,7 @@
  * «Continua con Google». Nothing of the app is visible until the account is known.
  */
 import googleG from "@trama/tokens/icons/google-g.svg";
+import { Notice } from "@trama/ui";
 import { motion, MotionConfig } from "motion/react";
 import { lazy, Suspense, useState } from "react";
 import { it } from "./it";
@@ -49,11 +50,7 @@ export function Login() {
           </h1>
           <p className="payoff">{it.payoff}</p>
           <p className="muted">{it.loginIntro}</p>
-          {reason && (
-            <p className="error" role="alert">
-              {it.signInError(reason)}
-            </p>
-          )}
+          {reason && <Notice tone="error">{it.signInError(reason)}</Notice>}
           {/* Only Google's own mark, unaltered, on its white disc (docs/BRAND.md §6; Stefano, 23/11: no amber button).
               The name stays for screen readers and as the tooltip. */}
           <button

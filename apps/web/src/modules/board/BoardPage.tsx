@@ -1,10 +1,10 @@
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardEditorElement } from "@trama/board-editor";
 import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName, teamName } from "@trama/board-export";
+import { SaveIndicator } from "@trama/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { goHome } from "../../App";
 import { ClubTheme } from "./ClubTheme";
-import { formatTime } from "./format";
 import { EditorHost, PlayerHost } from "./hosts";
 import { Presentation } from "./Presentation";
 import { ShareBoard } from "./ShareBoard";
@@ -98,14 +98,6 @@ export function BoardPage({ id }: { id: string }) {
     );
 
   const phase = editor.current?.controller.phase ?? 0;
-  const status =
-    save.kind === "saved"
-      ? it.saved(formatTime(save.at))
-      : save.kind === "saving"
-        ? it.saving
-        : save.kind === "pending"
-          ? it.unsaved
-          : it.saveError(save.message);
 
   const video = async () => {
     abort.current = new AbortController();
@@ -151,9 +143,7 @@ export function BoardPage({ id }: { id: string }) {
           onChange={(e) => editor.current?.controller.setTitle(e.target.value)}
           disabled={mode !== "edit"}
         />
-        <span className={`status ${save.kind}`} role="status">
-          {status}
-        </span>
+        <SaveIndicator state={save} />
         <div className="modes" role="tablist">
           <button
             role="tab"

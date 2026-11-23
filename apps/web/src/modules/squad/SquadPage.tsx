@@ -3,6 +3,7 @@
  * the line-up (proposed by `proposeFormation`), the result with minutes, goals and cards, and the
  * suspensions due from the cards (`suspensionsDue`), registered as availability. Shown with a squad right.
  */
+import { useToast } from "@trama/ui";
 import type {
   SessionGuest,
   Attendance,
@@ -144,7 +145,7 @@ function Callups({
   const [rows, setRows] = useState(
     () => new Map(data.callups.map((c) => [c.playerId, { response: c.response, note: c.note ?? "" }])),
   );
-  const [msg, setMsg] = useState("");
+  const toast = useToast();
   const [error, setError] = useState("");
   const set = (id: string, v: { response: CallupResponse; note: string } | null) => {
     const next = new Map(rows);
@@ -245,7 +246,6 @@ function Callups({
           {error}
         </p>
       )}
-      {msg && <p className="muted">{msg}</p>}
       {canEdit && (
         <div className="row end">
           <button
@@ -257,7 +257,7 @@ function Callups({
                   match.id,
                   [...rows].map(([playerId, r]) => ({ playerId, response: r.response, note: r.note })),
                 );
-                setMsg(t.saved);
+                toast(t.saved, "ok");
                 onSaved();
               } catch (e) {
                 setError((e as Error).message);
@@ -302,7 +302,7 @@ function Lineup({
   const [doc, setDoc] = useState<LineupDoc>(
     () => data.lineup ?? { schema: "lineup/1", system: "1-4-3-3", slots: slotsOf("1-4-3-3").map(() => ""), bench: [] },
   );
-  const [msg, setMsg] = useState("");
+  const toast = useToast();
   const [error, setError] = useState("");
   const slots = slotsOf(doc.system);
   const inSlots = new Set(doc.slots.filter(Boolean));
@@ -404,7 +404,6 @@ function Lineup({
           {error}
         </p>
       )}
-      {msg && <p className="muted">{msg}</p>}
       {canEdit && (
         <div className="row end">
           <button
@@ -414,7 +413,7 @@ function Lineup({
               try {
                 const { captain, ...rest } = doc;
                 await core.saveLineup(match.id, { ...rest, bench, ...(captain ? { captain } : {}) });
-                setMsg(t.saved);
+                toast(t.saved, "ok");
                 onSaved();
               } catch (e) {
                 setError((e as Error).message);
@@ -465,7 +464,7 @@ function Result({
         }),
       ),
   );
-  const [msg, setMsg] = useState("");
+  const toast = useToast();
   const [error, setError] = useState("");
   const set = (
     id: string,
@@ -568,7 +567,6 @@ function Result({
           {error}
         </p>
       )}
-      {msg && <p className="muted">{msg}</p>}
       {canEdit && (
         <div className="row end">
           <button
@@ -609,7 +607,7 @@ function Result({
                     return { playerId: p.id, goals: r.goals, assists: r.assists, yellow: r.yellow, red: r.red };
                   }),
                 );
-                setMsg(t.saved);
+                toast(t.saved, "ok");
                 onSaved();
               } catch (e) {
                 setError((e as Error).message);

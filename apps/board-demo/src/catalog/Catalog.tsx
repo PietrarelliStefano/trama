@@ -4,6 +4,8 @@
  */
 import {
   Button,
+  CommandPalette,
+  SaveIndicator,
   ButtonLink,
   DataTable,
   DateField,
@@ -54,6 +56,20 @@ function Block({ name, children }: { name: string; children: ReactNode }) {
       <h3 className="cat-name">{name}</h3>
       <div className="cat-body">{children}</div>
     </section>
+  );
+}
+
+function Commands() {
+  const [open, setOpen] = useState(false);
+  const commands = [
+    ...c.commands.map((label) => ({ id: label, label, group: c.commandPages, onSelect: () => undefined })),
+    { id: "theme", label: c.commandTheme, group: c.commandActions, hint: "⌘⇧L", onSelect: () => undefined },
+  ];
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{c.openCommands}</Button>
+      <CommandPalette open={open} onClose={() => setOpen(false)} commands={commands} />
+    </>
   );
 }
 
@@ -219,6 +235,19 @@ export function Catalog() {
         </Block>
         <Block name="Dialog · ConfirmDialog · Drawer · Toast">
           <Overlays />
+        </Block>
+
+        <Block name="CommandPalette">
+          <Commands />
+        </Block>
+        <Block name="SaveIndicator">
+          <FieldRow>
+            <SaveIndicator state={{ kind: "saved" }} />
+            <SaveIndicator state={{ kind: "pending" }} />
+            <SaveIndicator state={{ kind: "saving" }} />
+            <SaveIndicator state={{ kind: "error", message: "la rete non risponde" }} />
+            <SaveIndicator state={{ kind: "saved" }} readOnly />
+          </FieldRow>
         </Block>
 
         <h2 className="cat-group">{c.groups.structure}</h2>

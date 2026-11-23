@@ -1,68 +1,35 @@
 /**
- * The suite's navigation (redesign approved by Stefano on 21/11): a rail with «Oggi» (the page shared by the
- * products) and the products the organisation has, each with its logo and colour (docs/BRAND.md §1); under the
- * open product, its sections. On a phone the rail is a bar at the bottom and the sections a strip at the top.
- * Squad also holds the team's core (squad list, calendar, staff). Expired products stay, marked read-only.
- * The assistant opens from here (23/11: no button floating over the pages); its panel docks on the right.
+ * The suite's rail (plan 2.0, T4; first redesign approved by Stefano on 21/11). At the top the active team,
+ * with Rosa, Calendario and Staff under it (decision of 23/11: the team's core belongs to the team, not to
+ * Squad); then «Cerca» (⌘K); then «Oggi» and the products the organisation has, each with its logo and
+ * colour (docs/BRAND.md §1) and, when open, its sections; at the bottom the assistant, theme and sign-out.
+ * On a phone the rail is a bar at the bottom with five items (Oggi, the products, the team) and the
+ * sections, «Cerca» and the assistant sit in a strip at the top. Routes never change.
  */
 import type { Module } from "@trama/plans";
 import boardIcon from "@trama/tokens/icons/board-icon-mono.svg?raw";
 import squadIcon from "@trama/tokens/icons/squad-icon-mono.svg?raw";
 import trainIcon from "@trama/tokens/icons/train-icon-mono.svg?raw";
 import markIcon from "@trama/tokens/icons/trama-mark.svg?raw";
-import { useEffect, useState } from "react";
+import { LayoutDashboard, LogOut, MessagesSquare, Moon, Search, Sun, Users } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { it } from "./it";
+import { openChat, useChat } from "./modules/train/ai/chatStore";
+import { useWeekJob } from "./modules/train/ai/weekJob";
 import { useCoreActive, useEntitlement, useRights } from "./rights";
 import { useSession } from "./session";
-import { useTheme } from "./theme";
-import { useWeekJob } from "./modules/train/ai/weekJob";
-import { openChat, useChat } from "./modules/train/ai/chatStore";
+import { openCommands } from "./shell/commands";
+import { pageOf, PRODUCT_PAGES, TEAM_PAGES, type PageLink } from "./shell/pages";
 import { useTeam } from "./team/team";
+import { useTheme } from "./theme";
 
-/** today, board, train, squad, match, or the core page (shown inside Squad). */
+/** today, board, train, squad, match, or the team's own pages. */
 export type Section = "today" | "board" | "train" | "squad" | "match" | "team";
 
 type Product = "today" | "board" | "train" | "squad";
 
-interface Tab {
-  href: string;
-  label: string;
-  /** Also active for these hashes. */
-  match?: RegExp;
-}
-
 const n = it.nav;
-
-const TODAY_ICON =
-  '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="6" height="8" rx="1.5"/><rect x="11" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="13" width="6" height="4" rx="1.5"/><rect x="11" y="10" width="6" height="7" rx="1.5"/></svg>';
-const ASSISTANT_ICON =
-  '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-6l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 6.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg>';
-const ICONS: Record<Product, string> = { today: TODAY_ICON, train: trainIcon, squad: squadIcon, board: boardIcon };
-
-/** Sections of each product, in order; the first is where the product opens. */
-function tabsOf(product: Product, squadRight: boolean): Tab[] {
-  if (product === "today") return [];
-  if (product === "board") return [{ href: "#/", label: n.boards, match: /^#\/(b\/.*)?$/ }];
-  if (product === "train")
-    return [
-      { href: "#/settimana", label: n.train.week, match: /^#\/settimana(\/(campo|stampa)\/.*)?$/ },
-      { href: "#/settimana/stagione", label: n.train.season },
-      { href: "#/settimana/metodo", label: n.train.method, match: /^#\/settimana\/(metodo|modello)/ },
-      { href: "#/settimana/libreria", label: n.train.library },
-    ];
-  return [
-    ...(squadRight ? [{ href: "#/partite", label: n.squad.matches, match: /^#\/partite(\/stampa\/.*)?$/ }] : []),
-    { href: "#/squadra/calendario", label: n.squad.calendar },
-    { href: "#/squadra", label: n.squad.roster, match: /^#\/(squadra|squadra\/giocatore\/.*|settimana\/giocatori.*)$/ },
-    ...(squadRight
-      ? [
-          { href: "#/partite/classifica", label: n.squad.standings },
-          { href: "#/partite/squalifiche", label: n.squad.suspensions },
-        ]
-      : []),
-    { href: "#/squadra/staff", label: n.squad.staff },
-  ];
-}
+const SVG: Record<Exclude<Product, "today">, string> = { train: trainIcon, squad: squadIcon, board: boardIcon };
 
 function useHash() {
   const [hash, setHash] = useState(location.hash);
@@ -71,7 +38,25 @@ function useHash() {
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
-  return hash;
+  return hash || "#/";
+}
+
+function ProductIcon({ id }: { id: Product | "team" }) {
+  if (id === "today") return <LayoutDashboard className="rail-lucide" aria-hidden="true" />;
+  if (id === "team") return <Users className="rail-lucide" aria-hidden="true" />;
+  return <span className="rail-svg" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SVG[id] }} />;
+}
+
+function Tabs({ pages, active, label }: { pages: readonly PageLink[]; active: PageLink | undefined; label: string }) {
+  return (
+    <div className="rail-sub" role="tablist" aria-label={label}>
+      {pages.map((p) => (
+        <a key={p.id} role="tab" href={p.href} aria-selected={active === p} className={active === p ? "on" : ""}>
+          {p.label}
+        </a>
+      ))}
+    </div>
+  );
 }
 
 export function SuiteNav({ current }: { current: Section }) {
@@ -81,52 +66,40 @@ export function SuiteNav({ current }: { current: Section }) {
   const aiWeek = useWeekJob();
   const { entitlements } = useRights();
   const coreActive = useCoreActive();
-  const squad = useEntitlement("squad");
-  // Same rule as the shell's AssistantHost: a team and an active Train.
-  const { team } = useTeam();
-  const trainActive = useEntitlement("train").active;
+  const { team, teams, choose } = useTeam();
+  const trainRight = useEntitlement("train");
   const chat = useChat();
-  const hash = useHash() || "#/";
-  const product: Product = current === "team" || current === "match" ? "squad" : current;
+  const hash = useHash();
+  const product: Product | "team" = current === "match" ? "squad" : current;
   const right = (m: Module) => entitlements.find((x) => x.module === m);
+
   const products: { id: Product; label: string; hint: string; href: string; readOnly: boolean }[] = [];
   if (coreActive) products.push({ id: "today", label: n.today, hint: n.hints.today, href: "#/oggi", readOnly: false });
-  const train = right("train");
-  if (train)
-    products.push({
-      id: "train",
-      label: n.products.train,
-      hint: n.hints.train,
-      href: "#/settimana",
-      readOnly: !train.active,
-    });
-  const squadE = right("squad");
-  if (squadE || coreActive)
-    products.push({
-      id: "squad",
-      label: n.products.squad,
-      hint: n.hints.squad,
-      href: squadE ? "#/partite" : "#/squadra",
-      readOnly: !!squadE && !squadE.active,
-    });
-  const board = right("board");
-  if (board)
-    products.push({ id: "board", label: n.products.board, hint: n.hints.board, href: "#/", readOnly: !board.active });
-  const tabs = tabsOf(product, squad.known);
-  const path = hash.replace(/\?.*$/, "");
-  const activeTab = tabs.find((x) => (x.match ? x.match.test(path) : path === x.href || path.startsWith(`${x.href}/`)));
-  const tabLinks = (extra = "") =>
-    tabs.map((x) => (
-      <a
-        key={x.href}
-        role="tab"
-        href={x.href}
-        aria-selected={activeTab === x}
-        className={`${activeTab === x ? "on" : ""}${extra}`}
-      >
-        {x.label}
-      </a>
-    ));
+  for (const id of ["train", "squad", "board"] as const) {
+    const r = right(id);
+    if (r)
+      products.push({
+        id,
+        label: n.products[id],
+        hint: n.hints[id],
+        href: id === "train" ? "#/settimana" : id === "squad" ? "#/partite" : "#/",
+        readOnly: !r.active,
+      });
+  }
+  const sections = PRODUCT_PAGES.filter((p) => p.owner === product && p.owner !== "today");
+  const activeSection = pageOf(hash, sections);
+  const activeTeamTab = product === "team" ? pageOf(hash, TEAM_PAGES) : undefined;
+  const assistant = !!team && trainRight.active;
+  const hint = (id: Product, fallback: string): ReactNode =>
+    id === "train" && aiWeek.status === "running"
+      ? it.modules.train.ai.weekWorking
+      : id === "train" && aiWeek.status === "done"
+        ? it.modules.train.ai.weekReady
+        : fallback;
+
+  const strip = product === "team" ? TEAM_PAGES : sections;
+  const stripActive = product === "team" ? activeTeamTab : activeSection;
+
   return (
     <>
       <nav className="rail" data-product={product} aria-label={n.label}>
@@ -134,6 +107,46 @@ export function SuiteNav({ current }: { current: Section }) {
           <span className="rail-mark-icon" dangerouslySetInnerHTML={{ __html: markIcon }} />
           <span>{it.suite}</span>
         </a>
+
+        {/* The active team and its pages: always there, whatever product is open. */}
+        <div className="rail-group rail-team" aria-label={n.activeTeam} role="group">
+          <a
+            href="#/squadra"
+            className={`suite-product rail-team-link${product === "team" ? " on" : ""}`}
+            data-product="team"
+            aria-current={product === "team" ? "page" : undefined}
+          >
+            <span className="rail-icon">
+              <ProductIcon id="team" />
+            </span>
+            <span className="rail-text">
+              <b>{team ? team.name : n.createTeam}</b>
+              <small>{team ? [team.season, team.category].filter(Boolean).join(" · ") : n.teamShort}</small>
+            </span>
+          </a>
+          {teams.length > 1 && team && (
+            <select
+              className="rail-team-switch"
+              aria-label={n.activeTeam}
+              value={team.id}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {team && <Tabs pages={TEAM_PAGES} active={activeTeamTab} label={n.teamSections} />}
+        </div>
+
+        <button type="button" className="rail-out" onClick={openCommands}>
+          <Search className="rail-lucide" aria-hidden="true" />
+          <span>{n.search}</span>
+          <kbd>{n.searchKey}</kbd>
+        </button>
+
         {products.map((p) => (
           <div key={p.id} className="rail-group">
             <a
@@ -142,66 +155,88 @@ export function SuiteNav({ current }: { current: Section }) {
               data-product={p.id}
               aria-current={product === p.id ? "page" : undefined}
             >
-              <span className="rail-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[p.id] }} />
+              <span className="rail-icon">
+                <ProductIcon id={p.id} />
+              </span>
               <span className="rail-text">
                 <b>{p.label}</b>
-                <small
-                  className={p.id === "train" && aiWeek.status !== "idle" && aiWeek.status !== "error" ? "rail-ai" : ""}
-                >
-                  {p.readOnly
-                    ? n.readOnly
-                    : p.id === "train" && aiWeek.status === "running"
-                      ? it.modules.train.ai.weekWorking
-                      : p.id === "train" && aiWeek.status === "done"
-                        ? it.modules.train.ai.weekReady
-                        : p.hint}
+                <small className={p.id === "train" && aiWeek.status === "running" ? "rail-ai" : ""}>
+                  {p.readOnly ? n.readOnly : hint(p.id, p.hint)}
                 </small>
               </span>
             </a>
-            {product === p.id && tabs.length > 1 && (
-              <div className="rail-sub" role="tablist" aria-label={n.tabsOf(p.label)}>
-                {tabLinks()}
-              </div>
+            {product === p.id && sections.length > 1 && (
+              <Tabs pages={sections} active={activeSection} label={n.tabsOf(p.label)} />
             )}
           </div>
         ))}
-        {team && trainActive && (
+
+        <span className="grow" />
+        {assistant && (
           <button
+            type="button"
             className={`suite-product rail-assistant${chat.open ? " on" : ""}`}
             aria-expanded={chat.open}
             onClick={() => openChat(!chat.open)}
           >
-            <span className="rail-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ASSISTANT_ICON }} />
+            <span className="rail-icon">
+              <MessagesSquare className="rail-lucide" aria-hidden="true" />
+            </span>
             <span className="rail-text">
               <b>{n.assistant}</b>
               <small>{chat.busy ? n.assistantBusy : n.assistantHint}</small>
             </span>
           </button>
         )}
-        <span className="grow" />
         <button
-          className="ghost rail-out rail-theme"
+          type="button"
+          className="rail-out"
           aria-pressed={theme === "light"}
           onClick={() => setTheme(theme === "light" ? "dark" : "light")}
         >
-          <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>{" "}
+          {theme === "light" ? (
+            <Moon className="rail-lucide" aria-hidden="true" />
+          ) : (
+            <Sun className="rail-lucide" aria-hidden="true" />
+          )}
           {theme === "light" ? n.themeDark : n.themeLight}
         </button>
         {session.user && (
-          <button className="ghost rail-out" onClick={() => void session.signOut()}>
+          <button type="button" className="rail-out" onClick={() => void session.signOut()}>
+            <LogOut className="rail-lucide" aria-hidden="true" />
             {it.signOut}
           </button>
         )}
       </nav>
-      {tabs.length > 1 && (
-        <div className="suite-strip modes" aria-hidden="true">
-          {tabs.map((x) => (
-            <a key={x.href} href={x.href} tabIndex={-1} className={activeTab === x ? "on" : ""}>
-              {x.label}
-            </a>
-          ))}
-        </div>
-      )}
+
+      {/* Phone: the sections of what is open, «Cerca» and the assistant, at the top of the page. */}
+      <div className="suite-strip">
+        {strip.length > 1 && (
+          <div className="suite-strip-tabs modes" aria-hidden="true">
+            {strip.map((p) => (
+              <a key={p.id} href={p.href} tabIndex={-1} className={stripActive === p ? "on" : ""}>
+                {p.label}
+              </a>
+            ))}
+          </div>
+        )}
+        <span className="suite-strip-tools">
+          <button type="button" className="ghost suite-strip-btn" aria-label={n.searchOpen} onClick={openCommands}>
+            <Search className="rail-lucide" aria-hidden="true" />
+          </button>
+          {assistant && (
+            <button
+              type="button"
+              className="ghost suite-strip-btn"
+              aria-label={n.assistant}
+              aria-expanded={chat.open}
+              onClick={() => openChat(!chat.open)}
+            >
+              <MessagesSquare className="rail-lucide" aria-hidden="true" />
+            </button>
+          )}
+        </span>
+      </div>
     </>
   );
 }

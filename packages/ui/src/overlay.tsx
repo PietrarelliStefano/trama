@@ -261,7 +261,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const next = useRef(0);
   const show = useCallback((text: string, tone: Tone = "info") => {
     const id = next.current++;
-    setItems((list) => [...list.slice(-2), { id, text, tone }]);
+    // The same message again replaces the one on screen instead of piling up.
+    setItems((list) => [...list.filter((x) => x.text !== text).slice(-2), { id, text, tone }]);
     setTimeout(() => setItems((list) => list.filter((x) => x.id !== id)), 4000);
   }, []);
   return (
