@@ -6,6 +6,7 @@
 import { STAFF_FUNCTIONS, type InviteInfo, type Member, type StaffFunction, type Team } from "@trama/core-data";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../it";
+import { useConfirm } from "../ui/ConfirmDialog";
 import { useSession } from "../session";
 import { core } from "../store";
 
@@ -15,6 +16,7 @@ const ROLES = ["coach", "staff", "viewer"] as const;
 export const inviteUrl = (slug: string) => `${location.origin}${location.pathname}#/invito/${slug}`;
 
 export function Staff({ team }: { team: Team }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const { user } = useSession();
   const [members, setMembers] = useState<Member[] | null>(null);
   const [role, setRole] = useState<(typeof ROLES)[number]>("staff");
@@ -113,7 +115,10 @@ export function Staff({ team }: { team: Team }) {
                 {m.role !== "owner" && (
                   <button
                     className="ghost danger"
-                    onClick={() => window.confirm(t.confirmRemove) && void run(() => core.removeMember(m.id))}
+                    onClick={async () =>
+                      (await askConfirm(t.confirmRemove, { action: it.ui.takeOff, danger: true })) &&
+                      void run(() => core.removeMember(m.id))
+                    }
                   >
                     {t.remove}
                   </button>
@@ -180,6 +185,7 @@ export function Staff({ team }: { team: Team }) {
           <p className="muted small">{t.inviteHint}</p>
         </div>
       )}
+      {confirmDialog}
     </section>
   );
 }

@@ -11,6 +11,7 @@ import { localStore } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
 import { useTeam } from "../../team/team";
 import { Presentation } from "./Presentation";
+import { TextDialog } from "../../ui/TextDialog";
 
 type Filter = { kind: "all" } | { kind: "none" } | { kind: "org" } | { kind: "folder"; id: string };
 
@@ -30,6 +31,8 @@ export function Home() {
   const library = store.kind === "cloud" && !!orgId && !!store.listOrgBoards;
   const [orgBoards, setOrgBoards] = useState<OrgBoard[]>([]);
   const [viewing, setViewing] = useState<BoardDoc | null>(null);
+  // Folder name dialog: a new folder, or the folder being renamed.
+  const [naming, setNaming] = useState<{ kind: "new" } | { kind: "rename"; folder: Folder } | null>(null);
 
   const reload = useCallback(async () => {
     const [b, f, o] = await Promise.all([
@@ -67,18 +70,14 @@ export function Home() {
   );
   const currentFolder = filter.kind === "folder" ? folders.find((f) => f.id === filter.id) : undefined;
 
-  const newFolder = async () => {
-    const name = window.prompt(it.folderName, it.newFolder);
-    if (name === null) return;
+  const saveFolderName = (name: string) => {
+    const current = naming;
+    setNaming(null);
+    if (current?.kind === "rename") return act(() => store.renameFolder(current.folder.id, name))();
     act(async () => {
       const f = await store.createFolder(name);
       setFilter({ kind: "folder", id: f.id });
     })();
-  };
-
-  const renameFolder = (f: Folder) => {
-    const name = window.prompt(it.folderName, f.name);
-    if (name !== null) act(() => store.renameFolder(f.id, name))();
   };
 
   return (
@@ -146,12 +145,12 @@ export function Home() {
               {f.name}
             </button>
           ))}
-          <button className="ghost" onClick={newFolder}>
+          <button className="ghost" onClick={() => setNaming({ kind: "new" })}>
             + {it.newFolder}
           </button>
           {currentFolder && (
             <div className="folder-actions">
-              <button className="ghost" onClick={() => renameFolder(currentFolder)}>
+              <button className="ghost" onClick={() => setNaming({ kind: "rename", folder: currentFolder })}>
                 {it.rename}
               </button>
               <button
@@ -297,6 +296,15 @@ export function Home() {
           )}
         </main>
       </div>
+      <TextDialog
+        open={!!naming}
+        title={naming?.kind === "rename" ? it.renameFolder : it.newFolder}
+        label={it.folderName}
+        initial={naming?.kind === "rename" ? naming.folder.name : it.newFolder}
+        action={naming?.kind === "rename" ? it.rename : it.create}
+        onClose={() => setNaming(null)}
+        onSubmit={saveFolderName}
+      />
       {viewing && <Presentation doc={viewing} onClose={() => setViewing(null)} />}
       <NewBoardDialog
         open={creating}

@@ -8,6 +8,8 @@ import { playerName, statusOn } from "@trama/core-data";
 import { addDays } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../it";
+import { DateField } from "../ui/DateField";
+import { useConfirm } from "../ui/ConfirmDialog";
 import { PlayerDetail } from "../modules/train/PlayersPage";
 import { useEntitlement } from "../rights";
 import { core } from "../store";
@@ -71,11 +73,11 @@ function AvailabilityForm({ player, onSaved }: { player: Player; onSaved: () => 
         </label>
         <label className="field">
           <span>{t.fromLabel}</span>
-          <input type="date" value={from} required onChange={(e) => setFrom(e.target.value)} />
+          <DateField value={from} required onChange={setFrom} />
         </label>
         <label className="field">
           <span>{t.backLabel}</span>
-          <input type="date" value={back} min={from} onChange={(e) => setBack(e.target.value)} />
+          <DateField value={back} min={from} onChange={setBack} />
         </label>
       </div>
       <label className="field">
@@ -97,6 +99,7 @@ function AvailabilityForm({ player, onSaved }: { player: Player; onSaved: () => 
 }
 
 export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: string; canEdit: boolean }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const train = useEntitlement("train");
   const [player, setPlayer] = useState<Player | null | undefined>(undefined);
   const [records, setRecords] = useState<Availability[]>([]);
@@ -201,7 +204,8 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
                         className="ghost danger small"
                         aria-label={t.remove(availabilityText(a))}
                         onClick={act(async () => {
-                          if (window.confirm(t.confirmRemove)) await core.deleteAvailability(a.id);
+                          if (await askConfirm(t.confirmRemove, { action: it.ui.takeOff, danger: true }))
+                            await core.deleteAvailability(a.id);
                         })}
                       >
                         ✕
@@ -226,6 +230,7 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
           }}
         />
       )}
+      {confirmDialog}
     </>
   );
 }

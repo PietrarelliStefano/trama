@@ -50,12 +50,8 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
     void sendChat(team, text);
   };
 
-  if (!chat.open)
-    return (
-      <button className="assistant-open ai-button" onClick={() => openChat(true)}>
-        {chat.busy ? `${t.assistant} · ${t.thinking}` : t.assistant}
-      </button>
-    );
+  // Closed, nothing on the page: it opens from the suite's rail (SuiteNav), never from a floating button.
+  if (!chat.open) return null;
   return (
     <aside className="assistant panel stack" aria-label={t.assistant}>
       <div className="row between">

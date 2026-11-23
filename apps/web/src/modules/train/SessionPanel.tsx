@@ -44,6 +44,7 @@ import {
 } from "@trama/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
+import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 import { localIso, localParts, today } from "../../team/dates";
 import { EditorHost } from "../board/hosts";
@@ -664,6 +665,7 @@ export function SessionPanel({
   /** The week of the session: tells whether it is the eve of the match (starters against reserves). */
   week?: WeekData | null;
 }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const [doc, setDoc] = useState<SessionDocV2>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
   const [gid, setGid] = useState("main");
   const [notice, setNotice] = useState("");
@@ -887,7 +889,7 @@ export function SessionPanel({
           ctx,
           clean(ai.adaptRequest(where(), items.map((x, i) => `${i + 1}. ${describeExercise(x)}`).join("\n"))),
         );
-        if (!window.confirm(ai.adaptConfirm)) return;
+        if (!(await askConfirm(ai.adaptConfirm, { action: it.ui.replace }))) return;
         await save(withItems(draft.exercises.map((x) => draftExercise(x, lib))));
       }
     } catch (err) {
@@ -1075,8 +1077,9 @@ export function SessionPanel({
             {canEditGroup && (
               <button
                 className="ghost danger"
-                onClick={() => {
-                  if (!window.confirm(s.confirmRemoveGroup(group.name))) return;
+                onClick={async () => {
+                  if (!(await askConfirm(s.confirmRemoveGroup(group.name), { action: it.ui.remove, danger: true })))
+                    return;
                   setGid("main");
                   void save(withGroups(doc.groups.filter((g) => g.id !== group.id)));
                 }}
@@ -1204,7 +1207,7 @@ export function SessionPanel({
                   ctx,
                   ai.sessionRequest(item.session?.md ?? "", item.event.durationMin ?? 90, focus),
                 );
-                if (items.length && !window.confirm(ai.replaceItems)) return;
+                if (items.length && !(await askConfirm(ai.replaceItems, { action: it.ui.replace }))) return;
                 if (!focus && draft.focus) setFocus(draft.focus);
                 await save(
                   withItems(draft.exercises.map((e) => draftExercise(e, lib))),
@@ -1461,7 +1464,7 @@ export function SessionPanel({
           <button
             className="ghost danger"
             onClick={async () => {
-              if (!window.confirm(t.confirmDelete)) return;
+              if (!(await askConfirm(t.confirmDelete, { action: it.ui.remove, danger: true }))) return;
               try {
                 await core.deleteEvent(item.event.id);
                 onClose();
@@ -1497,6 +1500,7 @@ export function SessionPanel({
           {...(canEditGroup ? { aiTools } : {})}
         />
       )}
+      {confirmDialog}
     </section>
   );
 }

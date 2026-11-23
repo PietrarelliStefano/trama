@@ -14,6 +14,8 @@ import type {
 import { parseIcs, planIcsImport, playerName, type IcsPlan } from "@trama/core-data";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../it";
+import { DateField } from "../ui/DateField";
+import { useConfirm } from "../ui/ConfirmDialog";
 import { core } from "../store";
 import { dayLabel, localIso, localParts, today } from "./dates";
 
@@ -82,7 +84,7 @@ function EventDialog({ onSave, onClose }: { onSave: (e: EventInput) => Promise<v
         <div className="row">
           <label className="field grow">
             <span>{it.calendar.date}</span>
-            <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateField required value={date} onChange={setDate} />
           </label>
           <label className="field">
             <span>{it.calendar.time}</span>
@@ -428,6 +430,7 @@ function IcsImport({ team, onDone }: { team: Team; onDone: () => void }) {
 }
 
 export function Calendar({ team }: { team: Team }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [past, setPast] = useState(false);
@@ -483,7 +486,7 @@ export function Calendar({ team }: { team: Team }) {
                 className="ghost danger"
                 aria-label={`${it.calendar.remove}: ${titleOf(e)}`}
                 onClick={async () => {
-                  if (!window.confirm(it.calendar.confirmRemove)) return;
+                  if (!(await askConfirm(it.calendar.confirmRemove, { action: it.ui.remove, danger: true }))) return;
                   try {
                     await core.deleteEvent(e.id);
                     if (open?.id === e.id) setOpen(null);
@@ -509,6 +512,7 @@ export function Calendar({ team }: { team: Team }) {
           }}
         />
       )}
+      {confirmDialog}
     </section>
   );
 }

@@ -6,6 +6,7 @@ import type { Drill, DrillTags, DrillUsage, Principle, Team } from "@trama/core-
 import { GAME_PHASES } from "@trama/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
+import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 import { libraryEntries, toDrillInput } from "./exercises";
 
@@ -183,6 +184,7 @@ function TagsDialog({
 }
 
 export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const [drills, setDrills] = useState<Drill[] | null>(null);
   const [principles, setPrinciples] = useState<Principle[]>([]);
   // How often each exercise was used in sessions held, and the last rating (TrainMind's «usi» and «valutazione»).
@@ -290,7 +292,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
                     className="ghost danger"
                     aria-label={t.remove(d.name)}
                     onClick={async () => {
-                      if (!window.confirm(t.confirmRemove(d.name))) return;
+                      if (!(await askConfirm(t.confirmRemove(d.name), { action: it.ui.remove, danger: true }))) return;
                       await core.deleteDrill(d.id);
                       await reload();
                     }}
@@ -306,6 +308,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
       {editing && (
         <TagsDialog drill={editing} principles={principles} onDone={reload} onClose={() => setEditing(null)} />
       )}
+      {confirmDialog}
     </section>
   );
 }

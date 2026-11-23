@@ -17,6 +17,8 @@ import {
 } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
+import { DateField } from "../../ui/DateField";
+import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 import { today } from "../../team/dates";
 import { coverageBetween, loadSeasonData, seasonAt, type SeasonData } from "./season";
@@ -63,11 +65,11 @@ function NewSeason({ team, onDone }: { team: Team; onDone: () => void }) {
         </label>
         <label className="field small">
           <span>{t.from}</span>
-          <input type="date" required value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
+          <DateField required value={startsOn} onChange={setStartsOn} />
         </label>
         <label className="field small">
           <span>{t.to}</span>
-          <input type="date" required value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
+          <DateField required value={endsOn} onChange={setEndsOn} />
         </label>
         <label className="field small">
           <span>{t.cycleWeeks}</span>
@@ -106,6 +108,7 @@ function CycleEditor({
   canEdit: boolean;
   onChange: () => void;
 }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const [name, setName] = useState(cycle.name);
   const [startsOn, setStartsOn] = useState(cycle.startsOn);
   const [endsOn, setEndsOn] = useState(cycle.endsOn);
@@ -125,11 +128,11 @@ function CycleEditor({
         </label>
         <label className="field small">
           <span>{t.from}</span>
-          <input type="date" disabled={!canEdit} value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
+          <DateField disabled={!canEdit} value={startsOn} onChange={setStartsOn} />
         </label>
         <label className="field small">
           <span>{t.to}</span>
-          <input type="date" disabled={!canEdit} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
+          <DateField disabled={!canEdit} value={endsOn} onChange={setEndsOn} />
         </label>
       </div>
       <label className="field">
@@ -198,7 +201,7 @@ function CycleEditor({
           <button
             className="ghost danger"
             onClick={async () => {
-              if (!window.confirm(t.confirmDelete(cycle.name))) return;
+              if (!(await askConfirm(t.confirmDelete(cycle.name), { action: it.ui.remove, danger: true }))) return;
               await core.deleteCycle(cycle.id);
               onChange();
             }}
@@ -223,6 +226,7 @@ function CycleEditor({
           </button>
         </div>
       )}
+      {confirmDialog}
     </section>
   );
 }

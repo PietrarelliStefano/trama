@@ -5,6 +5,7 @@ import { today } from "./dates";
 import { ALL_POSITIONS, roleOf } from "@trama/lineup";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../it";
+import { useConfirm } from "../ui/ConfirmDialog";
 import { core } from "../store";
 
 const FEET: Foot[] = ["right", "left", "both"];
@@ -132,6 +133,7 @@ export function PlayerDialog({
 }
 
 export function Roster({ team }: { team: Team }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const [players, setPlayers] = useState<Player[] | null>(null);
   const [editing, setEditing] = useState<Player | "new" | null>(null);
   const [error, setError] = useState("");
@@ -173,7 +175,7 @@ export function Roster({ team }: { team: Team }) {
       )}
       {players && !players.length && <p className="muted">{it.roster.empty}</p>}
       {players && players.length > 0 && (
-        <table className="list">
+        <table className="list roster">
           <thead>
             <tr>
               <th className="num">{it.roster.number}</th>
@@ -223,7 +225,13 @@ export function Roster({ team }: { team: Team }) {
                       title={it.roster.remove}
                       aria-label={`${it.roster.remove}: ${playerName(p)}`}
                       onClick={async () => {
-                        if (!window.confirm(it.roster.confirmRemove(playerName(p)))) return;
+                        if (
+                          !(await askConfirm(it.roster.confirmRemove(playerName(p)), {
+                            action: it.ui.takeOff,
+                            danger: true,
+                          }))
+                        )
+                          return;
                         try {
                           await core.deletePlayer(p.id);
                           await reload();
@@ -252,6 +260,7 @@ export function Roster({ team }: { team: Team }) {
           }}
         />
       )}
+      {confirmDialog}
     </section>
   );
 }

@@ -8,6 +8,7 @@ import { playerName } from "@trama/core-data";
 import { compareEvaluations, type PlayerSummary } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
+import { DateField } from "../../ui/DateField";
 import { core } from "../../store";
 import { today } from "../../team/dates";
 import { loadSummary } from "./players";
@@ -112,7 +113,7 @@ function EvaluationForm({
       <h3>{t.newEvaluation}</h3>
       <label className="field small">
         <span>{t.day}</span>
-        <input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+        <DateField value={day} onChange={setDay} />
       </label>
       <div className="model">
         {GROUPS.map((g) => {
