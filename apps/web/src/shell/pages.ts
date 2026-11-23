@@ -63,13 +63,13 @@ export const PRODUCT_PAGES: readonly PageLink[] = [
     keywords: k.matches,
     match: /^#\/partite(\/(stampa|report)\/.*)?$/,
   },
-  { id: "standings", label: n.squad.standings, href: "#/partite/classifica", owner: "squad", keywords: k.standings },
   {
-    id: "suspensions",
-    label: n.squad.suspensions,
-    href: "#/partite/squalifiche",
+    id: "standings",
+    label: n.squad.standings,
+    href: "#/partite/classifica",
     owner: "squad",
-    keywords: k.suspensions,
+    keywords: k.standings,
+    match: /^#\/partite\/(classifica|squalifiche)/,
   },
   { id: "boards", label: n.boards, href: "#/", owner: "board", keywords: k.boards, match: /^#\/(b\/.*)?$/ },
 ];

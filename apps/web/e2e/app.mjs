@@ -1437,7 +1437,7 @@ try {
   await guestsBox.getByRole("button", { name: "+ Aggiungi l'aggregato" }).click();
   await guestsBox.locator("li", { hasText: "Aggregato Uno" }).waitFor({ timeout: 5000 });
   check(true, "aggregato aggiunto alla partita");
-  await page.getByRole("tab", { name: "Distinta" }).click();
+  await page.getByRole("button", { name: /^Distinta/ }).click();
   await page.locator("option", { hasText: "Aggregato Uno" }).first().waitFor({ state: "attached", timeout: 5000 });
   check(true, "l'aggregato si può mettere in distinta");
   await page.getByRole("button", { name: "Proponi i titolari" }).click();
@@ -1450,7 +1450,7 @@ try {
   await page.getByRole("link", { name: "← Partite" }).click();
   await page.locator(".library-item").first().click();
   // Match plan (on the model of the coach's «Piano gara»): names, concepts, a board, penalty taker, PDF.
-  await page.getByRole("tab", { name: "Piano gara" }).click();
+  await page.getByRole("button", { name: /^Piano gara/ }).click();
   await page.getByLabel("Testo del concetto 1").fill("Blocco compatto 4-4-1-1, aggressivi sulla seconda palla.");
   await page.getByRole("button", { name: "Dalla formazione" }).first().click();
   await page.locator("dialog.full trama-board-editor").waitFor({ timeout: 10_000 });
@@ -1479,11 +1479,23 @@ try {
     `PDF del piano gara: ${planFile.suggestedFilename()}`,
   );
   if (SHOTS) await planFile.saveAs(`${SHOTS}/piano-gara.pdf`);
-  await page.getByRole("tab", { name: "Risultato" }).click();
-  await page.getByLabel("Gol fatti").fill("2");
-  await page.getByLabel("Gol subiti").fill("1");
+  check(
+    (await page.locator(".tu-steps .tu-step").count()) === 4 && (await page.locator(".tu-step.is-done").count()) >= 2,
+    "i quattro passi della partita in testa, convocazione e distinta fatte",
+  );
+  await page.getByRole("button", { name: /^Risultato/ }).click();
+  await page.getByLabel("Gol fatti", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "Più gol subiti" }).click();
+  await page.getByRole("button", { name: "Più gol subiti" }).click();
+  await page.getByRole("button", { name: "Minuti ai titolari" }).click();
+  check(
+    (await page.getByLabel("Minuti di Giocatore Cinque").inputValue()) === "90" &&
+      (await page.getByLabel("Minuti di Giocatore Tre").inputValue()) === "",
+    "«Minuti ai titolari» scrive i 90 minuti ai titolari, non alla panchina",
+  );
   await page.getByLabel("Minuti di Giocatore Tre").fill("90");
-  await page.getByLabel("Gol di Giocatore Tre").fill("2");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-risultato.png`, fullPage: true });
+  await page.getByLabel("Gol di Giocatore Tre", { exact: true }).fill("2");
   await page.getByLabel("Espulsione di Giocatore Sei").check();
   await page.getByRole("button", { name: "Salva il risultato" }).click();
   await page.locator(".tu-toast", { hasText: "Salvato." }).first().waitFor({ timeout: 5000 });
@@ -1501,16 +1513,16 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-report.png`, fullPage: true });
   await page.getByRole("link", { name: "← Partite" }).click();
+  await page.locator(".tu-steps").waitFor({ timeout: 5000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-partite.png`, fullPage: true });
-  await nav.getByRole("tab", { name: "Squalifiche" }).click();
+  await nav.getByRole("tab", { name: "Classifica e squalifiche" }).click();
   const susp = page.locator(".readiness li", { hasText: "Giocatore Sei" });
   await susp.waitFor({ timeout: 5000 });
   check((await susp.textContent()).includes("espulsione"), "squalifica proposta dopo l'espulsione");
   await susp.getByRole("button", { name: "Registra la squalifica" }).click();
   await page.getByText("Nessuna squalifica da registrare.").waitFor({ timeout: 5000 });
   check(true, "squalifica registrata come disponibilità");
-  // Parity with TrainMind: the league table, copied by the coach, and the position in the week.
-  await nav.getByRole("tab", { name: "Classifica" }).click();
+  // Parity with TrainMind: the league table, copied by the coach, and the position in the week (same page).
   await page.getByRole("button", { name: "Inserisci la classifica" }).click();
   await page.getByRole("button", { name: "Aggiungi una squadra" }).click();
   await page.getByLabel("Squadra 2", { exact: true }).fill("Squadra Alfa");
@@ -1558,8 +1570,8 @@ try {
   await palette.waitFor({ timeout: 5000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-cerca.png` });
   const options = await palette.getByRole("option").allTextContents();
-  const pages = ["Oggi", "Settimana", "Stagione", "Metodo e modello", "Libreria", "Partite", "Classifica"];
-  pages.push("Squalifiche", "Rosa", "Calendario", "Staff", "Lavagne");
+  const pages = ["Oggi", "Settimana", "Stagione", "Metodo e modello", "Libreria", "Partite"];
+  pages.push("Classifica e squalifiche", "Rosa", "Calendario", "Staff", "Lavagne");
   const missing = pages.filter((p) => !options.some((o) => o.startsWith(p)));
   check(missing.length === 0, `⌘K raggiunge ogni pagina della suite ${missing.join(", ")}`);
   check(
@@ -1568,7 +1580,7 @@ try {
   );
   await palette.getByRole("combobox").fill("squalif");
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => location.hash === "#/partite/squalifiche");
+  await page.waitForFunction(() => location.hash === "#/partite/classifica");
   check(!(await palette.isVisible()), "Invio apre la pagina scelta e chiude ⌘K");
   await nav.getByRole("button", { name: /^Cerca/ }).click();
   await palette.waitFor({ timeout: 5000 });

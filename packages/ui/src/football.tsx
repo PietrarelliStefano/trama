@@ -105,6 +105,8 @@ export interface MatchStep {
   detail?: string;
   state: "done" | "current" | "todo";
   href?: string;
+  /** Without an address the step can still be a button (steps of one page). */
+  onSelect?: () => void;
 }
 
 /** Convocazione → Distinta → Piano gara → Risultato, at the top of the match. */
@@ -129,7 +131,15 @@ export function MatchSteps({ steps }: { steps: readonly MatchStep[] }) {
             className={cx("tu-step", `is-${s.state}`)}
             aria-current={s.state === "current" ? "step" : undefined}
           >
-            {s.href ? <a href={s.href}>{body}</a> : body}
+            {s.href ? (
+              <a href={s.href}>{body}</a>
+            ) : s.onSelect ? (
+              <button type="button" onClick={s.onSelect}>
+                {body}
+              </button>
+            ) : (
+              body
+            )}
           </li>
         );
       })}
