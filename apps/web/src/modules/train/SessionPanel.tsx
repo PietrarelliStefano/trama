@@ -5,8 +5,6 @@
  */
 import { useConfirm } from "@trama/ui";
 import { AttendancePanel } from "../../team/Calendar";
-import type { BoardDoc } from "@trama/board-core";
-import type { BoardEditorElement } from "@trama/board-editor";
 import {
   outOn,
   recentlyBack,
@@ -28,7 +26,6 @@ import {
   mondayOf,
   readSessionDoc,
   sessionDoc,
-  suggestDrills,
   type Exercise,
   type SessionDocV2,
   type SessionGroup,
@@ -39,34 +36,14 @@ import {
   proposeGroups,
   sessionDocOf,
   type SessionTeam,
-  type SuggestContext,
-  type SuggestReason,
   type Weekday,
   matchProblems,
 } from "@trama/method";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
 import { localIso, localParts, today } from "../../team/dates";
-import { EditorHost } from "../board/hosts";
-import {
-  blankBoard,
-  boardSvg,
-  exerciseBoard,
-  exerciseText,
-  fromDrill,
-  libraryEntries,
-  newerInLibrary,
-  searchLibrary,
-  moveInTeams,
-  sessionTeams,
-  sideStats,
-  startersTeams,
-  stepsOf,
-  toDrillInput,
-  type ExerciseStep,
-  type TeamSlot,
-} from "./exercises";
+import { sessionTeams, startersTeams } from "./exercises";
 import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
 import { ShareButton } from "./ShareButton";
@@ -77,11 +54,14 @@ import { ALL_POSITIONS, isMatchEve, roleOf } from "@trama/lineup";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import { timersOf, type WeekData, type WeekItem } from "./week";
 import { duplicateSession, moveSession } from "./weekTools";
-import { ExerciseDetails, ExerciseFullscreen } from "./ExerciseView";
+import { ExerciseList } from "./session/ExerciseList";
+import { ExerciseDialog } from "./session/ExerciseDetail";
+import { LibraryDialog } from "./session/LibraryDialog";
+import { TeamsPanel } from "./session/TeamsPanel";
+import { freeDays, type SuggestInput } from "./session/parts";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
-
 /** A guest as a player of the session (for counts, teams and groups); never in the squad. */
 const guestPlayer = (g: SessionGuest, teamId: string): Player => ({
   id: g.id,
@@ -96,590 +76,7 @@ const guestPlayer = (g: SessionGuest, teamId: string): Player => ({
 });
 const shortDay = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const ai = it.modules.train.ai;
-const PHASES = ["attivazione", "iniziale", "centrale", "finale", "condizionale"] as const;
 const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
-const phaseName = (p: string) => t.phases[p as keyof typeof t.phases] ?? p;
-
-function Preview({
-  exercise,
-  className = "thumb",
-  onOpen,
-}: {
-  exercise: Exercise;
-  className?: string;
-  /** Opens the exercise full screen when the drawing is touched. */
-  onOpen?: () => void;
-}) {
-  const svg = useMemo(() => {
-    const b = exerciseBoard(exercise);
-    return b ? boardSvg(b, exercise.name) : null;
-  }, [exercise]);
-  if (!svg) return <div className={`${className} empty`}>{s.noDrawing}</div>;
-  if (onOpen)
-    return (
-      <button
-        type="button"
-        className={className}
-        aria-label={s.fullscreenOf(exercise.name)}
-        onClick={onOpen}
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
-    );
-  return <div className={className} dangerouslySetInnerHTML={{ __html: svg }} />;
-}
-
-/** Days a session can go to: not the match day; for a move not its own day nor a day that has a training. */
-function freeDays(week: WeekData, own: number, duplicate: boolean): Weekday[] {
-  return ([0, 1, 2, 3, 4, 5, 6] as Weekday[]).filter(
-    (d) =>
-      !week.items.some((i) => i.day === d && i.event.kind === "match") &&
-      (duplicate || (d !== own && !week.items.some((i) => i.day === d && i.event.kind === "training"))),
-  );
-}
-
-function useDialog() {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
-  return ref;
-}
-
-function reasonText(r: SuggestReason, principle: (id: string) => string): string {
-  switch (r.kind) {
-    case "cycle":
-      return s.reasons.cycle(principle(r.principleId));
-    case "model":
-      return s.reasons.model(principle(r.principleId));
-    case "match":
-      return s.reasons.match(principle(r.principleId));
-    case "md":
-      return r.fits ? s.reasons.mdFits : s.reasons.mdNot;
-    case "players":
-      return s.reasons.players(r.present);
-    case "category":
-      return s.reasons.category;
-    case "usedRecently":
-      return s.reasons.usedRecently;
-    case "usedThisWeek":
-      return s.reasons.usedThisWeek;
-    case "untagged":
-      return s.reasons.untagged;
-  }
-}
-
-export interface SuggestInput {
-  context: SuggestContext;
-  principleName: (id: string) => string;
-}
-
-function LibraryDialog({
-  drills,
-  suggest,
-  onPick,
-  onClose,
-}: {
-  drills: readonly Drill[];
-  suggest: SuggestInput | null;
-  onPick: (e: Exercise) => void;
-  onClose: () => void;
-}) {
-  const ref = useDialog();
-  const [query, setQuery] = useState("");
-  const [phase, setPhase] = useState("");
-  const entries = useMemo(() => libraryEntries(drills), [drills]);
-  const found = searchLibrary(entries, query, phase).slice(0, 60);
-  const suggested = useMemo(
-    () =>
-      suggest && drills.some((d) => d.tags)
-        ? suggestDrills(
-            drills.map((d) => ({ id: d.id, name: d.name, tags: d.tags })),
-            suggest.context,
-          ).filter((x) => x.reasons[0]?.kind !== "untagged")
-        : [],
-    [drills, suggest],
-  );
-  return (
-    <dialog ref={ref} onClose={onClose} className="wide" aria-labelledby="library-title">
-      <div className="stack">
-        <div className="row between">
-          <h2 id="library-title">{s.libraryTitle}</h2>
-          <button className="ghost" onClick={() => ref.current?.close()}>
-            {t.close}
-          </button>
-        </div>
-        <div className="row">
-          <label className="field grow">
-            <span>{s.search}</span>
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
-          </label>
-          <label className="field small">
-            <span>{s.phase}</span>
-            <select value={phase} onChange={(e) => setPhase(e.target.value)}>
-              <option value="">{s.allPhases}</option>
-              {PHASES.map((p) => (
-                <option key={p} value={p}>
-                  {phaseName(p)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <button
-          className="ghost"
-          onClick={() => {
-            onPick({
-              name: s.newExercise,
-              phase: "centrale",
-              minutes: 15,
-              space: "",
-              players: "",
-              description: "",
-              principle: "",
-              coaching: "",
-            });
-            ref.current?.close();
-          }}
-        >
-          + {s.blank}
-        </button>
-        {!query && !phase && suggested.length > 0 && (
-          <div className="stack tight suggested">
-            <h3>{s.suggested}</h3>
-            <ul className="library">
-              {suggested.map((x) => {
-                const e = entries.find((en) => en.key === `org:${x.id}`)!;
-                return (
-                  <li key={x.id}>
-                    <button
-                      className="library-item"
-                      onClick={() => {
-                        onPick(structuredClone(e.exercise));
-                        ref.current?.close();
-                      }}
-                    >
-                      <Preview exercise={e.exercise} />
-                      <span className="stack tight">
-                        <b>{e.exercise.name}</b>
-                        <span className="muted small">
-                          {x.reasons.map((r) => reasonText(r, suggest!.principleName)).join(" · ") || s.reasons.none}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <h3>{s.all}</h3>
-          </div>
-        )}
-        {!found.length && <p className="muted">{s.noResults}</p>}
-        <ul className="library">
-          {found.map((e) => (
-            <li key={e.key}>
-              <button
-                className="library-item"
-                onClick={() => {
-                  onPick(structuredClone(e.exercise));
-                  ref.current?.close();
-                }}
-              >
-                <Preview exercise={e.exercise} />
-                <span className="stack tight">
-                  <b>{e.exercise.name}</b>
-                  <span className="muted">
-                    {phaseName(String(e.exercise.phase))} · {t.minutes(e.exercise.minutes)} ·{" "}
-                    {e.source === "org" ? s.fromOrg : s.fromBase}
-                  </span>
-                  {e.exercise.principle && <span className="muted small">{e.exercise.principle}</span>}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </dialog>
-  );
-}
-
-export function DrawDialog({
-  board,
-  onSave,
-  onClose,
-}: {
-  board: BoardDoc;
-  onSave: (b: BoardDoc) => void;
-  onClose: () => void;
-}) {
-  const ref = useDialog();
-  const editor = useRef<BoardEditorElement | null>(null);
-  const last = useRef<BoardDoc>(board);
-  const onChange = useCallback((b: BoardDoc) => (last.current = b), []);
-  return (
-    <dialog ref={ref} onClose={onClose} className="full" aria-label={s.draw}>
-      <div className="draw">
-        <div className="row between">
-          <h2>{s.draw}</h2>
-          <div className="row">
-            <button onClick={() => ref.current?.close()}>{it.cancel}</button>
-            <button
-              className="primary"
-              onClick={() => {
-                onSave(last.current);
-                ref.current?.close();
-              }}
-            >
-              {s.useDrawing}
-            </button>
-          </div>
-        </div>
-        <div className="draw-host">
-          <EditorHost ref={editor} doc={board} onChange={onChange} />
-        </div>
-      </div>
-    </dialog>
-  );
-}
-
-function ExerciseDialog({
-  exercise,
-  drills,
-  orgId,
-  onSave,
-  onLibrary,
-  onClose,
-  aiTools,
-}: {
-  exercise: Exercise;
-  drills: readonly Drill[];
-  orgId: string;
-  onSave: (e: Exercise) => void;
-  onLibrary: () => void;
-  onClose: () => void;
-  /** The AI on this exercise (TrainMind's «sostituisci» and drawing), when the user can plan. */
-  aiTools?: { replace: (e: Exercise, change: string) => Promise<Exercise>; draw: (e: Exercise) => Promise<Exercise> };
-}) {
-  const ref = useDialog();
-  const [e, setE] = useState<Exercise>(exercise);
-  const [change, setChange] = useState("");
-  const [aiBusy, setAiBusy] = useState(false);
-  const runAi = async (fn: () => Promise<Exercise>) => {
-    setAiBusy(true);
-    setError("");
-    try {
-      setE(await fn());
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setAiBusy(false);
-    }
-  };
-  const [drawing, setDrawing] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const newer = newerInLibrary(e, drills);
-  const set = (patch: Partial<Exercise>) => setE({ ...e, ...patch });
-  const text = (key: "space" | "players" | "principle", label: string) => (
-    <label className="field grow">
-      <span>{label}</span>
-      <input value={(e[key] as string) ?? ""} onChange={(x) => set({ [key]: x.target.value })} />
-    </label>
-  );
-  return (
-    // The drawing dialog lives inside this one: its close event reaches here too (React bubbles it).
-    <dialog
-      ref={ref}
-      onClose={(x) => x.target === x.currentTarget && onClose()}
-      className="wide"
-      aria-labelledby="exercise-title"
-    >
-      <form
-        className="stack"
-        onSubmit={(x) => {
-          x.preventDefault();
-          onSave(e);
-          ref.current?.close();
-        }}
-      >
-        <h2 id="exercise-title">{s.editTitle}</h2>
-        {newer && (
-          <p className="notice">
-            {s.newer}{" "}
-            <button type="button" className="link" onClick={() => setE({ ...fromDrill(newer), minutes: e.minutes })}>
-              {s.takeNewer}
-            </button>
-          </p>
-        )}
-        <div className="exercise-edit">
-          <div className="stack">
-            <Preview exercise={e} className="drawing" />
-            <div className="row">
-              <button type="button" onClick={() => setDrawing(true)}>
-                {exerciseBoard(e) ? s.editDrawing : s.newDrawing}
-              </button>
-              {(e.board !== undefined || e.schema !== undefined) && (
-                <button
-                  type="button"
-                  className="ghost"
-                  onClick={() => {
-                    const { board: _b, schema: _s, ...rest } = e;
-                    setE(rest);
-                  }}
-                >
-                  {s.removeDrawing}
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="stack">
-            <label className="field">
-              <span>{s.name}</span>
-              <input required maxLength={120} value={e.name} onChange={(x) => set({ name: x.target.value })} />
-            </label>
-            <div className="row">
-              <label className="field small">
-                <span>{s.phase}</span>
-                <select value={String(e.phase)} onChange={(x) => set({ phase: x.target.value })}>
-                  {PHASES.map((p) => (
-                    <option key={p} value={p}>
-                      {phaseName(p)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field small">
-                <span>{s.minutes}</span>
-                <input
-                  inputMode="numeric"
-                  value={e.minutes}
-                  onChange={(x) => set({ minutes: Number(x.target.value.replace(/\D/g, "")) || 0 })}
-                />
-              </label>
-            </div>
-            <div className="row">
-              {text("space", s.space)}
-              {text("players", s.players)}
-            </div>
-            {text("principle", s.principle)}
-            <label className="field">
-              <span>{s.description}</span>
-              <textarea rows={3} value={e.description} onChange={(x) => set({ description: x.target.value })} />
-            </label>
-            <label className="field">
-              <span>{s.coaching}</span>
-              <textarea rows={2} value={e.coaching} onChange={(x) => set({ coaching: x.target.value })} />
-            </label>
-            <label className="field">
-              <span>{s.system}</span>
-              <input value={e.system ?? ""} onChange={(x) => set({ system: x.target.value })} />
-            </label>
-            {(
-              [
-                ["constraints", s.constraints],
-                ["setup", s.setup],
-                ["conditional", s.conditional],
-              ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="field">
-                <span>{label}</span>
-                <textarea rows={2} value={exerciseText(e[key])} onChange={(x) => set({ [key]: x.target.value })} />
-              </label>
-            ))}
-            <fieldset className="stack tight">
-              <legend className="muted small">{s.steps}</legend>
-              {stepsOf(e).map((st, i, all) => {
-                const put = (patch: Partial<ExerciseStep>) =>
-                  set({ steps: all.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
-                return (
-                  <div key={i} className="stack tight">
-                    <div className="row tight">
-                      <input
-                        aria-label={s.stepTitle(i + 1)}
-                        placeholder={s.stepTitle(i + 1)}
-                        value={st.title}
-                        onChange={(x) => put({ title: x.target.value })}
-                      />
-                      <input
-                        aria-label={s.stepPlayers(i + 1)}
-                        placeholder={s.stepPlayers(i + 1)}
-                        value={st.players}
-                        onChange={(x) => put({ players: x.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="ghost danger"
-                        aria-label={s.removeStep(i + 1)}
-                        onClick={() => set({ steps: all.filter((_, k) => k !== i) })}
-                      >
-                        ×
-                      </button>
-                    </div>
-                    <textarea
-                      rows={2}
-                      aria-label={s.stepDescription(i + 1)}
-                      value={st.description}
-                      onChange={(x) => put({ description: x.target.value })}
-                    />
-                  </div>
-                );
-              })}
-              <div>
-                <button
-                  type="button"
-                  onClick={() => set({ steps: [...stepsOf(e), { title: "", players: "", description: "" }] })}
-                >
-                  + {s.addStep}
-                </button>
-              </div>
-            </fieldset>
-          </div>
-        </div>
-        {aiTools && (
-          <div className="row ai-tools">
-            <label className="field grow">
-              <span>{ai.change}</span>
-              <input value={change} placeholder={ai.changeHint} onChange={(x) => setChange(x.target.value)} />
-            </label>
-            <button
-              type="button"
-              className="ai-button"
-              disabled={aiBusy}
-              onClick={() => void runAi(() => aiTools.replace(e, change))}
-            >
-              {aiBusy ? ai.thinking : ai.replace}
-            </button>
-            <button type="button" disabled={aiBusy} onClick={() => void runAi(() => aiTools.draw(e))}>
-              {ai.drawAi}
-            </button>
-          </div>
-        )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        {message && <p className="muted">{message}</p>}
-        <div className="row spread">
-          <button
-            type="button"
-            className="ghost"
-            onClick={async () => {
-              setError("");
-              try {
-                const d = await core.saveDrill(orgId, toDrillInput(e), e.drillId);
-                setE({ ...e, drillId: d.id, drillVersion: d.version });
-                setMessage(s.savedInLibrary);
-                onLibrary();
-              } catch (err) {
-                setError((err as Error).message);
-              }
-            }}
-          >
-            {e.drillId ? s.updateLibrary : s.saveLibrary}
-          </button>
-          <div className="row">
-            <button type="button" onClick={() => ref.current?.close()}>
-              {it.cancel}
-            </button>
-            <button type="submit" className="primary">
-              {s.apply}
-            </button>
-          </div>
-        </div>
-      </form>
-      {drawing && (
-        <DrawDialog
-          board={exerciseBoard(e) ?? blankBoard(e.name)}
-          onSave={(b) => {
-            const { schema: _s, ...rest } = e;
-            setE({ ...rest, board: b });
-          }}
-          onClose={() => setDrawing(false)}
-        />
-      )}
-    </dialog>
-  );
-}
-
-/**
- * The teams of the day. With `onChange` each player can be moved to another side or team (TrainMind's manual
- * changes), and every side shows its roles and left-footed players.
- */
-function TeamsView({
-  teams,
-  players,
-  labels,
-  onChange,
-}: {
-  teams: readonly SessionTeam[];
-  players: readonly Player[];
-  labels?: readonly string[];
-  onChange?: (teams: SessionTeam[]) => void;
-}) {
-  const name = (id: string) => {
-    const p = players.find((x) => x.id === id);
-    return p ? `${p.number !== null ? `${p.number} ` : ""}${playerName(p)}` : "—";
-  };
-  const slots: TeamSlot[] = teams.flatMap((_, k) => [
-    { team: k, side: "A" as const },
-    { team: k, side: "B" as const },
-    { team: k, side: "goalkeepers" as const },
-  ]);
-  const slotName = (x: TeamSlot) =>
-    `${labels?.[x.team] ?? s.teamName(x.team)} · ${x.side === "goalkeepers" ? s.goalkeepers : x.side}`;
-  const side = (ids: readonly string[], here: TeamSlot, title: string) => (
-    <div className="team-side">
-      <p className="small">
-        <b>{title}</b>
-        {here.side !== "goalkeepers" && ids.length > 0 && (
-          <span className="muted"> · {s.sideStats(sideStats(ids, players))}</span>
-        )}
-      </p>
-      {onChange ? (
-        <ul className="team-list">
-          {ids.map((id) => (
-            <li key={id}>
-              <span>{name(id)}</span>
-              <select
-                aria-label={s.movePlayer(name(id))}
-                value=""
-                onChange={(e) => {
-                  const to = slots[Number(e.target.value)];
-                  if (to) onChange(moveInTeams(teams, id, to));
-                }}
-              >
-                <option value="">↔</option>
-                {slots.map((x, n) =>
-                  x.team === here.team && x.side === here.side ? null : (
-                    <option key={n} value={n}>
-                      {slotName(x)}
-                    </option>
-                  ),
-                )}
-              </select>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="small">{ids.map(name).join(", ")}</p>
-      )}
-    </div>
-  );
-  return (
-    <div className="teams">
-      {teams.map((tm, k) => (
-        <div key={k} className="team-box">
-          <h4>{labels?.[k] ?? s.teamName(k)}</h4>
-          {side(tm.sub.A, { team: k, side: "A" }, "A")}
-          {side(tm.sub.B, { team: k, side: "B" }, "B")}
-          {(tm.goalkeepers.length > 0 || onChange) &&
-            side(tm.goalkeepers, { team: k, side: "goalkeepers" }, s.goalkeepers)}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function SessionPanel({
   item,
   team,
@@ -687,6 +84,7 @@ export function SessionPanel({
   onChange,
   onClose,
   week,
+  page = false,
 }: {
   item: WeekItem;
   team: Team;
@@ -695,6 +93,8 @@ export function SessionPanel({
   onClose: () => void;
   /** The week of the session: tells whether it is the eve of the match (starters against reserves). */
   week?: WeekData | null;
+  /** On its own page (`#/settimana/seduta/<id>`): the page has the title and «Torna alla settimana». */
+  page?: boolean;
 }) {
   const [askConfirm, confirmDialog] = useConfirm();
   const [doc, setDoc] = useState<SessionDocV2>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
@@ -714,8 +114,6 @@ export function SessionPanel({
   // Who trains with a limit today: «acciaccato», or back from an injury in the last 14 days (TrainMind).
   const [limited, setLimited] = useState<{ id: string; why: string }[]>([]);
   const [editing, setEditing] = useState<number | "new" | null>(null);
-  const [details, setDetails] = useState<ReadonlySet<number>>(new Set());
-  const [full, setFull] = useState<number | null>(null);
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
   const [generating, setGenerating] = useState(false);
@@ -983,22 +381,29 @@ export function SessionPanel({
   };
 
   return (
-    <section className="panel stack" aria-label={t.session}>
-      <div className="row between">
-        <h2>
-          {item.session?.md && (
-            <span className={`md-chip ${MD_INFO[item.session.md as keyof typeof MD_INFO]?.kind ?? ""}`}>
-              {item.session.md}
-            </span>
-          )}{" "}
-          {item.event.title ?? t.session}
-        </h2>
-        {/* Always in the corner of the sticky header, on a phone too (22/11: «non ho modo di chiudere»). */}
-        <button className="sheet-close" onClick={onClose} aria-label={t.close} title={`${t.close} (Esc)`}>
-          ✕
-        </button>
-      </div>
+    <section className={page ? "stack session-page" : "panel stack"} aria-label={t.session}>
+      {!page && (
+        <div className="row between">
+          <h2>
+            {item.session?.md && (
+              <span className={`md-chip ${MD_INFO[item.session.md as keyof typeof MD_INFO]?.kind ?? ""}`}>
+                {item.session.md}
+              </span>
+            )}{" "}
+            {item.event.title ?? t.session}
+          </h2>
+          {/* Always in the corner of the sticky header, on a phone too (22/11: «non ho modo di chiudere»). */}
+          <button className="sheet-close" onClick={onClose} aria-label={t.close} title={`${t.close} (Esc)`}>
+            ✕
+          </button>
+        </div>
+      )}
       <div className="row sheet-actions">
+        {!page && (
+          <a className="button" href={`#/settimana/seduta/${item.event.id}`}>
+            {s.openPage}
+          </a>
+        )}
         {canPlanAll && (
           <ShareButton
             kind="session"
@@ -1186,99 +591,20 @@ export function SessionPanel({
       )}
       <h3>{t.exercises}</h3>
       {!items.length && <p className="muted">{s.empty}</p>}
-      <ol className="exercise-list">
-        {items.map((e, k) => (
-          <li key={k} className={`exercise-row${details.has(k) ? " tu-wrap" : ""}`}>
-            <Preview exercise={e} onOpen={() => setFull(k)} />
-            <div className="stack tight grow">
-              <span>
-                <span className="muted">{phaseName(String(e.phase))}</span> <b>{e.name}</b>{" "}
-                <span className="muted">{t.minutes(e.minutes)}</span>
-                {e.id && timed.has(`${group.id}:${e.id}`) && (
-                  <span className="badge">{s.realTime(Math.round(timed.get(`${group.id}:${e.id}`)! / 60))}</span>
-                )}
-                {newerInLibrary(e, drills) && <span className="badge">{s.updated}</span>}
-              </span>
-              {e.players && <span className="muted small">{e.players}</span>}
-              {e.description && !details.has(k) && <span className="small clamp">{e.description}</span>}
-              <button
-                className="ghost small tu-self-start"
-                aria-expanded={details.has(k)}
-                onClick={() =>
-                  setDetails((d) => {
-                    const n = new Set(d);
-                    if (!n.delete(k)) n.add(k);
-                    return n;
-                  })
-                }
-              >
-                {details.has(k) ? s.hideDetails : s.details}
-              </button>
-              {held &&
-                e.id &&
-                (() => {
-                  // After the session (TrainMind's «Dopo»): done or skipped, and how it went.
-                  const key = `${group.id}:${e.id}`;
-                  const o = outcome.items[key] ?? {};
-                  return (
-                    <div className="row tight exercise-outcome">
-                      <label className="row tight small">
-                        <input
-                          type="checkbox"
-                          checked={o.done !== false}
-                          disabled={!canRate}
-                          onChange={(x) => void rate(key, { ...o, done: x.target.checked })}
-                        />
-                        {s.done}
-                      </label>
-                      {(["good", "review"] as const).map((r) => (
-                        <button
-                          key={r}
-                          className={`ghost small${o.rating === r ? " on" : ""}`}
-                          aria-pressed={o.rating === r}
-                          disabled={!canRate}
-                          onClick={() => {
-                            const { rating: _r, ...rest } = o;
-                            void rate(key, o.rating === r ? rest : { ...o, rating: r });
-                          }}
-                        >
-                          {s.ratings[r]}
-                        </button>
-                      ))}
-                    </div>
-                  );
-                })()}
-            </div>
-            {canEditGroup && (
-              <div className="row tight">
-                <button className="ghost" aria-label={s.up} disabled={k === 0} onClick={() => move(k, -1)}>
-                  ↑
-                </button>
-                <button
-                  className="ghost"
-                  aria-label={s.down}
-                  disabled={k === items.length - 1}
-                  onClick={() => move(k, 1)}
-                >
-                  ↓
-                </button>
-                <button onClick={() => setEditing(k)}>{s.edit}</button>
-                <button
-                  className="ghost danger"
-                  aria-label={s.remove(e.name)}
-                  onClick={() => void save(withItems(items.filter((_, i) => i !== k)))}
-                >
-                  ✕
-                </button>
-              </div>
-            )}
-            {details.has(k) && <ExerciseDetails exercise={e} onFullscreen={() => setFull(k)} />}
-          </li>
-        ))}
-      </ol>
-      {full !== null && items[full] && (
-        <ExerciseFullscreen exercises={items} start={full} onClose={() => setFull(null)} />
-      )}
+      <ExerciseList
+        items={items}
+        groupId={group.id}
+        timed={timed}
+        drills={drills}
+        held={held}
+        outcome={outcome}
+        canRate={canRate}
+        canEdit={canEditGroup}
+        onRate={(key, o) => void rate(key, o)}
+        onMove={move}
+        onEdit={(k) => setEditing(k)}
+        onRemove={(k) => void save(withItems(items.filter((_, i) => i !== k)))}
+      />
       {canEditGroup && (
         <div className="row">
           <button onClick={() => setPicking(true)}>+ {s.add}</button>
@@ -1536,7 +862,7 @@ export function SessionPanel({
         </div>
       )}
       {doc.teams && (
-        <TeamsView
+        <TeamsPanel
           teams={doc.teams}
           players={players}
           {...(startersLabels ? { labels: [s.starters, s.reserves] } : {})}
@@ -1596,3 +922,6 @@ export function SessionPanel({
     </section>
   );
 }
+
+// The match plan opens the drawing dialog from here (lazy import in squad/MatchPlan.tsx).
+export { DrawDialog } from "./session/DrawDialog";

@@ -12,6 +12,9 @@ import { it } from "../../../it";
 import { core } from "../../../store";
 import { PlayerHost } from "../../board/hosts";
 import { exerciseBoard } from "../exercises";
+import { DetailText } from "../ExerciseView";
+import { Tabs } from "@trama/ui";
+import { ArrowLeft } from "lucide-react";
 import { enqueue, flush, getCache, pending, setCache } from "./queue";
 
 const t = it.modules.train.field;
@@ -193,27 +196,21 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
   return (
     <div className="field-mode">
       <header className="field-head">
-        <a href="#/settimana" className="button ghost">
-          ←
+        <a href="#/settimana" className="button ghost" aria-label={it.modules.train.sessionEdit.backToWeek}>
+          <ArrowLeft aria-hidden="true" />
         </a>
         <b className="grow">{data.title}</b>
         <span className={`sync ${queued ? "waiting" : "ok"}`} role="status">
           {!online ? t.offline(queued) : queued ? t.toSend(queued) : t.allSaved}
         </span>
       </header>
-      <div className="modes field-tabs" role="tablist">
-        {(["attendance", "exercises", "end"] as const).map((x) => (
-          <button
-            key={x}
-            role="tab"
-            aria-selected={tab === x}
-            className={tab === x ? "on" : ""}
-            onClick={() => setTab(x)}
-          >
-            {t.tabs[x]}
-          </button>
-        ))}
-      </div>
+      {/* The same pieces as the session (plan 2.0, T6): Tabs of @trama/ui, the exercise's text of ExerciseView. */}
+      <Tabs
+        label={t.sections}
+        value={tab}
+        onChange={setTab}
+        tabs={(["attendance", "exercises", "end"] as const).map((x) => ({ value: x, label: t.tabs[x] }))}
+      />
       {rejected.length > 0 && (
         <div className="notice">
           {rejected.map((r, k) => (
@@ -301,7 +298,7 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
                     <span className="muted">{t.planned(e.minutes)}</span>
                   </div>
                   {board && <PlayerHost doc={board} />}
-                  {e.description && <p>{e.description}</p>}
+                  <DetailText exercise={e} />
                   <div className="row">
                     <span className="field-clock" aria-label={t.timerOf(e.name)}>
                       {clock(s)}
