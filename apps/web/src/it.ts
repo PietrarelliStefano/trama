@@ -888,6 +888,13 @@ export const it = {
         noDrawing: "Senza disegno",
         details: "Dettagli",
         hideDetails: "Chiudi i dettagli",
+        fullscreen: "Schermo intero",
+        fullscreenOf: (name: string) => `${name} a schermo intero`,
+        fullscreenExit: "Esci dallo schermo intero",
+        prevExercise: "Esercizio precedente",
+        nextExercise: "Esercizio successivo",
+        exerciseOf: (n: number, of: number, phases: boolean) =>
+          `${n} di ${of} · Pag↓ Pag↑ per cambiare esercizio` + (phases ? ", ← → per le fasi" : ""),
         editTitle: "Esercizio",
         newer: "In libreria c'è una versione più nuova di questo esercizio.",
         takeNewer: "Riprendi la nuova versione",

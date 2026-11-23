@@ -1079,6 +1079,27 @@ try {
     "aprendo la seduta si leggono i dettagli dell'esercizio, con il disegno grande",
   );
   if (SHOTS) await rondoRow.screenshot({ path: `${SHOTS}/app-dettagli-esercizio.png` });
+  await rondoRow.getByRole("button", { name: "Schermo intero", exact: true }).click();
+  const fullEx = page.getByRole("dialog", { name: "Rondo AI a schermo intero" });
+  await fullEx.waitFor({ timeout: 5000 });
+  check(
+    (await fullEx.textContent()).includes("Coaching") &&
+      (await fullEx.locator(".tu-fullscreen-drawing svg, trama-board-player").count()) === 1,
+    "esercizio a schermo intero: disegno grande e dettagli accanto",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-esercizio-schermo-intero.png` });
+  await page.keyboard.press("PageDown");
+  await page.getByRole("dialog", { name: "Partita AI a schermo intero" }).waitFor({ timeout: 5000 });
+  check(true, "a schermo intero Pag↓ passa all'esercizio successivo");
+  await page.getByRole("button", { name: "Esci dallo schermo intero" }).click();
+  await page.getByRole("dialog", { name: /a schermo intero/ }).waitFor({ state: "detached", timeout: 5000 });
+  await page
+    .locator("li.exercise-row", { hasText: "Partita AI" })
+    .getByRole("button", { name: "Partita AI a schermo intero" })
+    .click();
+  await page.getByRole("dialog", { name: "Partita AI a schermo intero" }).waitFor({ timeout: 5000 });
+  check(true, "toccando il disegno l'esercizio si apre a schermo intero");
+  await page.getByRole("button", { name: "Esci dallo schermo intero" }).click();
   await rondoRow.getByRole("button", { name: "Chiudi i dettagli" }).click();
   await page.getByRole("button", { name: "Genera gli esercizi con l'AI" }).click();
   // Exercises already there: the app asks before replacing them, with its own dialog (no window.confirm).
