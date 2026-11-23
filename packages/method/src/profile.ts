@@ -97,6 +97,11 @@ export interface WeekPlan {
   /** Days the goalkeeping coach is there this week (null = as usual). */
   goalkeeperDays: number[] | null;
   notes: string;
+  /**
+   * Match day of this week when the calendar has no match in it (TrainMind's «Giorno partita»): 0–6, «rest» for
+   * a week without a match, null = the team's usual day.
+   */
+  matchDay?: number | "rest" | null;
 }
 
 export const IDEA_OUTCOMES = ["yes", "partly", "no"] as const;
@@ -254,6 +259,7 @@ export const EMPTY_WEEK_PLAN: WeekPlan = {
   groupGoal: "",
   goalkeeperDays: null,
   notes: "",
+  matchDay: null,
 };
 
 export function readWeekPlan(raw: unknown): WeekPlan {
@@ -267,6 +273,12 @@ export function readWeekPlan(raw: unknown): WeekPlan {
     groupGoal: text(p.groupGoal, 1000),
     goalkeeperDays: Array.isArray(p.goalkeeperDays) ? days(p.goalkeeperDays) : null,
     notes: text(p.notes, 3000),
+    matchDay:
+      p.matchDay === "rest"
+        ? "rest"
+        : typeof p.matchDay === "number" && Number.isInteger(p.matchDay) && p.matchDay >= 0 && p.matchDay <= 6
+          ? p.matchDay
+          : null,
   };
 }
 

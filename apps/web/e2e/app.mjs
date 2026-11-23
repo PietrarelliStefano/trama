@@ -395,6 +395,61 @@ try {
   const cards = await page.locator("button.week-card").count();
   check(cards === 3, `settimana tipo con 3 sedute (${cards})`);
   check((await page.locator(".md-chip").count()) >= 7, "ogni giorno ha il suo giorno MD");
+  // The week as TrainMind (23/11): goal in view saved by itself, match day of the week with «sosta», sessions
+  // relabelled when the match moves, «+ Seduta» with only the activation, opened to be built.
+  const chipOf = (n) => page.locator(".week-day").nth(n).locator(".md-chip").textContent();
+  await page.getByLabel("Obiettivo tattico della settimana").fill("Uscita contro il pressing a 2 punte");
+  await page.getByLabel("Obiettivo tattico della settimana").blur();
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.getByRole("button", { name: "Settimana precedente" }).click();
+  await page.waitForFunction(
+    () => document.querySelector(".week-goal textarea")?.value === "Uscita contro il pressing a 2 punte",
+    null,
+    { timeout: 5000 },
+  );
+  check(true, "obiettivo della settimana in vista, salvato da solo");
+  await page.getByRole("button", { name: "Partita della settimana" }).click();
+  await page.getByLabel("Giorno della partita").selectOption({ label: "sabato" });
+  await page.waitForFunction(
+    () => document.querySelectorAll(".week-day")[5]?.querySelector(".md-chip")?.textContent === "MD",
+    null,
+    { timeout: 5000 },
+  );
+  check(
+    (await chipOf(4)) === "MD-1" &&
+      (await page.getByText(/ancora la MD di prima/).count()) === 0 &&
+      (await page.locator(".week-day").nth(5).getByText("Non ancora in calendario").count()) === 1,
+    "partita spostata a sabato in questa settimana: giorni e sedute rietichettati, scheda della partita",
+  );
+  await page.getByLabel("Giorno della partita").selectOption({ label: "Nessuna (sosta)" });
+  await page.waitForFunction(
+    () => ![...document.querySelectorAll(".week-day .md-chip")].some((c) => c.textContent === "MD"),
+    null,
+    { timeout: 5000 },
+  );
+  check(true, "settimana di sosta: nessun giorno partita");
+  await page.getByLabel("Giorno della partita").selectOption({ index: 0 });
+  await page.waitForFunction(
+    () => document.querySelectorAll(".week-day")[6]?.querySelector(".md-chip")?.textContent === "MD",
+    null,
+    { timeout: 5000 },
+  );
+  await page.keyboard.press("Escape");
+  const freeDay = page.locator(".week-day", { has: page.getByRole("button", { name: /Aggiungi seduta/ }) }).first();
+  await freeDay.getByRole("button", { name: /Aggiungi seduta/ }).click();
+  await page.locator("ol.exercise-list li").first().waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("ol.exercise-list li").count()) === 1 &&
+      /Attivazione/.test(await page.locator("ol.exercise-list li").first().textContent()) &&
+      (await page.locator("button.week-card").count()) === 4,
+    "«+ Seduta» crea la seduta con la sola attivazione e la apre",
+  );
+  await page.getByRole("button", { name: "Elimina seduta" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Elimina" }).click();
+  await page.waitForFunction(() => document.querySelectorAll("button.week-card").length === 3, null, {
+    timeout: 5000,
+  });
+  await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
   await page.locator("button.week-card").first().click();
   check(
     (await page.locator("ol.exercise-list li").count()) >= 3,
@@ -1233,7 +1288,7 @@ try {
   await page.getByText("Dall'ultima partita").waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Usa come obiettivo" }).click();
   check(
-    (await page.getByLabel("Obiettivo della settimana").inputValue()) === "Riaggressione nei 5 secondi",
+    (await page.getByLabel("Obiettivo tattico della settimana").inputValue()) === "Riaggressione nei 5 secondi",
     "la settimana dopo propone l'obiettivo dell'analisi",
   );
   await page.keyboard.press("Escape");

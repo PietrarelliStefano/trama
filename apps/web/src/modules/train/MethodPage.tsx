@@ -17,6 +17,7 @@ import {
 import { useEffect, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
+import { useTeam } from "../../team/team";
 
 const t = it.modules.train.method;
 const phaseLabel = it.modules.train.model.phases;
@@ -52,6 +53,7 @@ function Text({
 }
 
 export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) {
+  const teamState = useTeam();
   const [p, setP] = useState<TrainProfile | null>(null);
   const toast = useToast();
   const [error, setError] = useState("");
@@ -333,6 +335,36 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
             />
           </label>
         </div>
+        {/* The team's usual match day (TrainMind's settings): the MD days of every week without a match in
+            the calendar come from it; a single week changes it in «Partita della settimana». */}
+        <label className="field small">
+          <span>{t.matchDay}</span>
+          <select
+            value={team.matchWeekday ?? ""}
+            disabled={ro}
+            onChange={async (e) => {
+              try {
+                await core.updateTeam(team.id, {
+                  name: team.name,
+                  season: team.season,
+                  category: team.category,
+                  matchWeekday: e.target.value ? Number(e.target.value) : null,
+                });
+                await teamState.reload();
+                toast(t.saved, "ok");
+              } catch (err) {
+                toast((err as Error).message, "error");
+              }
+            }}
+          >
+            <option value="">{t.matchDayNone}</option>
+            {it.modules.train.daysLong.map((d, i) => (
+              <option key={d} value={i + 1}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </label>
         {/* The team's usual week (TrainMind's settings): the template week and the AI start from it. */}
         <fieldset className="stack tight">
           <legend className="muted small">{t.trainingDays}</legend>

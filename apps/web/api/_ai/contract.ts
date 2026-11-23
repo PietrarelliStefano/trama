@@ -67,8 +67,11 @@ export interface AiContext {
   /** This week's post-match review (for the analysis), and last week's plan and review (for the next week). */
   review?: AiReview | null;
   previousWeek?: { goal: string; idea: string; review: AiReview | null } | null;
-  /** The week after (assistant only): what is already planned there, the target of `"week": "next"` changes. */
-  nextWeek?: AiContext["week"];
+  /**
+   * The week after: what is already planned there, the target of `"week": "next"` changes and of the week
+   * proposal; `plan` is its tactical plan (idea, systems, goal, goalkeeping coach), which guides the proposal.
+   */
+  nextWeek?: AiContext["week"] & { plan?: AiWeekPlan | null };
 }
 
 /** Same shape as `TrainProfile` of `@trama/method` (kept here: the function has no dependency). */
@@ -671,7 +674,9 @@ export function userPrompt(kind: AiKind, context: AiContext, request: string): s
 /** The numbers of the context, without the method and the week's texts (those go in `methodPrompt`). */
 export function dataOf(context: AiContext): Omit<AiContext, "method" | "plan" | "review" | "previousWeek"> {
   const { method: _m, plan: _p, review: _r, previousWeek: _w, ...rest } = context;
-  return rest;
+  if (!rest.nextWeek) return rest;
+  const { plan: _np, ...nextWeek } = rest.nextWeek;
+  return { ...rest, nextWeek };
 }
 
 const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

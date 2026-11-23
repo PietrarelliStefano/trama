@@ -14,6 +14,7 @@ import {
   mondayOf,
   overCompressedCap,
   readSessionDoc,
+  timeOfDay,
   weekChange,
   weekLoads,
   type MdLabel,
@@ -48,7 +49,17 @@ import { Button, Drawer, EmptyState, Menu, MicrocycleProfile, Notice, PageHeader
 import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
-import { addSession, createTemplateWeek, loadWeek, toWeekEvents, type TemplateOptions, type WeekData } from "./week";
+import {
+  addBlankSession,
+  createTemplateWeek,
+  loadWeek,
+  patchWeekPlan,
+  relabelWeek,
+  staleLabels,
+  toWeekEvents,
+  type TemplateOptions,
+  type WeekData,
+} from "./week";
 
 const t = it.modules.train;
 const DAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
@@ -285,6 +296,66 @@ const Chevron = ({ left }: { left?: boolean }) => (
   </svg>
 );
 
+/**
+ * The tactical goal of the week, in view on the week as in TrainMind, saved by itself (when the field is left
+ * and a moment after typing); the AI reads it.
+ */
+function WeekGoal({
+  teamId,
+  monday,
+  canEdit,
+  onError,
+}: {
+  teamId: string;
+  monday: string;
+  canEdit: boolean;
+  onError: (message: string) => void;
+}) {
+  const [value, setValue] = useState<string | null>(null);
+  const saved = useRef("");
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => {
+    let live = true;
+    void core.listTrainWeeks(teamId, monday, monday).then(
+      ([w]) => {
+        if (!live) return;
+        saved.current = w?.plan.goal ?? "";
+        setValue(saved.current);
+      },
+      (e: Error) => onError(e.message),
+    );
+    return () => {
+      live = false;
+      clearTimeout(timer.current);
+    };
+  }, [teamId, monday, onError]);
+  const save = (goal: string) => {
+    clearTimeout(timer.current);
+    if (goal === saved.current) return;
+    saved.current = goal;
+    patchWeekPlan(teamId, monday, { goal }).catch((e: Error) => onError(e.message));
+  };
+  if (value === null) return null;
+  return (
+    <label className="field week-goal">
+      <span>{t.weekGoal}</span>
+      <textarea
+        rows={2}
+        value={value}
+        placeholder={t.weekGoalHint}
+        disabled={!canEdit}
+        onChange={(e) => {
+          const v = e.target.value;
+          setValue(v);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => save(v), 900);
+        }}
+        onBlur={(e) => save(e.target.value)}
+      />
+    </label>
+  );
+}
+
 export default function TrainPage() {
   const { team, loading: teamLoading } = useTeam();
   const right = useEntitlement("train");
@@ -345,6 +416,8 @@ export default function TrainPage() {
   const [templating, setTemplating] = useState(false);
   // «Partita della settimana» in a side panel (plan 2.0, T5): opening it closes the session panel and back.
   const [planOpen, setPlanOpen] = useState(false);
+  // The goal on the page is read again when the side panel changes the plan.
+  const [goalVersion, setGoalVersion] = useState(0);
   useEffect(() => {
     if (open) setPlanOpen(false);
   }, [open]);
@@ -543,6 +616,33 @@ export default function TrainPage() {
             </div>
             {error && <Notice tone="error">{error}</Notice>}
             {week?.compressed && <Notice tone="warn">{t.compressed}</Notice>}
+            {canEdit && week && staleLabels(week).length > 0 && (
+              <Notice tone="warn">
+                {t.staleLabels(staleLabels(week).length)}{" "}
+                <button
+                  className="ghost small"
+                  onClick={async () => {
+                    try {
+                      await relabelWeek(week);
+                      await reload();
+                    } catch (e) {
+                      setError((e as Error).message);
+                    }
+                  }}
+                >
+                  {t.relabel}
+                </button>
+              </Notice>
+            )}
+            {week && (
+              <WeekGoal
+                key={`${monday}:${goalVersion}`}
+                teamId={team.id}
+                monday={monday}
+                canEdit={canEdit}
+                onError={setError}
+              />
+            )}
             <div className="week-stage">
               <AnimatePresence mode="popLayout" initial={false} custom={dir}>
                 {week && (
@@ -587,6 +687,21 @@ export default function TrainPage() {
                             {isToday && <span className="today-tag">{t.todayTag}</span>}
                             {md && <span className={`md-chip ${MD_INFO[md].kind}`}>{md}</span>}
                           </div>
+                          {md === "MD" && !items.some((i) => i.event.kind === "match") && (
+                            // The match of the week when the calendar does not have it yet (TrainMind's card).
+                            <div className="week-card match">
+                              <b>{t.match}</b>
+                              <button
+                                className="ghost small"
+                                onClick={() => {
+                                  setOpen(null);
+                                  setPlanOpen(true);
+                                }}
+                              >
+                                {t.matchNotInCalendar}
+                              </button>
+                            </div>
+                          )}
                           {items.map((i) =>
                             i.event.kind === "match" ? (
                               <div key={i.event.id} className="week-card match">
@@ -663,13 +778,17 @@ export default function TrainPage() {
                               className="add-session"
                               onClick={async () => {
                                 try {
-                                  await addSession(team, week, d, {
-                                    time: "18:00",
-                                    minutes: 90,
+                                  // As TrainMind's «+ Seduta»: the day's MD and type, the team's time and length,
+                                  // only the activation; the session opens to be built.
+                                  const id = await addBlankSession(team, week, d, {
+                                    time: timeOfDay(profile, d),
+                                    minutes: profile.sessionMinutes,
                                     warmUp: profile.rules.activation ? profile.activation : 0,
                                     finalGame: profile.rules.finalGame ? profile.finalGame : 0,
                                   });
                                   await reload();
+                                  setPlanOpen(false);
+                                  setOpen(id);
                                 } catch (e) {
                                   setError((e as Error).message);
                                 }
@@ -779,7 +898,25 @@ export default function TrainPage() {
               </div>
             </div>
             <Drawer open={planOpen && !!week} title={it.modules.train.plan.title} onClose={() => setPlanOpen(false)}>
-              {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} inPanel />}
+              {week && (
+                <WeekPlanPanel
+                  team={team}
+                  monday={monday}
+                  week={week}
+                  canEdit={canEdit}
+                  inPanel
+                  onGoal={() => setGoalVersion((v) => v + 1)}
+                  onMatchDay={async () => {
+                    // As TrainMind: the sessions take the MD label of their day for the new match day.
+                    try {
+                      await relabelWeek(await loadWeek(team, monday));
+                      await reload();
+                    } catch (e) {
+                      setError((e as Error).message);
+                    }
+                  }}
+                />
+              )}
             </Drawer>
             {copying && week && (
               <WeekCopyDialog team={team} week={week} onDone={() => void reload()} onClose={() => setCopying(false)} />

@@ -4,6 +4,7 @@ import { DEFAULT_PROFILE, EMPTY_WEEK_PLAN } from "@trama/method";
 import {
   EXERCISE_SCHEMA,
   findNames,
+  dataOf,
   methodPrompt,
   readDrawing,
   readExerciseDraft,
@@ -219,6 +220,68 @@ describe("the coach's method in the prompts", () => {
     ])
       expect(off).not.toContain(t);
     expect(off).toContain("IDEA TATTICA DELLA PARTITA");
+  });
+
+  it("the week proposal reads the week being planned and starts from the last match's feedback", () => {
+    const ev = (day: number, kind: string) => ({
+      day,
+      kind,
+      md: null,
+      title: null,
+      minutes: 90,
+      plannedRpe: null,
+      focus: null,
+      present: 0,
+      meanRpe: null,
+      exercises: [],
+    });
+    const ctx = {
+      team: { category: "U19", season: "2026/27", squadSize: 20, available: 18, unavailable: {} },
+      // The context's week: the week of the last match, with its plan and its review.
+      week: { monday: "2026-11-16", compressed: false, md: [], events: [ev(1, "training"), ev(6, "match")] },
+      plan: { ...EMPTY_WEEK_PLAN, idea: "IDEA SETTIMANA SCORSA", goal: "Uscita dal basso" },
+      review: {
+        goalsFor: 0,
+        goalsAgainst: 2,
+        rpe: 8,
+        groupState: "",
+        idea: "no" as const,
+        ideaNote: "",
+        phases: { transition_neg: { vote: 1, note: "presi in ripartenza" } },
+        worked: "",
+        failed: "",
+        goals: "",
+        notes: "",
+        minutes: null,
+        ai: null,
+      },
+      // The week being planned: match on Saturday, trainings on Tuesday and Thursday, its own idea.
+      nextWeek: {
+        monday: "2026-11-23",
+        compressed: false,
+        md: [],
+        events: [ev(1, "training"), ev(3, "training"), ev(5, "match")],
+        plan: { ...EMPTY_WEEK_PLAN, idea: "IDEA DI QUESTA SETTIMANA", opponentSystem: "1-3-5-2" },
+      },
+      loads: { plannedWeek: 0, realWeek: 0, previousRealWeek: null, monotony: null },
+      readiness: { red: 0, yellow: 0, green: 0, grey: 0 },
+      cycle: null,
+      model: [],
+      coverage: [],
+      library: [],
+      method: DEFAULT_PROFILE,
+    };
+    const text = methodPrompt(ctx as never, "week");
+    expect(text).toContain("IDEA DI QUESTA SETTIMANA");
+    expect(text).not.toContain("IDEA SETTIMANA SCORSA\n");
+    // The eve of Saturday's match is Thursday, not the day before the last match.
+    expect(text).toContain("prima della partita (giovedì)");
+    expect(text).toContain("(1-3-5-2)");
+    expect(text).toContain("LA SETTIMANA PARTE DAL FEEDBACK DELLA PARTITA PRECEDENTE");
+    expect(text).toContain("risultato 0-2");
+    expect(text).toContain('SETTIMANA PRECEDENTE: obiettivo "Uscita dal basso"');
+    // The plan of the planned week stays out of the data (it is in the rules, already cleaned).
+    expect(JSON.stringify(dataOf(ctx as never))).not.toContain("IDEA DI QUESTA SETTIMANA");
   });
 
   it("the post-match analysis reads the review and keeps the answer in range", () => {

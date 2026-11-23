@@ -60,3 +60,44 @@ export function compressedLoadCap(): number {
 /** True when a session's planned load is over the cap on a sensitive day of a compressed week. */
 export const overCompressedCap = (md: MdLabel | null, rpe: number | null, minutes: number | null) =>
   (md === "MD+1" || md === "MD-1") && (rpe ?? 0) * (minutes ?? 0) > compressedLoadCap();
+
+/** The week's choice of match day (TrainMind's «Giorno partita»): a day 0–6, «rest» (no match), null = as usual. */
+export type MatchDayChoice = number | "rest" | null;
+
+/**
+ * Match dates of the week from `monday`: the calendar's matches when it has some in that week (they are the
+ * truth), otherwise the week's choice, otherwise the team's usual day; none in a week of rest.
+ */
+export function weekMatchDates(
+  monday: string,
+  calendar: readonly string[],
+  choice: MatchDayChoice,
+  teamMatchDay: number | null,
+): string[] {
+  const end = addDays(monday, 6);
+  const inWeek = calendar.filter((d) => d >= monday && d <= end);
+  if (inWeek.length) return [...new Set(inWeek)].sort();
+  if (choice === "rest") return [];
+  const day = typeof choice === "number" ? choice : teamMatchDay;
+  return day === null ? [] : [addDays(monday, day)];
+}
+
+/**
+ * MD labels of the week from the matches of the week before, this one and the one after, each as
+ * `weekMatchDates` gives it: a match in the calendar in one week does not take the labels away from the others.
+ */
+export function plannedWeekMd(
+  monday: string,
+  calendar: readonly string[],
+  choices: { previous: MatchDayChoice; current: MatchDayChoice; next: MatchDayChoice },
+  teamMatchDay: number | null,
+): { md: (MdLabel | null)[]; compressed: boolean; matchDay: number | null } {
+  const dates = [
+    ...weekMatchDates(addDays(monday, -7), calendar, choices.previous, teamMatchDay),
+    ...weekMatchDates(monday, calendar, choices.current, teamMatchDay),
+    ...weekMatchDates(addDays(monday, 7), calendar, choices.next, teamMatchDay),
+  ];
+  const own = weekMatchDates(monday, calendar, choices.current, teamMatchDay);
+  const matchDay = own.length ? Math.round(dayNumber(own[0]!) - dayNumber(monday)) : null;
+  return { ...calendarWeekMd(monday, dates), matchDay };
+}
