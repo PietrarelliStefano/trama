@@ -1488,6 +1488,18 @@ ul.field-rpe {
   display: flex;
   flex-direction: column;
 }
+.attendance-box {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 8px 12px;
+}
+.attendance-box > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.attendance-box[open] > summary {
+  margin-bottom: 8px;
+}
 .staff-card {
   margin-top: 10px;
   padding: 10px 12px;

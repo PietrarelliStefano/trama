@@ -153,22 +153,45 @@ export function AttendancePanel({
   onClose,
   onSaved,
   embedded = false,
+  unavailable,
 }: {
   event: CalendarEvent;
   players: Player[];
   onClose?: () => void;
   onSaved?: () => void;
   embedded?: boolean;
+  /**
+   * Who is out that day (injured, ill…): with nothing saved yet the list starts filled in, as in TrainMind —
+   * everyone else present, the injured as injured, the others excused. The coach checks and saves.
+   */
+  unavailable?: ReadonlyMap<string, string>;
 }) {
   const [rows, setRows] = useState<Record<string, Row>>({});
   const [info, setInfo] = useState("");
   const [error, setError] = useState("");
+  const [prefilled, setPrefilled] = useState(false);
+  // One RPE for the whole group (TrainMind's single number): given to those present without their own.
+  const [teamRpe, setTeamRpe] = useState("");
   const match = event.kind === "match";
 
   useEffect(() => {
     core
       .listAttendance(event.id)
-      .then((list: Attendance[]) =>
+      .then((list: Attendance[]) => {
+        if (!list.length && unavailable && !match) {
+          setPrefilled(true);
+          setRows(
+            Object.fromEntries(
+              players.map((p) => {
+                const why = unavailable.get(p.id);
+                const status: AttendanceStatus = !why ? "present" : why === "injured" ? "injured" : "excused";
+                return [p.id, { status, rpe: "", minutes: "" }];
+              }),
+            ),
+          );
+          return;
+        }
+        setPrefilled(false);
         setRows(
           Object.fromEntries(
             list.map((a) => [
@@ -176,10 +199,11 @@ export function AttendancePanel({
               { status: a.status, rpe: a.rpe?.toString() ?? "", minutes: a.minutes?.toString() ?? "" },
             ]),
           ),
-        ),
-      )
+        );
+      })
       .catch((e: Error) => setError(e.message));
-  }, [event.id]);
+    // The squad and who is out are read once per event: a later change must not overwrite what the coach set.
+  }, [event.id, players.length, unavailable]);
 
   const set = (id: string, patch: Partial<Row>) =>
     setRows((r) => ({ ...r, [id]: { status: "", rpe: "", minutes: "", ...r[id], ...patch } }));
@@ -204,10 +228,26 @@ export function AttendancePanel({
         <>
           <div className="row between">
             <span className="muted">{it.calendar.summary(present, players.length)}</span>
-            <button onClick={() => players.forEach((p) => !rows[p.id]?.status && set(p.id, { status: "present" }))}>
-              {it.calendar.allPresent}
-            </button>
+            <div className="row tight">
+              {!match && (
+                <label className="field inline">
+                  <span>{it.calendar.teamRpe}</span>
+                  <input
+                    className="tiny"
+                    inputMode="numeric"
+                    aria-label={it.calendar.teamRpe}
+                    title={it.calendar.teamRpeHint}
+                    value={teamRpe}
+                    onChange={(e) => setTeamRpe(e.target.value.replace(/\D/g, "").slice(0, 2))}
+                  />
+                </label>
+              )}
+              <button onClick={() => players.forEach((p) => !rows[p.id]?.status && set(p.id, { status: "present" }))}>
+                {it.calendar.allPresent}
+              </button>
+            </div>
           </div>
+          {prefilled && <p className="muted small">{it.calendar.prefilled}</p>}
           <table className="list">
             <tbody>
               {players.map((p) => {
@@ -279,10 +319,25 @@ export function AttendancePanel({
                     .map(([playerId, r]) => ({
                       playerId,
                       status: r.status as AttendanceStatus,
-                      rpe: r.rpe ? Number(r.rpe) : null,
+                      rpe: r.rpe
+                        ? Number(r.rpe)
+                        : teamRpe && (r.status === "present" || r.status === "late")
+                          ? Number(teamRpe)
+                          : null,
                       minutes: r.minutes ? Number(r.minutes) : null,
                     }));
                   await core.setAttendance(event.id, entries);
+                  // What was saved is what the table shows (the team RPE now on each row).
+                  setRows(
+                    Object.fromEntries(
+                      entries.map((e) => [
+                        e.playerId,
+                        { status: e.status, rpe: e.rpe?.toString() ?? "", minutes: e.minutes?.toString() ?? "" },
+                      ]),
+                    ),
+                  );
+                  setTeamRpe("");
+                  setPrefilled(false);
                   setInfo(it.calendar.savedAttendance);
                   onSaved?.();
                 } catch (e) {

@@ -356,9 +356,27 @@ try {
     "carico previsto della settimana calcolato",
   );
   // Attendance and RPE inside the session (one place for the player, 22/11): the same data as the calendar.
+  // At the top of the session, open from the session's day on (a future session: opened by hand).
+  const attendanceBox = page.locator("details.attendance-box");
+  if ((await attendanceBox.getAttribute("open")) === null) await attendanceBox.locator("summary").click();
   const sessionAttendance = page.locator("section[aria-label='Presenze']");
+  check(
+    (await sessionAttendance.getByText("Disponibili già segnati presenti").count()) === 1,
+    "presenze già compilate con i disponibili, come in TrainMind",
+  );
   await sessionAttendance.getByRole("button", { name: "Tutti presenti" }).click();
   await sessionAttendance.getByLabel("RPE: Giocatore Tre").fill("6");
+  await sessionAttendance.getByLabel("RPE di squadra").fill("5");
+  await sessionAttendance.getByRole("button", { name: "Salva presenze" }).click();
+  await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
+  check(
+    (await sessionAttendance.getByLabel("RPE: Giocatore Tre").inputValue()) === "6" &&
+      (await sessionAttendance.getByLabel("RPE: Giocatore Quattro").inputValue()) === "5",
+    "l'RPE di squadra va a chi non ha il suo, quello del singolo resta",
+  );
+  // Back to Tre's RPE only: the checks further on count the RPEs given in the field.
+  for (const input of await sessionAttendance.getByLabel(/^RPE: /).all())
+    if ((await input.getAttribute("aria-label")) !== "RPE: Giocatore Tre") await input.fill("");
   await sessionAttendance.getByRole("button", { name: "Salva presenze" }).click();
   await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(true, "presenze e RPE segnati dentro la seduta di Train");
@@ -661,7 +679,11 @@ try {
   await page.locator(".player-head .badge", { hasText: "Disponibile" }).waitFor({ timeout: 5000 });
   check(true, "«È rientrato» lo rimette disponibile");
   await page.locator(".facts").waitFor({ timeout: 5000 });
-  check((await page.locator(".facts").textContent()).includes("su 1 voti rapidi"), "il riepilogo conta i voti rapidi");
+  const facts = await page.locator(".facts").textContent();
+  // The template week starts on Tuesday: on a Monday its first session (with the vote) is still ahead and the
+  // summary, made of what has happened, does not count it yet.
+  const votes = new Date().getDay() === 1 ? 0 : 1;
+  check(facts.includes(`su ${votes} voti rapidi`), `il riepilogo conta i voti rapidi (${facts})`);
   for (const score of ["3", "4"]) {
     await page.getByRole("button", { name: "+ Nuova valutazione" }).click();
     await page.getByLabel("Passaggio", { exact: true }).selectOption(score);
@@ -898,7 +920,8 @@ try {
   await page.locator(".week-plan").getByRole("button", { name: "Salva la partita della settimana" }).click();
   await page.locator(".week-plan").getByText("Salvato").waitFor({ timeout: 5000 });
   check(true, "partita della settimana salvata (sistema e idea tattica)");
-  await page.getByRole("button", { name: "Proponi la prossima settimana con l'AI" }).click();
+  await page.getByLabel("Settimana da proporre").selectOption("next");
+  await page.getByRole("button", { name: "Proponi la settimana con l'AI" }).click();
   await page.getByRole("button", { name: /L'AI prepara la settimana… \d+ s/ }).waitFor({ timeout: 5000 });
   // Changing section does not stop it: the rail says when it is ready, the draft waits in Settimana.
   await nav.getByRole("link", { name: "Squad" }).click();
@@ -923,7 +946,8 @@ try {
     `all'AI arrivano metodo, regole e idea tattica, con i nomi tolti dalle note («${c0.method?.notes}»)`,
   );
   // Asking again: the new proposal takes the place of the sessions already there, never beside them (22/11).
-  await page.getByRole("button", { name: "Proponi la prossima settimana con l'AI" }).click();
+  await page.getByLabel("Settimana da proporre").selectOption("next");
+  await page.getByRole("button", { name: "Proponi la settimana con l'AI" }).click();
   await page.getByText("Prende il posto della seduta già in programma").first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: "Crea tutte le sedute" }).click();
   await page.getByRole("button", { name: "Sostituita" }).nth(1).waitFor({ timeout: 5000 });

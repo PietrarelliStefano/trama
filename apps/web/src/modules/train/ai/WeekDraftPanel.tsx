@@ -44,10 +44,16 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
     };
   }, [draft, team, next, done]);
 
+  // Which week the proposal is for: the one on screen, as in TrainMind (22/11: «non riesco a sostituire la
+  // seduta»: it used to be always the week after), or the week after it.
+  const [target, setTarget] = useState<"this" | "next">("this");
   const ask = (request = "") => {
     setError("");
     setDone(new Map());
-    startWeekJob(team.id, monday, async () => proposeWeek(team.id, await aiContext(team, monday), request));
+    // The AI proposes «the week after» the one in its context: the context is the week before the target, with
+    // the target's sessions and match in `nextWeek` (and the last match's feedback in the context's week).
+    const base = target === "this" ? addDays(monday, -7) : monday;
+    startWeekJob(team.id, base, async () => proposeWeek(team.id, await aiContext(team, base, { next: true }), request));
   };
   const accept = async (k: number) => {
     if (!draft) return;
@@ -64,9 +70,20 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
 
   return (
     <>
-      <button className="ai-button" onClick={() => void ask()} disabled={busy}>
-        {busy ? t.thinkingFor(elapsed) : t.proposeWeek}
-      </button>
+      <div className="row tight">
+        <button className="ai-button" onClick={() => void ask()} disabled={busy}>
+          {busy ? t.thinkingFor(elapsed) : t.proposeWeek}
+        </button>
+        <select
+          aria-label={t.proposeFor}
+          value={target}
+          disabled={busy}
+          onChange={(e) => setTarget(e.target.value as "this" | "next")}
+        >
+          <option value="this">{t.forThisWeek}</option>
+          <option value="next">{t.forNextWeek}</option>
+        </select>
+      </div>
       {busy && <p className="muted small">{t.thinkingNote}</p>}
       {(error || (mine && job.status === "error" && job.error)) && (
         <p className="error" role="alert">
