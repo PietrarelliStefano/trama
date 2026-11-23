@@ -20,6 +20,8 @@ import type {
   MatchAnalysis,
   MatchPlan,
   ChatMessage,
+  WeekModel,
+  WeekModelSession,
   DrillUsage,
   ExerciseRating,
   SessionOutcome,
@@ -59,7 +61,15 @@ import type {
   InviteInfo,
   StaffFunction,
 } from "./types";
-import { chatTitle, cleanChat, MAX_CHAT_THREADS, readMatchPlan, readOutcome, readStandings } from "./types";
+import {
+  chatTitle,
+  cleanChat,
+  MAX_CHAT_THREADS,
+  readMatchPlan,
+  readModelSessions,
+  readOutcome,
+  readStandings,
+} from "./types";
 import {
   attendanceInput,
   availabilityInput,
@@ -122,6 +132,7 @@ export class MemoryCoreData implements CoreApi {
   private trainWeeks: TrainWeek[] = [];
   private chats = new Map<string, ChatMessage[]>();
   private threads: (ChatThread & { teamId: string })[] = [];
+  private weekModels: WeekModel[] = [];
   private guests: SessionGuest[] = [];
   private analyses: (MatchAnalysis & { clientId: string })[] = [];
   private plans = new Map<string, MatchPlan>();
@@ -603,6 +614,33 @@ export class MemoryCoreData implements CoreApi {
 
   async saveChat(teamId: string, messages: ChatMessage[]): Promise<void> {
     this.chats.set(teamId, cleanChat(messages));
+  }
+
+  async listWeekModels(teamId: string): Promise<WeekModel[]> {
+    return structuredClone(
+      this.weekModels.filter((m) => m.teamId === teamId).sort((a, b) => a.name.localeCompare(b.name)),
+    );
+  }
+
+  async saveWeekModel(teamId: string, name: string, sessions: WeekModelSession[], id?: string): Promise<WeekModel> {
+    this.needsTrain();
+    const clean = name.trim().slice(0, 80);
+    if (!clean) throw new Error(it.errors.notFound);
+    const old = id ? this.weekModels.find((m) => m.id === id) : undefined;
+    if (id && !old) throw notFound();
+    const row: WeekModel = {
+      id: old?.id ?? this.id(),
+      teamId,
+      name: clean,
+      sessions: readModelSessions(sessions),
+      updatedAt: this.now(),
+    };
+    this.weekModels = [...this.weekModels.filter((m) => m.id !== row.id), row];
+    return structuredClone(row);
+  }
+
+  async deleteWeekModel(id: string): Promise<void> {
+    this.weekModels = this.weekModels.filter((m) => m.id !== id);
   }
 
   async listChatThreads(teamId: string): Promise<ChatThreadSummary[]> {

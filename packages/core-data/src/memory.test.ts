@@ -449,3 +449,25 @@ describe("how the exercises went, and the library's uses", () => {
     ]);
   });
 });
+
+describe("models of a week in memory", () => {
+  it("are saved by name with their sessions kept in range, only with Train", async () => {
+    const core = new MemoryCoreData("u", () => "2026-11-23T10:00:00.000Z", [{ module: "train", tier: "pro" }]);
+    const m = await core.saveWeekModel("t", "  Settimana tipo  ", [
+      { day: 1, time: "18:30", minutes: 90, title: "Ripresa", md: "MD+2", plannedRpe: 6, focus: "", doc: null },
+      { day: 9, time: "x", minutes: 90, title: "", md: null, plannedRpe: null, focus: null, doc: null },
+      { day: 3, time: "25:00", minutes: 9999, title: "Durata", md: "MD-3", plannedRpe: 14, focus: null, doc: null },
+    ]);
+    expect(m.name).toBe("Settimana tipo");
+    expect(m.sessions.map((s) => [s.day, s.time, s.minutes, s.plannedRpe])).toEqual([
+      [1, "18:30", 90, 6],
+      [3, "18:00", 600, 10],
+    ]);
+    await core.saveWeekModel("t", "Settimana compressa", [], undefined);
+    expect((await core.listWeekModels("t")).map((x) => x.name)).toEqual(["Settimana compressa", "Settimana tipo"]);
+    await core.deleteWeekModel(m.id);
+    expect((await core.listWeekModels("t")).map((x) => x.name)).toEqual(["Settimana compressa"]);
+    const free = new MemoryCoreData();
+    await expect(free.saveWeekModel("t", "X", [])).rejects.toThrow("Train");
+  });
+});
