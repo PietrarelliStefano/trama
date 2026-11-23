@@ -238,8 +238,20 @@ export function reviewText(r: AiReview, idea: string, opponent?: string | null):
 }
 
 /** The method block of the system prompt for a request; empty when the team has not set a method. */
-export function methodPrompt(ctx: AiContext, kind: AiKind): string {
+/**
+ * The week a request plans: for the week proposal the one after the context's week (`nextWeek`, with its own plan:
+ * days, match, idea, systems, goalkeeping coach), as TrainMind reads the week being designed; otherwise the week.
+ */
+export function plannedView(ctx: AiContext, kind: AiKind): AiContext {
+  if (kind !== "week" || !ctx.nextWeek) return ctx;
+  const { plan, ...week } = ctx.nextWeek;
+  return { ...ctx, week, plan: plan ?? null };
+}
+
+export function methodPrompt(context: AiContext, kind: AiKind): string {
   if (kind === "drawing") return "";
+  // Rules on days, match, idea and systems read the week being planned; the feedback stays the context's.
+  const ctx = plannedView(context, kind);
   const m = ctx.method;
   const planning = PLANNING_KINDS.includes(kind);
   const parts: string[] = [METHOD_BASE];
@@ -271,7 +283,17 @@ export function methodPrompt(ctx: AiContext, kind: AiKind): string {
         .map((s) => `${s.principle}: ${s.neg90} negative, ${s.pos90} positive${s.toTrain ? " (DA ALLENARE)" : ""}`)
         .join("; ")}. Dai la precedenza ai principi «da allenare» nella parte centrale delle sedute.`,
     );
-  const prev = ctx.previousWeek;
+  // The week proposal starts from the feedback of the match before it (TrainMind's «LA SETTIMANA PARTE DAL
+  // FEEDBACK DELLA PARTITA PRECEDENTE»): the context's week is the week of that match.
+  if (kind === "week" && context.nextWeek) {
+    const match = context.week.events.find((e) => e.kind === "match");
+    if (context.review)
+      parts.push(
+        `LA SETTIMANA PARTE DAL FEEDBACK DELLA PARTITA PRECEDENTE (è il punto di partenza della progettazione):\n${reviewText(context.review, context.plan?.idea ?? "", match?.opponent)}\nOgni seduta deve lavorare su almeno una di queste priorità (o sulle fasi con voto più basso), con i mezzi del suo giorno MD; chi ha giocato molto o ha problemi fisici va gestito nei primi giorni senza lavori differenziati. Nel razionale spiega come la settimana risponde alla partita.`,
+      );
+    if (context.plan?.goal) parts.push(`SETTIMANA PRECEDENTE: obiettivo "${context.plan.goal}".`);
+  }
+  const prev = kind === "week" && context.nextWeek ? null : ctx.previousWeek;
   if (prev && planning) {
     parts.push(
       `SETTIMANA PRECEDENTE: obiettivo "${prev.goal || "-"}".${prev.review ? `\n${reviewText(prev.review, prev.idea)}` : ""}`,

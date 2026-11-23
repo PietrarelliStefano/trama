@@ -39,7 +39,16 @@ export { coverage, cycleOf, GAME_PHASES, principlesOf, proposeCycles, seasonDate
 export type { CoverageRow, CycleRef, GamePhase, PrincipleRef } from "./season";
 export { mdOffset, suggestDrills } from "./suggest";
 export type { DrillTags, SuggestContext, SuggestDrill, SuggestReason, Suggestion } from "./suggest";
-export { calendarWeekMd, compressedLoadCap, compressedType, mdFromMatches, overCompressedCap } from "./compressed";
+export {
+  calendarWeekMd,
+  compressedLoadCap,
+  compressedType,
+  mdFromMatches,
+  overCompressedCap,
+  plannedWeekMd,
+  weekMatchDates,
+  type MatchDayChoice,
+} from "./compressed";
 export { proposeGroups, recoveryReason } from "./groups";
 export type { GroupPlayer, GroupProposal, GroupWarning, RecoveryReason } from "./groups";
 export { compareEvaluations, playerSummary } from "./player";

@@ -2,11 +2,12 @@
  * Data of one week of Train for a team: events of the calendar (Monday to Sunday, local time), Train's
  * sessions and the RPE of who was there; plus the actions that create sessions from @trama/method.
  */
-import type { CalendarEvent, SessionInput, SessionTimer, Team, TrainSession } from "@trama/core-data";
+import type { CalendarEvent, SessionInput, SessionTimer, Team, TrainSession, TrainWeek } from "@trama/core-data";
 import {
   addDays,
-  calendarWeekMd,
+  EMPTY_WEEK_PLAN,
   groupMinutes,
+  plannedWeekMd,
   readSessionDoc,
   compressedType,
   templateSessionFor,
@@ -14,9 +15,10 @@ import {
   sessionDoc,
   templateSession,
   templateWeek,
-  weekMdLabels,
+  type MatchDayChoice,
   type MdLabel,
   type PlannedSession,
+  type WeekPlan,
   type Weekday,
   type WeekEvent,
 } from "@trama/method";
@@ -44,6 +46,10 @@ export interface WeekData {
   matchDay: number | null;
   /** Two matches less than 5 days apart around this week (F10): the compressed model applies. */
   compressed: boolean;
+  /** The week's choice of match day (TrainMind's «Giorno partita»), used when the calendar has no match. */
+  matchChoice: MatchDayChoice;
+  /** The team's usual match day (0 = Monday), or null. */
+  teamMatchDay: number | null;
 }
 
 /** Day of the week (0 = Monday) of an event, in local time. */
@@ -93,27 +99,50 @@ export async function loadWeek(team: Team, monday: string): Promise<WeekData> {
     };
   });
   const teamMatchDay = team.matchWeekday ? fromIsoWeekday(team.matchWeekday) : null;
-  const match = items.filter((i) => i.event.kind === "match").sort((a, b) => a.day - b.day)[0];
-  // F10: MD days from the matches before and after (also in the weeks around), when the calendar has them.
-  const around = await core.listEvents(
-    team.id,
-    localIso(addDays(monday, -7), "00:00"),
-    localIso(addDays(monday, 14), "00:00"),
-  );
+  // MD days from the matches of the week before, this one and the one after (F10): the calendar's where it has
+  // them, otherwise each week's «Giorno partita», otherwise the team's usual day (as TrainMind).
+  const [around, plans] = await Promise.all([
+    core.listEvents(team.id, localIso(addDays(monday, -7), "00:00"), localIso(addDays(monday, 14), "00:00")),
+    core.listTrainWeeks(team.id, addDays(monday, -7), addDays(monday, 7)).catch(() => []),
+  ]);
+  const choiceOf = (m: string): MatchDayChoice => plans.find((w) => w.weekStart === m)?.plan.matchDay ?? null;
   const matchDates = around.filter((e) => e.kind === "match").map((e) => localParts(e.startsAt).date);
-  if (matchDates.length) {
-    const cal = calendarWeekMd(monday, matchDates);
-    return { monday, items, md: cal.md, matchDay: match ? match.day : teamMatchDay, compressed: cal.compressed };
-  }
-  const md = weekMdLabels(
-    items.map((i) => ({ day: i.day, kind: i.event.kind })),
+  const matchChoice = choiceOf(monday);
+  const cal = plannedWeekMd(
+    monday,
+    matchDates,
+    { previous: choiceOf(addDays(monday, -7)), current: matchChoice, next: choiceOf(addDays(monday, 7)) },
     teamMatchDay,
   );
-  return { monday, items, md, matchDay: match ? match.day : teamMatchDay, compressed: false };
+  return { monday, items, md: cal.md, matchDay: cal.matchDay, compressed: cal.compressed, matchChoice, teamMatchDay };
+}
+
+/** Trainings of the week whose MD label is no longer the one of their day (the match moved): to relabel. */
+export const staleLabels = (week: WeekData) =>
+  week.items.filter(
+    (i) => i.event.kind === "training" && i.session && week.md[i.day] && i.session.md !== week.md[i.day],
+  );
+
+/**
+ * Gives every training of the week the MD label of its day (TrainMind relabels the sessions when the match day
+ * changes; titles stay). Returns how many changed.
+ */
+export async function relabelWeek(week: WeekData): Promise<number> {
+  const stale = staleLabels(week);
+  for (const i of stale) {
+    const s = i.session!;
+    await core.saveSession(i.event.id, {
+      md: week.md[i.day]!,
+      plannedRpe: s.plannedRpe,
+      focus: s.focus,
+      doc: s.doc as SessionInput["doc"],
+    });
+  }
+  return stale.length;
 }
 
 /** Writes one planned session: a training event plus Train's part (MD, planned RPE, focus, exercises). */
-export async function writeSession(team: Team, monday: string, s: PlannedSession, time: string): Promise<void> {
+export async function writeSession(team: Team, monday: string, s: PlannedSession, time: string): Promise<string> {
   const event = await core.createEvent(team.id, {
     kind: "training",
     startsAt: localIso(addDays(monday, s.day), time),
@@ -126,6 +155,7 @@ export async function writeSession(team: Team, monday: string, s: PlannedSession
     focus: s.focus,
     doc: sessionDoc(s.exercises) as unknown as SessionInput["doc"],
   });
+  return event.id;
 }
 
 export interface TemplateOptions {
@@ -192,4 +222,34 @@ export async function addSession(team: Team, week: WeekData, day: Weekday, o: Om
   if (week.compressed) return writeSession(team, week.monday, compressedSession(week, day, o), o.time);
   const s = templateSession(day, week.matchDay, { minutes: o.minutes, warmUp: o.warmUp, finalGame: o.finalGame });
   await writeSession(team, week.monday, s, o.time);
+}
+
+/**
+ * A new session on a free day as TrainMind's «+ Seduta»: MD, type, title and planned RPE of the day, the
+ * team's length and time, and only the activation inside (the coach builds the rest). Returns the event id.
+ */
+export async function addBlankSession(
+  team: Team,
+  week: WeekData,
+  day: Weekday,
+  o: Omit<TemplateOptions, "days">,
+): Promise<string> {
+  const full = week.compressed
+    ? compressedSession(week, day, o)
+    : templateSession(day, week.matchDay, { minutes: o.minutes, warmUp: o.warmUp, finalGame: o.finalGame });
+  const s: PlannedSession = {
+    ...full,
+    minutes: o.minutes,
+    exercises: full.exercises.filter((e) => e.phase === "attivazione"),
+  };
+  return writeSession(team, week.monday, s, o.time);
+}
+
+/**
+ * Changes some fields of the week's plan on top of what is stored now (the goal on the page, the match day and
+ * the rest in the side panel are saved separately and must not overwrite each other).
+ */
+export async function patchWeekPlan(teamId: string, monday: string, patch: Partial<WeekPlan>): Promise<TrainWeek> {
+  const [current] = await core.listTrainWeeks(teamId, monday, monday);
+  return core.saveTrainWeek(teamId, monday, { plan: { ...(current?.plan ?? EMPTY_WEEK_PLAN), ...patch } });
 }

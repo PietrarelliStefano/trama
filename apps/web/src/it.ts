@@ -304,6 +304,14 @@ export const it = {
       eyebrow: (team: string) => `Train · ${team}`,
       towards: (day: string, opponent: string) => `partita ${day}${opponent ? ` contro ${opponent}` : ""}`,
       daysLong: ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
+      weekGoal: "Obiettivo tattico della settimana",
+      weekGoalHint: "Es. uscita palla contro il pressing a 2 punte e riaggressione dopo la perdita",
+      matchNotInCalendar: "Non ancora in calendario",
+      staleLabels: (n: number) =>
+        n === 1
+          ? "1 seduta ha ancora la MD di prima: la partita si è spostata."
+          : `${n} sedute hanno ancora la MD di prima: la partita si è spostata.`,
+      relabel: "Aggiorna le MD",
       moreExercises: (n: number) => (n === 1 ? "+1 esercizio" : `+${n} esercizi`),
       kpiChange: "previsto sul fatto della settimana prima",
       changeWarn: "oltre ±15% sulla settimana prima: rivedi il carico",
@@ -617,6 +625,8 @@ export const it = {
         intro:
           "Come lavori con questa squadra: è quello che l'AI legge per proporre settimana e sedute, come faceva TrainMind. I nomi dei giocatori non escono mai: nei testi vengono tolti prima dell'invio.",
         team: "Squadra",
+        matchDay: "Giorno abituale della partita",
+        matchDayNone: "Nessun giorno fisso",
         level: "Livello",
         levelHint: "Es. settore giovanile agonistico, prima categoria",
         facilities: "Campi e strutture",
@@ -695,6 +705,12 @@ export const it = {
         idea: "Idea tattica della partita",
         ideaHint: "Guida tutte le sedute che propone l'AI.",
         goal: "Obiettivo della settimana",
+        matchDay: "Giorno della partita",
+        matchDayUsual: (day: string) => `Come di solito (${day})`,
+        matchDayNone: "Come di solito (nessun giorno fisso)",
+        matchDayRest: "Nessuna (sosta)",
+        matchFromCalendar: (day: string, opponent: string) =>
+          `Dal calendario: ${day}${opponent ? ` contro ${opponent}` : ""}. Per cambiarlo sposta la partita nel calendario.`,
         groupState: "Stato del gruppo",
         groupGoal: "Cosa vuoi ottenere dal gruppo",
         groupStates: [

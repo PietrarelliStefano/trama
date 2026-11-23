@@ -109,11 +109,12 @@ export async function aiContext(team: Team, monday: string, opts: { next?: boole
     loadSeasonData(team),
     core.listDrills(team.orgId).catch(() => []),
     core.getTrainProfile(team.id).catch(() => null),
-    core.listTrainWeeks(team.id, addDays(monday, -7), monday).catch(() => []),
+    core.listTrainWeeks(team.id, addDays(monday, -7), addDays(monday, 7)).catch(() => []),
     opts.next ? loadWeek(team, addDays(monday, 7)) : Promise.resolve(null),
   ]);
   const thisWeek = trainWeeks.find((w) => w.weekStart === monday);
   const lastWeek = trainWeeks.find((w) => w.weekStart === addDays(monday, -7));
+  const nextPlan = trainWeeks.find((w) => w.weekStart === addDays(monday, 7))?.plan ?? null;
   // Minutes in the week's match as counts (Trama Squad writes them on the attendance).
   const minutesOf = (items: typeof week.items): NonNullable<AiReview["minutes"]> | null => {
     const match = items.find((i) => i.event.kind === "match");
@@ -191,6 +192,7 @@ export async function aiContext(team: Team, monday: string, opts: { next?: boole
               compressed: following.compressed,
               md: following.md,
               events: eventsOf(following.items, following.md),
+              plan: nextPlan,
             },
           }
         : {}),

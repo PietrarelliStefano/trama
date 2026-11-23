@@ -134,7 +134,7 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
                             const request = scrubNames(m.content, players);
                             const monday = chat.monday;
                             startWeekJob(team.id, monday, async () =>
-                              proposeWeek(team.id, await aiContext(team, monday), staffText(request)),
+                              proposeWeek(team.id, await aiContext(team, monday, { next: true }), staffText(request)),
                             );
                             dispatchEvent(new CustomEvent(WEEK_DRAFT_EVENT));
                             location.hash = "#/settimana";

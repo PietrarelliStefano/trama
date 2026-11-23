@@ -21,12 +21,13 @@ import { core } from "../../store";
 import { today } from "../../team/dates";
 import { analyzeReview } from "./ai/aiClient";
 import { aiContext } from "./ai/context";
-import type { WeekData } from "./week";
+import { patchWeekPlan, type WeekData } from "./week";
 
 const t = it.modules.train.plan;
 const r = it.modules.train.review;
 const phaseLabel = it.modules.train.model.phases;
 const days = it.modules.train.days;
+const daysLong = it.modules.train.daysLong;
 
 const EMPTY_REVIEW: MatchReview = {
   goalsFor: null,
@@ -307,9 +308,15 @@ export function WeekPlanPanel({
   week,
   canEdit,
   inPanel = false,
+  onGoal,
+  onMatchDay,
 }: {
   /** Inside the side panel of the week (plan 2.0, T5): the panel already carries the title. */
   inPanel?: boolean;
+  /** The goal of the week changed here («Usa come obiettivo»): the week page reads it again. */
+  onGoal?: () => void;
+  /** The match day of the week changed: the week relabels its sessions and reloads. */
+  onMatchDay?: () => void | Promise<void>;
   team: Team;
   monday: string;
   week: WeekData;
@@ -348,6 +355,20 @@ export function WeekPlanPanel({
     setPlan({ ...plan, ...patch });
   };
   const lastAi = last?.review?.ai;
+  const calendarMatch = week.items.find((i) => i.event.kind === "match");
+  const choice = plan.matchDay ?? null;
+  const setMatchDay = async (value: string) => {
+    setError("");
+    const matchDay = value === "" ? null : value === "rest" ? ("rest" as const) : Number(value);
+    try {
+      const saved = await patchWeekPlan(team.id, monday, { matchDay });
+      setStored(saved);
+      setPlan({ ...plan, matchDay: saved.plan.matchDay ?? null });
+      await onMatchDay?.();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
 
   return (
     <section className={`stack week-plan${inPanel ? "" : " panel"}`} aria-label={t.title}>
@@ -367,7 +388,18 @@ export function WeekPlanPanel({
             <p>
               <b>{lastAi.goal}</b>{" "}
               {canEdit && plan.goal !== lastAi.goal && (
-                <button className="ghost small" onClick={() => set({ goal: lastAi.goal })}>
+                <button
+                  className="ghost small"
+                  onClick={async () => {
+                    try {
+                      const saved = await patchWeekPlan(team.id, monday, { goal: lastAi.goal });
+                      setPlan({ ...plan, goal: saved.plan.goal });
+                      onGoal?.();
+                    } catch (err) {
+                      setError((err as Error).message);
+                    }
+                  }}
+                >
                   {t.useGoal}
                 </button>
               )}
@@ -375,13 +407,39 @@ export function WeekPlanPanel({
           )}
         </div>
       )}
+      <label className="field">
+        <span>{t.matchDay}</span>
+        {calendarMatch ? (
+          <span className="muted">
+            {t.matchFromCalendar(daysLong[calendarMatch.day] ?? "", calendarMatch.event.match?.opponent ?? "")}
+          </span>
+        ) : (
+          <select
+            value={choice === null ? "" : String(choice)}
+            disabled={ro}
+            onChange={(e) => void setMatchDay(e.target.value)}
+          >
+            <option value="">
+              {week.teamMatchDay === null ? t.matchDayNone : t.matchDayUsual(daysLong[week.teamMatchDay] ?? "")}
+            </option>
+            {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+              <option key={d} value={d}>
+                {daysLong[d]}
+              </option>
+            ))}
+            <option value="rest">{t.matchDayRest}</option>
+          </select>
+        )}
+      </label>
       <form
         className="stack"
         onSubmit={async (e) => {
           e.preventDefault();
           setError("");
           try {
-            const saved = await core.saveTrainWeek(team.id, monday, { plan });
+            // The goal (on the week page) and the match day (saved at once) are not this form's: kept as stored.
+            const { goal: _g, matchDay: _m, ...fields } = plan;
+            const saved = await patchWeekPlan(team.id, monday, fields);
             setStored(saved);
             setPlan(saved.plan);
             toast(t.saved, "ok");
@@ -411,10 +469,6 @@ export function WeekPlanPanel({
               disabled={ro}
               onChange={(e) => set({ opponentSystem: e.target.value })}
             />
-          </label>
-          <label className="field">
-            <span>{t.goal}</span>
-            <input value={plan.goal} disabled={ro} onChange={(e) => set({ goal: e.target.value })} />
           </label>
         </div>
         <label className="field">

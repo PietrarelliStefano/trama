@@ -34,6 +34,8 @@ const week = (monday: string, items: WeekItem[]): WeekData => ({
   md: [null, "MD+2", "MD+3", "MD-3", "MD-2", "MD-1", "MD"],
   matchDay: 6,
   compressed: false,
+  matchChoice: null,
+  teamMatchDay: 6,
 });
 
 describe("faster weeks", () => {
