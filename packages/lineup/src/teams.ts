@@ -159,16 +159,58 @@ export function proposeSessionTeams(
   return teams;
 }
 
+/** How a player arrives at the match: readiness of the day, trainings of the week, a limit (acciaccato, rientro). */
+export interface PlayerCondition {
+  readiness?: "red" | "yellow" | "green" | "grey" | null;
+  /** Trainings of the week before the match: present, held. */
+  trained?: readonly [number, number];
+  limited?: boolean;
+}
+
+export type ConditionReason =
+  | { kind: "readiness"; color: "red" | "yellow" }
+  | { kind: "trained"; present: number; total: number }
+  | { kind: "limited" };
+
+/**
+ * How much the condition counts in the choice (1 = fully fit): red readiness 0.25, yellow 0.75, a limit 0.7,
+ * trainings 0.5 + 0.5 × share attended; multiplied, never below 0.05. With the reasons, for the coach.
+ */
+export function conditionFactor(c: PlayerCondition): { factor: number; reasons: ConditionReason[] } {
+  let factor = 1;
+  const reasons: ConditionReason[] = [];
+  if (c.readiness === "red" || c.readiness === "yellow") {
+    factor *= c.readiness === "red" ? 0.25 : 0.75;
+    reasons.push({ kind: "readiness", color: c.readiness });
+  }
+  if (c.limited) {
+    factor *= 0.7;
+    reasons.push({ kind: "limited" });
+  }
+  const [present, total] = c.trained ?? [0, 0];
+  if (total > 0 && present < total) {
+    factor *= 0.5 + (0.5 * present) / total;
+    reasons.push({ kind: "trained", present, total });
+  }
+  return { factor: Math.max(0.05, Math.round(factor * 100) / 100), reasons };
+}
+
 /**
  * A line-up for `system` from the available players: the first goalkeeper in goal, then each place
  * (scarcest category first) to the best player left. Ids by place (see `slotsOf`), "" if empty.
+ * `factors` (from `conditionFactor`, 1 when missing) weigh each player's fit for a place by how they arrive.
  */
-export function proposeFormation(system: string, available: readonly LineupPlayer[]): string[] {
+export function proposeFormation(
+  system: string,
+  available: readonly LineupPlayer[],
+  factors?: ReadonlyMap<string, number>,
+): string[] {
   const slots: Slot[] = slotsOf(system);
   const res: string[] = Array(slots.length).fill("");
   const used = new Set<string>();
   const weights = new Map(available.map((p) => [p.id, categoriesOf(p)]));
-  const gk = available.find((p) => p.role === "GK");
+  const f = (id: string) => factors?.get(id) ?? 1;
+  const gk = [...available].filter((p) => p.role === "GK").sort((a, b) => f(b.id) - f(a.id))[0];
   if (gk) {
     res[0] = gk.id;
     used.add(gk.id);
@@ -183,7 +225,7 @@ export function proposeFormation(system: string, available: readonly LineupPlaye
     let bw = 0;
     for (const p of available) {
       if (used.has(p.id) || p.role === "GK") continue;
-      const w = (weights.get(p.id) as Record<string, number>)[slots[i]!] ?? 0;
+      const w = ((weights.get(p.id) as Record<string, number>)[slots[i]!] ?? 0) * f(p.id);
       if (w > bw) {
         bw = w;
         best = p;

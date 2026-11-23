@@ -15,8 +15,16 @@ import type {
   Player,
   Team,
 } from "@trama/core-data";
-import { playerName, unavailableOn } from "@trama/core-data";
-import { ALL_POSITIONS, lineupPlayer, proposeFormation, slotsOf, suspensionsDue } from "@trama/lineup";
+import { playerName, recentlyBack, unavailableOn } from "@trama/core-data";
+import {
+  ALL_POSITIONS,
+  conditionFactor,
+  lineupPlayer,
+  proposeFormation,
+  slotsOf,
+  suspensionsDue,
+  type PlayerCondition,
+} from "@trama/lineup";
 import { addDays, mondayOf, type MatchReview } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
@@ -26,6 +34,7 @@ import { SuiteNav } from "../../SuiteNav";
 import { MatchPlanTab } from "./MatchPlan";
 import { Standings } from "./Standings";
 import { matchReport } from "./report";
+import { loadReadiness } from "../train/readiness";
 import { dayLabel, localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
 
@@ -46,6 +55,8 @@ interface MatchData {
   planReady: boolean;
   /** Extra players of this match only (lent by another team): called up by definition, never in the roster. */
   guests: Player[];
+  /** How each player arrives at the match (readiness, trainings, limits), for the proposed line-up. */
+  condition: Map<string, PlayerCondition>;
 }
 
 /** A guest of the match as a player of the line-up and of the plan (same shape as in Train's session). */
@@ -85,7 +96,26 @@ async function loadMatch(team: Team, e: CalendarEvent): Promise<MatchData> {
     );
     trainings.set(p.id, [present.length, counted.length]);
   }
+  // Readiness of the match day (Train, when the team has it) and who trains with a limit.
+  const readiness = await loadReadiness(team, day).catch(() => []);
+  const back = recentlyBack(availability, day);
+  const doubtful = new Set(
+    availability
+      .filter((r) => r.status === "doubtful" && r.fromDate <= day && (!r.toDate || r.toDate >= day))
+      .map((r) => r.playerId),
+  );
+  const condition = new Map<string, PlayerCondition>(
+    players.map((p) => [
+      p.id,
+      {
+        readiness: readiness.find((r) => r.player.id === p.id)?.readiness.color ?? null,
+        trained: trainings.get(p.id) ?? [0, 0],
+        limited: doubtful.has(p.id) || back.has(p.id),
+      },
+    ]),
+  );
   return {
+    condition,
     players,
     callups,
     lineup,
@@ -242,6 +272,20 @@ function Callups({
   );
 }
 
+/** Why a player is not at their best, in a few words (empty when fit). */
+function conditionNote(c: PlayerCondition | undefined): string {
+  if (!c) return "";
+  return conditionFactor(c)
+    .reasons.map((r) =>
+      r.kind === "readiness"
+        ? t.condition[r.color]
+        : r.kind === "limited"
+          ? t.condition.limited
+          : t.condition.trained(r.present, r.total),
+    )
+    .join(" · ");
+}
+
 function Lineup({
   match,
   data,
@@ -292,9 +336,9 @@ function Lineup({
                 ...doc,
                 slots: proposeFormation(
                   doc.system,
-                  pool
-                    .filter((p) => data.callups.find((c) => c.playerId === p.id)?.response !== "maybe" || true)
-                    .map((p) => lineupPlayer(p)),
+                  pool.map((p) => lineupPlayer(p)),
+                  // Who arrives tired, unready or after few trainings weighs less for a place.
+                  new Map(pool.map((p) => [p.id, conditionFactor(data.condition.get(p.id) ?? {}).factor])),
                 ),
               })
             }
@@ -329,6 +373,9 @@ function Lineup({
                 </option>
               ))}
             </select>
+            {doc.slots[k] && conditionNote(data.condition.get(doc.slots[k]!)) && (
+              <small className="warn-text">{conditionNote(data.condition.get(doc.slots[k]!))}</small>
+            )}
           </label>
         ))}
       </div>

@@ -18,6 +18,7 @@ export type { Category, Foot, LineupPlayer, Need, Role, Slot, Weights } from "./
 export { mulberry32 } from "./random";
 export {
   balanceCost,
+  conditionFactor,
   isMatchEve,
   optimize,
   proposeFormation,
@@ -25,6 +26,6 @@ export {
   proposeStarters,
   sessionSystems,
 } from "./teams";
-export type { Random, SplitTeam, StartersSplit } from "./teams";
+export type { ConditionReason, PlayerCondition, Random, SplitTeam, StartersSplit } from "./teams";
 export { suspensionsDue } from "./discipline";
 export type { DisciplineRule, MatchCards, SuspensionDue } from "./discipline";
