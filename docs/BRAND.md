@@ -227,3 +227,16 @@ tutto (le liste, le tabelle e i campi di testo restano dritti); campo in prospet
 | Pillole, spunte, selezioni | le pillole (`.badge`) sono neutre: colore solo per uno stato (ok verde, avviso arancio con icona, errore rosso); caselle di spunta e radio in verde selezione; giocatore selezionato sul campo con l'anello verde; bordi e filetti decorativi nel colore del prodotto (`--prod`), mai ambra. L'ambra resta per l'azione principale, la partita, il ciclo e il giorno correnti nelle linee del tempo |
 | Avvisi ripetuti | un avviso uguale su molte righe diventa un solo avviso in cima con il conteggio; nelle righe resta un'etichetta discreta |
 | Pannello laterale | i dettagli (la seduta) si aprono in un pannello a destra largo `clamp(520px, 46vw, 720px)`, a tutto schermo sotto i 900 px; non è modale: ciò che c'è accanto resta cliccabile, Esc chiude e il fuoco torna alla scheda |
+
+## 12. Componenti (`@trama/ui`)
+
+> Piano 2.0, T3 (23/11/2026). Catalogo con dati inventati: `apps/board-demo/catalog.html` (temi scuro e chiaro); ogni blocco ha uno screenshot di controllo (`pnpm --filter board-demo catalog`).
+
+| Gruppo | Componenti |
+|---|---|
+| Base | `Button` (principale ambra tagliato, secondario, quieto, pericolo), `ButtonLink`, `IconButton`, `TextLink`, `Field`, `Input`, `TextArea`, `Select`, `DateField` (gg/mm/aaaa), `NumberStepper`, `Switch`, `Segmented`, `Tabs`, `Menu`, `Dialog`, `ConfirmDialog`, `TextDialog`, `Drawer`, `Toast` |
+| Struttura | `PageHeader`, `Section`, `ListRow`, `DataTable` (blocchi sotto i 640 px), `Stat`, `Notice`, `EmptyState`, `FormGrid`, `FieldRow` |
+| Calcio | `MicrocycleProfile` (previsto come contorno, svolto pieno, partita in ambra), `PitchThumb` (dal motore della lavagna), `PlayerNumber`, `StatusDot`, `MatchSteps`, `DurationBar` |
+
+Regole: stili solo dalle variabili `--trama-*` e classi con il prefisso `tu-` (test in `packages/ui`); icone `lucide-react` (tratto 2); nessuna etichetta in maiuscolo tranne marchio e giorni MD; selezioni in gesso/inchiostro, mai ambra; Esc chiude ogni livello e il fuoco torna dove era.
+

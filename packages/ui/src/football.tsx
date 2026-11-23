@@ -1,0 +1,167 @@
+/**
+ * Football pieces: the week's load profile (the suite's signature detail), a board thumbnail drawn by the
+ * board engine, shirt numbers, status dots, the steps of a match and a session's minutes as a bar.
+ * Data are drawn, not listed (plan 2.0 checklist).
+ */
+import { stillScene, type BoardDoc } from "@trama/board-core";
+import { renderSvg } from "@trama/board-render";
+import { Check } from "lucide-react";
+import { useMemo } from "react";
+import { cx } from "./base";
+import { it } from "./it";
+
+export interface ProfileDay {
+  /** «MD-2», «Lun»…: what is written under the bar. */
+  label: string;
+  planned: number;
+  /** null while the day has not been done. */
+  real: number | null;
+  match?: boolean;
+  today?: boolean;
+}
+
+/**
+ * The microcycle as bars: planned as an outlined target, done as the solid bar inside it, the match day
+ * marked in amber (BRAND §11). The numbers come from `@trama/method` (`dailyLoads`, `weekMdLabels`).
+ */
+export function MicrocycleProfile({ days, height = 96 }: { days: readonly ProfileDay[]; height?: number }) {
+  const max = Math.max(1, ...days.map((d) => Math.max(d.planned, d.real ?? 0)));
+  const w = 28;
+  const gap = 12;
+  const width = days.length * (w + gap) - gap;
+  const bar = (v: number) => Math.max(v > 0 ? 2 : 0, Math.round((v / max) * (height - 4)));
+  return (
+    <figure className="tu-profile">
+      <svg
+        viewBox={`0 0 ${width} ${height + 22}`}
+        role="img"
+        aria-label={`${it.profile}. ${days.map((d) => it.profileDay(d.label, d.planned, d.real)).join("; ")}`}
+      >
+        {days.map((d, i) => {
+          const x = i * (w + gap);
+          const hp = bar(d.planned);
+          const hr = d.real === null ? 0 : bar(d.real);
+          return (
+            <g key={i} className={cx("tu-profile-day", d.match && "is-match", d.today && "is-today")}>
+              {d.match ? (
+                <rect className="tu-profile-match" x={x} y={height - 6} width={w} height={6} />
+              ) : (
+                <>
+                  <rect
+                    className="tu-profile-planned"
+                    x={x + 0.75}
+                    y={height - hp + 0.75}
+                    width={w - 1.5}
+                    height={Math.max(0, hp - 1.5)}
+                  />
+                  {hr > 0 && <rect className="tu-profile-real" x={x + 5} y={height - hr} width={w - 10} height={hr} />}
+                </>
+              )}
+              <text className="tu-profile-label" x={x + w / 2} y={height + 16} textAnchor="middle">
+                {d.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className="tu-profile-legend">
+        <span className="tu-key tu-key--planned">{it.planned}</span>
+        <span className="tu-key tu-key--real">{it.real}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** A board as a small still picture (first frame), drawn by board-render like the editor does. */
+export function PitchThumb({ doc, label }: { doc: BoardDoc; label: string }) {
+  const svg = useMemo(() => renderSvg(stillScene(doc, 0), { label }), [doc, label]);
+  return <span className="tu-pitch" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+
+/** Shirt number in Barlow Condensed, with tabular figures; a dash when the player has none. */
+export function PlayerNumber({ number }: { number: number | null }) {
+  return (
+    <span className="tu-shirt" aria-label={number === null ? it.noShirt : it.shirt(number)}>
+      {number ?? "–"}
+    </span>
+  );
+}
+
+export type Status = "ok" | "warn" | "out" | "none";
+
+/** The colour says the state (green available, orange limited, red out, grey nothing), the text says it too. */
+export function StatusDot({ status, label }: { status: Status; label?: string }) {
+  return (
+    <span className={cx("tu-status", `tu-status--${status}`)}>
+      <span className="tu-dot" aria-hidden="true" />
+      {label ?? it.status[status]}
+    </span>
+  );
+}
+
+export interface MatchStep {
+  label: string;
+  /** A short fact under the label («16 convocati», «2–1»). */
+  detail?: string;
+  state: "done" | "current" | "todo";
+  href?: string;
+}
+
+/** Convocazione → Distinta → Piano gara → Risultato, at the top of the match. */
+export function MatchSteps({ steps }: { steps: readonly MatchStep[] }) {
+  return (
+    <ol className="tu-steps" aria-label={it.steps}>
+      {steps.map((s, i) => {
+        const body = (
+          <>
+            <span className="tu-step-num" aria-hidden="true">
+              {s.state === "done" ? <Check className="tu-icon" /> : i + 1}
+            </span>
+            <span className="tu-step-text">
+              <span className="tu-step-label">{s.label}</span>
+              <span className="tu-step-detail">{s.detail ?? it.stepState[s.state]}</span>
+            </span>
+          </>
+        );
+        return (
+          <li
+            key={s.label}
+            className={cx("tu-step", `is-${s.state}`)}
+            aria-current={s.state === "current" ? "step" : undefined}
+          >
+            {s.href ? <a href={s.href}>{body}</a> : body}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export interface DurationSegment {
+  label: string;
+  minutes: number;
+  tone?: "warm" | "main" | "game" | "cool";
+}
+
+/** A session's exercises as one bar, each as wide as its minutes. */
+export function DurationBar({ segments }: { segments: readonly DurationSegment[] }) {
+  const total = segments.reduce((s, x) => s + x.minutes, 0);
+  return (
+    <div
+      className="tu-duration"
+      role="img"
+      aria-label={`${it.totalMinutes(total)}: ${segments.map((s) => `${s.label} ${it.minutes(s.minutes)}`).join(", ")}`}
+    >
+      {segments.map((s, i) => (
+        <span
+          key={i}
+          className={cx("tu-duration-seg", `tu-duration-seg--${s.tone ?? "main"}`)}
+          style={{ flexGrow: s.minutes }}
+          title={`${s.label} · ${it.minutes(s.minutes)}`}
+        >
+          <span className="tu-duration-text">{it.minutes(s.minutes)}</span>
+        </span>
+      ))}
+    </div>
+  );
+}

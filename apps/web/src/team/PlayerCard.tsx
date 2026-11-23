@@ -3,13 +3,12 @@
  * Data and availability belong to the core (any active module); the season summary and the evaluations of Train appear
  * only when the organisation has Train. No diagnosis is ever asked: the note is free text.
  */
+import { DateField, useConfirm } from "@trama/ui";
 import type { Availability, AvailabilityStatus, Player, Team } from "@trama/core-data";
 import { playerName, statusOn } from "@trama/core-data";
 import { addDays } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../it";
-import { DateField } from "../ui/DateField";
-import { useConfirm } from "../ui/ConfirmDialog";
 import { PlayerDetail } from "../modules/train/PlayersPage";
 import { useEntitlement } from "../rights";
 import { core } from "../store";

@@ -2,6 +2,7 @@
  * Calendario: trainings and matches of the team, and the attendance of each one (status, RPE,
  * minutes for matches). From today on by default; past events on request.
  */
+import { DateField, useConfirm } from "@trama/ui";
 import type {
   Attendance,
   AttendanceStatus,
@@ -14,8 +15,6 @@ import type {
 import { parseIcs, planIcsImport, playerName, type IcsPlan } from "@trama/core-data";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../it";
-import { DateField } from "../ui/DateField";
-import { useConfirm } from "../ui/ConfirmDialog";
 import { core } from "../store";
 import { dayLabel, localIso, localParts, today } from "./dates";
 

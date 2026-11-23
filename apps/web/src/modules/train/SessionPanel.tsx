@@ -3,6 +3,7 @@
  * Board editor), the library (the organisation's and TrainMind's base drills), the teams of the day and
  * the print page. Everything is saved in the session document (`session/1`).
  */
+import { useConfirm } from "@trama/ui";
 import { AttendancePanel } from "../../team/Calendar";
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardEditorElement } from "@trama/board-editor";
@@ -44,7 +45,6 @@ import {
 } from "@trama/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
-import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 import { localIso, localParts, today } from "../../team/dates";
 import { EditorHost } from "../board/hosts";

@@ -102,9 +102,10 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 | `method`, `lineup` | fatti | le RPC SQL devono dare gli stessi risultati (test di confronto) |
 | `tokens` | fatto | copiato in `matchmind` con `sync:matchmind` |
 | `plans` | fatto (20/11) | catalogo (solo il piano gratuito), diritti, limiti; genera la migrazione di `plan_limits` (`plans:sync`) |
+| `ui` | fatto (23/11, piano 2.0 T3) | componenti React della suite (base, struttura, calcio) con stili solo dai token (`ui.css`, classi `tu-`); catalogo e screenshot di controllo in `apps/board-demo` (`catalog.html`, `pnpm --filter board-demo catalog`); Trama Match tiene i suoi `components/` con la stessa specifica |
 | `contracts` | da fare | schemi Zod di `match-analysis/1`, modello di gioco, licenza di Match; esporta JSON Schema per Python |
 
-Nessun pacchetto dipende da un'app; i pacchetti di logica non dipendono dal DOM né da React.
+Nessun pacchetto dipende da un'app (regola ESLint); i pacchetti di logica non dipendono dal DOM né da React; `ui` è l'unico pacchetto React e usa `board-render` per le miniature.
 
 ### 4.3 Funzioni server (Vercel)
 

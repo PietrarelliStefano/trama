@@ -3,12 +3,12 @@
  * weekly load, days unavailable, quick ratings), the evaluations on the organisation's form with the
  * comparison of two, and the print page for families and the club (no wellness, no staff notes).
  */
+import { DateField } from "@trama/ui";
 import type { Evaluation, EvaluationCriterion, EvaluationTemplate, Player, Team } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { compareEvaluations, type PlayerSummary } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
-import { DateField } from "../../ui/DateField";
 import { core } from "../../store";
 import { today } from "../../team/dates";
 import { loadSummary } from "./players";

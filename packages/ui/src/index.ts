@@ -1,0 +1,30 @@
+/**
+ * Components of the Trama suite (plan 2.0, T3). Import `@trama/ui/ui.css` once in the app, after
+ * `@trama/tokens/tokens.css`. Same specification as Trama Match's own `components/` (decision of 23/11).
+ */
+export {
+  Button,
+  ButtonLink,
+  cx,
+  Field,
+  IconButton,
+  Input,
+  NumberStepper,
+  Segmented,
+  Select,
+  Switch,
+  TextArea,
+  TextLink,
+} from "./base";
+export type { ButtonProps, ButtonVariant, Option } from "./base";
+export { DateField } from "./DateField";
+export { dmyToIso, isoToDmy, maskDmy } from "./date";
+export { ConfirmDialog, useConfirm } from "./ConfirmDialog";
+export type { ConfirmOptions } from "./ConfirmDialog";
+export { TextDialog } from "./TextDialog";
+export { Dialog, Drawer, Menu, Tabs, ToastProvider, useToast } from "./overlay";
+export type { MenuItem, TabItem } from "./overlay";
+export { DataTable, EmptyState, FieldRow, FormGrid, ListRow, Notice, PageHeader, Section, Stat } from "./structure";
+export type { Column } from "./structure";
+export { DurationBar, MatchSteps, MicrocycleProfile, PitchThumb, PlayerNumber, StatusDot } from "./football";
+export type { DurationSegment, MatchStep, ProfileDay, Status } from "./football";

@@ -1,14 +1,41 @@
-/** Rosa: the players of the team, added and edited in a dialog (only the birth year for minors). */
-import type { Availability, Foot, Player, PlayerInput, Team } from "@trama/core-data";
+/**
+ * Rosa: the players of the team, added and edited in a dialog (only the birth year for minors). Built only
+ * with @trama/ui (plan 2.0, T3): a table on wide screens, one block per player on a phone.
+ */
+import type { Availability, AvailabilityStatus, Foot, Player, PlayerInput, Team } from "@trama/core-data";
 import { playerName, statusOn } from "@trama/core-data";
-import { today } from "./dates";
 import { ALL_POSITIONS, roleOf } from "@trama/lineup";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Button,
+  ButtonLink,
+  DataTable,
+  Dialog,
+  EmptyState,
+  Field,
+  FormGrid,
+  IconButton,
+  Input,
+  Notice,
+  PlayerNumber,
+  Section,
+  Select,
+  StatusDot,
+  TextLink,
+  useConfirm,
+  type Column,
+  type Status,
+} from "@trama/ui";
+import { X } from "lucide-react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { it } from "../it";
-import { useConfirm } from "../ui/ConfirmDialog";
 import { core } from "../store";
+import { today } from "./dates";
 
 const FEET: Foot[] = ["right", "left", "both"];
+const POSITIONS = ALL_POSITIONS.map((x) => ({ value: x, label: x }));
+
+/** The dot's colour for an availability status: in doubt is limited, the rest is out. */
+const dotOf = (s: AvailabilityStatus): Status => (s === "doubtful" ? "warn" : "out");
 
 export function PlayerDialog({
   player,
@@ -19,8 +46,8 @@ export function PlayerDialog({
   onSave: (input: PlayerInput) => Promise<void>;
   onClose: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const p = player === "new" ? null : player;
+  const formId = useId();
   const [lastName, setLastName] = useState(p?.lastName ?? "");
   const [firstName, setFirstName] = useState(p?.firstName ?? "");
   const [number, setNumber] = useState(p?.number?.toString() ?? "");
@@ -30,14 +57,22 @@ export function PlayerDialog({
   const [birthYear, setBirthYear] = useState(p?.birthYear?.toString() ?? "");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
-
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby="player-title">
-      <form
-        className="stack"
+    <Dialog
+      open
+      title={p ? it.roster.edit : it.roster.add}
+      onClose={onClose}
+      actions={
+        <>
+          <Button onClick={onClose}>{it.cancel}</Button>
+          <Button type="submit" form={formId} variant="primary">
+            {it.roster.save}
+          </Button>
+        </>
+      }
+    >
+      <FormGrid
+        id={formId}
         onSubmit={async (e) => {
           e.preventDefault();
           setError("");
@@ -50,86 +85,58 @@ export function PlayerDialog({
               foot: foot || null,
               birthYear: birthYear === "" ? null : Number(birthYear),
             });
-            ref.current?.close();
+            onClose();
           } catch (err) {
             setError((err as Error).message);
           }
         }}
       >
-        <h2 id="player-title">{p ? it.roster.edit : it.roster.add}</h2>
-        <div className="row">
-          <label className="field grow">
-            <span>{it.roster.lastName}</span>
-            <input required value={lastName} onChange={(e) => setLastName(e.target.value)} />
-          </label>
-          <label className="field grow">
-            <span>{it.roster.firstName}</span>
-            <input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-          </label>
-          <label className="field small">
-            <span>{it.roster.number}</span>
-            <input inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value.replace(/\D/g, ""))} />
-          </label>
-        </div>
-        <div className="row">
-          <label className="field grow">
-            <span>{it.roster.position}</span>
-            <select value={position} onChange={(e) => setPosition(e.target.value)}>
-              <option value="">—</option>
-              {ALL_POSITIONS.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label className="field grow">
-            <span>{it.roster.altPosition}</span>
-            <select value={alt} onChange={(e) => setAlt(e.target.value)} disabled={!position}>
-              <option value="">—</option>
-              {ALL_POSITIONS.filter((x) => x !== position).map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="row">
-          <label className="field grow">
-            <span>{it.roster.foot}</span>
-            <select value={foot} onChange={(e) => setFoot(e.target.value as Foot | "")}>
-              <option value="">—</option>
-              {FEET.map((f) => (
-                <option key={f} value={f}>
-                  {it.roster.feet[f]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field grow">
-            <span>{it.roster.birthYear}</span>
-            <input
-              inputMode="numeric"
-              maxLength={4}
-              value={birthYear}
-              title={it.roster.birthYearHint}
-              onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, ""))}
-            />
-          </label>
-        </div>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="row end">
-          <button type="button" onClick={() => ref.current?.close()}>
-            {it.cancel}
-          </button>
-          <button type="submit" className="primary">
-            {it.roster.save}
-          </button>
-        </div>
-      </form>
-    </dialog>
+        <Field label={it.roster.lastName}>
+          <Input required value={lastName} onChange={(e) => setLastName(e.target.value)} />
+        </Field>
+        <Field label={it.roster.firstName}>
+          <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+        </Field>
+        <Field label={it.roster.number}>
+          <Input inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value.replace(/\D/g, ""))} />
+        </Field>
+        <Field label={it.roster.position}>
+          <Select placeholder="—" options={POSITIONS} value={position} onChange={(e) => setPosition(e.target.value)} />
+        </Field>
+        <Field label={it.roster.altPosition}>
+          <Select
+            placeholder="—"
+            options={POSITIONS.filter((x) => x.value !== position)}
+            value={alt}
+            onChange={(e) => setAlt(e.target.value)}
+            disabled={!position}
+          />
+        </Field>
+        <Field label={it.roster.foot}>
+          <Select
+            placeholder="—"
+            options={FEET.map((f) => ({ value: f, label: it.roster.feet[f] }))}
+            value={foot}
+            onChange={(e) => setFoot(e.target.value as Foot | "")}
+          />
+        </Field>
+        <Field label={it.roster.birthYear} hint={it.roster.birthYearHint}>
+          <Input
+            inputMode="numeric"
+            maxLength={4}
+            value={birthYear}
+            onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, ""))}
+          />
+        </Field>
+        {error && <Notice tone="error">{error}</Notice>}
+      </FormGrid>
+    </Dialog>
   );
+}
+
+interface Row {
+  player: Player;
+  status: AvailabilityStatus | null;
 }
 
 export function Roster({ team }: { team: Team }) {
@@ -160,94 +167,98 @@ export function Roster({ team }: { team: Team }) {
     void reload();
   }, [reload]);
 
+  const remove = async (p: Player) => {
+    if (!(await askConfirm(it.roster.confirmRemove(playerName(p)), { action: it.ui.takeOff, danger: true }))) return;
+    try {
+      await core.deletePlayer(p.id);
+      await reload();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const rows: Row[] = (players ?? []).map((player) => ({
+    player,
+    status: statusOn(
+      availability.filter((a) => a.playerId === player.id),
+      today(),
+      matchDays,
+    ),
+  }));
+  const columns: Column<Row>[] = [
+    {
+      key: "number",
+      header: it.roster.number,
+      numeric: true,
+      cell: ({ player }) => <PlayerNumber number={player.number} />,
+    },
+    {
+      key: "name",
+      header: it.roster.lastName,
+      primary: true,
+      cell: ({ player }) => <TextLink href={`#/squadra/giocatore/${player.id}`}>{playerName(player)}</TextLink>,
+    },
+    {
+      key: "position",
+      header: it.roster.position,
+      cell: ({ player }) => {
+        const role = roleOf(player.positions);
+        return player.positions.join(" / ") || (role ? it.roster.roles[role] : "");
+      },
+    },
+    { key: "foot", header: it.roster.foot, cell: ({ player }) => (player.foot ? it.roster.feet[player.foot] : "") },
+    { key: "year", header: it.roster.birthYear, numeric: true, cell: ({ player }) => player.birthYear ?? "" },
+    {
+      key: "today",
+      header: it.roster.today,
+      cell: ({ status }) =>
+        status ? (
+          <StatusDot status={dotOf(status)} label={it.team.player.statuses[status]} />
+        ) : (
+          <StatusDot status="ok" label={it.team.player.available} />
+        ),
+    },
+    {
+      key: "actions",
+      header: "",
+      actions: true,
+      cell: ({ player }) => (
+        <>
+          <Button size="sm" onClick={() => setEditing(player)}>
+            {it.roster.editShort}
+          </Button>
+          <ButtonLink size="sm" href={`#/squadra/giocatore/${player.id}`}>
+            {it.roster.statusShort}
+          </ButtonLink>
+          <IconButton
+            size="sm"
+            icon={X}
+            label={`${it.roster.remove}: ${playerName(player)}`}
+            onClick={() => void remove(player)}
+          />
+        </>
+      ),
+    },
+  ];
+
   return (
-    <section className="panel stack">
-      <div className="row between">
-        <span className="muted">{players ? it.roster.count(players.length) : it.loading}</span>
-        <button className="primary" onClick={() => setEditing("new")}>
+    <Section
+      title={players ? it.roster.count(players.length) : it.loading}
+      actions={
+        <Button variant="primary" onClick={() => setEditing("new")}>
           {it.roster.add}
-        </button>
-      </div>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {players && !players.length && <p className="muted">{it.roster.empty}</p>}
-      {players && players.length > 0 && (
-        <table className="list roster">
-          <thead>
-            <tr>
-              <th className="num">{it.roster.number}</th>
-              <th>{it.roster.lastName}</th>
-              <th>{it.roster.position}</th>
-              <th>{it.roster.foot}</th>
-              <th className="num">{it.roster.birthYear}</th>
-              <th>{it.roster.today}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {players.map((p) => {
-              const role = roleOf(p.positions);
-              const status = statusOn(
-                availability.filter((a) => a.playerId === p.id),
-                today(),
-                matchDays,
-              );
-              return (
-                <tr key={p.id}>
-                  <td className="num">{p.number ?? ""}</td>
-                  <td>
-                    <a className="player-link" href={`#/squadra/giocatore/${p.id}`}>
-                      {playerName(p)}
-                    </a>
-                  </td>
-                  <td>{p.positions.join(" / ") || (role ? it.roster.roles[role] : "")}</td>
-                  <td>{p.foot ? it.roster.feet[p.foot] : ""}</td>
-                  <td className="num">{p.birthYear ?? ""}</td>
-                  <td>
-                    {status ? (
-                      <span className="badge warn">{it.team.player.statuses[status]}</span>
-                    ) : (
-                      <span className="muted small">{it.team.player.available}</span>
-                    )}
-                  </td>
-                  <td className="actions">
-                    <button className="small" onClick={() => setEditing(p)}>
-                      {it.roster.editShort}
-                    </button>
-                    <a className="button small" href={`#/squadra/giocatore/${p.id}`}>
-                      {it.roster.statusShort}
-                    </a>
-                    <button
-                      className="ghost danger small"
-                      title={it.roster.remove}
-                      aria-label={`${it.roster.remove}: ${playerName(p)}`}
-                      onClick={async () => {
-                        if (
-                          !(await askConfirm(it.roster.confirmRemove(playerName(p)), {
-                            action: it.ui.takeOff,
-                            danger: true,
-                          }))
-                        )
-                          return;
-                        try {
-                          await core.deletePlayer(p.id);
-                          await reload();
-                        } catch (e) {
-                          setError((e as Error).message);
-                        }
-                      }}
-                    >
-                      ✕
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        </Button>
+      }
+    >
+      {error && <Notice tone="error">{error}</Notice>}
+      {players && (
+        <DataTable
+          label={it.nav.squad.roster}
+          rows={rows}
+          rowKey={(r) => r.player.id}
+          columns={columns}
+          empty={<EmptyState title={it.roster.empty} />}
+        />
       )}
       {editing && (
         <PlayerDialog
@@ -261,6 +272,6 @@ export function Roster({ team }: { team: Team }) {
         />
       )}
       {confirmDialog}
-    </section>
+    </Section>
   );
 }

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "@trama/tokens/fonts.css";
 import "@trama/tokens/tokens.css";
+import "@trama/ui/ui.css";
 import "./styles.css";
 import { applyTheme } from "./theme";
 
