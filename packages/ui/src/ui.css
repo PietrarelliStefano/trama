@@ -1026,6 +1026,40 @@
     border-left: 0;
   }
 }
+/* Read-only details: a full-width band under a row (drawing beside the text), label above each text. */
+.tu-detail-band {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding-top: 8px;
+  border-top: 1px solid var(--trama-line);
+}
+@media (max-width: 720px) {
+  .tu-detail-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.tu-details {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.tu-details dd {
+  margin: 0;
+  white-space: pre-line;
+}
+.tu-wrap {
+  flex-wrap: wrap;
+}
+.tu-self-start {
+  align-self: flex-start;
+}
+.tu-pre-line {
+  white-space: pre-line;
+}
+
 /* Drag and drop: an element that can be dragged and the place where it would land. */
 [draggable="true"].tu-draggable {
   cursor: grab;

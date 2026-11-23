@@ -108,6 +108,56 @@ function Preview({ exercise, className = "thumb" }: { exercise: Exercise; classN
   return <div className={className} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
+/** Everything written on an exercise, read only (TrainMind's exercise card inside the session). */
+function ExerciseDetails({ exercise: e }: { exercise: Exercise }) {
+  const rows: [string, string][] = (
+    [
+      [s.space, e.space],
+      [s.players, e.players],
+      [s.principle, e.principle],
+      [s.description, e.description],
+      [s.coaching, e.coaching],
+      [s.system, e.system ?? ""],
+      [s.constraints, exerciseText(e.constraints)],
+      [s.setup, exerciseText(e.setup)],
+      [s.conditional, exerciseText(e.conditional)],
+    ] as [string, string][]
+  ).filter(([, v]) => v.trim());
+  const steps = stepsOf(e).filter((st) => st.title || st.players || st.description);
+  return (
+    <div className="tu-detail-band exercise-details">
+      {exerciseBoard(e) ? (
+        <Preview exercise={e} className="drawing" />
+      ) : (
+        <span className="muted small">{s.noDrawing}</span>
+      )}
+      <div className="stack tight">
+        <dl className="tu-details">
+          {rows.map(([label, value]) => (
+            <div key={label}>
+              <dt className="muted small">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {steps.length > 0 && (
+          <div>
+            <span className="muted small">{s.steps}</span>
+            <ol>
+              {steps.map((st, i) => (
+                <li key={i}>
+                  {st.title && <b>{st.title}</b>} {st.players && <span className="muted">{st.players}</span>}
+                  {st.description && <div className="tu-pre-line">{st.description}</div>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Days a session can go to: not the match day; for a move not its own day nor a day that has a training. */
 function freeDays(week: WeekData, own: number, duplicate: boolean): Weekday[] {
   return ([0, 1, 2, 3, 4, 5, 6] as Weekday[]).filter(
@@ -694,6 +744,7 @@ export function SessionPanel({
   // Who trains with a limit today: «acciaccato», or back from an injury in the last 14 days (TrainMind).
   const [limited, setLimited] = useState<{ id: string; why: string }[]>([]);
   const [editing, setEditing] = useState<number | "new" | null>(null);
+  const [details, setDetails] = useState<ReadonlySet<number>>(new Set());
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
   const [generating, setGenerating] = useState(false);
@@ -1166,7 +1217,7 @@ export function SessionPanel({
       {!items.length && <p className="muted">{s.empty}</p>}
       <ol className="exercise-list">
         {items.map((e, k) => (
-          <li key={k} className="exercise-row">
+          <li key={k} className={`exercise-row${details.has(k) ? " tu-wrap" : ""}`}>
             <Preview exercise={e} />
             <div className="stack tight grow">
               <span>
@@ -1178,7 +1229,20 @@ export function SessionPanel({
                 {newerInLibrary(e, drills) && <span className="badge">{s.updated}</span>}
               </span>
               {e.players && <span className="muted small">{e.players}</span>}
-              {e.description && <span className="small clamp">{e.description}</span>}
+              {e.description && !details.has(k) && <span className="small clamp">{e.description}</span>}
+              <button
+                className="ghost small tu-self-start"
+                aria-expanded={details.has(k)}
+                onClick={() =>
+                  setDetails((d) => {
+                    const n = new Set(d);
+                    if (!n.delete(k)) n.add(k);
+                    return n;
+                  })
+                }
+              >
+                {details.has(k) ? s.hideDetails : s.details}
+              </button>
               {held &&
                 e.id &&
                 (() => {
@@ -1237,6 +1301,7 @@ export function SessionPanel({
                 </button>
               </div>
             )}
+            {details.has(k) && <ExerciseDetails exercise={e} />}
           </li>
         ))}
       </ol>
