@@ -1,7 +1,7 @@
-import { TextDialog } from "@trama/ui";
+import { Menu, TextDialog, useConfirm } from "@trama/ui";
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardSummary, Folder, OrgBoard } from "@trama/board-store";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type DragEvent } from "react";
 import { openBoard } from "../../App";
 import { formatWhen } from "./format";
 import { it } from "../../it";
@@ -17,6 +17,8 @@ import { download } from "./download";
 import { useEntitlement } from "../../rights";
 import { fileName } from "@trama/board-export";
 
+const DRAG_TYPE = "application/x-trama-board";
+
 type Filter = { kind: "all" } | { kind: "none" } | { kind: "org" } | { kind: "folder"; id: string };
 
 export function Home() {
@@ -28,7 +30,9 @@ export function Home() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
   const [creating, setCreating] = useState(false);
-  const [confirm, setConfirm] = useState<string | null>(null);
+  const [askConfirm, confirmDialog] = useConfirm();
+  // Drag a board onto a folder of the column to move it (the «Sposta in» list stays for the keyboard).
+  const [dropOn, setDropOn] = useState<string | null>(null);
   const [error, setError] = useState("");
   // The organisation's library (only in the account): boards its staff shared.
   const { orgId } = useTeam();
@@ -104,6 +108,20 @@ export function Home() {
     })();
   };
 
+  const drop = (folderId: string | null) => ({
+    onDragOver: (e: DragEvent) => {
+      if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+      e.preventDefault();
+      setDropOn(folderId ?? "");
+    },
+    onDragLeave: () => setDropOn(null),
+    onDrop: (e: DragEvent) => {
+      const id = e.dataTransfer.getData(DRAG_TYPE);
+      setDropOn(null);
+      if (id) act(() => store.moveBoard(id, folderId))();
+    },
+  });
+
   return (
     <div className="home">
       <SuiteNav current="board" />
@@ -147,12 +165,16 @@ export function Home() {
           {error}
         </p>
       )}
-      <div className="board-home">
+      <div className="board-home layout">
         <nav className="folders" aria-label={it.folders}>
           <button className={filter.kind === "all" ? "on" : ""} onClick={() => setFilter({ kind: "all" })}>
             {it.allBoards}
           </button>
-          <button className={filter.kind === "none" ? "on" : ""} onClick={() => setFilter({ kind: "none" })}>
+          <button
+            {...drop(null)}
+            className={`${filter.kind === "none" ? "on" : ""}${dropOn === "" ? " drop" : ""}`}
+            onClick={() => setFilter({ kind: "none" })}
+          >
             {it.noFolder}
           </button>
           {library && (
@@ -163,7 +185,8 @@ export function Home() {
           {folders.map((f) => (
             <button
               key={f.id}
-              className={filter.kind === "folder" && filter.id === f.id ? "on" : ""}
+              {...drop(f.id)}
+              className={`${filter.kind === "folder" && filter.id === f.id ? "on" : ""}${dropOn === f.id ? " drop" : ""}`}
               onClick={() => setFilter({ kind: "folder", id: f.id })}
             >
               {f.name}
@@ -172,6 +195,7 @@ export function Home() {
           <button className="ghost" onClick={() => setNaming({ kind: "new" })}>
             + {it.newFolder}
           </button>
+          {folders.length > 0 && <span className="muted small">{it.boardHome.dragHint}</span>}
           {currentFolder && shown.length > 0 && (
             <div className="folder-actions stack tight" aria-label={it.boardHome.collection}>
               <span className="muted small">{it.boardHome.collectionHint}</span>
@@ -295,7 +319,15 @@ export function Home() {
                 </button>
               </li>
               {shown.map((b) => (
-                <li key={b.id} className="card">
+                <li
+                  key={b.id}
+                  className="card"
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData(DRAG_TYPE, b.id);
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                >
                   <button className="thumb" onClick={() => openBoard(b.id)} aria-label={`${it.open}: ${b.title}`}>
                     <span dangerouslySetInnerHTML={{ __html: b.thumbnail }} />
                   </button>
@@ -305,16 +337,6 @@ export function Home() {
                       {it.phases(b.phases)} · {it.edited(formatWhen(b.updatedAt))}
                     </p>
                     <div className="card-actions">
-                      <button onClick={act(() => store.duplicateBoard(b.id))}>{it.duplicate}</button>
-                      {library && (
-                        <button
-                          className={b.orgId ? "on" : ""}
-                          aria-pressed={!!b.orgId}
-                          onClick={act(() => store.setBoardOrg!(b.id, b.orgId ? null : orgId))}
-                        >
-                          {b.orgId ? it.boardHome.inOrg : it.boardHome.shareOrg}
-                        </button>
-                      )}
                       {folders.length > 0 && (
                         <select
                           aria-label={it.moveTo}
@@ -329,18 +351,34 @@ export function Home() {
                           ))}
                         </select>
                       )}
-                      {confirm === b.id ? (
-                        <>
-                          <button className="danger" onClick={act(() => store.deleteBoard(b.id))}>
-                            {it.confirmDelete}
-                          </button>
-                          <button onClick={() => setConfirm(null)}>{it.cancel}</button>
-                        </>
-                      ) : (
-                        <button className="danger" onClick={() => setConfirm(b.id)}>
-                          {it.delete}
-                        </button>
-                      )}
+                      <Menu
+                        label={it.boardHome.more(b.title)}
+                        items={[
+                          { label: it.duplicate, onSelect: act(() => store.duplicateBoard(b.id)) },
+                          ...(library
+                            ? [
+                                {
+                                  label: b.orgId ? it.boardHome.unshareOrg : it.boardHome.shareOrg,
+                                  onSelect: act(() => store.setBoardOrg!(b.id, b.orgId ? null : orgId)),
+                                },
+                              ]
+                            : []),
+                          {
+                            label: it.delete,
+                            danger: true,
+                            onSelect: act(async () => {
+                              if (
+                                await askConfirm(it.boardHome.confirmDelete(b.title), {
+                                  action: it.delete,
+                                  danger: true,
+                                })
+                              )
+                                await store.deleteBoard(b.id);
+                            }),
+                          },
+                        ]}
+                      />
+                      {library && b.orgId && <span className="badge">{it.boardHome.inOrg}</span>}
                     </div>
                   </div>
                 </li>
@@ -349,6 +387,7 @@ export function Home() {
           )}
         </main>
       </div>
+      {confirmDialog}
       <TextDialog
         open={!!naming}
         title={naming?.kind === "rename" ? it.renameFolder : it.newFolder}

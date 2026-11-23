@@ -16,7 +16,6 @@ const cutRight = (px: number) => `polygon(0 0, 100% 0, calc(100% - ${px}px) 100%
 /** Left edge slanted by `px`: the timeline, which starts after the play button. */
 const cutLeft = (px: number) => `polygon(${px}px 0, 100% 0, 100% 100%, 0 100%)`;
 /** Bottom-right corner cut by `px`: the vertical tool bar. */
-const cutCorner = (px: number) => `polygon(0 0, 100% 0, 100% calc(100% - ${px}px), calc(100% - ${px}px) 100%, 0 100%)`;
 
 export const STYLES = `
 :host {
@@ -128,7 +127,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   border-radius: 0; clip-path: ${cutRight(cut.md)}; box-shadow: inset 6px 0 0 var(--_accent), var(--_shadow);
 }
 .title input {
-  font: 800 17px/1 ${font.display}; letter-spacing: 0.04em; text-transform: uppercase;
+  font: 700 16px/1 ${font.text};
   color: var(--_ink); background: transparent; border: 0; min-width: 120px; width: 22ch; max-width: 40vw;
   padding: 6px 0; text-overflow: ellipsis;
 }
@@ -145,11 +144,12 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .play:hover:not(:disabled) { background: var(--_accent); filter: brightness(1.08); }
 .sep { width: 1px; height: 24px; background: var(--_line); margin: 0 2px; }
 
-/* Left: thin tool bar (one icon per group, the group opens in a flyout). */
+/* Left: thin tool bar as a capsule (one icon per group, the group opens in a flyout; plan 2.0, T10). */
 .toolbar {
-  position: absolute; left: 10px; top: 66px; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 5px 5px ${cut.md + 4}px;
-  max-height: calc(100% - 180px); overflow-y: auto; clip-path: ${cutCorner(cut.md)};
+  position: absolute; left: 10px; top: 66px; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 6px 5px;
+  max-height: calc(100% - 180px); overflow-y: auto; border-radius: 999px;
 }
+.toolbar .tool, .toolbar .launcher { border-radius: 50%; }
 .toolbar .sep { width: 24px; height: 1px; margin: 2px auto; }
 .flyout {
   position: absolute; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; max-width: 232px;
@@ -166,13 +166,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
 }
 .inspector > * { flex-shrink: 0; }
-/* Panel heading as a broadcast bar: amber rule on the left, Barlow Condensed 800 (BRAND §10). */
+/* Panel heading as a broadcast bar: amber rule on the left, in lower case (plan 2.0, T10). */
 .inspector h3 {
   margin: -12px -14px 0; padding: 12px 14px 12px 20px; background: var(--_glass-solid); box-shadow: inset 6px 0 0 var(--_accent);
-  font: 800 19px/1.1 ${font.display}; letter-spacing: 0.06em; text-transform: uppercase;
+  font: 700 15px/1.2 ${font.text};
 }
 .inspector h3:not(:first-child) { margin-top: 6px; }
-.inspector h4, .flyout h4 { margin: 4px 0 0; font-size: 0.72rem; color: var(--_muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.inspector h4, .flyout h4 { margin: 4px 0 0; font-size: 0.8rem; color: var(--_muted); font-weight: 600; }
 .section { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--_line); }
 .field { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--_muted); min-width: 0; }
 .row > .field { flex: 1; }
@@ -205,7 +205,7 @@ input[type="checkbox"] { accent-color: var(--_select); width: 16px; height: 16px
 .caption {
   position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 2; max-width: min(640px, 80%);
   padding: 9px ${cut.md + 14}px 8px 20px; border-radius: 0; clip-path: ${cutRight(cut.md)}; box-shadow: inset 6px 0 0 var(--_accent);
-  font: 700 16px/1.2 ${font.display}; letter-spacing: 0.04em; text-transform: uppercase; text-align: left;
+  font: 600 15px/1.3 ${font.text}; text-align: left;
 }
 .caption:empty { display: none; }
 /* Phase strip as a broadcast timeline: one bar, the left edge slanted after the play button. */
@@ -215,7 +215,7 @@ input[type="checkbox"] { accent-color: var(--_select); width: 16px; height: 16px
   clip-path: ${cutLeft(cut.md)};
 }
 .thumbs { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; padding: 2px; }
-.thumb { flex: none; width: 104px; padding: 3px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--_line); background: var(--_field-bg); }
+.thumb { flex: none; width: 104px; max-width: 240px; padding: 3px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--_line); background: var(--_field-bg); }
 .thumb .img { display: block; line-height: 0; border-radius: 6px; overflow: hidden; }
 .thumb .img svg { width: 100%; height: auto; }
 .thumb .meta { font-size: 0.72rem; color: var(--_muted); text-align: left; }
