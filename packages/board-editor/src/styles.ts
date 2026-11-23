@@ -96,11 +96,14 @@ button:hover:not(:disabled) { background: var(--_field-bg); }
 button:disabled { opacity: 0.35; cursor: default; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
 .tool, .icon, .launcher { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 0; }
+/* Pressed tools and toggles in chalk: amber stays for the main action, Riproduci (BRAND §2, §11) */
 .tool[aria-pressed="true"], .icon[aria-pressed="true"], .launcher[aria-pressed="true"], .seg[aria-pressed="true"] {
-  background: var(--_accent);
-  border-color: var(--_accent);
-  color: var(--_accent-ink);
+  background: var(--_ink);
+  border-color: var(--_ink);
+  color: var(--_glass-solid);
 }
+.tool[aria-pressed="true"]:hover:not(:disabled), .icon[aria-pressed="true"]:hover:not(:disabled),
+.launcher[aria-pressed="true"]:hover:not(:disabled), .seg[aria-pressed="true"]:hover:not(:disabled) { background: var(--_ink); }
 .launcher { position: relative; }
 .launcher::after {
   content: ""; position: absolute; right: 4px; bottom: 4px; width: 0; height: 0;
@@ -118,9 +121,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .top-right { justify-self: end; }
 .speed {
   font-variant-numeric: tabular-nums; font-weight: 700; min-width: 56px;
-  background: var(--_accent); color: var(--_accent-ink); border-color: var(--_accent);
+  background: var(--_field-bg); color: var(--_ink); border-color: var(--_line);
 }
-.speed:hover:not(:disabled) { background: var(--_accent); filter: brightness(1.08); }
 .title {
   justify-self: center; display: flex; align-items: center; gap: 6px; padding: 4px ${cut.md + 8}px 4px 20px;
   border-radius: 0; clip-path: ${cutRight(cut.md)}; box-shadow: inset 6px 0 0 var(--_accent), var(--_shadow);
@@ -130,6 +132,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   color: var(--_ink); background: transparent; border: 0; min-width: 120px; width: 22ch; max-width: 40vw;
   padding: 6px 0; text-overflow: ellipsis;
 }
+:host([hide-title]) .title { visibility: hidden; }
 .title input:focus { outline: none; }
 /* The generic text-field rule below would give the title its own box inside the bar. */
 .title input[type="text"] { background: transparent; border: 0; border-radius: 0; min-height: 0; padding: 6px 0; width: 22ch; }
@@ -168,6 +171,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   margin: -12px -14px 0; padding: 12px 14px 12px 20px; background: var(--_glass-solid); box-shadow: inset 6px 0 0 var(--_accent);
   font: 800 19px/1.1 ${font.display}; letter-spacing: 0.06em; text-transform: uppercase;
 }
+.inspector h3:not(:first-child) { margin-top: 6px; }
 .inspector h4, .flyout h4 { margin: 4px 0 0; font-size: 0.72rem; color: var(--_muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .section { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--_line); }
 .field { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--_muted); min-width: 0; }
@@ -186,9 +190,9 @@ input[type="text"], input[type="number"], select {
   padding: 6px 8px; min-height: 36px; width: 100%; min-width: 0;
 }
 select option { background: var(--_glass-solid); color: var(--_ink); }
-input[type="range"] { width: 100%; accent-color: var(--_accent); }
+input[type="range"] { width: 100%; accent-color: var(--_select); }
 input[type="color"] { width: 28px; height: 28px; border: 0; border-radius: 50%; padding: 0; background: none; cursor: pointer; }
-input[type="checkbox"] { accent-color: var(--_accent); width: 16px; height: 16px; }
+input[type="checkbox"] { accent-color: var(--_select); width: 16px; height: 16px; }
 .link { border: 0; background: none; color: var(--_accent); padding: 0; text-align: left; min-height: 0; }
 .link:hover:not(:disabled) { background: none; text-decoration: underline; }
 .primary { background: var(--_accent); color: var(--_accent-ink); border-color: var(--_accent); }

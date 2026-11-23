@@ -257,7 +257,7 @@ export function BoardPage({ id }: { id: string }) {
         </p>
       )}
       <div className="workspace" hidden={mode !== "edit"}>
-        <EditorHost ref={editor} doc={doc} onChange={onChange} />
+        <EditorHost ref={editor} doc={doc} onChange={onChange} hideTitle />
       </div>
       {mode === "play" && (
         <div className="pad">
