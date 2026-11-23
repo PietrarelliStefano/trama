@@ -217,19 +217,22 @@ export function Drawer({
   const panel = useRef<HTMLElement>(null);
   const opener = useRef<Element | null>(null);
   const titleId = useId();
+  // The latest onClose without restarting the effect (an inline function would move the focus at every render).
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     if (!open) return;
     opener.current = document.activeElement;
     panel.current?.focus();
     const esc = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) onClose();
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) close.current();
     };
     document.addEventListener("keydown", esc);
     return () => {
       document.removeEventListener("keydown", esc);
       (opener.current as HTMLElement | null)?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return (
     <aside ref={panel} className="tu-drawer" aria-labelledby={titleId} tabIndex={-1}>

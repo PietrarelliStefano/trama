@@ -4,6 +4,17 @@
  * train and the recent boards. Details stay inside each product.
  */
 import { playerName } from "@trama/core-data";
+import {
+  ButtonLink,
+  EmptyState,
+  ListRow,
+  MicrocycleProfile,
+  Notice,
+  PageHeader,
+  Section,
+  Stat,
+  TextLink,
+} from "@trama/ui";
 import { motion, MotionConfig } from "motion/react";
 import { useEffect, useState } from "react";
 import { it } from "../it";
@@ -59,10 +70,10 @@ function WeekStrip({ days }: { days: TodayDay[] }) {
         return (
           <motion.a
             key={d.date}
-            href="#/settimana"
+            href={d.session?.href ?? "#/settimana"}
             className={`strip-day${isToday ? " today" : ""}${past ? " past" : ""}${d.match !== null ? " match" : ""}`}
             aria-current={isToday ? "date" : undefined}
-            title={t.stripToWeek}
+            title={d.session ? t.stripOpenSession(d.session.title ?? it.modules.train.session) : t.stripToWeek}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: 0.04 * k, ease: [0.22, 1, 0.36, 1] }}
@@ -123,166 +134,128 @@ export default function TodayPage() {
     };
   }, [team, train.known, squad.known, board.known, store]);
 
+  const match = data?.nextMatch;
   return (
     <MotionConfig reducedMotion="user">
       <div className="home">
         <SuiteNav current="today" />
         {loading ? (
-          <p className="muted pad">{it.modules.loading}</p>
+          <Notice>{it.modules.loading}</Notice>
         ) : !team ? (
-          <section className="panel stack narrow">
-            <h2>{t.title}</h2>
-            <p>{t.noTeam}</p>
-            <p>
-              <a className="button primary" href="#/squadra">
+          <EmptyState
+            title={t.title}
+            text={t.noTeam}
+            action={
+              <ButtonLink variant="primary" href="#/squadra">
                 {it.modules.train.toTeam}
-              </a>
-            </p>
-          </section>
+              </ButtonLink>
+            }
+          />
         ) : (
           <div className="stack page-in today">
-            <header className="top">
-              <div>
-                <div className="eyebrow">{t.eyebrow(dayLabel(`${today()}T12:00:00`))}</div>
-                <h1 className="team-name">
-                  {data ? t.headline(!!data.session, data.nextMatch?.days ?? null) : t.title}
-                </h1>
-                <span className="muted">{team.name}</span>
-              </div>
-            </header>
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-            {!data && !error && <p className="muted">{it.modules.loading}</p>}
+            <PageHeader
+              eyebrow={t.eyebrow(dayLabel(`${today()}T12:00:00`))}
+              title={data ? t.headline(!!data.session, data.nextMatch?.days ?? null) : t.title}
+              meta={team.name}
+            />
+            {error && <Notice tone="error">{error}</Notice>}
+            {!data && !error && <Notice>{it.modules.loading}</Notice>}
             {data?.days && <WeekStrip days={data.days} />}
             {data && (
               <div className="today-cols">
                 <div className="stack">
-                  <section className="panel stack" aria-label={t.todoTitle}>
-                    <div className="row between">
-                      <h2>{t.todoTitle}</h2>
-                      <span className="muted">{t.todoCount(data.todos.length)}</span>
-                    </div>
-                    {data.todos.length === 0 && <p className="muted">{t.todoNone}</p>}
-                    <ul className="todo-list">
-                      {data.todos.map((x, k) => {
-                        const text = todoText(x);
-                        return (
-                          <li key={k} data-product={x.product}>
-                            <i aria-hidden="true" />
-                            <span>
-                              <b>{text.title}</b>
-                              <small>
-                                {it.nav.products[x.product]}
-                                {text.where ? ` · ${text.where}` : ""}
-                              </small>
-                            </span>
-                            <a className="button" href={x.href}>
-                              {t.open}
-                            </a>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                  <div className="today-duo">
-                    {train.known && (
-                      <section className="panel stack product-card" data-product="train" aria-label={t.session}>
-                        <div className="row between">
-                          <h2>{t.session}</h2>
-                          <span className="chip">{it.nav.products.train}</span>
-                        </div>
-                        {data.session ? (
-                          <>
-                            <div>
-                              <b>{data.session.event.title ?? it.modules.train.session}</b>
-                              <br />
-                              <span className="muted">
-                                {[
-                                  localParts(data.session.event.startsAt).time,
-                                  data.session.event.durationMin ? `${data.session.event.durationMin}′` : "",
-                                  data.session.session?.md ?? "",
-                                  data.session.session?.plannedRpe ? `RPE ${data.session.session.plannedRpe}` : "",
-                                  t.exercises(data.session.exercises),
-                                ]
-                                  .filter(Boolean)
-                                  .join(" · ")}
-                              </span>
-                            </div>
-                            <div className="row">
-                              <a className="button" href="#/settimana">
-                                {t.open}
-                              </a>
-                              <a className="button ghost" href={`#/settimana/campo/${data.session.event.id}`}>
-                                {t.fieldMode}
-                              </a>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <p className="muted">{t.noSession}</p>
-                            <div>
-                              <a className="button" href="#/settimana">
-                                {t.toWeek}
-                              </a>
-                            </div>
-                          </>
-                        )}
-                      </section>
+                  <Section
+                    title={t.todoTitle}
+                    label={t.todoTitle}
+                    actions={<span>{t.todoCount(data.todos.length)}</span>}
+                  >
+                    {data.todos.length === 0 ? (
+                      <EmptyState title={t.todoNone} />
+                    ) : (
+                      <ul className="todo-list">
+                        {data.todos.map((x, k) => {
+                          const text = todoText(x);
+                          return (
+                            <ListRow
+                              key={k}
+                              leading={<i data-product={x.product} aria-hidden="true" />}
+                              title={text.title}
+                              meta={`${it.nav.products[x.product]}${text.where ? ` · ${text.where}` : ""}`}
+                              trailing={
+                                <ButtonLink size="sm" href={x.href}>
+                                  {t.open}
+                                </ButtonLink>
+                              }
+                            />
+                          );
+                        })}
+                      </ul>
                     )}
-                    <section className="panel stack product-card" data-product="squad" aria-label={t.nextMatch}>
-                      <div className="row between">
-                        <h2>{t.nextMatch}</h2>
-                        <span className="chip">{it.nav.products.squad}</span>
-                      </div>
-                      {data.nextMatch ? (
+                  </Section>
+                  {train.known && (
+                    <Section title={t.session} label={t.session}>
+                      {data.session ? (
                         <>
-                          <div>
-                            <b>
-                              {data.nextMatch.event.match?.opponent
-                                ? it.modules.squad.vs(
-                                    data.nextMatch.event.match.opponent,
-                                    data.nextMatch.event.match.home !== false,
-                                  )
-                                : it.modules.squad.match}
-                            </b>
-                            <br />
-                            <span className="muted">
-                              {dayLabel(data.nextMatch.event.startsAt)} ·{" "}
-                              {localParts(data.nextMatch.event.startsAt).time} · {t.inDays(data.nextMatch.days)}
+                          <p className="today-line">
+                            <b>{data.session.event.title ?? it.modules.train.session}</b>
+                            <span>
+                              {[
+                                localParts(data.session.event.startsAt).time,
+                                data.session.event.durationMin ? `${data.session.event.durationMin}′` : "",
+                                data.session.session?.md ?? "",
+                                data.session.session?.plannedRpe ? `RPE ${data.session.session.plannedRpe}` : "",
+                                t.exercises(data.session.exercises),
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
                             </span>
-                          </div>
-                          {squad.known && (
-                            <span className="muted small">
-                              {t.matchState(data.nextMatch.hasLineup, data.nextMatch.planReady)}
-                            </span>
-                          )}
-                          <div>
-                            <a className="button" href={squad.known ? "#/partite" : "#/squadra/calendario"}>
-                              {t.open}
-                            </a>
+                          </p>
+                          <div className="row">
+                            {/* One click from Oggi to the session (plan 2.0, T5): the one amber action of the page. */}
+                            <ButtonLink variant="primary" href={data.session.href}>
+                              {t.openSession}
+                            </ButtonLink>
+                            <ButtonLink variant="quiet" href={`#/settimana/campo/${data.session.event.id}`}>
+                              {t.fieldMode}
+                            </ButtonLink>
                           </div>
                         </>
                       ) : (
-                        <>
-                          <p className="muted">{t.noMatch}</p>
-                          <div>
-                            <a className="button" href="#/squadra/calendario">
-                              {t.toCalendar}
-                            </a>
-                          </div>
-                        </>
+                        <EmptyState
+                          title={t.noSession}
+                          action={<ButtonLink href="#/settimana">{t.toWeek}</ButtonLink>}
+                        />
                       )}
-                    </section>
-                  </div>
+                    </Section>
+                  )}
+                  <Section title={t.nextMatch} label={t.nextMatch}>
+                    {match ? (
+                      <>
+                        <p className="today-line">
+                          <b>
+                            {match.event.match?.opponent
+                              ? it.modules.squad.vs(match.event.match.opponent, match.event.match.home !== false)
+                              : it.modules.squad.match}
+                          </b>
+                          <span>
+                            {dayLabel(match.event.startsAt)} · {localParts(match.event.startsAt).time} ·{" "}
+                            {t.inDays(match.days)}
+                            {squad.known ? ` · ${t.matchState(match.hasLineup, match.planReady)}` : ""}
+                          </span>
+                        </p>
+                        <div className="row">
+                          <ButtonLink href={squad.known ? "#/partite" : "#/squadra/calendario"}>{t.open}</ButtonLink>
+                        </div>
+                      </>
+                    ) : (
+                      <EmptyState
+                        title={t.noMatch}
+                        action={<ButtonLink href="#/squadra/calendario">{t.toCalendar}</ButtonLink>}
+                      />
+                    )}
+                  </Section>
                   {board.known && (
-                    <section className="panel stack product-card" data-product="board" aria-label={t.boards}>
-                      <div className="row between">
-                        <h2>{t.boards}</h2>
-                        <a href="#/">{t.allBoards}</a>
-                      </div>
+                    <Section title={t.boards} label={t.boards} actions={<TextLink href="#/">{t.allBoards}</TextLink>}>
                       {data.boards.length ? (
                         <div className="today-boards">
                           {data.boards.map((b) => (
@@ -293,82 +266,69 @@ export default function TodayPage() {
                           ))}
                         </div>
                       ) : (
-                        <p className="muted">{t.noBoards}</p>
+                        <EmptyState title={t.noBoards} />
                       )}
-                    </section>
+                    </Section>
                   )}
                 </div>
                 <div className="stack">
-                  <section className="panel stack" aria-label={t.who}>
-                    <div className="row between">
-                      <h2>{t.who}</h2>
-                      <span className="muted">{t.inSquad(data.squad.total)}</span>
-                    </div>
-                    <div className="kpis">
-                      <div className="kpi ok">
-                        <b>{data.squad.available - data.squad.limited}</b>
-                        <span>{t.available}</span>
-                      </div>
-                      <div className={`kpi${data.squad.limited ? " warn-edge" : " zero"}`}>
-                        <b>{data.squad.limited}</b>
-                        <span>{t.limited}</span>
-                      </div>
-                      <div className={`kpi${data.squad.out.length ? " bad" : " zero"}`}>
-                        <b>{data.squad.out.length}</b>
-                        <span>{t.out}</span>
-                      </div>
+                  <Section title={t.who} label={t.who} actions={<span>{t.inSquad(data.squad.total)}</span>}>
+                    <div className="today-stats">
+                      <Stat tone="ok" value={data.squad.available - data.squad.limited} label={t.available} />
+                      <Stat
+                        tone={data.squad.limited ? "warn" : "neutral"}
+                        value={data.squad.limited}
+                        label={t.limited}
+                      />
+                      <Stat
+                        tone={data.squad.out.length ? "out" : "neutral"}
+                        value={data.squad.out.length}
+                        label={t.out}
+                      />
                     </div>
                     {data.squad.out.length > 0 && (
-                      <ul className="plain-list">
+                      <ul className="today-list">
                         {data.squad.out.map((o) => (
-                          <li key={o.player.id}>
-                            <span>{playerName(o.player)}</span>
-                            <span className="muted">{t.status[o.status]}</span>
-                          </li>
+                          <ListRow key={o.player.id} title={playerName(o.player)} trailing={t.status[o.status]} />
                         ))}
                       </ul>
                     )}
-                  </section>
-                  {(data.week || data.position) && (
-                    <section className="panel stack numbers" aria-label={t.numbers}>
-                      <h2>{t.numbers}</h2>
-                      <div className="kpis">
+                  </Section>
+                  {(data.profile || data.position) && (
+                    <Section title={t.numbers} label={t.numbers} intro={data.profile ? t.numbersIntro : undefined}>
+                      {data.profile && <MicrocycleProfile days={data.profile} />}
+                      <div className="today-stats">
                         {data.week && (
                           <>
-                            <div className="kpi">
-                              <b>{data.week.real}</b>
-                              <span>{t.loadOf(data.week.planned)}</span>
-                            </div>
-                            <div className="kpi">
-                              <b>{data.week.monotony ? data.week.monotony.toFixed(1).replace(".", ",") : "—"}</b>
-                              <span>{t.monotony}</span>
-                            </div>
+                            <Stat value={data.week.real} unit="UA" label={t.loadOf(data.week.planned)} />
+                            <Stat
+                              value={data.week.monotony ? data.week.monotony.toFixed(1).replace(".", ",") : "—"}
+                              label={t.monotony}
+                            />
                           </>
                         )}
                         {data.position && (
-                          <div className="kpi">
-                            <b>{data.position.pos}ª</b>
-                            <span>{t.points(data.position.points)}</span>
-                          </div>
+                          <Stat value={`${data.position.pos}ª`} label={t.points(data.position.points)} />
                         )}
                       </div>
-                    </section>
+                    </Section>
                   )}
                   {data.toTrain.length > 0 && (
-                    <section className="panel stack" aria-label={t.toTrain}>
-                      <div className="row between">
-                        <h2>{t.toTrain}</h2>
-                        <a href="#/settimana/stagione">{t.details}</a>
-                      </div>
-                      <ul className="plain-list">
+                    <Section
+                      title={t.toTrain}
+                      label={t.toTrain}
+                      actions={<TextLink href="#/settimana/stagione">{t.details}</TextLink>}
+                    >
+                      <ul className="today-list">
                         {data.toTrain.map((s) => (
-                          <li key={s.principleId}>
-                            <span>{data.principleNames.get(s.principleId) ?? "—"}</span>
-                            <span className="muted">{t.neg90(s.neg90)}</span>
-                          </li>
+                          <ListRow
+                            key={s.principleId}
+                            title={data.principleNames.get(s.principleId) ?? "—"}
+                            trailing={t.neg90(s.neg90)}
+                          />
                         ))}
                       </ul>
-                    </section>
+                    </Section>
                   )}
                 </div>
               </div>

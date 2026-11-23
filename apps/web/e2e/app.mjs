@@ -388,7 +388,8 @@ try {
     await page.getByRole("link", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
   await nav.getByRole("link", { name: "Train" }).click();
-  await page.getByRole("button", { name: "Settimana tipo" }).click();
+  await page.getByRole("button", { name: "Altre azioni" }).click();
+  await page.getByRole("menuitem", { name: "Settimana tipo" }).click();
   await page.getByRole("button", { name: "Crea le sedute" }).click();
   await page.locator(".week-card").first().waitFor({ timeout: 5000 });
   const cards = await page.locator("button.week-card").count();
@@ -658,7 +659,8 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".week").length === 1);
   const chips = await page.locator(".week-day-head .md-chip").allTextContents();
   check(chips.join(" ") === "MD+2 MD-1 MD MD+1 MD-1 MD MD+1", `settimana compressa rietichettata (${chips.join(" ")})`);
-  await page.getByRole("button", { name: "Settimana tipo" }).click();
+  await page.getByRole("button", { name: "Altre azioni" }).click();
+  await page.getByRole("menuitem", { name: "Settimana tipo" }).click();
   await page.getByRole("button", { name: "Crea le sedute" }).click();
   await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
   const titles = await page.locator("button.week-card b").allTextContents();
@@ -1013,11 +1015,19 @@ try {
   check(true, "metodo della squadra salvato");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-metodo.png` });
   await page.getByRole("tab", { name: "Settimana" }).click();
+  // «Partita della settimana» lives in a side panel (plan 2.0, T5).
+  await page.getByRole("button", { name: "Partita della settimana" }).click();
   await page.getByLabel("Sistema per la partita").selectOption("1-4-3-3");
   await page.getByLabel("Idea tattica della partita").fill("Pressione alta sul loro terzino");
+  if (SHOTS) {
+    await page.waitForTimeout(400); // the side panel has finished sliding in
+    await page.screenshot({ path: `${SHOTS}/app-partita-settimana.png` });
+  }
   await page.locator(".week-plan").getByRole("button", { name: "Salva la partita della settimana" }).click();
   await page.locator(".tu-toast", { hasText: "Salvato" }).first().waitFor({ timeout: 5000 });
   check(true, "partita della settimana salvata (sistema e idea tattica)");
+  await page.keyboard.press("Escape");
+  check(!(await page.locator(".tu-drawer").count()), "il pannello della partita si chiude con Esc");
   await page.getByLabel("Settimana da proporre").selectOption("next");
   await page.getByRole("button", { name: "Proponi la settimana con l'AI" }).click();
   await page.getByRole("button", { name: /L'AI prepara la settimana… \d+ s/ }).waitFor({ timeout: 5000 });
@@ -1199,6 +1209,7 @@ try {
   await page.getByRole("button", { name: "Questa settimana" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.getByRole("button", { name: "Partita della settimana" }).click();
   await page.getByRole("button", { name: "Com'è andata?" }).click();
   await page.getByLabel("Gol fatti", { exact: true }).fill("1");
   await page.getByLabel("Gol subiti", { exact: true }).fill("3");
@@ -1225,6 +1236,7 @@ try {
     (await page.getByLabel("Obiettivo della settimana").inputValue()) === "Riaggressione nei 5 secondi",
     "la settimana dopo propone l'obiettivo dell'analisi",
   );
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Questa settimana" }).click();
   // Trama Board from text: the coach describes the situation, the AI drafts it, the board opens in the editor.
   await nav.getByRole("link", { name: "Board" }).click();
@@ -1418,7 +1430,21 @@ try {
     "Oggi: prossima partita, chi c'è e lavagne recenti in una pagina",
   );
   check((await page.locator(".todo-list li").count()) >= 1, "Oggi: l'elenco delle cose da fare porta ai prodotti");
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-oggi.png`, fullPage: true });
+  // One click from Oggi to a session (plan 2.0, T5): the day of the strip opens it.
+  const stripSession = page.locator('a.strip-day[href^="#/settimana/seduta/"]').first();
+  check((await stripSession.count()) === 1, "Oggi: i giorni con una seduta portano alla seduta");
+  if (await stripSession.count()) {
+    await stripSession.click();
+    await page.locator(".session-sheet").waitFor({ timeout: 5000 });
+    check(true, "da Oggi la seduta si apre con un clic");
+    await page.keyboard.press("Escape");
+    await nav.getByRole("link", { name: "Oggi" }).click();
+    await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
+  }
+  if (SHOTS) {
+    await page.waitForTimeout(600); // the page has finished coming in
+    await page.screenshot({ path: `${SHOTS}/app-oggi.png`, fullPage: true });
+  }
 
   // ── The shell (plan 2.0, T4): ⌘K reaches every page, nothing floats over the content ──
   await page.keyboard.press("Control+K");
