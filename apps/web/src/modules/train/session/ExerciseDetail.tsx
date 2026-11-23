@@ -7,9 +7,10 @@ import { core } from "../../../store";
 import {
   blankBoard,
   exerciseBoard,
-  fromDrill,
   exerciseText,
+  fromDrill,
   newerInLibrary,
+  sameNameDrill,
   stepsOf,
   toDrillInput,
   type ExerciseStep,
@@ -248,7 +249,8 @@ export function ExerciseDialog({
             onClick={async () => {
               setError("");
               try {
-                const d = await core.saveDrill(orgId, toDrillInput(e), e.drillId);
+                // Not from the library but one with the same name is there: that one is updated, not doubled.
+                const d = await core.saveDrill(orgId, toDrillInput(e), e.drillId ?? sameNameDrill(drills, e.name)?.id);
                 setE({ ...e, drillId: d.id, drillVersion: d.version });
                 setMessage(s.savedInLibrary);
                 onLibrary();

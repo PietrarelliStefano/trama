@@ -75,6 +75,18 @@ select tests.ok('usi contati sulle sedute svolte, non su quelle future né sugli
   (select uses from public.drill_usage((select id from tests.out_ids where key = 'org'))) = 2);
 select tests.ok('ultimo uso e ultima valutazione',
   (select last_used = date '2026-11-09' and rating = 'good' from public.drill_usage((select id from tests.out_ids where key = 'org'))));
+-- A session marked «Svolta» counts even without attendance (TrainMind's «Stato»).
+with e as (insert into public.events (team_id, kind, starts_at, duration_min) values ((select id from tests.out_ids where key = 'team'), 'training', '2026-11-12 18:00+01', 90) returning id)
+  insert into tests.out_ids select 'marked', id from e;
+insert into public.sessions (event_id, doc, outcome)
+select id,
+       jsonb_build_object('schema', 'session/2', 'groups', jsonb_build_array(jsonb_build_object(
+         'id', 'main', 'name', 'Principale', 'kind', 'main', 'playerIds', 'rest',
+         'items', jsonb_build_array(jsonb_build_object('id', 'e1', 'name', 'Rondo 5c2', 'drillId', (select id from tests.out_ids where key = 'drill')))))),
+       '{"status": "done", "items": {}}'::jsonb
+from tests.out_ids where key = 'marked';
+select tests.ok('una seduta segnata «Svolta» conta negli usi anche senza presenze',
+  (select uses from public.drill_usage((select id from tests.out_ids where key = 'org'))) = 3);
 reset role;
 set role anon;
 select tests.expect_error('senza accesso niente usi',

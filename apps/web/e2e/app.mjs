@@ -467,11 +467,16 @@ try {
       (await page.locator("button.week-card").count()) === 4,
     "«+ Seduta» crea la seduta con la sola attivazione e la apre",
   );
-  await page.getByRole("button", { name: "Elimina seduta" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Elimina" }).click();
+  check(
+    (await page.getByRole("tab", { name: "Modifica", selected: true }).count()) === 1,
+    "la seduta nuova si apre su «Modifica», come in TrainMind",
+  );
+  // Never saved: «Annulla» takes it away (TrainMind keeps a draft until «Salva»).
+  await page.getByRole("button", { name: "Annulla", exact: true }).click();
   await page.waitForFunction(() => document.querySelectorAll("button.week-card").length === 3, null, {
     timeout: 5000,
   });
+  check(true, "«Annulla» su una seduta nuova mai salvata la toglie");
   await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
   await page.locator("button.week-card").first().click();
   check(
@@ -484,8 +489,8 @@ try {
   );
   // Attendance and RPE inside the session (one place for the player, 22/11): the same data as the calendar.
   // At the top of the session, open from the session's day on (a future session: opened by hand).
-  const attendanceBox = page.locator("details.attendance-box");
-  if ((await attendanceBox.getAttribute("open")) === null) await attendanceBox.locator("summary").click();
+  // As TrainMind: attendance and RPE are in «Dopo la seduta».
+  await page.getByRole("tab", { name: "Dopo la seduta" }).click();
   const sessionAttendance = page.locator("section[aria-label='Presenze']");
   check(
     (await sessionAttendance.getByText("Disponibili già segnati presenti").count()) === 1,
@@ -517,6 +522,28 @@ try {
   await sessionAttendance.getByRole("button", { name: "Salva presenze" }).click();
   await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(true, "presenze e RPE segnati dentro la seduta di Train");
+  // As TrainMind's «Dopo la seduta»: saved as «Svolta», its exercises go in the library and the week shows it.
+  const sheet = page.locator(".session-sheet");
+  await sheet.getByRole("combobox", { name: /^Stato/ }).selectOption({ label: "Svolta" });
+  await sheet.getByRole("button", { name: "Salva", exact: true }).click();
+  await sheet.getByText(/Seduta salvata, \d+ esercizi in libreria\./).waitFor({ timeout: 5000 });
+  await page.locator("button.week-card .badge", { hasText: "Svolta" }).first().waitFor({ timeout: 5000 });
+  check(true, "seduta salvata come «Svolta»: esercizi in libreria e «Svolta» nella settimana");
+  // «Modifica» works on a copy: «Annulla» drops the changes.
+  await sheet.getByRole("tab", { name: "Modifica" }).click();
+  const titleBefore = await sheet.getByRole("textbox", { name: /^Titolo/ }).inputValue();
+  await sheet.getByRole("textbox", { name: /^Titolo/ }).fill("Titolo provvisorio");
+  check(
+    (await sheet.getByRole("tab", { name: "Modifica •" }).count()) === 1,
+    "con modifiche non salvate la scheda «Modifica» lo segnala",
+  );
+  await sheet.getByRole("button", { name: "Annulla", exact: true }).click();
+  await sheet.getByRole("tab", { name: "Scheda", selected: true }).waitFor({ timeout: 5000 });
+  check(
+    !(await sheet.locator("h2").first().textContent()).includes("Titolo provvisorio") &&
+      (await sheet.locator("h2").first().textContent()).includes(titleBefore),
+    "«Annulla» in «Modifica» lascia la seduta com'era",
+  );
   // Readiness (F3): nothing without consent; the coach records it and enters wellness with a note.
   // The session is a sheet over the right side of the page: the ✕ in its header is always on screen (22/11), and
   // Esc closes it too, giving the week back.
@@ -544,10 +571,13 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-settimana.png`, fullPage: true });
   // Session (block 6): exercise from the library, drawing, saved in the org library, teams, print page.
   await page.locator("button.week-card").first().click();
+  // «Modifica» works on a copy: the changes are stored with «Salva» (TrainMind).
+  await page.getByRole("tab", { name: "Modifica" }).click();
   const before = await page.locator("li.exercise-row").count();
   await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
   await page.getByLabel("Cerca").fill("rondo");
-  await page.locator(".library-item").first().click();
+  // From the base library (the session saved as held has already put its own exercises in the club's).
+  await page.locator(".library-item").filter({ hasNotText: "della società" }).first().click();
   await page.waitForFunction((n) => document.querySelectorAll("li.exercise-row").length === n + 1, before);
   check(true, "esercizio aggiunto dalla libreria base");
   await page.locator("li.exercise-row").last().getByRole("button", { name: "Modifica" }).click();
@@ -560,10 +590,18 @@ try {
   await page.getByRole("button", { name: "Applica" }).click();
   await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
   check(
-    (await page.locator(".library-item", { hasText: "della società" }).count()) === 1,
+    (await page.locator(".library-item", { hasText: "della società" }).count()) >= 1,
     "l'esercizio salvato compare nella libreria della società",
   );
   await page.locator("dialog.wide").getByRole("button", { name: "Chiudi" }).click();
+  await page.locator(".edit-actions").getByRole("button", { name: "Salva", exact: true }).click();
+  await page.getByRole("tab", { name: "Scheda", selected: true }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator(".sheet-exercises li").count()) === before + 1 &&
+      (await page.locator(".sheet-exercises .exercise-details").count()) === before + 1,
+    "«Salva» in «Modifica»: la scheda mostra gli esercizi con disegno e testi",
+  );
+  // The teams of the day are in the sheet, as TrainMind's «Squadre della seduta».
   await page.getByRole("button", { name: "Proponi le squadre" }).click();
   await page.locator(".team-box").first().waitFor({ timeout: 5000 });
   check((await page.locator(".team-box").count()) === 2, "squadre della seduta proposte tra i giocatori disponibili");
@@ -583,6 +621,7 @@ try {
   // Plan 2.0, T6: the session on its own page (#/settimana/seduta/<id>), and back to the week with it open.
   const sessionTitle = (await page.locator(".session-sheet h2").first().textContent())
     .replace(/^\s*MD[+-]?\d?\s*/, "")
+    .replace(/Svolta$/, "")
     .trim();
   await page.getByRole("link", { name: "Apri a pagina intera" }).click();
   await page.waitForFunction(() => /^#\/settimana\/seduta\/[\w-]+$/.test(location.hash));
@@ -739,6 +778,7 @@ try {
   check(true, "etichette salvate e mostrate in libreria");
   await page.getByRole("tab", { name: "Settimana" }).click();
   await page.locator("button.week-card").first().click();
+  await page.getByRole("tab", { name: "Modifica" }).click();
   await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
   const sug = page.locator(".suggested li", { hasText: "Rondo 5c2 a due tocchi" });
   await sug.waitFor({ timeout: 5000 });
@@ -791,6 +831,7 @@ try {
   await page.getByRole("button", { name: "Questa settimana" }).click();
   // Train F7: a recovery group with its own player and exercise; the main group keeps the others.
   await page.locator("button.week-card").first().click();
+  await page.getByRole("tab", { name: "Modifica" }).click();
   await page.getByLabel("Gruppo", { exact: true }).selectOption("recovery");
   await page.getByRole("tab", { name: /^Recupero/ }).waitFor({ timeout: 5000 });
   await page.locator(".group-edit").getByLabel("Giocatore Tre").check();
@@ -805,6 +846,8 @@ try {
   check((await page.locator("li.exercise-row").count()) === 1, "il gruppo ha i suoi esercizi");
   await page.getByRole("tab", { name: "Principale 3" }).click();
   check((await page.locator("li.exercise-row").count()) >= 5, "il principale tiene i suoi esercizi");
+  await page.locator(".edit-actions").getByRole("button", { name: "Salva", exact: true }).click();
+  await page.getByRole("tab", { name: "Scheda", selected: true }).waitFor({ timeout: 5000 });
   await page.getByRole("link", { name: "Stampa" }).click();
   await page.locator(".print-group-head", { hasText: "Recupero" }).waitFor({ timeout: 5000 });
   check(true, "la stampa divide la seduta per gruppi");
@@ -813,6 +856,7 @@ try {
   // Train F9, F4, F8: quick rating in the session, player summary, two evaluations compared, print page.
   await nav.getByRole("link", { name: "Train" }).click();
   await page.locator("button.week-card").first().click();
+  await page.getByRole("tab", { name: "Dopo la seduta" }).click();
   await page.getByRole("button", { name: "Giocatore Tre: Sopra" }).click();
   await page.waitForFunction(
     () => document.querySelector('button[aria-label="Giocatore Tre: Sopra"]')?.getAttribute("aria-pressed") === "true",
@@ -920,13 +964,13 @@ try {
   await page.locator(".field-head a").click();
   await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
   await page.locator("button.week-card").first().click();
-  const info = await page.locator(".panel p.muted", { hasText: "RPE reale" }).first().textContent();
+  const info = await page.locator(".panel .muted", { hasText: "RPE reale" }).first().textContent();
   check(
     info.includes("RPE reale: 7") && info.includes("3 presenti"),
     `presenze e RPE del campo nella seduta (${info})`,
   );
   check(
-    (await page.locator("li.exercise-row .badge", { hasText: "reale" }).count()) >= 1,
+    (await page.locator(".sheet-exercises li .badge", { hasText: "reale" }).count()) >= 1,
     "la durata misurata in campo compare nella seduta",
   );
   // Train F5: link of the session for the recovery group and of the week, readable without an account.
@@ -1235,8 +1279,8 @@ try {
     (await page.locator("li.exercise-row", { hasText: "Rondo AI" }).count()) === 1,
     "gli esercizi della proposta sono nella seduta",
   );
-  const rondoRow = page.locator("li.exercise-row", { hasText: "Rondo AI" });
-  await rondoRow.getByRole("button", { name: "Dettagli" }).click();
+  // The sheet (TrainMind's «Scheda»): every exercise with its drawing and all its texts, without opening anything.
+  const rondoRow = page.locator(".sheet-exercises li", { hasText: "Rondo AI" });
   check(
     (await rondoRow.locator(".exercise-details").textContent()).includes("Coaching") &&
       (await rondoRow.locator(".exercise-details .drawing svg").count()) === 1,
@@ -1257,6 +1301,7 @@ try {
   check(true, "a schermo intero Pag↓ passa all'esercizio successivo");
   await page.getByRole("button", { name: "Esci dallo schermo intero" }).click();
   await page.getByRole("dialog", { name: /a schermo intero/ }).waitFor({ state: "detached", timeout: 5000 });
+  await page.getByRole("tab", { name: "Modifica" }).click();
   await page
     .locator("li.exercise-row", { hasText: "Partita AI" })
     .getByRole("button", { name: "Partita AI a schermo intero" })
@@ -1264,7 +1309,6 @@ try {
   await page.getByRole("dialog", { name: "Partita AI a schermo intero" }).waitFor({ timeout: 5000 });
   check(true, "toccando il disegno l'esercizio si apre a schermo intero");
   await page.getByRole("button", { name: "Esci dallo schermo intero" }).click();
-  await rondoRow.getByRole("button", { name: "Chiudi i dettagli" }).click();
   await page.getByRole("button", { name: "Genera gli esercizi con l'AI" }).click();
   // Exercises already there: the app asks before replacing them, with its own dialog (no window.confirm).
   const replaceAsk = page.getByRole("alertdialog");
@@ -1313,6 +1357,8 @@ try {
       /presenti \d+ giocatori di movimento/.test(aiBodies.find((b) => b.kind === "adapt").request),
     "seduta adattata ai presenti dall'AI",
   );
+  await page.locator(".edit-actions").getByRole("button", { name: "Salva", exact: true }).click();
+  await page.getByRole("tab", { name: "Scheda", selected: true }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Assistente" }).click();
   await page.getByLabel("Domanda all'assistente").fill("Come va il carico?");
   await page.getByRole("button", { name: "Invia" }).click();
@@ -1441,7 +1487,15 @@ try {
   const dayOf = async (card) => card.evaluate((el) => el.closest(".week-day")?.querySelector(".wd")?.textContent ?? "");
   const copiedDay = await dayOf(copied);
   await copied.click();
-  await page.getByLabel("Sposta a…").selectOption({ index: 1 });
+  // As TrainMind: the day changes in «Modifica», with «Salva».
+  await page.getByRole("tab", { name: "Modifica" }).click();
+  const daySelect = page.locator(".session-sheet").getByRole("combobox", { name: /^Giorno/ });
+  const current = await daySelect.inputValue();
+  const other = (await daySelect.locator("option").evaluateAll((os) => os.map((o) => o.value))).find(
+    (v) => v !== current,
+  );
+  await daySelect.selectOption(other);
+  await page.locator(".edit-actions").getByRole("button", { name: "Salva", exact: true }).click();
   await page.waitForFunction(
     (d) =>
       [...document.querySelectorAll("button.week-card")].some(

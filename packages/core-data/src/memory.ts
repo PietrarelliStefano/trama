@@ -67,6 +67,7 @@ import {
   MAX_CHAT_THREADS,
   readMatchPlan,
   readModelSessions,
+  hasOutcome,
   readOutcome,
   readStandings,
 } from "./types";
@@ -406,7 +407,7 @@ export class MemoryCoreData implements CoreApi {
     this.sessions = this.sessions.map((s) => {
       if (s.eventId !== eventId) return s;
       const { outcome: _o, ...rest } = s;
-      return Object.keys(clean.items).length ? { ...rest, outcome: clean } : rest;
+      return hasOutcome(clean) ? { ...rest, outcome: clean } : rest;
     });
   }
 
@@ -418,7 +419,12 @@ export class MemoryCoreData implements CoreApi {
     for (const s of this.sessions) {
       const e = this.events.find((x) => x.id === s.eventId);
       if (!e || !teams.has(e.teamId) || e.startsAt > now) continue;
-      if (!this.attendance.some((a) => a.eventId === e.id && (a.status === "present" || a.status === "late"))) continue;
+      // Held: someone present, or marked «Svolta» (TrainMind's «Stato»), as the function in the database.
+      if (
+        s.outcome?.status !== "done" &&
+        !this.attendance.some((a) => a.eventId === e.id && (a.status === "present" || a.status === "late"))
+      )
+        continue;
       const d = s.doc as {
         schema?: string;
         groups?: { id: string; items: { id?: string; drillId?: string }[] }[];

@@ -26,6 +26,7 @@ export {
   availabilityFromRow,
   cleanChat,
   readModelSessions,
+  hasOutcome,
   readOutcome,
   chatTitle,
   MAX_CHAT_THREADS,
