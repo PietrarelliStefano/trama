@@ -208,12 +208,47 @@ function groupRule(ctx: AiContext): string {
 
 function numbersRule(ctx: AiContext): string {
   const a = ctx.available;
-  if (!a) return "";
+  const expected = ctx.design?.expected ?? [];
+  if (!a && !expected.length) return "";
+  // TrainMind's «Presenti previsti»: the coach's numbers for each designed day win over today's availability.
+  const who = expected.length
+    ? `- Presenti previsti: ${expected.map((x) => `${DAYS[x.day]} ${x.field} giocatori di movimento + ${x.goalkeepers} portieri`).join("; ")}.`
+    : `- Disponibili oggi: ${a!.field} giocatori di movimento + ${a!.goalkeepers} portieri (salvo indicazioni diverse del mister)${a!.limited ? `, di cui ${a!.limited} limitati (acciaccati o rientrati da meno di 14 giorni: carico ridotto, niente contrasti pieni)` : ""}.`;
   return `NUMERI (vincolo obbligatorio, verifica i conti prima di rispondere):
-- Disponibili oggi: ${a.field} giocatori di movimento + ${a.goalkeepers} portieri (salvo indicazioni diverse del mister)${a.limited ? `, di cui ${a.limited} limitati (acciaccati o rientrati da meno di 14 giorni: carico ridotto, niente contrasti pieni)` : ""}.
-- In ogni esercizio: giocatori in campo + jolly + gruppi in rotazione = giocatori di movimento presenti (nessuno senza compito). Dichiara dove sono i portieri (in porta, come jolly, con il preparatore).
+${who}
+- In ogni esercizio: giocatori in campo + jolly + gruppi in rotazione = giocatori di movimento presenti quel giorno (nessuno senza compito). Dichiara dove sono i portieri (in porta, come jolly, con il preparatore).
 - I reparti rispettano il sistema dell'esercizio; la squadra avversaria simulata usa il proprio sistema.
 - Nel campo "players" scrivi i numeri esatti e il totale, es. "9c9 + 2 P = 20" oppure "6+P contro 6, 6 in rotazione ogni 3' = 18 + 2 P". Lo schema contiene esattamente quei giocatori.`;
+}
+
+/**
+ * Which sessions to design and which stay (TrainMind's «Sedute da progettare»), the length of each session and the
+ * free idea; only for the week proposal with the coach's choices.
+ */
+function designRule(ctx: AiContext, m: AiMethod | null | undefined): string {
+  const d = ctx.design;
+  if (!d) return "";
+  const label = (day: number) => `${DAYS[day]}${ctx.week.md[day] ? ` ${ctx.week.md[day]}` : ""}`;
+  const kept = ctx.week.events.filter((e) => e.kind === "training" && !d.days.includes(e.day));
+  return [
+    `SEDUTE DA PROGETTARE: ${d.days.map(label).join(", ") || "nessuna"}. Proponi SOLO questi giorni, una seduta per giorno.`,
+    kept.length
+      ? `SEDUTE CHE RESTANO COME SONO (già svolte o già decise: non riprogettarle, ma tienine conto per carico, varietà e progressione): ${kept
+          .map(
+            (e) =>
+              `${label(e.day)}${e.meanRpe !== null ? ` (svolta, RPE ${e.meanRpe})` : ""}: ${e.title ?? e.focus ?? ""} – ${e.exercises.map((x) => x.name).join(", ")}`,
+          )
+          .join(" | ")}`
+      : "",
+    m?.sessionMinutes
+      ? `DURATA: ogni seduta dura ${m.sessionMinutes}' salvo diversa indicazione del mister: le durate degli esercizi sommano a ${m.sessionMinutes}'.`
+      : "",
+    d.free
+      ? "QUESTA VOLTA IL MISTER VUOLE UN'IDEA LIBERA: il metodo e le regole fisse sono solo un riferimento; segui prima di tutto le sue indicazioni, anche se diverse dalla struttura abituale (attivazione, partita finale, stile dei giorni, sistema)."
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /** The post-match review as text (TrainMind's `feedbackText`, minutes as counts). */
@@ -273,6 +308,7 @@ export function methodPrompt(context: AiContext, kind: AiKind): string {
       );
     }
   } else if (planning) parts.push(ideaRule(ctx), groupRule(ctx), numbersRule(ctx));
+  if (kind === "week") parts.push(designRule(ctx, m));
   if (ctx.standings)
     parts.push(
       `CLASSIFICA${ctx.standings.updated ? ` (${ctx.standings.updated})` : ""}: ${ctx.standings.position ? `la squadra è ${ctx.standings.position}ª con ${ctx.standings.points ?? "?"} punti. ` : ""}${ctx.standings.table}`,

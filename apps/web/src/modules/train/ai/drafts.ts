@@ -1,11 +1,90 @@
 /** From the AI's drafts to Trama Train: exercises copied from the library when the AI chose one, sessions created. */
 import type { Drill, SessionInput, Team } from "@trama/core-data";
-import { sessionDoc, type Exercise, type MdLabel, type Weekday } from "@trama/method";
+import {
+  ensureFinalGame,
+  sessionDoc,
+  warmUp,
+  type Exercise,
+  type MdLabel,
+  type TrainProfile,
+  type Weekday,
+} from "@trama/method";
 import type { AiDraftExercise, AiDrawing, WeekDraft } from "../../../../api/_ai/contract";
 import { exerciseText, stepsOf } from "../exercises";
 import { libraryEntries } from "../exercises";
 import { core } from "../../../store";
-import { writeSession, type WeekData } from "../week";
+import { writeSession, type WeekData, type WeekItem } from "../week";
+
+/** A training already done (attendance or RPE recorded): the AI never takes its place (TrainMind keeps it). */
+export const isDone = (i: WeekItem) => i.event.kind === "training" && (i.present > 0 || i.rpes.length > 0);
+
+/**
+ * Days the AI designs by default (TrainMind's `aiDefaultDays`): the team's training days and the days that already
+ * have a training, without the match day, the days already gone in the current week and the sessions already done.
+ */
+export function defaultDesignDays(week: WeekData, trainingDays: readonly number[], today: string): number[] {
+  const all = new Set([
+    ...trainingDays,
+    ...week.items.filter((i) => i.event.kind === "training").map((i) => i.day as number),
+  ]);
+  const todayIndex = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${week.monday}T00:00:00Z`)) / 864e5);
+  return [...all]
+    .filter((d) => d !== week.matchDay && week.md[d] !== "MD")
+    .filter((d) => d >= todayIndex || todayIndex > 6 || todayIndex < 0)
+    .filter((d) => !week.items.some((i) => i.day === d && isDone(i)))
+    .sort((a, b) => a - b);
+}
+
+/**
+ * What in an exercise goes against the coach's request (TrainMind's `checkReq`): duration and space written in the
+ * request, «senza palla», «senza porte». Empty when nothing is wrong; the proposal is asked once more otherwise.
+ */
+export function checkRequest(request: string, e: AiDraftExercise): string[] {
+  const req = request.toLowerCase();
+  const out: string[] = [];
+  if (!req) return out;
+  const el = e.drawing?.el ?? [];
+  const text = `${e.description} ${e.setup}`.toLowerCase();
+  if (/senza\s+(il\s+)?pall/.test(req)) {
+    if (el.some((x) => ["palla", "passaggio", "conduzione"].includes(String(x.k))))
+      out.push(`«${e.name}»: il disegno contiene palla, passaggi o conduzioni`);
+    const m = text.match(/(^|[^a-zà])(passaggi?o?|conduzion[ei]|conduce|tiro|tiri|calcia)(?=[^a-zà]|$)/);
+    if (
+      m &&
+      !/(senza|niente|no|non)\s+[a-zà\s]{0,12}$/.test(text.slice(Math.max(0, (m.index ?? 0) - 20), (m.index ?? 0) + 1))
+    )
+      out.push(`«${e.name}»: la descrizione usa il pallone (${m[2]})`);
+  }
+  if (/senza\s+port[ae]/.test(req) && el.some((x) => x.k === "porta" || x.k === "porticina"))
+    out.push(`«${e.name}»: il disegno contiene porte`);
+  const d = req.match(/(\d{1,2})\s*(?:'|’|min)/);
+  if (d && e.minutes !== Number(d[1])) out.push(`«${e.name}»: durata ${e.minutes}' invece di ${d[1]}'`);
+  const sp = req.match(/(\d+)\s*[x×]\s*(\d+)/);
+  if (sp && !(e.space.includes(sp[1]!) && e.space.includes(sp[2]!)))
+    out.push(`«${e.name}»: spazio "${e.space}" invece di ${sp[1]}x${sp[2]}`);
+  return out;
+}
+
+/** Everything in a week proposal that goes against the request, over all its exercises. */
+export const checkWeekRequest = (request: string, draft: WeekDraft) =>
+  draft.days.flatMap((d) => d.exercises.flatMap((e) => checkRequest(request, e)));
+
+/**
+ * A designed session always starts with the activation and ends with a game when the coach's method says so
+ * (TrainMind's `ensureAtt` and `finalGame`), unless it is a free idea.
+ */
+export function withStartEnd(
+  exercises: readonly Exercise[],
+  md: string,
+  minutes: number,
+  method: Pick<TrainProfile, "activation" | "finalGame" | "rules">,
+): Exercise[] {
+  let es = [...exercises];
+  if (method.rules.activation !== false && method.activation > 0 && !es.some((e) => e.phase === "attivazione"))
+    es = [warmUp(md, method.activation), ...es];
+  if (method.rules.finalGame !== false && method.finalGame > 0) es = ensureFinalGame(es, method.finalGame, minutes);
+  return es;
+}
 
 export function draftExercise(d: AiDraftExercise, drills: readonly Drill[]): Exercise {
   const entry = d.libraryId ? libraryEntries(drills).find((e) => e.key === d.libraryId) : undefined;
@@ -79,11 +158,17 @@ export async function applyDraftDay(
   day: WeekDraft["days"][number],
   drills: readonly Drill[],
   time = "18:00",
-): Promise<"created" | "replaced" | "match"> {
+  method?: Pick<TrainProfile, "activation" | "finalGame" | "rules"> | null,
+): Promise<"created" | "replaced" | "match" | "done"> {
   if (week.items.some((i) => i.day === day.day && i.event.kind === "match")) return "match";
-  const md = (MD.has(day.md) ? day.md : (week.md[day.day] ?? "MD-3")) as MdLabel;
-  const exercises = day.exercises.map((e) => draftExercise(e, drills));
+  // The day's label wins over the AI's (the match day of the week is the truth).
+  const md = (
+    week.md[day.day] && week.md[day.day] !== "MD" ? week.md[day.day] : MD.has(day.md) ? day.md : "MD-3"
+  ) as MdLabel;
+  const drafted = day.exercises.map((e) => draftExercise(e, drills));
+  const exercises = method ? withStartEnd(drafted, md, day.minutes, method) : drafted;
   const existing = week.items.find((i) => i.day === day.day && i.event.kind === "training");
+  if (existing && isDone(existing)) return "done";
   if (existing) {
     const e = existing.event;
     await core.updateEvent(e.id, {

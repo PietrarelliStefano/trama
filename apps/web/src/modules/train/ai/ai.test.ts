@@ -14,7 +14,7 @@ import {
   userPrompt,
   WEEK_SCHEMA,
 } from "../../../../api/_ai/contract";
-import { describeExercise, withDrawing } from "./drafts";
+import { checkRequest, defaultDesignDays, describeExercise, withDrawing, withStartEnd } from "./drafts";
 import { core } from "../../../store";
 import { aiContext, scrubNames } from "./context";
 
@@ -367,8 +367,133 @@ describe("the AI on single pieces", () => {
     expect(text).toContain("vincoli: 2 tocchi");
     expect(text).toContain("step 1: Base, 4c2, libero");
     expect(userPrompt("week", {} as never, "Più tensione il martedì")).toContain(
-      "Indicazioni concordate con l'assistente (seguile): Più tensione il martedì",
+      "RICHIESTA DEL MISTER, VINCOLANTE (rispettala in ogni seduta e in ogni esercizio, anche nei numeri, negli spazi e nelle durate che indica): Più tensione il martedì",
     );
     expect(userPrompt("week", {} as never, "")).not.toContain("Indicazioni");
+  });
+});
+
+describe("the week designed as TrainMind's «Progetta il microciclo»", () => {
+  const item = (day: number, extra: Record<string, unknown> = {}) =>
+    ({
+      event: { id: `e${day}`, kind: "training", startsAt: "", durationMin: 90, title: "Seduta" },
+      day,
+      session: null,
+      rpes: [],
+      present: 0,
+      realMinutes: null,
+      played: [],
+      ...extra,
+    }) as never;
+  const week = (items: unknown[]) =>
+    ({
+      monday: "2026-11-23",
+      items,
+      md: ["MD+1", "MD+2", "MD+3", "MD-3", "MD-2", "MD-1", "MD"],
+      matchDay: 6,
+      compressed: false,
+      matchChoice: null,
+      teamMatchDay: 6,
+    }) as never;
+
+  it("designs by default the training days from today on, never a session already done", () => {
+    const w = week([item(1, { present: 12 }), item(3)]);
+    // Wednesday 25/11: Tuesday is gone; Thursday and Friday (team's days) stay.
+    expect(defaultDesignDays(w, [1, 3, 4], "2026-11-25")).toEqual([3, 4]);
+    // The week after: every training day, except the done one.
+    expect(defaultDesignDays(w, [1, 3, 4], "2026-11-16")).toEqual([3, 4]);
+    expect(defaultDesignDays(week([item(1)]), [1, 3, 4], "2026-11-16")).toEqual([1, 3, 4]);
+  });
+
+  it("checks the coach's request on durations, spaces, ball and goals", () => {
+    const e = {
+      name: "Rondo",
+      minutes: 15,
+      space: "20x20",
+      description: "Passaggio a due tocchi",
+      setup: "",
+      drawing: { campo: "rett", w: 20, h: 20, el: [{ k: "porta", x: 0, y: 0, x2: null, y2: null }] },
+    } as never;
+    expect(checkRequest("", e)).toEqual([]);
+    expect(checkRequest("esercizi da 12' in 30x20", e)).toEqual([
+      "«Rondo»: durata 15' invece di 12'",
+      '«Rondo»: spazio "20x20" invece di 30x20',
+    ]);
+    expect(checkRequest("senza palla e senza porte", e)).toEqual([
+      "«Rondo»: la descrizione usa il pallone (Passaggio)".replace("Passaggio", "passaggio"),
+      "«Rondo»: il disegno contiene porte",
+    ]);
+  });
+
+  it("every designed session starts with the activation and ends with a game", () => {
+    const es = withStartEnd([{ name: "Possesso 6c6", phase: "centrale", minutes: 30 } as never], "MD-3", 90, {
+      activation: 10,
+      finalGame: 15,
+      rules: DEFAULT_PROFILE.rules,
+    });
+    expect(es[0]!.phase).toBe("attivazione");
+    expect(es.at(-1)!.phase).toBe("finale");
+    expect(es.reduce((a, e) => a + Number(e.minutes), 0)).toBe(90);
+    const off = withStartEnd([{ name: "Possesso", phase: "centrale", minutes: 30 } as never], "MD-3", 90, {
+      activation: 10,
+      finalGame: 15,
+      rules: { ...DEFAULT_PROFILE.rules, activation: false, finalGame: false },
+    });
+    expect(off).toHaveLength(1);
+  });
+
+  it("the prompt says which sessions to design, which stay, the numbers of each day and the free idea", () => {
+    const ev = (day: number, kind: string, extra = {}) => ({
+      day,
+      kind,
+      md: null,
+      title: "Ripresa",
+      minutes: 90,
+      plannedRpe: null,
+      focus: null,
+      present: 0,
+      meanRpe: null,
+      exercises: [{ name: "Rondo", phase: "iniziale", minutes: 15 }],
+      ...extra,
+    });
+    const text = methodPrompt(
+      {
+        team: { category: "U19", season: "2026/27", squadSize: 20, available: 18, unavailable: {} },
+        week: { monday: "2026-11-16", compressed: false, md: [], events: [] },
+        nextWeek: {
+          monday: "2026-11-23",
+          compressed: false,
+          md: ["MD+1", "MD+2", "MD+3", "MD-3", "MD-2", "MD-1", "MD"],
+          events: [ev(1, "training", { meanRpe: 6 }), ev(3, "training"), ev(6, "match")],
+        },
+        design: {
+          days: [3, 4],
+          expected: [
+            { day: 3, field: 14, goalkeepers: 2 },
+            { day: 4, field: 12, goalkeepers: 1 },
+          ],
+          free: true,
+        },
+        method: { ...DEFAULT_PROFILE, sessionMinutes: 75 },
+        loads: { plannedWeek: 0, realWeek: 0, previousRealWeek: null, monotony: null },
+        readiness: { red: 0, yellow: 0, green: 0, grey: 0 },
+        cycle: null,
+        model: [],
+        coverage: [],
+        library: [],
+      } as never,
+      "week",
+    );
+    expect(text).toContain("SEDUTE DA PROGETTARE: giovedì MD-3, venerdì MD-2");
+    expect(text).toContain("SEDUTE CHE RESTANO COME SONO");
+    expect(text).toContain("martedì MD+2 (svolta, RPE 6): Ripresa – Rondo");
+    expect(text).toContain(
+      "giovedì 14 giocatori di movimento + 2 portieri; venerdì 12 giocatori di movimento + 1 portieri",
+    );
+    expect(text).toContain("le durate degli esercizi sommano a 75'");
+    expect(text).toContain("IDEA LIBERA");
+    expect(userPrompt("week", { week: { events: [] } } as never, "senza palla")).toContain(
+      "RICHIESTA DEL MISTER, VINCOLANTE",
+    );
   });
 });

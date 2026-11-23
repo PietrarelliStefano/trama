@@ -72,6 +72,18 @@ export interface AiContext {
    * proposal; `plan` is its tactical plan (idea, systems, goal, goalkeeping coach), which guides the proposal.
    */
   nextWeek?: AiContext["week"] & { plan?: AiWeekPlan | null };
+  /** The coach's choices for the week proposal (TrainMind's «Progetta il microciclo»). */
+  design?: AiWeekDesign | null;
+}
+
+/** What the coach sets before the AI designs the week: which sessions, how many players each day, free idea. */
+export interface AiWeekDesign {
+  /** Days to design (0 = Monday); the other trainings of the week stay as they are. */
+  days: number[];
+  /** Players expected each designed day: field players and goalkeepers. */
+  expected: { day: number; field: number; goalkeepers: number }[];
+  /** TrainMind's «Idea libera»: the fixed rules are only a reference this time, the coach's request comes first. */
+  free: boolean;
 }
 
 /** Same shape as `TrainProfile` of `@trama/method` (kept here: the function has no dependency). */
@@ -94,6 +106,8 @@ export interface AiMethod {
   referencePrinciples: string;
   notes: string;
   rules: Record<string, boolean>;
+  /** The team's usual week (Train › Metodo): length of a session in minutes. */
+  sessionMinutes?: number;
 }
 
 export interface AiWeekPlan {
@@ -168,6 +182,8 @@ export interface AiDraftExercise {
 export interface WeekDraft {
   observations: string[];
   principles: string[];
+  /** Tactical goal of the week in one sentence (TrainMind's «obiettivo»): fills the week's goal when empty. */
+  goal?: string;
   days: {
     day: number;
     md: string;
@@ -294,10 +310,11 @@ const weekExerciseSchema = {
 export const WEEK_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["observations", "principles", "days"],
+  required: ["observations", "principles", "goal", "days"],
   properties: {
     observations: { type: "array", items: { type: "string" } },
     principles: { type: "array", items: { type: "string" } },
+    goal: { type: "string", description: "obiettivo tattico della settimana in una frase" },
     days: {
       type: "array",
       items: {
@@ -654,7 +671,7 @@ ${STAFF_ACTIONS}`,
 export function userPrompt(kind: AiKind, context: AiContext, request: string): string {
   const ask =
     kind === "week"
-      ? `Proponi la settimana successiva a questa.${request ? `\nIndicazioni concordate con l'assistente (seguile): ${request}` : ""}`
+      ? `Proponi la settimana successiva a questa.${request ? `\nRICHIESTA DEL MISTER, VINCOLANTE (rispettala in ogni seduta e in ogni esercizio, anche nei numeri, negli spazi e nelle durate che indica): ${request}` : ""}`
       : kind === "session"
         ? `Costruisci la seduta richiesta: ${request}`
         : kind === "review"
@@ -672,8 +689,8 @@ export function userPrompt(kind: AiKind, context: AiContext, request: string): s
 }
 
 /** The numbers of the context, without the method and the week's texts (those go in `methodPrompt`). */
-export function dataOf(context: AiContext): Omit<AiContext, "method" | "plan" | "review" | "previousWeek"> {
-  const { method: _m, plan: _p, review: _r, previousWeek: _w, ...rest } = context;
+export function dataOf(context: AiContext): Omit<AiContext, "method" | "plan" | "review" | "previousWeek" | "design"> {
+  const { method: _m, plan: _p, review: _r, previousWeek: _w, design: _d, ...rest } = context;
   if (!rest.nextWeek) return rest;
   const { plan: _np, ...nextWeek } = rest.nextWeek;
   return { ...rest, nextWeek };
@@ -699,6 +716,7 @@ export function readWeekDraft(raw: unknown): WeekDraft | null {
   return {
     observations: d.observations.filter((x) => typeof x === "string").slice(0, 6),
     principles: (d.principles ?? []).filter((x) => typeof x === "string").slice(0, 6),
+    goal: typeof d.goal === "string" ? d.goal.trim().slice(0, 300) : "",
     days: d.days
       .filter((x) => Number.isInteger(x.day) && x.day >= 0 && x.day <= 6)
       .map((x) => ({
