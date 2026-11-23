@@ -2,7 +2,7 @@
  * Exercises of a session and of the library: drawing (Trama Board document, or TrainMind's old schema
  * converted), SVG preview, copy from a library exercise and back, teams of the session.
  */
-import { createBoard, fromTrainMind, migrate, stillScene, type BoardDoc } from "@trama/board-core";
+import { autoSchema, createBoard, fromTrainMind, migrate, stillScene, type BoardDoc } from "@trama/board-core";
 import { buildDrawList, renderCanvas, renderSvg } from "@trama/board-render";
 import type { Drill, DrillInput, LineupDoc, Player } from "@trama/core-data";
 import { lineupPlayer, mulberry32, proposeSessionTeams, proposeStarters, roleOf, sessionSystems } from "@trama/lineup";
@@ -26,6 +26,9 @@ export function exerciseBoard(e: Exercise): BoardDoc | null {
     if (e.board) return migrate(e.board);
     const schema = e.schema ?? BASE_SCHEMAS.get(e.name);
     if (schema) return fromTrainMind(schema, { title: e.name });
+    // As TrainMind: without a drawing, one guessed from the text (space, players), when it names the players.
+    const auto = autoSchema({ name: e.name, space: e.space, players: e.players, description: e.description });
+    if (auto.el.some((x) => x.k === "A" || x.k === "B")) return fromTrainMind(auto, { title: e.name });
   } catch {
     return null;
   }

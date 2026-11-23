@@ -37,6 +37,7 @@ export { ballOffset, connectOrder, DEFAULT_REVEAL, sceneAt, stillScene } from ".
 export { BALL_OFFSET_RADII } from "./size";
 export type { Scene, SceneAnnotation, SceneEntity, SceneOptions, SceneTrail } from "./scene";
 export { fromTrainMind, normalizeTrainMindSchema, toTrainMind, TRAINMIND_COLORS } from "./trainmind";
+export { autoSchema, type ExerciseText } from "./autoSchema";
 export type {
   FromTrainMindOptions,
   TrainMindElement,
