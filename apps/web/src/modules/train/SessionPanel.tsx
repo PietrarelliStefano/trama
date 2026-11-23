@@ -77,6 +77,7 @@ import { ALL_POSITIONS, isMatchEve, roleOf } from "@trama/lineup";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import { timersOf, type WeekData, type WeekItem } from "./week";
 import { duplicateSession, moveSession } from "./weekTools";
+import { ExerciseDetails, ExerciseFullscreen } from "./ExerciseView";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
@@ -99,63 +100,32 @@ const PHASES = ["attivazione", "iniziale", "centrale", "finale", "condizionale"]
 const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
 const phaseName = (p: string) => t.phases[p as keyof typeof t.phases] ?? p;
 
-function Preview({ exercise, className = "thumb" }: { exercise: Exercise; className?: string }) {
+function Preview({
+  exercise,
+  className = "thumb",
+  onOpen,
+}: {
+  exercise: Exercise;
+  className?: string;
+  /** Opens the exercise full screen when the drawing is touched. */
+  onOpen?: () => void;
+}) {
   const svg = useMemo(() => {
     const b = exerciseBoard(exercise);
     return b ? boardSvg(b, exercise.name) : null;
   }, [exercise]);
   if (!svg) return <div className={`${className} empty`}>{s.noDrawing}</div>;
+  if (onOpen)
+    return (
+      <button
+        type="button"
+        className={className}
+        aria-label={s.fullscreenOf(exercise.name)}
+        onClick={onOpen}
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    );
   return <div className={className} dangerouslySetInnerHTML={{ __html: svg }} />;
-}
-
-/** Everything written on an exercise, read only (TrainMind's exercise card inside the session). */
-function ExerciseDetails({ exercise: e }: { exercise: Exercise }) {
-  const rows: [string, string][] = (
-    [
-      [s.space, e.space],
-      [s.players, e.players],
-      [s.principle, e.principle],
-      [s.description, e.description],
-      [s.coaching, e.coaching],
-      [s.system, e.system ?? ""],
-      [s.constraints, exerciseText(e.constraints)],
-      [s.setup, exerciseText(e.setup)],
-      [s.conditional, exerciseText(e.conditional)],
-    ] as [string, string][]
-  ).filter(([, v]) => v.trim());
-  const steps = stepsOf(e).filter((st) => st.title || st.players || st.description);
-  return (
-    <div className="tu-detail-band exercise-details">
-      {exerciseBoard(e) ? (
-        <Preview exercise={e} className="drawing" />
-      ) : (
-        <span className="muted small">{s.noDrawing}</span>
-      )}
-      <div className="stack tight">
-        <dl className="tu-details">
-          {rows.map(([label, value]) => (
-            <div key={label}>
-              <dt className="muted small">{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {steps.length > 0 && (
-          <div>
-            <span className="muted small">{s.steps}</span>
-            <ol>
-              {steps.map((st, i) => (
-                <li key={i}>
-                  {st.title && <b>{st.title}</b>} {st.players && <span className="muted">{st.players}</span>}
-                  {st.description && <div className="tu-pre-line">{st.description}</div>}
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-      </div>
-    </div>
-  );
 }
 
 /** Days a session can go to: not the match day; for a move not its own day nor a day that has a training. */
@@ -745,6 +715,7 @@ export function SessionPanel({
   const [limited, setLimited] = useState<{ id: string; why: string }[]>([]);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [details, setDetails] = useState<ReadonlySet<number>>(new Set());
+  const [full, setFull] = useState<number | null>(null);
   const [picking, setPicking] = useState(false);
   const [groups, setGroups] = useState(2);
   const [generating, setGenerating] = useState(false);
@@ -1218,7 +1189,7 @@ export function SessionPanel({
       <ol className="exercise-list">
         {items.map((e, k) => (
           <li key={k} className={`exercise-row${details.has(k) ? " tu-wrap" : ""}`}>
-            <Preview exercise={e} />
+            <Preview exercise={e} onOpen={() => setFull(k)} />
             <div className="stack tight grow">
               <span>
                 <span className="muted">{phaseName(String(e.phase))}</span> <b>{e.name}</b>{" "}
@@ -1301,10 +1272,13 @@ export function SessionPanel({
                 </button>
               </div>
             )}
-            {details.has(k) && <ExerciseDetails exercise={e} />}
+            {details.has(k) && <ExerciseDetails exercise={e} onFullscreen={() => setFull(k)} />}
           </li>
         ))}
       </ol>
+      {full !== null && items[full] && (
+        <ExerciseFullscreen exercises={items} start={full} onClose={() => setFull(null)} />
+      )}
       {canEditGroup && (
         <div className="row">
           <button onClick={() => setPicking(true)}>+ {s.add}</button>
