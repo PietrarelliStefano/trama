@@ -76,6 +76,12 @@ function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
+/** Width of a phase in the strip: the start a fixed tile, the others 16 px per second, from 96 to 240 px. */
+export function phaseWidth(seconds: number | null): number {
+  if (seconds === null) return 96;
+  return Math.round(Math.min(240, Math.max(96, 64 + 16 * seconds)));
+}
+
 const pct = (v: number | undefined, fallback: number) => Math.round((v ?? fallback) * 100);
 
 export class BoardEditorElement extends HTMLElement {
@@ -907,8 +913,8 @@ export class BoardEditorElement extends HTMLElement {
     const c = this.ctrl;
     if (doc !== this.stripDoc) {
       this.stripDoc = doc;
-      const thumbs = doc.phases.map((ph, i) =>
-        h(
+      const thumbs = doc.phases.map((ph, i) => {
+        const b = h(
           "button",
           {
             class: "thumb",
@@ -924,8 +930,11 @@ export class BoardEditorElement extends HTMLElement {
             class: "meta",
             textContent: i === 0 ? it.phase(0) : `${it.phase(i)} · ${it.seconds(ph.duration)}`,
           }),
-        ),
-      );
+        );
+        // The strip as a timeline: each phase as wide as it lasts (plan 2.0, T10).
+        b.style.width = `${phaseWidth(i === 0 ? null : ph.duration)}px`;
+        return b;
+      });
       const actions = h(
         "div",
         { class: "strip-actions" },

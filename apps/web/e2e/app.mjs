@@ -94,10 +94,14 @@ try {
   check(true, "salvataggio automatico dopo la modifica");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-board.png` });
 
-  await page.getByRole("tab", { name: "Riproduci" }).click();
+  await page.locator(".tu-segment", { hasText: "Riproduci" }).click();
   check(await page.locator("trama-board-player").isVisible(), "modalità Riproduci con il player");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-player.png` });
-  await page.getByRole("tab", { name: "Modifica" }).click();
+  await page.locator(".tu-segment", { hasText: "Modifica" }).click();
+  check(
+    (await page.locator(".board-page .bar .tu-btn--primary").count()) === 1,
+    "una sola azione ambra nella barra della lavagna",
+  );
 
   // Phase camera (board/3): chosen in the phase's panel, saved in the board, followed in «Riproduci» and videos.
   await page.locator("trama-board-editor").getByLabel("Telecamera (Riproduci e video)").selectOption("ball2");
@@ -204,7 +208,8 @@ try {
     "dopo aver ricaricato la pagina la lavagna c'è ancora (IndexedDB)",
   );
 
-  await page.getByRole("button", { name: "Duplica" }).click();
+  await page.getByRole("button", { name: "Altre azioni: Uscita dal basso" }).click();
+  await page.getByRole("menuitem", { name: "Duplica" }).click();
   await page.waitForFunction(() => document.querySelectorAll(".card").length === 2);
   check((await page.locator(".card h2").allTextContents()).includes("Uscita dal basso (copia)"), "duplicata");
 
@@ -216,7 +221,11 @@ try {
   check(await page.getByText("Nessuna lavagna qui").isVisible(), "nuova cartella vuota e selezionata");
   await page.getByRole("button", { name: "Tutte le lavagne" }).click();
   await page.locator(".card").first().getByLabel("Sposta in").selectOption({ label: "Uscite" });
-  await page.locator(".card").nth(1).getByLabel("Sposta in").selectOption({ label: "Uscite" });
+  // Plan 2.0, T10: the folders in a column, a board dragged onto one moves there.
+  await page
+    .locator(".card")
+    .nth(1)
+    .dragTo(page.locator(".folders").getByRole("button", { name: "Uscite", exact: true }));
   await page.getByRole("button", { name: "Uscite", exact: true }).click();
   await page.waitForFunction(() => document.querySelectorAll(".card").length === 2);
   check(true, "spostata nella cartella");
@@ -248,8 +257,13 @@ try {
   );
 
   await page.getByRole("button", { name: "Tutte le lavagne" }).click();
-  await page.locator(".card").first().getByRole("button", { name: "Elimina" }).click();
-  await page.getByRole("button", { name: "Conferma eliminazione" }).click();
+  await page
+    .locator(".card")
+    .first()
+    .getByRole("button", { name: /^Altre azioni/ })
+    .click();
+  await page.getByRole("menuitem", { name: "Elimina" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Elimina" }).click();
   await page.waitForFunction(() => document.querySelectorAll(".card").length === 1);
   check(true, "eliminata dopo la conferma");
 

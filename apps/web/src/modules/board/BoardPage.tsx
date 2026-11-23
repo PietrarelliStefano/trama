@@ -1,7 +1,7 @@
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardEditorElement } from "@trama/board-editor";
 import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName, teamName } from "@trama/board-export";
-import { SaveIndicator } from "@trama/ui";
+import { Button, SaveIndicator, Segmented } from "@trama/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { goHome } from "../../App";
 import { ClubTheme } from "./ClubTheme";
@@ -137,25 +137,19 @@ export function BoardPage({ id }: { id: string }) {
           disabled={mode !== "edit"}
         />
         <SaveIndicator state={save} />
-        <div className="modes" role="tablist">
-          <button
-            role="tab"
-            aria-selected={mode === "edit"}
-            className={mode === "edit" ? "on" : ""}
-            onClick={() => setMode("edit")}
-          >
-            {it.edit}
-          </button>
-          <button
-            role="tab"
-            aria-selected={mode === "play"}
-            className={mode === "play" ? "on" : ""}
-            onClick={() => setMode("play")}
-          >
-            {it.play}
-          </button>
-        </div>
-        <button onClick={() => setPresenting(true)}>{it.present}</button>
+        <Segmented
+          label={it.boardMode}
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "edit", label: it.edit },
+            { value: "play", label: it.play },
+          ]}
+        />
+        {/* The one amber action of the page (BRAND §10): showing the board to the team. */}
+        <Button variant="primary" onClick={() => setPresenting(true)}>
+          {it.present}
+        </Button>
         <ShareBoard store={store} boardId={doc.id} flush={flush} />
         <details className="export" name="board-menu">
           <summary>{it.export}</summary>

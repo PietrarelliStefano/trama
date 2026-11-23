@@ -371,9 +371,7 @@ input[type="checkbox"] {
 }
 .bar .title {
   flex: 1 1 200px;
-  font: 800 1.1rem/1.1 var(--trama-font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 700 1.05rem/1.2 var(--trama-font-text);
 }
 .modes {
   display: flex;
@@ -684,6 +682,7 @@ input[type="checkbox"] {
   color: var(--bg);
   background: var(--ink);
 }
+
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -2376,33 +2375,13 @@ table.seen tr.to-train td:first-child {
   color: var(--trama-product-squad);
 }
 
-.board-home {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.board-home .folders button.on,
+.board-home .folders button.drop {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--trama-product-board);
 }
-.board-home .folders {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.board-home .folders button {
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  padding: 6px 14px;
-}
-.board-home .folders button.on {
-  background: var(--trama-product-board);
-  border-color: var(--trama-product-board);
-  color: var(--panel);
-  box-shadow: none;
-}
-.board-home .folder-actions {
-  border-top: 0;
-  padding-top: 0;
-  margin: 0 0 0 auto;
-}
+
 .tile-new {
   width: 100%;
   height: 100%;
@@ -2430,6 +2409,12 @@ table.seen tr.to-train td:first-child {
 
 .board-home .card {
   border-radius: 3px;
+  position: relative;
+}
+/* A card with its «…» menu open stays above the next ones (their hover lift makes stacking contexts). */
+.board-home .card:has(.tu-menu-list) {
+  z-index: 5;
+  overflow: visible;
 }
 .board-home .card .thumb {
   width: 100%;
@@ -2560,10 +2545,7 @@ dialog {
 .rail-icon {
   border-radius: 2px;
 }
-.board-home .folders button {
-  border-radius: 0;
-  padding: 9px 18px;
-}
+
 .md-chip {
   border-radius: 0;
 }

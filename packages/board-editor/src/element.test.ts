@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { boardWithFormations, createBoard, type BoardDoc } from "@trama/board-core";
 import { beforeAll, describe, expect, it } from "vitest";
-import { defineBoardEditor } from "./element";
+import { defineBoardEditor, phaseWidth } from "./element";
 
 beforeAll(() => defineBoardEditor());
 
@@ -32,6 +32,16 @@ describe("<trama-board-editor>", () => {
     expect($("canvas")).not.toBeNull();
     expect($$(".thumb")).toHaveLength(1);
     expect($(".inspector h3")?.textContent).toBe("Fase 0");
+  });
+
+  it("draws each phase of the strip as wide as it lasts (plan 2.0, T10)", () => {
+    const { el, $$ } = mount();
+    key(el, "n");
+    const d = el.doc.phases[1]!.duration;
+    expect($$(".thumb").map((b) => b.style.width)).toEqual([`${phaseWidth(null)}px`, `${phaseWidth(d)}px`]);
+    expect(phaseWidth(1)).toBeLessThan(phaseWidth(4));
+    expect(phaseWidth(0.1)).toBe(96);
+    expect(phaseWidth(60)).toBe(240);
   });
 
   it("selects a tool from the toolbar and marks it pressed", () => {
