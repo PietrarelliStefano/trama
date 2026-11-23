@@ -1,0 +1,27 @@
+/** Italian strings of the shared components (@trama/ui). The apps pass their own labels where they differ. */
+export const it = {
+  cancel: "Annulla",
+  confirm: "Conferma",
+  save: "Salva",
+  close: "Chiudi",
+  more: "Altre azioni",
+  datePlaceholder: "gg/mm/aaaa",
+  dateInvalid: "Scrivi la data come gg/mm/aaaa.",
+  dateMin: (day: string) => `La data non può essere prima del ${day}.`,
+  dateMax: (day: string) => `La data non può essere dopo il ${day}.`,
+  decrease: (label: string) => `Meno ${label.toLowerCase()}`,
+  increase: (label: string) => `Più ${label.toLowerCase()}`,
+  notifications: "Notifiche",
+  minutes: (n: number) => `${n}′`,
+  totalMinutes: (n: number) => `${n} minuti in tutto`,
+  shirt: (n: number) => `Numero ${n}`,
+  noShirt: "Senza numero",
+  steps: "Passi",
+  stepState: { done: "fatto", current: "in corso", todo: "da fare" },
+  profile: "Profilo della settimana",
+  planned: "previsto",
+  real: "svolto",
+  profileDay: (label: string, planned: number, real: number | null) =>
+    `${label}: previsto ${planned}${real === null ? "" : `, svolto ${real}`}`,
+  status: { ok: "disponibile", warn: "limitato", out: "fuori", none: "nessun dato" },
+} as const;

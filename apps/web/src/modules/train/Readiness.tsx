@@ -2,13 +2,12 @@
  * Today's readiness of the squad (F3): traffic light with reasons, wellness and consent entered by the
  * coach. Health data: shown only to who the database lets see it, never in links, PDFs or AI requests.
  */
+import { DateField, useConfirm } from "@trama/ui";
 import type { Player, Team, Wellness } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { hooper, type ReadinessReason } from "@trama/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
-import { DateField } from "../../ui/DateField";
-import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 import { today as todayIso } from "../../team/dates";
 import { loadReadiness, WELLNESS_POLICY, type PlayerReadiness } from "./readiness";

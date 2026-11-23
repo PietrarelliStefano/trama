@@ -3,6 +3,7 @@
  * (weight 1–3), and the coverage of the principles in the cycle: minutes of exercise per principle from
  * the sessions of the calendar, highlighted principles first.
  */
+import { DateField, useConfirm } from "@trama/ui";
 import type { Cycle, Season, Team } from "@trama/core-data";
 import {
   addDays,
@@ -17,8 +18,6 @@ import {
 } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
-import { DateField } from "../../ui/DateField";
-import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 import { today } from "../../team/dates";
 import { coverageBetween, loadSeasonData, seasonAt, type SeasonData } from "./season";

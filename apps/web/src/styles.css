@@ -53,7 +53,8 @@ label.button {
   padding: 6px 12px;
   cursor: pointer;
 }
-input:not([type="radio"]):not([type="file"]):not([type="checkbox"]) {
+/* :where() keeps it at zero specificity, so the classes of @trama/ui (tu-input) win. */
+:where(input:not([type="radio"]):not([type="file"]):not([type="checkbox"])) {
   background: var(--bg);
   border: 1px solid var(--field-border);
   border-radius: 3px;
@@ -3382,25 +3383,6 @@ th {
   content: "⚠ ";
   color: var(--trama-warning);
 }
-
-/* ── Shared pieces (src/ui): confirm and text dialogs, day field ─────────────────────────────── */
-dialog.confirm {
-  width: min(420px, calc(100vw - 32px));
-}
-dialog.confirm p {
-  margin: 0;
-  line-height: 1.45;
-}
-button.danger-action {
-  background: var(--trama-danger-fill);
-  border-color: var(--trama-danger-fill);
-  color: var(--trama-danger-ink);
-  font-weight: 600;
-}
-input.date-field {
-  font-variant-numeric: tabular-nums;
-  max-width: 11rem;
-}
 @media (max-width: 900px) {
   /* Phone and narrow tablet: the assistant is a sheet over the page, closed with its ✕. */
   .assistant {
@@ -3430,59 +3412,6 @@ input.date-field {
     display: block;
     overflow-x: auto;
     max-width: 100%;
-  }
-  /* Rosa: one block per player, name first, the facts under it, the actions at the bottom. */
-  table.list.roster {
-    overflow: visible;
-  }
-  table.roster thead {
-    display: none;
-  }
-  table.roster tbody {
-    display: block;
-  }
-  table.roster tr {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
-    padding: 12px 0 12px 3em;
-    border-bottom: 1px solid var(--line);
-  }
-  table.roster td {
-    padding: 0;
-    border: 0;
-  }
-  table.roster td:empty {
-    display: none;
-  }
-  table.roster tr:has(> td.num:first-child:empty) {
-    padding-left: 0;
-  }
-  table.roster td.num:first-child {
-    position: absolute;
-    left: 0;
-    top: 12px;
-    width: 2.4em;
-    text-align: right;
-    font: 800 1.25rem/1.2 var(--trama-font-display);
-  }
-  table.roster td:nth-child(2) {
-    flex-basis: 100%;
-  }
-  table.roster td:nth-child(3),
-  table.roster td:nth-child(4),
-  table.roster td.num:nth-child(5) {
-    color: var(--muted);
-    font-size: 0.85rem;
-    width: auto;
-    text-align: left;
-  }
-  table.roster td.actions {
-    flex-basis: 100%;
-    text-align: left;
-    padding-top: 4px;
   }
   /* Calendar: day, time and title wrap inside the row instead of pushing the delete button out. */
   .event-main {

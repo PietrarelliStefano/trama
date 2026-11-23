@@ -1,0 +1,302 @@
+/**
+ * Catalogue of @trama/ui (plan 2.0, T3): every component with invented data, in the dark and light themes.
+ * Each block is a `section[data-component]`: e2e/catalog.mjs takes a control screenshot of each.
+ */
+import {
+  Button,
+  ButtonLink,
+  DataTable,
+  DateField,
+  Dialog,
+  Drawer,
+  DurationBar,
+  EmptyState,
+  Field,
+  FieldRow,
+  FormGrid,
+  IconButton,
+  Input,
+  ListRow,
+  MatchSteps,
+  Menu,
+  MicrocycleProfile,
+  Notice,
+  NumberStepper,
+  PageHeader,
+  PitchThumb,
+  PlayerNumber,
+  Section,
+  Segmented,
+  Select,
+  Stat,
+  StatusDot,
+  Switch,
+  Tabs,
+  TextArea,
+  TextLink,
+  ToastProvider,
+  useConfirm,
+  useToast,
+  type Column,
+  type Status,
+} from "@trama/ui";
+import { Plus, Search, X } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { demoBoard } from "../demoBoard";
+import { it } from "../it";
+
+const c = it.catalog;
+type Player = (typeof c.players)[number];
+
+function Block({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <section className="cat-block" data-component={name} aria-label={name}>
+      <h3 className="cat-name">{name}</h3>
+      <div className="cat-body">{children}</div>
+    </section>
+  );
+}
+
+function Overlays() {
+  const [dialog, setDialog] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [ask, confirmDialog] = useConfirm();
+  const toast = useToast();
+  return (
+    <FieldRow>
+      <Button onClick={() => setDialog(true)}>{c.openDialog}</Button>
+      <Button onClick={() => void ask(c.confirmText, { action: c.takeOff, danger: true })}>{c.openConfirm}</Button>
+      <Button onClick={() => setDrawer(true)}>{c.openDrawer}</Button>
+      <Button onClick={() => toast(c.toast, "ok")}>{c.openToast}</Button>
+      <Dialog
+        open={dialog}
+        title={c.dialogTitle}
+        onClose={() => setDialog(false)}
+        actions={
+          <>
+            <Button onClick={() => setDialog(false)}>{c.secondary}</Button>
+            <Button variant="primary" onClick={() => setDialog(false)}>
+              {c.primary}
+            </Button>
+          </>
+        }
+      >
+        <FormGrid onSubmit={(e) => e.preventDefault()}>
+          <Field label={c.name}>
+            <Input placeholder={c.namePlaceholder} />
+          </Field>
+          <Field label={c.role}>
+            <Select placeholder="—" options={c.roles} defaultValue="" />
+          </Field>
+        </FormGrid>
+      </Dialog>
+      <Drawer open={drawer} title={c.drawerTitle} onClose={() => setDrawer(false)}>
+        <p>{c.drawerText}</p>
+        <DurationBar segments={c.segments} />
+      </Drawer>
+      {confirmDialog}
+    </FieldRow>
+  );
+}
+
+export function Catalog() {
+  const [theme, setTheme] = useState<"dark" | "light">(
+    document.documentElement.dataset.theme === "light" ? "light" : "dark",
+  );
+  const [day, setDay] = useState("2026-11-24");
+  const [goals, setGoals] = useState<number | null>(2);
+  const [past, setPast] = useState(false);
+  const [view, setView] = useState<string>("list");
+  const [tab, setTab] = useState<string>("plan");
+  const board = useMemo(() => demoBoard(), []);
+  const columns: Column<Player>[] = [
+    { key: "n", header: c.columns.number, numeric: true, cell: (p) => <PlayerNumber number={p.number} /> },
+    { key: "name", header: c.columns.name, primary: true, cell: (p) => <TextLink href="#">{p.name}</TextLink> },
+    { key: "role", header: c.columns.role, cell: (p) => p.role },
+    { key: "year", header: c.columns.year, numeric: true, cell: (p) => p.year },
+    {
+      key: "today",
+      header: c.columns.today,
+      cell: (p) => <StatusDot status={p.status as Status} label={c.statusLabel[p.status as Status]} />,
+    },
+    {
+      key: "act",
+      header: "",
+      actions: true,
+      cell: (p) => (
+        <>
+          <Button size="sm">{c.edit}</Button>
+          <IconButton size="sm" icon={X} label={`${c.danger}: ${p.name}`} />
+        </>
+      ),
+    },
+  ];
+
+  return (
+    <ToastProvider>
+      <main className="cat">
+        <PageHeader
+          eyebrow="@trama/ui"
+          title={c.title}
+          meta={c.intro}
+          actions={
+            <Segmented
+              label={c.theme}
+              value={theme}
+              onChange={(v) => {
+                document.documentElement.dataset.theme = v;
+                setTheme(v);
+              }}
+              options={[
+                { value: "dark", label: c.dark },
+                { value: "light", label: c.light },
+              ]}
+            />
+          }
+        />
+
+        <h2 className="cat-group">{c.groups.base}</h2>
+        <Block name="Button">
+          <FieldRow>
+            <Button variant="primary">{c.primary}</Button>
+            <Button>{c.secondary}</Button>
+            <Button variant="quiet">{c.quiet}</Button>
+            <Button variant="danger">{c.danger}</Button>
+            <Button icon={Plus}>{c.add}</Button>
+            <Button size="sm">{c.small}</Button>
+            <Button disabled>{c.disabled}</Button>
+            <ButtonLink href="#">{c.rowOpen}</ButtonLink>
+          </FieldRow>
+        </Block>
+        <Block name="IconButton">
+          <FieldRow>
+            <IconButton icon={Search} label={c.search} />
+            <IconButton icon={Plus} label={c.add} variant="secondary" />
+            <IconButton icon={X} label={c.danger} size="sm" />
+          </FieldRow>
+        </Block>
+        <Block name="Field">
+          <FormGrid onSubmit={(e) => e.preventDefault()}>
+            <Field label={c.name}>
+              <Input placeholder={c.namePlaceholder} />
+            </Field>
+            <Field label={c.role}>
+              <Select placeholder="—" options={c.roles} defaultValue="def" />
+            </Field>
+            <Field label={c.notes} hint={c.notesHint} wide>
+              <TextArea rows={2} />
+            </Field>
+            <Field label={c.name} error={c.error}>
+              <Input defaultValue="?" />
+            </Field>
+          </FormGrid>
+        </Block>
+        <Block name="DateField">
+          <FieldRow>
+            <Field label={c.day}>
+              <DateField value={day} onChange={setDay} />
+            </Field>
+          </FieldRow>
+        </Block>
+        <Block name="NumberStepper">
+          <FieldRow>
+            <Field label={c.goals}>
+              <NumberStepper label={c.goals} value={goals} onChange={setGoals} max={20} />
+            </Field>
+          </FieldRow>
+        </Block>
+        <Block name="Switch">
+          <Switch checked={past} onChange={setPast} label={c.showPast} />
+        </Block>
+        <Block name="Segmented">
+          <Segmented label={c.view} value={view} onChange={setView} options={c.views} />
+        </Block>
+        <Block name="Tabs">
+          <Tabs label={c.sections} tabs={c.tabs} value={tab} onChange={setTab} />
+        </Block>
+        <Block name="Menu">
+          <Menu items={c.menu.map((m) => ({ ...m, onSelect: () => undefined }))} />
+        </Block>
+        <Block name="Dialog · ConfirmDialog · Drawer · Toast">
+          <Overlays />
+        </Block>
+
+        <h2 className="cat-group">{c.groups.structure}</h2>
+        <Block name="PageHeader">
+          <PageHeader
+            eyebrow={c.eyebrow}
+            title={c.pageTitle}
+            meta={c.pageMeta}
+            actions={<Button variant="primary">{c.add}</Button>}
+          />
+        </Block>
+        <Block name="Section">
+          <Section title={c.sectionTitle} intro={c.sectionIntro} actions={<Button size="sm">{c.rowOpen}</Button>}>
+            <ul className="cat-list">
+              <ListRow
+                leading={<StatusDot status="ok" label="" />}
+                title={c.rowTitle}
+                meta={c.rowMeta}
+                trailing={<Button size="sm">{c.rowOpen}</Button>}
+              />
+            </ul>
+          </Section>
+        </Block>
+        <Block name="DataTable">
+          <DataTable label={c.tableLabel} rows={c.players} rowKey={(p) => p.id} columns={columns} />
+        </Block>
+        <Block name="Stat">
+          <div className="cat-stats">
+            {c.stats.map((s) => (
+              <Stat
+                key={s.label}
+                value={s.value}
+                label={s.label}
+                tone={s.tone}
+                {...("unit" in s ? { unit: s.unit } : {})}
+              />
+            ))}
+          </div>
+        </Block>
+        <Block name="Notice">
+          <Notice>{c.notice}</Notice>
+          <Notice tone="warn">{c.warn}</Notice>
+          <Notice tone="error">{c.error}</Notice>
+        </Block>
+        <Block name="EmptyState">
+          <EmptyState
+            title={c.emptyTitle}
+            text={c.emptyText}
+            action={<Button variant="primary">{c.emptyAction}</Button>}
+          />
+        </Block>
+
+        <h2 className="cat-group">{c.groups.football}</h2>
+        <Block name="MicrocycleProfile">
+          <MicrocycleProfile days={c.profileDays} />
+        </Block>
+        <Block name="PitchThumb">
+          <div className="cat-pitch">
+            <PitchThumb doc={board} label={c.pitchLabel} />
+          </div>
+        </Block>
+        <Block name="PlayerNumber · StatusDot">
+          <FieldRow>
+            <PlayerNumber number={10} />
+            <PlayerNumber number={null} />
+            <StatusDot status="ok" />
+            <StatusDot status="warn" />
+            <StatusDot status="out" />
+            <StatusDot status="none" />
+          </FieldRow>
+        </Block>
+        <Block name="MatchSteps">
+          <MatchSteps steps={c.steps} />
+        </Block>
+        <Block name="DurationBar">
+          <DurationBar segments={c.segments} />
+        </Block>
+      </main>
+    </ToastProvider>
+  );
+}

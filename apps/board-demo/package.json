@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "e2e": "node e2e/export.mjs"
+    "e2e": "node e2e/export.mjs",
+    "catalog": "node e2e/catalog.mjs"
   },
   "dependencies": {
     "@trama/board-core": "workspace:*",
@@ -18,6 +19,8 @@
     "@trama/board-export": "workspace:*",
     "@trama/board-render": "workspace:*",
     "@trama/tokens": "workspace:*",
+    "@trama/ui": "workspace:*",
+    "lucide-react": "1.66.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },

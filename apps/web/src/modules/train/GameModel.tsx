@@ -2,11 +2,11 @@
  * The organisation's game model (F1): principles in five phases, sub-principles one level down. A starter
  * model can be loaded and changed; names and order are the coach's.
  */
+import { useConfirm } from "@trama/ui";
 import type { GamePhase, Principle, Team } from "@trama/core-data";
 import { GAME_PHASES } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
-import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 
 const t = it.modules.train.model;

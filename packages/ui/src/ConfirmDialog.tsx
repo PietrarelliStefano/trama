@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { it } from "../it";
+import { it } from "./it";
 
 export type ConfirmOptions = {
   /** Label of the confirming button: say what happens («Elimina», «Togli»), not «OK». */
@@ -16,7 +16,7 @@ export type ConfirmOptions = {
 export function ConfirmDialog({
   open,
   message,
-  action = it.ui.confirm,
+  action = it.confirm,
   danger = false,
   onAnswer,
 }: {
@@ -39,7 +39,7 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
-      className="confirm"
+      className="tu-dialog tu-dialog--narrow"
       role="alertdialog"
       aria-labelledby={messageId}
       onCancel={(e) => {
@@ -47,13 +47,19 @@ export function ConfirmDialog({
         onAnswer(false);
       }}
     >
-      <div className="stack">
-        <p id={messageId}>{message}</p>
-        <div className="row end">
-          <button ref={cancel} type="button" onClick={() => onAnswer(false)}>
-            {it.ui.cancel}
+      <div className="tu-stack">
+        <p id={messageId} className="tu-confirm-text">
+          {message}
+        </p>
+        <div className="tu-actions">
+          <button ref={cancel} type="button" className="tu-btn tu-btn--secondary" onClick={() => onAnswer(false)}>
+            {it.cancel}
           </button>
-          <button type="button" className={danger ? "danger-action" : "primary"} onClick={() => onAnswer(true)}>
+          <button
+            type="button"
+            className={`tu-btn ${danger ? "tu-btn--danger" : "tu-btn--primary"}`}
+            onClick={() => onAnswer(true)}
+          >
             {action}
           </button>
         </div>

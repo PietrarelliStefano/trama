@@ -14,19 +14,12 @@ export const it = {
   suite: "Trama",
   noFileChosen: "Nessun file scelto",
   chooseFile: "Scegli il file",
-  /** Shared pieces (src/ui): dialogs and fields. */
+  /** Labels of the confirming buttons (ConfirmDialog of @trama/ui: say what happens). */
   ui: {
-    cancel: "Annulla",
-    confirm: "Conferma",
-    save: "Salva",
     remove: "Elimina",
     takeOff: "Togli",
     replace: "Sostituisci",
     revoke: "Revoca",
-    datePlaceholder: "gg/mm/aaaa",
-    dateInvalid: "Scrivi la data come gg/mm/aaaa.",
-    dateMin: (day: string) => `La data non può essere prima del ${day}.`,
-    dateMax: (day: string) => `La data non può essere dopo il ${day}.`,
   },
   home: {
     title: "Oggi",

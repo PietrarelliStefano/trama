@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { it } from "../it";
+import { it } from "./it";
 import { dmyToIso, isoToDmy, maskDmy } from "./date";
 
 /**
@@ -56,11 +56,11 @@ export function DateField({
       ref={ref}
       id={id}
       name={name}
-      className="date-field"
+      className="tu-input tu-date"
       type="text"
       inputMode="numeric"
       autoComplete="off"
-      placeholder={it.ui.datePlaceholder}
+      placeholder={it.datePlaceholder}
       maxLength={10}
       value={text}
       required={required}
@@ -79,8 +79,8 @@ export function DateField({
 function problem(text: string, min?: string, max?: string): string {
   if (!text) return "";
   const iso = dmyToIso(text);
-  if (!iso) return it.ui.dateInvalid;
-  if (min && iso < min) return it.ui.dateMin(isoToDmy(min));
-  if (max && iso > max) return it.ui.dateMax(isoToDmy(max));
+  if (!iso) return it.dateInvalid;
+  if (min && iso < min) return it.dateMin(isoToDmy(min));
+  if (max && iso > max) return it.dateMax(isoToDmy(max));
   return "";
 }

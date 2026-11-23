@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { it } from "../it";
+import { it } from "./it";
 
 /**
  * Asks for one line of text (a folder's name), in place of `window.prompt`. The text starts from
@@ -10,7 +10,7 @@ export function TextDialog({
   title,
   label,
   initial,
-  action = it.ui.save,
+  action = it.save,
   maxLength = 80,
   onClose,
   onSubmit,
@@ -40,24 +40,33 @@ export function TextDialog({
   }, [open, initial]);
 
   return (
-    <dialog ref={ref} className="confirm" aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={ref} className="tu-dialog tu-dialog--narrow" aria-labelledby={titleId} onClose={onClose}>
       <form
-        className="stack"
+        className="tu-stack"
         onSubmit={(e) => {
           e.preventDefault();
           if (text.trim()) onSubmit(text.trim());
         }}
       >
-        <h2 id={titleId}>{title}</h2>
-        <label className="field">
-          <span>{label}</span>
-          <input ref={input} value={text} maxLength={maxLength} required onChange={(e) => setText(e.target.value)} />
+        <h2 id={titleId} className="tu-dialog-title">
+          {title}
+        </h2>
+        <label className="tu-field">
+          <span className="tu-label">{label}</span>
+          <input
+            ref={input}
+            className="tu-input"
+            value={text}
+            maxLength={maxLength}
+            required
+            onChange={(e) => setText(e.target.value)}
+          />
         </label>
-        <div className="row end">
-          <button type="button" onClick={onClose}>
-            {it.ui.cancel}
+        <div className="tu-actions">
+          <button type="button" className="tu-btn tu-btn--secondary" onClick={onClose}>
+            {it.cancel}
           </button>
-          <button type="submit" className="primary" disabled={!text.trim()}>
+          <button type="submit" className="tu-btn tu-btn--primary" disabled={!text.trim()}>
             {action}
           </button>
         </div>

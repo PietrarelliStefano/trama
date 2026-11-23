@@ -1,3 +1,4 @@
+import { TextDialog } from "@trama/ui";
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardSummary, Folder, OrgBoard } from "@trama/board-store";
 import { useCallback, useEffect, useState } from "react";
@@ -11,7 +12,6 @@ import { localStore } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
 import { useTeam } from "../../team/team";
 import { Presentation } from "./Presentation";
-import { TextDialog } from "../../ui/TextDialog";
 
 type Filter = { kind: "all" } | { kind: "none" } | { kind: "org" } | { kind: "folder"; id: string };
 

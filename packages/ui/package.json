@@ -1,0 +1,31 @@
+{
+  "name": "@trama/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Componenti React della suite Trama (piano 2.0, T3): base, struttura e calcio, con gli stili presi solo dai token",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui.css": "./src/ui.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@trama/board-core": "workspace:*",
+    "@trama/board-render": "workspace:*",
+    "@trama/tokens": "workspace:*",
+    "lucide-react": "1.66.0"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

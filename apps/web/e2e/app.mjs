@@ -247,7 +247,7 @@ try {
     await page.getByRole("link", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
   check(
-    (await page.locator("table.list tbody tr td:nth-child(2)").allTextContents()).join() ===
+    (await page.locator("table.tu-table tbody tr td:nth-child(2)").allTextContents()).join() ===
       "Giocatore Due,Giocatore Uno",
     "rosa in ordine di numero di maglia",
   );
@@ -682,7 +682,7 @@ try {
   check(!(await nav.getByRole("tab", { name: "Giocatori" }).count()), "Train non ha più un elenco di giocatori suo");
   await nav.getByRole("link", { name: "Squad" }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
-  const rowTre = page.locator("table.list tr", { hasText: "Giocatore Tre" });
+  const rowTre = page.locator("table.tu-table tr", { hasText: "Giocatore Tre" });
   await rowTre.getByRole("button", { name: "Modifica" }).click();
   check(
     (await page.getByLabel("Cognome").inputValue()) === "Giocatore Tre",
@@ -703,7 +703,10 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-scheda.png`, fullPage: true });
   await page.getByRole("link", { name: "← Rosa" }).click();
-  await page.locator("table.list tr", { hasText: "Giocatore Tre" }).getByText("Infortunato").waitFor({ timeout: 5000 });
+  await page
+    .locator("table.tu-table tr", { hasText: "Giocatore Tre" })
+    .getByText("Infortunato")
+    .waitFor({ timeout: 5000 });
   check(true, "la rosa mostra chi è fuori oggi");
   await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
   await page.getByRole("button", { name: "È rientrato" }).click();
@@ -815,7 +818,7 @@ try {
   await page.getByText("Sei invitato nella squadra «U19 Prova» come staff (vice).").waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Entra nella squadra" }).click();
   await page.getByRole("tab", { name: "Staff" }).waitFor({ timeout: 5000 });
-  await page.locator("table.list tr", { hasText: "staff1@example.test" }).waitFor({ timeout: 5000 });
+  await page.locator("table.tu-table tr", { hasText: "staff1@example.test" }).waitFor({ timeout: 5000 });
   check(true, "accettato l'invito il nuovo membro è nello staff");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-staff.png` });
   await page.getByLabel("Funzione di staff1@example.test").selectOption("fitness");
@@ -1353,7 +1356,7 @@ try {
   );
   await page.getByRole("button", { name: "Vai alla squadra" }).click();
   await page.locator(".eyebrow", { hasText: "Juniores Prova" }).waitFor({ timeout: 5000 });
-  check((await page.locator("table.list tbody tr").count()) === 3, "squadra importata con la sua rosa");
+  check((await page.locator("table.tu-table tbody tr").count()) === 3, "squadra importata con la sua rosa");
   // Installable app: manifest from the tokens and the service worker of the built app.
   const pwa = await page.evaluate(async () => {
     const manifest = await (await fetch("./manifest.webmanifest")).json();
