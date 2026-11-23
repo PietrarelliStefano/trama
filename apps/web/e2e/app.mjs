@@ -1028,13 +1028,22 @@ try {
   await page.getByRole("button", { name: "È rientrato" }).click();
   await page.locator(".player-head .tu-status", { hasText: "Disponibile" }).waitFor({ timeout: 5000 });
   check(true, "«È rientrato» lo rimette disponibile");
+  // The summary counts what has happened up to today, and the voted session (first of this week, from the
+  // template week that starts on Tuesday) can still be ahead (on a Monday). Read the summary on the Sunday of
+  // this week, in the browser's own time zone, so the check is the same whatever day the run starts.
+  const sunday = await page.evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+    d.setHours(12, 0, 0, 0);
+    return d.getTime();
+  });
+  await page.clock.setSystemTime(sunday);
   await page.getByRole("tab", { name: "Stagione e valutazioni" }).click();
   await page.locator(".facts").waitFor({ timeout: 5000 });
+  await page.waitForFunction(() => /su \d+ voti rapidi/.test(document.querySelector(".facts")?.textContent ?? ""));
   const facts = await page.locator(".facts").textContent();
-  // The template week starts on Tuesday: on a Monday its first session (with the vote) is still ahead and the
-  // summary, made of what has happened, does not count it yet.
-  const votes = new Date().getDay() === 1 ? 0 : 1;
-  check(facts.includes(`su ${votes} voti rapidi`), `il riepilogo conta i voti rapidi (${facts})`);
+  await page.clock.setSystemTime(Date.now());
+  check(facts.includes("su 1 voti rapidi"), `il riepilogo conta i voti rapidi (${facts})`);
   for (const score of ["3", "4"]) {
     await page.getByRole("button", { name: "+ Nuova valutazione" }).click();
     await page.getByLabel("Passaggio", { exact: true }).selectOption(score);
