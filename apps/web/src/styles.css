@@ -1488,6 +1488,22 @@ ul.field-rpe {
   display: flex;
   flex-direction: column;
 }
+.report-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 16px;
+  margin: 8px 0 16px;
+  font: 800 1.6rem/1.1 var(--trama-font-display);
+  text-transform: uppercase;
+}
+.report-score b {
+  font-size: 2rem;
+}
+.report-table tfoot td {
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
 .exercise-outcome {
   margin-top: 4px;
   flex-wrap: wrap;

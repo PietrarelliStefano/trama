@@ -1163,6 +1163,18 @@ try {
   await page.getByText("Salvato.").waitFor({ timeout: 5000 });
   await page.locator(".library-item", { hasText: "2–1" }).first().waitFor({ timeout: 5000 });
   check(true, "risultato sulla partita");
+  // The match report: result, who played, goals and cards on one printable page.
+  await page.getByRole("link", { name: "Report della partita" }).click();
+  await page.locator(".report-score").waitFor({ timeout: 5000 });
+  const reportRow = page.locator(".report-table tr", { hasText: "Giocatore Tre" });
+  check(
+    /2\s*–\s*1/.test(await page.locator(".report-score").textContent()) &&
+      (await reportRow.textContent()).includes("90") &&
+      (await page.locator(".report-table tr", { hasText: "Giocatore Sei" }).textContent()).includes("●"),
+    "report della partita con risultato, minuti, gol ed espulsione",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-report.png`, fullPage: true });
+  await page.getByRole("link", { name: "← Partite" }).click();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-partite.png`, fullPage: true });
   await nav.getByRole("tab", { name: "Squalifiche" }).click();
   const susp = page.locator(".readiness li", { hasText: "Giocatore Sei" });
