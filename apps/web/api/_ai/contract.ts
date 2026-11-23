@@ -6,7 +6,7 @@
  * function on Vercel and by the app; no dependency.
  */
 
-export type AiKind = "week" | "session" | "chat" | "review" | "exercise" | "drawing" | "adapt" | "board";
+export type AiKind = "week" | "session" | "chat" | "review" | "exercise" | "drawing" | "adapt" | "board" | "today";
 
 /** Kinds that plan training (the method's rules apply). */
 export const PLANNING_KINDS: readonly AiKind[] = ["week", "session", "chat", "exercise", "adapt"];
@@ -434,6 +434,45 @@ export const DRAWING_SCHEMA = {
   properties: { drawing: drawingSchema },
 } as const;
 
+/** «OGGI LA SQUADRA» per phase from the match reviews (TrainMind's «Compila "oggi" dalle analisi»). */
+export interface TodayDraft {
+  phases: Record<"possession" | "non_possession" | "transition_pos" | "transition_neg" | "set_pieces", string>;
+}
+
+export const TODAY_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["phases"],
+  properties: {
+    phases: {
+      type: "object",
+      additionalProperties: false,
+      required: ["possession", "non_possession", "transition_pos", "transition_neg", "set_pieces"],
+      properties: Object.fromEntries(
+        ["possession", "non_possession", "transition_pos", "transition_neg", "set_pieces"].map((k) => [
+          k,
+          { type: "string", description: "2-3 frasi su come si comporta oggi la squadra, o stringa vuota" },
+        ]),
+      ),
+    },
+  },
+} as const;
+
+export function readTodayDraft(raw: unknown): TodayDraft | null {
+  const p = (raw as { phases?: Record<string, unknown> } | null)?.phases;
+  if (!p || typeof p !== "object") return null;
+  const t = (k: string) => (typeof p[k] === "string" ? (p[k] as string).trim().slice(0, 1500) : "");
+  return {
+    phases: {
+      possession: t("possession"),
+      non_possession: t("non_possession"),
+      transition_pos: t("transition_pos"),
+      transition_neg: t("transition_neg"),
+      set_pieces: t("set_pieces"),
+    },
+  };
+}
+
 export const REVIEW_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -632,6 +671,7 @@ export function staffText(answer: string): string {
 }
 
 export const SYSTEM: Record<AiKind, string> = {
+  today: `Sei il match analyst di una squadra di calcio. Dalle analisi delle partite scritte dall'allenatore (e dai conteggi dell'analisi video, se ci sono) descrivi in modo concreto e sintetico, in 2-3 frasi per fase, come si comporta OGGI la squadra in ogni fase di gioco, confrontandolo con il modello voluto. Non inventare: se le analisi non dicono nulla su una fase, rispondi con stringa vuota. Scrivi in italiano, senza nomi di giocatori.`,
   week: `${METHOD}
 Proponi la settimana successiva: per ogni giorno di allenamento il tipo di seduta (giorno MD), obiettivo, RPE previsto, minuti ed esercizi.
 Ciò che è già in programma nella settimana da proporre è in "nextWeek" (partita e giorni MD compresi): usa i suoi giorni MD; le sedute che proponi prendono il posto di quelle già presenti negli stessi giorni.
@@ -676,15 +716,17 @@ export function userPrompt(kind: AiKind, context: AiContext, request: string): s
         ? `Costruisci la seduta richiesta: ${request}`
         : kind === "review"
           ? "Analizza la partita e indica cosa allenare la settimana prossima."
-          : kind === "board"
-            ? `Situazione da disegnare: ${request}`
-            : kind === "exercise"
-              ? `Esercizio richiesto: ${request}`
-              : kind === "drawing"
-                ? `Esercizio da disegnare: ${request}`
-                : kind === "adapt"
-                  ? `Seduta da adattare: ${request}`
-                  : request;
+          : kind === "today"
+            ? `Compila «oggi la squadra» per fase da queste analisi delle partite:\n${request}`
+            : kind === "board"
+              ? `Situazione da disegnare: ${request}`
+              : kind === "exercise"
+                ? `Esercizio richiesto: ${request}`
+                : kind === "drawing"
+                  ? `Esercizio da disegnare: ${request}`
+                  : kind === "adapt"
+                    ? `Seduta da adattare: ${request}`
+                    : request;
   return `Dati della squadra (anonimi):\n${JSON.stringify(dataOf(context))}\n\n${ask}`;
 }
 

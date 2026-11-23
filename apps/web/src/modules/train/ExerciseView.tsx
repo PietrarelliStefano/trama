@@ -7,7 +7,7 @@ import type { BoardPlayerElement } from "@trama/board-player";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { PlayerHost } from "../board/hosts";
-import { boardSvg, exerciseBoard, exerciseText, stepsOf } from "./exercises";
+import { boardSvg, exerciseBoard, exerciseText, stepBoard, stepsOf } from "./exercises";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
@@ -56,6 +56,15 @@ export function DetailText({ exercise: e }: { exercise: Exercise }) {
               <li key={i}>
                 {st.title && <b>{st.title}</b>} {st.players && <span className="muted">{st.players}</span>}
                 {st.description && <div className="tu-pre-line">{st.description}</div>}
+                {(() => {
+                  const b = stepBoard(st, st.title || e.name);
+                  return b ? (
+                    <div
+                      className="thumb step-drawing"
+                      dangerouslySetInnerHTML={{ __html: boardSvg(b, st.title || e.name) }}
+                    />
+                  ) : null;
+                })()}
               </li>
             ))}
           </ol>

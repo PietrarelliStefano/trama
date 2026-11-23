@@ -160,13 +160,17 @@ export async function applyDraftDay(
   drills: readonly Drill[],
   time = "18:00",
   method?: Pick<TrainProfile, "activation" | "finalGame" | "rules"> | null,
+  /** With «Disegni fatti dall'AI» on: draws the new exercises without a drawing (failures keep the guessed one). */
+  draw?: (e: Exercise) => Promise<Exercise>,
 ): Promise<"created" | "replaced" | "match" | "done"> {
   if (week.items.some((i) => i.day === day.day && i.event.kind === "match")) return "match";
   // The day's label wins over the AI's (the match day of the week is the truth).
   const md = (
     week.md[day.day] && week.md[day.day] !== "MD" ? week.md[day.day] : MD.has(day.md) ? day.md : "MD-3"
   ) as MdLabel;
-  const drafted = day.exercises.map((e) => draftExercise(e, drills));
+  let drafted = day.exercises.map((e) => draftExercise(e, drills));
+  if (draw)
+    drafted = await Promise.all(drafted.map((e) => (e.board || e.schema || e.drillId ? e : draw(e).catch(() => e))));
   const exercises = method ? withStartEnd(drafted, md, day.minutes, method) : drafted;
   const existing = week.items.find((i) => i.day === day.day && i.event.kind === "training");
   if (existing && isDone(existing)) return "done";

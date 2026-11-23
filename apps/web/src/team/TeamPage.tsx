@@ -8,6 +8,7 @@ import { PlayerCard } from "./PlayerCard";
 import { Calendar } from "./Calendar";
 import { seasonOf } from "./dates";
 import { ImportTrainMind } from "./ImportTrainMind";
+import { backupFileName, teamBackup } from "./backup";
 import { Roster } from "./Roster";
 import { TeamSettings } from "./TeamSettings";
 import { Staff } from "./Staff";
@@ -88,6 +89,7 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
   const { accounts } = useSession();
   const { loading, error, team } = useTeam();
   const [importing, setImporting] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
   const coreActive = useCoreActive();
   return (
     <div className="home">
@@ -115,9 +117,32 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
                   .join(" · ")}
               </span>
             </div>
-            <button className="ghost" onClick={() => setImporting(true)}>
-              {it.importTm.open}
-            </button>
+            <div className="row tight">
+              <button
+                className="ghost"
+                disabled={backingUp}
+                onClick={async () => {
+                  setBackingUp(true);
+                  try {
+                    const data = await teamBackup(team);
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(
+                      new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }),
+                    );
+                    a.download = backupFileName(team);
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                  } finally {
+                    setBackingUp(false);
+                  }
+                }}
+              >
+                {backingUp ? it.team.backupMaking : it.team.backup}
+              </button>
+              <button className="ghost" onClick={() => setImporting(true)}>
+                {it.importTm.open}
+              </button>
+            </div>
           </header>
           {!accounts && <p className="notice">{it.team.localNotice}</p>}
           {tab === "player" && player ? (
