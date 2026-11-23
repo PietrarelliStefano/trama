@@ -29,7 +29,7 @@ import {
   readSessionDoc,
   sessionDoc,
   type Exercise,
-  type SessionDocV2,
+  type SessionDoc,
   type SessionGroup,
   type GroupKind,
   groupMembers,
@@ -46,7 +46,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
-import { sameNameDrill, sessionTeams, startersTeams, teamsSystems, toDrillInput } from "./exercises";
+import {
+  isTeamGame,
+  sameNameDrill,
+  sessionTeams,
+  startersTeams,
+  teamsLine,
+  teamsMode,
+  teamsSystems,
+  toDrillInput,
+} from "./exercises";
 import { spaceCheck } from "./space";
 import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
@@ -121,8 +130,8 @@ export function SessionPanel({
 }) {
   const [askConfirm, confirmDialog] = useConfirm();
   // «Modifica» works on a copy (`doc`, `meta`); `saved` and `savedMeta` are what is stored.
-  const [doc, setDoc] = useState<SessionDocV2>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
-  const [saved, setSaved] = useState<SessionDocV2>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
+  const [doc, setDoc] = useState<SessionDoc>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
+  const [saved, setSaved] = useState<SessionDoc>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
   const metaOf = (): SessionMeta => ({
     title: item.event.title ?? "",
     minutes: item.event.durationMin ?? 90,
@@ -242,7 +251,7 @@ export function SessionPanel({
   // «Dopo la seduta» is also saved with its own «Salva»: state, exercises done and rated, library, notes.
   const [after, setAfter] = useState<SessionOutcome>(() => item.session?.outcome ?? { items: {} });
   const [afterNotes, setAfterNotes] = useState(saved.notes ?? "");
-  const libraryKeys = (d: SessionDocV2) =>
+  const libraryKeys = (d: SessionDoc) =>
     new Set(
       d.groups.flatMap((g) =>
         g.items.filter((e) => e.id && !e.drillId && e.phase !== "attivazione").map((e) => `${g.id}:${e.id}`),
@@ -337,13 +346,13 @@ export function SessionPanel({
   }, [team.id, item.event.id, item.event.startsAt, loadDrills, guestsVersion]);
 
   /** A change in «Modifica»: on the copy, stored only with «Salva». */
-  const save = async (next: SessionDocV2, patch: Partial<SessionMeta> = {}) => {
+  const save = async (next: SessionDoc, patch: Partial<SessionMeta> = {}) => {
     setError("");
     setDoc(next);
     if (Object.keys(patch).length) setMeta((m) => ({ ...m, ...patch }));
   };
   /** Writes a document at once on top of what is stored (teams of the day, after the session). */
-  const persistDoc = async (next: SessionDocV2) => {
+  const persistDoc = async (next: SessionDoc) => {
     await core.saveSession(item.event.id, {
       md: savedMeta.md as SessionInput["md"],
       plannedRpe: savedMeta.plannedRpe,
@@ -793,6 +802,12 @@ export function SessionPanel({
                 <span className="badge">{s.realTime(Math.round(timed.get(`${gid}:${e.id}`)! / 60))}</span>
               )}
             </span>
+            {(e.teams || isTeamGame(e)) && teamsMode(e) !== "none" && (
+              <span className="small sheet-teams">
+                <span className="muted">{s.teamsMode}:</span>{" "}
+                {saved.teams?.length ? teamsLine(teamsMode(e), saved.teams.length) : s.teamsNeeded}
+              </span>
+            )}
             <ExerciseDetails exercise={e} onFullscreen={() => setFull(k)} />
           </li>
         ))}

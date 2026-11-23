@@ -32,6 +32,8 @@ export interface Exercise {
   schema?: unknown;
   /** Drawing as a Trama Board document (`board/n`); wins over `schema` when both are there. */
   board?: unknown;
+  /** How the teams of the day play it (`session/3`, TrainMind's «Squadre / Sottogruppi A/B / Nessuna»). */
+  teams?: "teams" | "sub" | "none";
   /** Library exercise this one was copied from, and its version at the time (TRAINMIND_SCORPORO §6). */
   drillId?: string;
   drillVersion?: number;

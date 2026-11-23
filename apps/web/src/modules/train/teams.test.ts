@@ -1,6 +1,6 @@
 import type { LineupDoc, Player } from "@trama/core-data";
 import { describe, expect, it } from "vitest";
-import { moveInTeams, sideStats, startersTeams, teamCoverage, teamsSystems } from "./exercises";
+import { moveInTeams, sideStats, startersTeams, teamCoverage, teamsLine, teamsMode, teamsSystems } from "./exercises";
 
 const player = (id: string, position: string, foot: Player["foot"] = "right"): Player => ({
   id,
@@ -97,5 +97,33 @@ describe("teams of the day against the systems (TrainMind)", () => {
 
   it("two-footed players count with the left-footed, as TrainMind balances them", () => {
     expect(sideStats(["a", "b"], [player("a", "Mediano", "both"), player("b", "Mediano", "left")]).left).toBe(2);
+  });
+});
+
+describe("teams of the day in each exercise (session/3, TrainMind's exMode)", () => {
+  const ex = (name: string, players: string, phase = "centrale", teams?: "teams" | "sub" | "none") =>
+    ({
+      name,
+      players,
+      phase,
+      minutes: 15,
+      space: "",
+      description: "",
+      principle: "",
+      coaching: "",
+      ...(teams ? { teams } : {}),
+    }) as never;
+  it("guesses the mode when the coach did not choose one", () => {
+    expect(teamsMode(ex("Partita 8c8", "8c8"))).toBe("teams");
+    expect(teamsMode(ex("Rondo 5c2", "5c2"))).toBe("sub");
+    expect(teamsMode(ex("4c4 su 2 campi", "4c4 su 2 campi"))).toBe("sub");
+    expect(teamsMode(ex("Attivazione", "tutti", "attivazione"))).toBe("none");
+    expect(teamsMode(ex("Partita 8c8", "8c8", "centrale", "none"))).toBe("none");
+  });
+  it("writes the teams as TrainMind's line", () => {
+    expect(teamsLine("teams", 2)).toBe("Rossi contro Blu");
+    expect(teamsLine("sub", 2)).toBe("Campo 1: Rossi A – Blu A · Campo 2: Rossi B – Blu B");
+    expect(teamsLine("sub", 3)).toBe("Rossi A / Rossi B · Blu A / Blu B · Gialli A / Gialli B");
+    expect(teamsLine("teams", 0)).toBe("");
   });
 });

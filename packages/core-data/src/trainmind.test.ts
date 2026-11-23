@@ -258,7 +258,7 @@ describe("TrainMind classic backup → core", () => {
       notes: string;
       teams: unknown[];
     };
-    expect(doc.schema).toBe("session/2");
+    expect(doc.schema).toBe("session/3");
     const items = doc.groups[0]!.items;
     expect(items.map((e) => e.name)).toEqual(["Rondo 4c2"]);
     expect(items[0]!.schema).toBeTruthy();
