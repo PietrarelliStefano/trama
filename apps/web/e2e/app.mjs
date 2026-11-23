@@ -1167,8 +1167,20 @@ try {
   check(true, "partita della settimana salvata (sistema e idea tattica)");
   await page.keyboard.press("Escape");
   check(!(await page.locator(".tu-drawer").count()), "il pannello della partita si chiude con Esc");
-  await page.getByLabel("Settimana da proporre").selectOption("next");
-  await page.getByRole("button", { name: "Proponi la settimana con l'AI" }).click();
+  // TrainMind's «Progetta il microciclo»: week, sessions to design, players expected, binding requests.
+  const designWeek = async (request) => {
+    await page.getByRole("button", { name: "Proponi la settimana con l'AI" }).click();
+    const design = page.getByRole("dialog", { name: "Progetta il microciclo" });
+    await design.getByLabel("Settimana da proporre").selectOption("next");
+    for (const day of ["martedì", "giovedì"]) {
+      const box = design.getByRole("checkbox", { name: new RegExp(`^${day} MD`) });
+      await box.waitFor({ timeout: 5000 });
+      await box.check();
+    }
+    await design.getByRole("textbox", { name: "Indicazioni" }).fill(request);
+    await design.getByRole("button", { name: "Progetta le sedute" }).click();
+  };
+  await designWeek("Più duelli 1c1");
   await page.getByRole("button", { name: /L'AI prepara la settimana… \d+ s/ }).waitFor({ timeout: 5000 });
   // Changing section does not stop it: the rail says when it is ready, the draft waits in Settimana.
   await nav.getByRole("link", { name: /^Squad / }).click();
@@ -1192,11 +1204,24 @@ try {
       !/Giocatore|Tre para/.test(c0.method.notes),
     `all'AI arrivano metodo, regole e idea tattica, con i nomi tolti dalle note («${c0.method?.notes}»)`,
   );
+  check(
+    [1, 3].every((d) => c0.design?.days.includes(d)) &&
+      c0.design.expected.length === c0.design.days.length &&
+      aiBodies[0].request === "Più duelli 1c1",
+    "all'AI arrivano le sedute da progettare, i presenti previsti per giorno e le indicazioni del mister",
+  );
   // Asking again: the new proposal takes the place of the sessions already there, never beside them (22/11).
-  await page.getByLabel("Settimana da proporre").selectOption("next");
-  await page.getByRole("button", { name: "Proponi la settimana con l'AI" }).click();
+  await designWeek("Più duelli 1c1");
   await page.getByText("Prende il posto della seduta già in programma").first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: "Crea tutte le sedute" }).click();
+  // As TrainMind: replacing sessions asks first.
+  const replaceWeek = page.getByRole("alertdialog");
+  await replaceWeek.waitFor({ timeout: 5000 });
+  check(
+    /Sostituisce le sedute di martedì e giovedì/.test(await replaceWeek.textContent()),
+    "prima di sostituire le sedute l'app chiede conferma",
+  );
+  await replaceWeek.getByRole("button", { name: "Sostituisci" }).click();
   await page.getByRole("button", { name: "Sostituita" }).nth(1).waitFor({ timeout: 5000 });
   check(true, "una nuova proposta sostituisce le sedute già create");
   await page.getByRole("button", { name: "Settimana successiva" }).click();

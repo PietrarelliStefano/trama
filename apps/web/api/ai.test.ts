@@ -98,7 +98,7 @@ describe("AI function", () => {
 
   it("asks the model for the week with the JSON schema and returns the draft", async () => {
     vi.stubGlobal("fetch", supabase([{ first_name: null, last_name: "Cognomeuno" }]));
-    const draft = { observations: ["ok"], principles: [], days: [] };
+    const draft = { observations: ["ok"], principles: [], goal: "Uscita dal basso", days: [] };
     create.mockReturnValue({
       finalMessage: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(draft) }] }),
     });

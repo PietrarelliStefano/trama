@@ -72,6 +72,19 @@ export function scrubNames<T>(value: T, players: readonly Pick<Player, "firstNam
   return names.length ? (walk(value) as T) : value;
 }
 
+/** Players available today, field players and goalkeepers (the default of the week design's expected numbers). */
+export async function availableToday(team: Team): Promise<{ field: number; goalkeepers: number }> {
+  const players = await core.listPlayers(team.id);
+  const [availability, around] = await Promise.all([
+    core.listAvailability(players.map((p) => p.id)),
+    core.listEvents(team.id, localIso(addDays(today(), -42), "00:00"), localIso(addDays(today(), 1), "00:00")),
+  ]);
+  const out = outOn(availability, today(), around);
+  const fit = players.filter((p) => !out.has(p.id));
+  const goalkeepers = fit.filter((p) => roleOf(p.positions) === "GK").length;
+  return { field: fit.length - goalkeepers, goalkeepers };
+}
+
 const reviewOf = (r: MatchReview, minutes: NonNullable<AiReview["minutes"]> | null): AiReview => {
   const { date: _d, ...rest } = r;
   return { ...rest, minutes };

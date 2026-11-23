@@ -1099,6 +1099,9 @@
 .tu-self-start {
   align-self: flex-start;
 }
+.tu-input-narrow {
+  width: 4.5em;
+}
 .tu-pre-line {
   white-space: pre-line;
 }
