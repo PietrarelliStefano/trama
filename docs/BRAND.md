@@ -113,6 +113,7 @@ caricati prima di disegnare.
 Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - riquadro `#161A1F`, griglia 64, raggio 14, linee 3,5;
 - (logo di Trama Squad: `packages/tokens/icons/squad-icon-mono.svg`, disegnato il 21/11 dalla descrizione qui sotto)
+- (23/11, piano 2.0 T1: `squad-icon.svg` a colori nel riquadro, `board-icon.svg` ridisegnata nel colore di Board `#3FB8E6`, linee 3,5; il token `app.board` passa a `#3FB8E6` con T2)
 - dentro una forma presa dal campo: Trama Match il campo intero, Trama Train il cerchio di centrocampo come settimana a 7 spicchi
   (lunedì in alto), Trama Board la lavagnetta con la freccia curva, Trama Squad tre pallini collegati a triangolo (il gruppo),
   Trama Scout una lente;

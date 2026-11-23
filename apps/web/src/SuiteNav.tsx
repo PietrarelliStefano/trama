@@ -3,6 +3,7 @@
  * products) and the products the organisation has, each with its logo and colour (docs/BRAND.md §1); under the
  * open product, its sections. On a phone the rail is a bar at the bottom and the sections a strip at the top.
  * Squad also holds the team's core (squad list, calendar, staff). Expired products stay, marked read-only.
+ * The assistant opens from here (23/11: no button floating over the pages); its panel docks on the right.
  */
 import type { Module } from "@trama/plans";
 import boardIcon from "@trama/tokens/icons/board-icon-mono.svg?raw";
@@ -15,6 +16,8 @@ import { useCoreActive, useEntitlement, useRights } from "./rights";
 import { useSession } from "./session";
 import { useTheme } from "./theme";
 import { useWeekJob } from "./modules/train/ai/weekJob";
+import { openChat, useChat } from "./modules/train/ai/chatStore";
+import { useTeam } from "./team/team";
 
 /** today, board, train, squad, match, or the core page (shown inside Squad). */
 export type Section = "today" | "board" | "train" | "squad" | "match" | "team";
@@ -32,6 +35,8 @@ const n = it.nav;
 
 const TODAY_ICON =
   '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="6" height="8" rx="1.5"/><rect x="11" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="13" width="6" height="4" rx="1.5"/><rect x="11" y="10" width="6" height="7" rx="1.5"/></svg>';
+const ASSISTANT_ICON =
+  '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-6l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 6.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg>';
 const ICONS: Record<Product, string> = { today: TODAY_ICON, train: trainIcon, squad: squadIcon, board: boardIcon };
 
 /** Sections of each product, in order; the first is where the product opens. */
@@ -77,6 +82,10 @@ export function SuiteNav({ current }: { current: Section }) {
   const { entitlements } = useRights();
   const coreActive = useCoreActive();
   const squad = useEntitlement("squad");
+  // Same rule as the shell's AssistantHost: a team and an active Train.
+  const { team } = useTeam();
+  const trainActive = useEntitlement("train").active;
+  const chat = useChat();
   const hash = useHash() || "#/";
   const product: Product = current === "team" || current === "match" ? "squad" : current;
   const right = (m: Module) => entitlements.find((x) => x.module === m);
@@ -156,6 +165,19 @@ export function SuiteNav({ current }: { current: Section }) {
             )}
           </div>
         ))}
+        {team && trainActive && (
+          <button
+            className={`suite-product rail-assistant${chat.open ? " on" : ""}`}
+            aria-expanded={chat.open}
+            onClick={() => openChat(!chat.open)}
+          >
+            <span className="rail-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ASSISTANT_ICON }} />
+            <span className="rail-text">
+              <b>{n.assistant}</b>
+              <small>{chat.busy ? n.assistantBusy : n.assistantHint}</small>
+            </span>
+          </button>
+        )}
         <span className="grow" />
         <button
           className="ghost rail-out rail-theme"

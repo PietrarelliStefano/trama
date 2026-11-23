@@ -36,6 +36,7 @@ h2 {
 button,
 select,
 input,
+textarea,
 summary {
   font: inherit;
   color: var(--ink);
@@ -1471,22 +1472,39 @@ ul.field-rpe {
   margin: 0;
   padding-left: 18px;
 }
-.assistant-open {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 5;
-  box-shadow: var(--trama-shadow-md, none);
+/* The assistant docks as a right column and the page makes room for it: nothing floats over the
+   content (23/11). It opens from the rail; on a phone it is a sheet that covers the page until closed. */
+:root {
+  --assistant-w: 400px;
 }
 .assistant {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 5;
-  width: min(440px, calc(100vw - 32px));
-  max-height: min(640px, calc(100vh - 32px));
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  width: var(--assistant-w);
   display: flex;
   flex-direction: column;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  overflow: hidden;
+}
+body:has(.assistant) .home:has(> .rail) {
+  margin-right: var(--assistant-w);
+}
+/* Pages without the rail (board editor, print) have no room for it. */
+body:not(:has(.rail)) .assistant {
+  display: none;
+}
+.suite-product.rail-assistant {
+  --c: var(--focus);
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--ink);
 }
 .report-score {
   display: flex;
@@ -3057,9 +3075,8 @@ label.button.small {
   min-width: 0;
   margin: 0;
 }
-body:has(.week-page.sheet-open) .assistant-open,
-body:has(.week-page.sheet-open) .assistant {
-  right: calc(var(--sheet-w) + 16px);
+body:has(.assistant) .session-sheet {
+  right: var(--assistant-w);
 }
 
 /* Load: planned as an outlined target, real as the solid bar inside it */
@@ -3137,7 +3154,6 @@ body:has(.week-page.sheet-open) .assistant {
     flex: 1;
   }
   /* The sheet covers the screen: the assistant waits until it is closed. */
-  body:has(.week-page.sheet-open) .assistant-open,
   body:has(.week-page.sheet-open) .assistant {
     display: none;
   }
@@ -3353,4 +3369,131 @@ th {
 .notice.warn::before {
   content: "⚠ ";
   color: var(--trama-warning);
+}
+
+/* ── Shared pieces (src/ui): confirm and text dialogs, day field ─────────────────────────────── */
+dialog.confirm {
+  width: min(420px, calc(100vw - 32px));
+}
+dialog.confirm p {
+  margin: 0;
+  line-height: 1.45;
+}
+button.danger-action {
+  background: var(--trama-danger-fill);
+  border-color: var(--trama-danger-fill);
+  color: var(--trama-danger-ink);
+  font-weight: 600;
+}
+input.date-field {
+  font-variant-numeric: tabular-nums;
+  max-width: 11rem;
+}
+@media (max-width: 900px) {
+  /* Phone and narrow tablet: the assistant is a sheet over the page, closed with its ✕. */
+  .assistant {
+    width: 100%;
+    border-left: 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  body:has(.assistant) .home:has(> .rail) {
+    margin-right: 0;
+  }
+  body:has(.assistant) .session-sheet {
+    right: 0;
+  }
+  .suite-product.rail-assistant {
+    width: auto;
+    text-align: center;
+  }
+  .rail .suite-product {
+    padding: 5px 6px;
+    min-width: 0;
+  }
+}
+/* ── Phone (390 px): no page scrolls sideways (T1 of the 2.0 plan) ─────────────────────────────── */
+@media (max-width: 640px) {
+  /* Wide tables scroll inside themselves, never the page (DataTable turns them into lists in T3). */
+  table.list {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  /* Rosa: one block per player, name first, the facts under it, the actions at the bottom. */
+  table.list.roster {
+    overflow: visible;
+  }
+  table.roster thead {
+    display: none;
+  }
+  table.roster tbody {
+    display: block;
+  }
+  table.roster tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 12px 0 12px 3em;
+    border-bottom: 1px solid var(--line);
+  }
+  table.roster td {
+    padding: 0;
+    border: 0;
+  }
+  table.roster td:empty {
+    display: none;
+  }
+  table.roster tr:has(> td.num:first-child:empty) {
+    padding-left: 0;
+  }
+  table.roster td.num:first-child {
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 2.4em;
+    text-align: right;
+    font: 800 1.25rem/1.2 var(--trama-font-display);
+  }
+  table.roster td:nth-child(2) {
+    flex-basis: 100%;
+  }
+  table.roster td:nth-child(3),
+  table.roster td:nth-child(4),
+  table.roster td.num:nth-child(5) {
+    color: var(--muted);
+    font-size: 0.85rem;
+    width: auto;
+    text-align: left;
+  }
+  table.roster td.actions {
+    flex-basis: 100%;
+    text-align: left;
+    padding-top: 4px;
+  }
+  /* Calendar: day, time and title wrap inside the row instead of pushing the delete button out. */
+  .event-main {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .event-day {
+    min-width: 0;
+  }
+  .event-title {
+    flex-basis: 100%;
+  }
+  .event > .danger {
+    flex-shrink: 0;
+  }
+}
+/* Session teams: the move menu stays a small ↔ button, the names keep the width (23/11). */
+.team-list li > span {
+  flex: 1;
+  min-width: 0;
+}
+.team-list select {
+  flex: 0 0 auto;
+  width: 4.25em;
 }

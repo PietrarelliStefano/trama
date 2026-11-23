@@ -8,6 +8,7 @@ import type { MatchAnalysis, Principle, Team } from "@trama/core-data";
 import { principleTrend, seenInMatches } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
+import { useConfirm } from "../../ui/ConfirmDialog";
 import { FilePick } from "../../FilePick";
 import { core } from "../../store";
 import { resolveAnalysisFile } from "./matchImport";
@@ -66,6 +67,7 @@ export function SeenInMatches({
   trained: ReadonlyMap<string, number>;
   canEdit: boolean;
 }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const [analyses, setAnalyses] = useState<MatchAnalysis[] | null>(null);
   const [lastN, setLastN] = useState(3);
   const [open, setOpen] = useState<string | null>(null);
@@ -182,7 +184,8 @@ export function SeenInMatches({
                     className="ghost danger small"
                     aria-label={t.remove(a.opponent)}
                     onClick={async () => {
-                      if (!window.confirm(t.confirmRemove(a.opponent))) return;
+                      if (!(await askConfirm(t.confirmRemove(a.opponent), { action: it.ui.takeOff, danger: true })))
+                        return;
                       try {
                         await core.deleteMatchAnalysis(a.id);
                         await reload();
@@ -206,6 +209,7 @@ export function SeenInMatches({
       )}
       {notice && <p className="notice">{notice}</p>}
       {canEdit && <FilePick label={t.file} accept="application/json,.json" onFile={(f) => void load(f)} />}
+      {confirmDialog}
     </section>
   );
 }

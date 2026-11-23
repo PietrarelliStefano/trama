@@ -7,6 +7,8 @@ import { playerName } from "@trama/core-data";
 import { hooper, type ReadinessReason } from "@trama/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
+import { DateField } from "../../ui/DateField";
+import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 import { today as todayIso } from "../../team/dates";
 import { loadReadiness, WELLNESS_POLICY, type PlayerReadiness } from "./readiness";
@@ -71,6 +73,7 @@ function ConsentDialog({ player, onDone, onClose }: { player: Player; onDone: ()
 }
 
 function WellnessDialog({ row, onDone, onClose }: { row: PlayerReadiness; onDone: () => void; onClose: () => void }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const ref = useRef<HTMLDialogElement>(null);
   const start: Wellness | null = row.today;
   const [day, setDay] = useState(todayIso());
@@ -106,7 +109,7 @@ function WellnessDialog({ row, onDone, onClose }: { row: PlayerReadiness; onDone
         <h2 id="wellness-title">{t.wellnessTitle(name)}</h2>
         <label className="field small">
           <span>{t.day}</span>
-          <input type="date" value={day} max={todayIso()} onChange={(e) => setDay(e.target.value)} required />
+          <DateField value={day} max={todayIso()} onChange={setDay} required />
         </label>
         <p className="muted">{t.scale}</p>
         <div className="row">
@@ -137,8 +140,9 @@ function WellnessDialog({ row, onDone, onClose }: { row: PlayerReadiness; onDone
           <button
             type="button"
             className="ghost danger"
-            onClick={() => {
-              if (row.consent && confirm(t.confirmRevoke)) void run(() => core.revokeConsent(row.consent!.id));
+            onClick={async () => {
+              if (row.consent && (await askConfirm(t.confirmRevoke, { action: it.ui.revoke, danger: true })))
+                void run(() => core.revokeConsent(row.consent!.id));
             }}
           >
             {t.revoke}
@@ -158,6 +162,7 @@ function WellnessDialog({ row, onDone, onClose }: { row: PlayerReadiness; onDone
           </div>
         </div>
       </form>
+      {confirmDialog}
     </dialog>
   );
 }

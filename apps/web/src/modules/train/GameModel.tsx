@@ -6,6 +6,7 @@ import type { GamePhase, Principle, Team } from "@trama/core-data";
 import { GAME_PHASES } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
+import { useConfirm } from "../../ui/ConfirmDialog";
 import { core } from "../../store";
 
 const t = it.modules.train.model;
@@ -47,6 +48,7 @@ function PrincipleItem({
   onSave: (name: string) => Promise<void>;
   onDelete: () => Promise<void>;
 }) {
+  const [askConfirm, confirmDialog] = useConfirm();
   const [name, setName] = useState(p.name);
   return (
     <div className="principle row tight">
@@ -65,11 +67,14 @@ function PrincipleItem({
         <button
           className="ghost danger"
           aria-label={t.remove(p.name)}
-          onClick={() => window.confirm(t.confirmRemove(p.name)) && void onDelete()}
+          onClick={async () =>
+            (await askConfirm(t.confirmRemove(p.name), { action: it.ui.remove, danger: true })) && void onDelete()
+          }
         >
           ✕
         </button>
       )}
+      {confirmDialog}
     </div>
   );
 }

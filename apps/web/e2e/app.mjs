@@ -21,6 +21,8 @@ const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--stric
 await new Promise((r) => setTimeout(r, 2500));
 
 let failed = false;
+/** Days are written gg/mm/aaaa in the app's DateField. */
+const dmy = (iso) => iso.split("-").reverse().join("/");
 const check = (ok, label) => {
   console.log(`${ok ? "✓" : "✗"} ${label}`);
   if (!ok) failed = true;
@@ -32,7 +34,12 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("dialog", (d) => d.accept(d.type() === "prompt" ? "Uscite" : undefined));
+  // The app asks with its own dialogs (ConfirmDialog, TextDialog): a native one is a mistake.
+  const nativeDialogs = [];
+  page.on("dialog", (d) => {
+    nativeDialogs.push(`${d.type()}: ${d.message()}`);
+    void d.dismiss();
+  });
   await page.goto(`http://localhost:${PORT}/`);
 
   const google = page.getByRole("button", { name: "Continua con Google" });
@@ -202,6 +209,9 @@ try {
   check((await page.locator(".card h2").allTextContents()).includes("Uscita dal basso (copia)"), "duplicata");
 
   await page.getByRole("button", { name: "+ Nuova cartella" }).click();
+  await page.getByLabel("Nome della cartella").fill("Uscite");
+  if (SHOTS) await page.locator("dialog[open]").screenshot({ path: `${SHOTS}/app-cartella.png` });
+  await page.getByRole("button", { name: "Crea", exact: true }).click();
   await page.waitForSelector(".folders button:has-text('Uscite')");
   check(await page.getByText("Nessuna lavagna qui").isVisible(), "nuova cartella vuota e selezionata");
   await page.getByRole("button", { name: "Tutte le lavagne" }).click();
@@ -450,6 +460,7 @@ try {
     "un giocatore spostato a mano nell'altra squadra, con ruoli contati per lato",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta.png`, fullPage: true });
+  if (SHOTS) await page.locator(".teams").screenshot({ path: `${SHOTS}/app-squadre-seduta.png` });
   await page.getByRole("link", { name: "Stampa" }).click();
   await page.locator(".print-exercise").first().waitFor({ timeout: 5000 });
   check(
@@ -603,8 +614,9 @@ try {
   for (const day of [at(-2), at(2), at(5)]) {
     await page.getByRole("button", { name: "Aggiungi evento" }).click();
     await page.getByRole("radio", { name: "Partita" }).check();
-    await page.getByLabel("Data").fill(day);
+    await page.getByLabel("Data").fill(dmy(day));
     await page.getByLabel("Avversario").fill(`Avversaria ${day}`);
+    if (SHOTS && day === at(5)) await page.locator("dialog[open]").screenshot({ path: `${SHOTS}/app-evento.png` });
     await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByText(`Avversaria ${day}`).first().waitFor({ timeout: 5000 });
   }
@@ -681,7 +693,7 @@ try {
   await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
   await page.getByRole("heading", { name: "Disponibilità" }).waitFor({ timeout: 5000 });
   await page.getByLabel("Stato").selectOption("injured");
-  await page.getByLabel("Rientro previsto (facoltativo)").fill(at(10));
+  await page.getByLabel("Rientro previsto (facoltativo)").fill(dmy(at(10)));
   await page.getByLabel("Nota").fill("caviglia");
   await page.getByRole("button", { name: "Segna" }).click();
   await page.locator(".player-head .badge", { hasText: "Infortunato" }).waitFor({ timeout: 5000 });
@@ -1017,6 +1029,16 @@ try {
     "gli esercizi della proposta sono nella seduta",
   );
   await page.getByRole("button", { name: "Genera gli esercizi con l'AI" }).click();
+  // Exercises already there: the app asks before replacing them, with its own dialog (no window.confirm).
+  const replaceAsk = page.getByRole("alertdialog");
+  await replaceAsk.waitFor({ timeout: 5000 });
+  check(
+    (await replaceAsk.textContent()).includes("Sostituire gli esercizi") &&
+      (await page.evaluate(() => document.activeElement?.textContent)) === "Annulla",
+    "prima di sostituire gli esercizi l'app chiede conferma (fuoco su «Annulla»)",
+  );
+  if (SHOTS) await replaceAsk.screenshot({ path: `${SHOTS}/app-conferma.png` });
+  await replaceAsk.getByRole("button", { name: "Sostituisci" }).click();
   await page.locator("li.exercise-row", { hasText: "Centrale AI" }).waitFor({ timeout: 5000 });
   check((await page.locator("li.exercise-row").count()) === 2, "esercizi della seduta generati dall'AI");
   check(
@@ -1047,6 +1069,7 @@ try {
     "esercizio sostituito e disegnato dall'AI con la richiesta del mister",
   );
   await page.getByRole("button", { name: "Adatta ai presenti" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Sostituisci" }).click({ timeout: 5000 });
   await page.locator("li.exercise-row", { hasText: "Adattato AI" }).waitFor({ timeout: 5000 });
   check(
     (await page.locator("li.exercise-row").count()) === 2 &&
@@ -1058,6 +1081,13 @@ try {
   await page.getByRole("button", { name: "Invia" }).click();
   await page.locator(".bubble.from-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
   check(true, "l'assistente risponde");
+  // Docked on the right: the page makes room for it, nothing of the page is under the panel.
+  const docked = await page.evaluate(() => {
+    const a = document.querySelector(".assistant").getBoundingClientRect();
+    const home = document.querySelector(".home").getBoundingClientRect();
+    return home.right <= a.left + 1 && !document.querySelector(".assistant-open");
+  });
+  check(docked, "l'assistente si apre dalla colonna e non copre la pagina");
   // The conversation is the app's: another page and back, it is still there; it is also in «Storico».
   await nav.getByRole("link", { name: "Squad" }).click();
   check(
@@ -1091,7 +1121,10 @@ try {
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Settimana precedente" }).click();
   await page.getByRole("button", { name: "Assistente" }).click();
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-ai.png` });
+  if (SHOTS) {
+    await page.waitForTimeout(600); // the session sheet finishes stepping aside
+    await page.screenshot({ path: `${SHOTS}/app-ai.png` });
+  }
   await page.getByRole("button", { name: "Trasforma in settimana" }).click();
   await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });
   check(
@@ -1268,6 +1301,39 @@ try {
   );
   check((await page.locator(".todo-list li").count()) >= 1, "Oggi: l'elenco delle cose da fare porta ai prodotti");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-oggi.png`, fullPage: true });
+
+  // ── Phone (390 px): no page scrolls sideways (T1 of the 2.0 plan), every section with data in it ──
+  await page.setViewportSize({ width: 390, height: 844 });
+  const phonePages = [
+    ["oggi", "#/oggi"],
+    ["settimana", "#/settimana"],
+    ["stagione", "#/settimana/stagione"],
+    ["metodo", "#/settimana/metodo"],
+    ["libreria", "#/settimana/libreria"],
+    ["partite", "#/partite"],
+    ["classifica", "#/partite/classifica"],
+    ["squalifiche", "#/partite/squalifiche"],
+    ["rosa", "#/squadra"],
+    ["calendario", "#/squadra/calendario"],
+    ["staff", "#/squadra/staff"],
+    ["lavagne", "#/"],
+  ];
+  const sideways = [];
+  for (const [name, hash] of phonePages) {
+    await page.evaluate((h) => (location.hash = h), hash);
+    await page.waitForTimeout(600);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (extra > 0) sideways.push(`${name} (+${extra} px)`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-${name}.png`, fullPage: true });
+  }
+  check(sideways.length === 0, `a 390 px nessuna pagina scorre in orizzontale ${sideways.join(", ")}`);
+  if (SHOTS) {
+    await page.locator(".rail").getByRole("button", { name: "Assistente" }).click();
+    await page.locator(".assistant").waitFor({ timeout: 5000 });
+    await page.screenshot({ path: `${SHOTS}/phone-assistente.png` });
+    await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
+  }
+  await page.setViewportSize({ width: 1280, height: 860 });
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──
@@ -1301,6 +1367,7 @@ try {
     pwa.name === "Trama Football" && pwa.display === "standalone" && pwa.sw,
     "app installabile con il service worker",
   );
+  check(nativeDialogs.length === 0, `nessun dialogo nativo del browser ${nativeDialogs.join("; ")}`);
   check(errors.length === 0, `nessun errore nella pagina ${errors.length ? JSON.stringify(errors) : ""}`);
 } finally {
   await browser.close();
