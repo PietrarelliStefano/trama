@@ -44,6 +44,27 @@ describe("what is open today", () => {
     ).toEqual([]);
   });
 
+  it("the last days: sessions without attendance, missing RPE, matches without a score, empty sessions ahead", () => {
+    const list = todos({
+      ...base,
+      lastTraining: { title: "Durata", missingRpe: 2 },
+      pastTrainings: [
+        { title: "Velocità", href: "#/settimana/seduta/2026-11-16/c", attendance: 10, missingRpe: 2 },
+        { title: "Durata", href: "#/settimana/seduta/2026-11-16/b", attendance: 0, missingRpe: 0 },
+        { title: "Ripresa", href: "#/settimana/seduta/2026-11-16/a", attendance: 0, missingRpe: 0 },
+        { title: "Recupero", href: "#/settimana/seduta/2026-11-09/z", attendance: 8, missingRpe: 3 },
+      ],
+      matchesNoResult: [{ opponent: "Avversaria" }],
+      emptyAhead: { count: 2, href: "#/settimana/seduta/2026-11-23/x" },
+    });
+    expect(list.map((t) => [t.kind, t.count, t.href])).toEqual([
+      ["result", 1, "#/partite"],
+      ["attendance", 2, "#/settimana/seduta/2026-11-16/a"],
+      ["rpe", 5, "#/settimana/seduta/2026-11-16/c"],
+      ["emptyWeek", 2, "#/settimana/seduta/2026-11-23/x"],
+    ]);
+  });
+
   it("only for the products the organisation has", () => {
     const match = { opponent: "Avversaria", called: 0, pending: 0, hasLineup: false, planReady: false };
     expect(todos({ ...base, squad: false, nextMatch: match, emptySessionToday: true }).map((t) => t.product)).toEqual([

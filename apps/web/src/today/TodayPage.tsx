@@ -31,6 +31,12 @@ function todoText(x: Todo): { title: string; where: string } {
       return { title: t.todo.rpe(x.count ?? 0), where: x.name ? t.whereSession(x.name) : "" };
     case "review":
       return { title: t.todo.review, where };
+    case "attendance":
+      return { title: t.todo.attendance(x.count ?? 1), where: x.name ? t.whereSession(x.name) : "" };
+    case "result":
+      return { title: t.todo.result(x.count ?? 1), where };
+    case "emptyWeek":
+      return { title: t.todo.emptyWeek(x.count ?? 1), where: "" };
   }
 }
 
