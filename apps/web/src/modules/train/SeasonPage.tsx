@@ -3,7 +3,7 @@
  * (weight 1–3), and the coverage of the principles in the cycle: minutes of exercise per principle from
  * the sessions of the calendar, highlighted principles first.
  */
-import { DateField, useConfirm, useToast } from "@trama/ui";
+import { Button, DateField, Drawer, isoToDmy, Notice, Section, useConfirm, useToast } from "@trama/ui";
 import type { Cycle, Season, Team } from "@trama/core-data";
 import {
   addDays,
@@ -16,7 +16,7 @@ import {
   templateCycles,
   type CoverageRow,
 } from "@trama/method";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
 import { today } from "../../team/dates";
@@ -114,117 +114,157 @@ function CycleEditor({
   const [goals, setGoals] = useState(cycle.goals ?? "");
   const [chosen, setChosen] = useState(cycle.principles);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
   const toast = useToast();
+  const dirty = useRef(false);
+  const edit =
+    <T,>(set: (v: T) => void) =>
+    (v: T) => {
+      dirty.current = true;
+      set(v);
+    };
   const toggle = (id: string, on: boolean) =>
-    setChosen(on ? [...chosen, { principleId: id, weight: 2 }] : chosen.filter((c) => c.principleId !== id));
+    edit(setChosen)(on ? [...chosen, { principleId: id, weight: 2 }] : chosen.filter((c) => c.principleId !== id));
+  // Plan 2.0, T7: the cycle saves by itself a moment after the last change (no «Salva il ciclo»).
+  const changed = useRef(onChange);
+  changed.current = onChange;
+  useEffect(() => {
+    if (!dirty.current) return;
+    const timer = setTimeout(() => {
+      dirty.current = false;
+      setError("");
+      core.saveCycle(cycle.seasonId, { name, startsOn, endsOn, goals, principles: chosen }, cycle.id).then(
+        () => {
+          toast(t.saved, "ok");
+          changed.current();
+        },
+        (err: Error) => setError(err.message),
+      );
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [name, startsOn, endsOn, goals, chosen, cycle.seasonId, cycle.id, toast]);
+  const nameOf = (id: string) => data.principles.find((p) => p.id === id)?.name ?? "—";
   return (
-    <section className="panel stack" aria-label={t.cycle}>
-      <h2>{cycle.name}</h2>
-      <div className="row">
-        <label className="field grow">
-          <span>{t.name}</span>
-          <input disabled={!canEdit} value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <label className="field small">
-          <span>{t.from}</span>
-          <DateField disabled={!canEdit} value={startsOn} onChange={setStartsOn} />
-        </label>
-        <label className="field small">
-          <span>{t.to}</span>
-          <DateField disabled={!canEdit} value={endsOn} onChange={setEndsOn} />
-        </label>
-      </div>
-      <label className="field">
-        <span>{t.goals}</span>
-        <textarea rows={2} disabled={!canEdit} value={goals} onChange={(e) => setGoals(e.target.value)} />
-      </label>
-      <h3>{t.highlighted(chosen.length)}</h3>
-      {!data.principles.length && (
-        <p className="muted">
-          {t.noModel} <a href="#/settimana/modello">{t.toModel}</a>
-        </p>
-      )}
-      <div className="model">
-        {GAME_PHASES.map((phase) => {
-          const list = data.principles.filter((p) => p.phase === phase);
-          if (!list.length) return null;
-          return (
-            <fieldset key={phase} className="model-phase">
-              <legend>{it.modules.train.model.phases[phase]}</legend>
-              {list.map((p) => {
-                const c = chosen.find((x) => x.principleId === p.id);
-                return (
-                  <div key={p.id} className={`row tight pick${p.parentId ? " sub" : ""}`}>
-                    <label className="check grow">
-                      <input
-                        type="checkbox"
-                        disabled={!canEdit || (!c && chosen.length >= 6)}
-                        checked={!!c}
-                        onChange={(e) => toggle(p.id, e.target.checked)}
-                      />
-                      {p.name}
-                    </label>
-                    {c && (
-                      <select
-                        aria-label={t.weight(p.name)}
-                        disabled={!canEdit}
-                        value={c.weight}
-                        onChange={(e) =>
-                          setChosen(
-                            chosen.map((x) => (x.principleId === p.id ? { ...x, weight: Number(e.target.value) } : x)),
-                          )
-                        }
-                      >
-                        {[1, 2, 3].map((w) => (
-                          <option key={w} value={w}>
-                            {t.weightLabel(w)}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-                );
-              })}
-            </fieldset>
-          );
-        })}
-      </div>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {canEdit && (
-        <div className="row spread">
-          <button
-            className="ghost danger"
-            onClick={async () => {
-              if (!(await askConfirm(t.confirmDelete(cycle.name), { action: it.ui.remove, danger: true }))) return;
-              await core.deleteCycle(cycle.id);
-              onChange();
-            }}
-          >
-            {t.deleteCycle}
-          </button>
-          <button
-            className="primary"
-            onClick={async () => {
-              setError("");
-              try {
-                await core.saveCycle(cycle.seasonId, { name, startsOn, endsOn, goals, principles: chosen }, cycle.id);
-                toast(t.saved, "ok");
-                onChange();
-              } catch (err) {
-                setError((err as Error).message);
-              }
-            }}
-          >
-            {t.save}
-          </button>
+    <Section
+      title={cycle.name}
+      label={t.cycle}
+      actions={
+        canEdit && (
+          <Button size="sm" onClick={() => setOpen(true)}>
+            {t.editCycle}
+          </Button>
+        )
+      }
+    >
+      <dl className="tu-details method-summary">
+        <div>
+          <dt className="muted small">{t.dates}</dt>
+          <dd>
+            {isoToDmy(cycle.startsOn)} – {isoToDmy(cycle.endsOn)}
+          </dd>
         </div>
-      )}
+        {cycle.goals && (
+          <div>
+            <dt className="muted small">{t.goals}</dt>
+            <dd>{cycle.goals}</dd>
+          </div>
+        )}
+        <div>
+          <dt className="muted small">{t.highlighted(cycle.principles.length)}</dt>
+          <dd>{cycle.principles.map((c) => nameOf(c.principleId)).join(" · ") || "—"}</dd>
+        </div>
+      </dl>
+      {error && <Notice tone="error">{error}</Notice>}
+      <Drawer open={open} title={cycle.name} onClose={() => setOpen(false)}>
+        <div className="row">
+          <label className="field grow">
+            <span>{t.name}</span>
+            <input disabled={!canEdit} value={name} onChange={(e) => edit(setName)(e.target.value)} />
+          </label>
+          <label className="field small">
+            <span>{t.from}</span>
+            <DateField disabled={!canEdit} value={startsOn} onChange={edit(setStartsOn)} />
+          </label>
+          <label className="field small">
+            <span>{t.to}</span>
+            <DateField disabled={!canEdit} value={endsOn} onChange={edit(setEndsOn)} />
+          </label>
+        </div>
+        <label className="field">
+          <span>{t.goals}</span>
+          <textarea rows={2} disabled={!canEdit} value={goals} onChange={(e) => edit(setGoals)(e.target.value)} />
+        </label>
+        <h3>{t.highlighted(chosen.length)}</h3>
+        {!data.principles.length && (
+          <p className="muted">
+            {t.noModel} <a href="#/settimana/modello">{t.toModel}</a>
+          </p>
+        )}
+        <div className="model">
+          {GAME_PHASES.map((phase) => {
+            const list = data.principles.filter((p) => p.phase === phase);
+            if (!list.length) return null;
+            return (
+              <fieldset key={phase} className="model-phase">
+                <legend>{it.modules.train.model.phases[phase]}</legend>
+                {list.map((p) => {
+                  const c = chosen.find((x) => x.principleId === p.id);
+                  return (
+                    <div key={p.id} className={`row tight pick${p.parentId ? " sub" : ""}`}>
+                      <label className="check grow">
+                        <input
+                          type="checkbox"
+                          disabled={!canEdit || (!c && chosen.length >= 6)}
+                          checked={!!c}
+                          onChange={(e) => toggle(p.id, e.target.checked)}
+                        />
+                        {p.name}
+                      </label>
+                      {c && (
+                        <select
+                          aria-label={t.weight(p.name)}
+                          disabled={!canEdit}
+                          value={c.weight}
+                          onChange={(e) =>
+                            edit(setChosen)(
+                              chosen.map((x) =>
+                                x.principleId === p.id ? { ...x, weight: Number(e.target.value) } : x,
+                              ),
+                            )
+                          }
+                        >
+                          {[1, 2, 3].map((w) => (
+                            <option key={w} value={w}>
+                              {t.weightLabel(w)}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  );
+                })}
+              </fieldset>
+            );
+          })}
+        </div>
+        {canEdit && (
+          <div className="row">
+            <Button
+              variant="quiet"
+              onClick={async () => {
+                if (!(await askConfirm(t.confirmDelete(cycle.name), { action: it.ui.remove, danger: true }))) return;
+                await core.deleteCycle(cycle.id);
+                setOpen(false);
+                onChange();
+              }}
+            >
+              {t.deleteCycle}
+            </Button>
+          </div>
+        )}
+      </Drawer>
       {confirmDialog}
-    </section>
+    </Section>
   );
 }
 

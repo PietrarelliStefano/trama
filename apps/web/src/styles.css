@@ -1170,9 +1170,19 @@ label.button {
 .model-phase h3 {
   margin: 0;
 }
-.principle input {
-  flex: 1;
-  min-width: 0;
+/* Library (plan 2.0, T7): a grid of drawings, each with its name, tags and use. */
+.library-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.library-thumb {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--trama-surface2);
 }
 .subs {
   margin-left: 14px;
@@ -1677,12 +1687,6 @@ body:not(:has(.rail)) .assistant {
 .method-space .grow {
   flex: 1;
   min-width: 160px;
-}
-.method-save {
-  position: sticky;
-  bottom: 0;
-  padding: 10px 0;
-  background: var(--bg);
 }
 .week-plan .callout,
 .review-analysis {

@@ -2,13 +2,14 @@
  * The organisation's library of exercises (F2): tags for the suggestions (principles of the game model,
  * objective, load, players, MD days, age categories). TrainMind's base drills can be copied in to tag them.
  */
-import { useConfirm } from "@trama/ui";
+import { Button, EmptyState, Field, FieldRow, IconButton, Input, Notice, Select, useConfirm } from "@trama/ui";
+import { X } from "lucide-react";
 import type { Drill, DrillTags, DrillUsage, Principle, Team } from "@trama/core-data";
 import { GAME_PHASES } from "@trama/method";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
-import { libraryEntries, toDrillInput } from "./exercises";
+import { boardSvg, exerciseBoard, fromDrill, libraryEntries, toDrillInput } from "./exercises";
 
 const t = it.modules.train.library;
 const MD = [-4, -3, -2, -1, 0, 1, 2, 3];
@@ -183,6 +184,19 @@ function TagsDialog({
   );
 }
 
+/** The drawing of a drill, small (the board engine's SVG), or a quiet placeholder when it has none. */
+function DrillThumb({ drill }: { drill: Drill }) {
+  const svg = useMemo(() => {
+    const board = exerciseBoard(fromDrill(drill));
+    return board ? boardSvg(board, drill.name) : null;
+  }, [drill]);
+  return svg ? (
+    <span className="drawing library-thumb" dangerouslySetInnerHTML={{ __html: svg }} />
+  ) : (
+    <span className="library-thumb empty" aria-hidden="true" />
+  );
+}
+
 export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean }) {
   const [askConfirm, confirmDialog] = useConfirm();
   const [drills, setDrills] = useState<Drill[] | null>(null);
@@ -192,6 +206,8 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
   const [editing, setEditing] = useState<Drill | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState("");
+  const [objective, setObjective] = useState("all");
   const reload = useCallback(async () => {
     try {
       const [d, p, u] = await Promise.all([
@@ -224,18 +240,20 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
       .filter(Boolean)
       .join(" · ");
   };
+  const q = query.trim().toLowerCase();
+  const shown = drills.filter(
+    (d) =>
+      (!q || d.name.toLowerCase().includes(q) || summary(d).toLowerCase().includes(q)) &&
+      (objective === "all" ? true : objective === "none" ? !d.tags : d.tags?.objective === objective),
+  );
   return (
     <section className="panel stack" aria-label={t.title}>
       <h2>{t.title}</h2>
       <p className="muted">{t.intro}</p>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Notice tone="error">{error}</Notice>}
       {canEdit && (
         <div className="row">
-          <button
+          <Button
             disabled={busy}
             onClick={async () => {
               setBusy(true);
@@ -254,57 +272,80 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
             }}
           >
             {t.copyBase}
-          </button>
+          </Button>
         </div>
       )}
-      {!drills.length && <p className="muted">{t.empty}</p>}
+      {!drills.length && <EmptyState title={t.empty} />}
       {/* One notice with the count instead of a warning on every row. */}
       {drills.some((d) => !d.tags) && (
-        <p className="notice warn">{t.untaggedSummary(drills.filter((d) => !d.tags).length)}</p>
+        <Notice tone="warn">{t.untaggedSummary(drills.filter((d) => !d.tags).length)}</Notice>
       )}
-      <table className="list">
-        <tbody>
-          {drills.map((d) => (
-            <tr key={d.id}>
-              <td>
-                <b>{d.name}</b>
-                <br />
+      {drills.length > 0 && (
+        <FieldRow>
+          <Field label={t.search}>
+            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </Field>
+          <Field label={t.filterObjective}>
+            <Select
+              value={objective}
+              onChange={(e) => setObjective(e.target.value)}
+              options={[
+                { value: "all", label: t.allObjectives },
+                ...(Object.keys(t.objectives) as (keyof typeof t.objectives)[]).map((k) => ({
+                  value: k,
+                  label: t.objectives[k],
+                })),
+                { value: "none", label: t.untagged },
+              ]}
+            />
+          </Field>
+          <span className="muted small">{t.shown(shown.length, drills.length)}</span>
+        </FieldRow>
+      )}
+      {/* Plan 2.0, T7: a grid of drawings instead of a table of names. */}
+      <ul className="library-grid">
+        {shown.map((d) => {
+          const u = usage.get(d.id);
+          return (
+            <li key={d.id} className="panel stack library-card">
+              <DrillThumb drill={d} />
+              <div className="stack tight">
+                <b>
+                  {d.name} {d.minutes ? <span className="muted">{d.minutes}′</span> : null}
+                </b>
                 <span className="small muted">{summary(d)}</span>
-                {usage.get(d.id) && (
-                  <>
-                    <br />
-                    <span className="small drill-usage">
-                      {t.usage(usage.get(d.id)!.uses, usage.get(d.id)!.lastUsed)}
-                      {usage.get(d.id)!.rating && (
-                        <span className={`badge rating-${usage.get(d.id)!.rating}`}>
-                          {it.modules.train.sessionEdit.ratings[usage.get(d.id)!.rating!]}
-                        </span>
-                      )}
-                    </span>
-                  </>
+                {u && (
+                  <span className="small drill-usage">
+                    {t.usage(u.uses, u.lastUsed)}
+                    {u.rating && (
+                      <span className={`badge rating-${u.rating}`}>
+                        {it.modules.train.sessionEdit.ratings[u.rating]}
+                      </span>
+                    )}
+                  </span>
                 )}
-              </td>
-              <td className="muted">{d.minutes ? `${d.minutes}′` : ""}</td>
+              </div>
               {canEdit && (
-                <td className="row tight end">
-                  <button onClick={() => setEditing(d)}>{t.tags}</button>
-                  <button
-                    className="ghost danger"
-                    aria-label={t.remove(d.name)}
+                <div className="row tight">
+                  <Button size="sm" onClick={() => setEditing(d)}>
+                    {t.tags}
+                  </Button>
+                  <IconButton
+                    size="sm"
+                    icon={X}
+                    label={t.remove(d.name)}
                     onClick={async () => {
                       if (!(await askConfirm(t.confirmRemove(d.name), { action: it.ui.remove, danger: true }))) return;
                       await core.deleteDrill(d.id);
                       await reload();
                     }}
-                  >
-                    ✕
-                  </button>
-                </td>
+                  />
+                </div>
               )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </li>
+          );
+        })}
+      </ul>
       {editing && (
         <TagsDialog drill={editing} principles={principles} onDone={reload} onClose={() => setEditing(null)} />
       )}
