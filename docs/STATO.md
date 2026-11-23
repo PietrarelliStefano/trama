@@ -218,6 +218,21 @@ Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/d
 
 **Trama 2.0 (dal 23/11/2026):** T1 – Correzioni rapide, T2 – Token 2.0, T3 – `packages/ui`, T4 – Colonna e guscio, T5 – Oggi e Settimana, T6 – Seduta e modalità campo, T7 – Stagione, Metodo e modello, Libreria, T8 – Squad, T9 – Squadra, T10 – Board e T11 – Telefono, iPad, accessibilità **fatte**: il piano 2.0 è completo (vedi Decisioni; per T2 manca `pnpm sync:match` verso `trama-match`); le pagine nuove usano solo `@trama/ui` e `styles.css` può solo calare. Rimasto aperto: il campo `type="time"` mostra il formato del browser (es. «06:00 PM» in inglese), come faceva la data; le tabelle larghe fuori da Rosa e Staff (convocazione, libreria) scorrono ancora dentro di sé finché le loro pagine non passano a `DataTable`.
 
+**Dopo il piano 2.0 (dal 23/11/2026).** In ordine; chi prende un punto scrive accanto «in corso: data» e, finito, lo sposta nelle Decisioni.
+
+1. **Prova di Stefano su telefono, iPad e computer, con i dati veri** (squadra Cosov in locale o nell'account): Partite (risultato con «Minuti ai titolari»), Calendario «Mese», scheda del giocatore, Lavagne con il trascinamento, tema chiaro in campo. Le note diventano un blocco di correzioni prima di qualsiasi funzione nuova. *Serve Stefano.*
+2. **Parità con TrainMind (in corso in un'altra sessione, PR #119, #122, #125–#127):** finire i blocchi del confronto di funzionamento, che hanno la precedenza sul resto di Train. Usano `@trama/ui` e non fanno crescere `styles.css` (il test `styles.test.ts` lo controlla).
+3. **Code del piano 2.0**, piccole e indipendenti, una PR ciascuna:
+   - campo dell'ora in `@trama/ui` (`TimeField`, sempre 24 ore come `DateField`) al posto di `type="time"`, con la regola ESLint che vieta `type="time"`;
+   - tabelle larghe ancora fuori da `DataTable` (convocazione, presenze del calendario, classifica), così a 390 px diventano blocchi;
+   - salvataggio automatico anche alla chiusura della pagina (`pagehide`) dove si salva da sé (Metodo, ciclo della Stagione, piano gara), come fa già la lavagna;
+   - `styles.css` sotto le 500 regole portando a `@trama/ui` le pagine con le classi vecchie (`.panel`, `.row`, `.field`), abbassando `styles-budget.json` a ogni PR;
+   - confronto di `DateField`, icone e componenti con la tavola del design system.
+4. **`pnpm sync:match` verso `trama-match`** (token 2.0 e `@trama/ui` come specifica): serve il repo `trama-match` nella sessione. Poi, in quel repo, i suoi componenti con la stessa specifica (decisione del 23/11).
+5. **Fase A, ciò che manca** (`docs/ROADMAP.md`): importazione del backup Cosov dall'app da parte di Stefano e una settimana intera programmata sulla nuova app; rinomina visibile fuori dal repo (sito, store). *Serve Stefano.*
+6. **Fase B:** Merchant of Record (proposta Paddle in attesa) e primo abbonamento a Trama Board Pro; sito `tramafootball.com` con piani e video dell'editor; uscite in campo di F6 (seduta in modalità aereo) e F7 (carichi del gruppo recupero) con la Cosov; effetti di luce di Focus e Faro (Board v0.2). Pagamenti e sito aspettano Stefano.
+7. **Fase C, da preparare:** informativa privacy e consensi da far rivedere a un consulente prima di aprire gli account a giocatori e genitori (F3, clip nelle sedute).
+
 **Coda dei blocchi (dal 20/11/2026, `docs/ARCHITETTURA.md` §6).** Prima di iniziarne uno scrivi qui sotto «in corso: blocco N, data»; a blocco chiuso spostalo nelle decisioni.
 1. ~~`gh` autenticato nelle sessioni cloud; `pnpm db:dump` per la copia dei dati prima delle migrazioni~~ **fatto** il 20/11 (vedi Decisioni). Prima di ogni `db:push`: `db:dump`, poi `db:restore-check` sulla copia.
 2. ~~`packages/plans` + area billing (senza MoR) + `my_entitlements`~~ **fatto** il 20/11 (vedi Decisioni), migrazioni applicate al progetto il 20/11 dopo la copia.
