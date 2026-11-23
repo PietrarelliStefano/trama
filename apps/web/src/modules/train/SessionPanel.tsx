@@ -11,6 +11,7 @@ import {
   recentlyBack,
   type SessionGuest,
   type Drill,
+  type LineupDoc,
   type Player,
   type SessionInput,
   type SessionRating,
@@ -53,10 +54,14 @@ import {
   libraryEntries,
   newerInLibrary,
   searchLibrary,
+  moveInTeams,
   sessionTeams,
+  sideStats,
+  startersTeams,
   stepsOf,
   toDrillInput,
   type ExerciseStep,
+  type TeamSlot,
 } from "./exercises";
 import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
@@ -64,9 +69,9 @@ import { ShareButton } from "./ShareButton";
 import { adaptSession, drawExercise, proposeExercise, proposeSession } from "./ai/aiClient";
 import { aiContext, scrubNames } from "./ai/context";
 import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
-import { ALL_POSITIONS, roleOf } from "@trama/lineup";
+import { ALL_POSITIONS, isMatchEve, roleOf } from "@trama/lineup";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
-import { timersOf, type WeekItem } from "./week";
+import { timersOf, type WeekData, type WeekItem } from "./week";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
@@ -562,27 +567,79 @@ function ExerciseDialog({
   );
 }
 
-function TeamsView({ teams, players }: { teams: readonly SessionTeam[]; players: readonly Player[] }) {
+/**
+ * The teams of the day. With `onChange` each player can be moved to another side or team (TrainMind's manual
+ * changes), and every side shows its roles and left-footed players.
+ */
+function TeamsView({
+  teams,
+  players,
+  labels,
+  onChange,
+}: {
+  teams: readonly SessionTeam[];
+  players: readonly Player[];
+  labels?: readonly string[];
+  onChange?: (teams: SessionTeam[]) => void;
+}) {
   const name = (id: string) => {
     const p = players.find((x) => x.id === id);
     return p ? `${p.number !== null ? `${p.number} ` : ""}${playerName(p)}` : "—";
   };
+  const slots: TeamSlot[] = teams.flatMap((_, k) => [
+    { team: k, side: "A" as const },
+    { team: k, side: "B" as const },
+    { team: k, side: "goalkeepers" as const },
+  ]);
+  const slotName = (x: TeamSlot) =>
+    `${labels?.[x.team] ?? s.teamName(x.team)} · ${x.side === "goalkeepers" ? s.goalkeepers : x.side}`;
+  const side = (ids: readonly string[], here: TeamSlot, title: string) => (
+    <div className="team-side">
+      <p className="small">
+        <b>{title}</b>
+        {here.side !== "goalkeepers" && ids.length > 0 && (
+          <span className="muted"> · {s.sideStats(sideStats(ids, players))}</span>
+        )}
+      </p>
+      {onChange ? (
+        <ul className="team-list">
+          {ids.map((id) => (
+            <li key={id}>
+              <span>{name(id)}</span>
+              <select
+                aria-label={s.movePlayer(name(id))}
+                value=""
+                onChange={(e) => {
+                  const to = slots[Number(e.target.value)];
+                  if (to) onChange(moveInTeams(teams, id, to));
+                }}
+              >
+                <option value="">↔</option>
+                {slots.map((x, n) =>
+                  x.team === here.team && x.side === here.side ? null : (
+                    <option key={n} value={n}>
+                      {slotName(x)}
+                    </option>
+                  ),
+                )}
+              </select>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="small">{ids.map(name).join(", ")}</p>
+      )}
+    </div>
+  );
   return (
     <div className="teams">
       {teams.map((tm, k) => (
         <div key={k} className="team-box">
-          <h4>{s.teamName(k)}</h4>
-          <p className="small">
-            <b>A</b> {tm.sub.A.map(name).join(", ")}
-          </p>
-          <p className="small">
-            <b>B</b> {tm.sub.B.map(name).join(", ")}
-          </p>
-          {tm.goalkeepers.length > 0 && (
-            <p className="small">
-              <b>{s.goalkeepers}</b> {tm.goalkeepers.map(name).join(", ")}
-            </p>
-          )}
+          <h4>{labels?.[k] ?? s.teamName(k)}</h4>
+          {side(tm.sub.A, { team: k, side: "A" }, "A")}
+          {side(tm.sub.B, { team: k, side: "B" }, "B")}
+          {(tm.goalkeepers.length > 0 || onChange) &&
+            side(tm.goalkeepers, { team: k, side: "goalkeepers" }, s.goalkeepers)}
         </div>
       ))}
     </div>
@@ -595,12 +652,15 @@ export function SessionPanel({
   canEdit,
   onChange,
   onClose,
+  week,
 }: {
   item: WeekItem;
   team: Team;
   canEdit: boolean;
   onChange: () => void;
   onClose: () => void;
+  /** The week of the session: tells whether it is the eve of the match (starters against reserves). */
+  week?: WeekData | null;
 }) {
   const [doc, setDoc] = useState<SessionDocV2>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
   const [gid, setGid] = useState("main");
@@ -658,6 +718,28 @@ export function SessionPanel({
     present.map((p) => p.id),
   );
   const mainPlayers = present.filter((p) => (members.get("main") ?? []).includes(p.id));
+  // The eve of the match (last training before it): the line-up saved in Squad gives starters against reserves.
+  const [eve, setEve] = useState<{ lineup: LineupDoc | null; opponentSystem: string | null } | null>(null);
+  useEffect(() => {
+    const match = week?.items.find((i) => i.event.kind === "match");
+    const days = week?.items.filter((i) => i.event.kind === "training").map((i) => i.day) ?? [];
+    if (!week || !match || !isMatchEve(item.day, days, match.day)) {
+      setEve(null);
+      return;
+    }
+    let live = true;
+    void Promise.all([
+      core.getLineup(match.event.id).catch(() => null),
+      core.listTrainWeeks(team.id, week.monday, week.monday).catch(() => []),
+    ]).then(([lineup, plans]) => {
+      if (live) setEve({ lineup, opponentSystem: plans[0]?.plan.opponentSystem || null });
+    });
+    return () => {
+      live = false;
+    };
+  }, [week, item.day, team.id]);
+  const startersLabels =
+    !!eve?.lineup && doc.teams?.length === 2 && doc.teams[0]!.ids.every((id) => eve.lineup!.slots.includes(id));
 
   const loadDrills = useCallback(() => core.listDrills(team.orgId).then(setDrills, () => setDrills([])), [team.orgId]);
   const [suggestBase, setSuggestBase] = useState<
@@ -1285,7 +1367,36 @@ export function SessionPanel({
           )}
         </div>
       )}
-      {doc.teams && <TeamsView teams={doc.teams} players={players} />}
+      {canPlanAll && eve && (
+        <div className="row">
+          <button
+            disabled={!eve.lineup}
+            onClick={() =>
+              eve.lineup &&
+              void save(
+                sessionDocOf(
+                  doc.groups,
+                  doc.notes,
+                  startersTeams(mainPlayers, eve.lineup, eve.opponentSystem, Date.now() % 100000),
+                ),
+              )
+            }
+          >
+            {s.startersVsReserves}
+          </button>
+          {!eve.lineup && <span className="muted small">{s.startersNeedLineup}</span>}
+        </div>
+      )}
+      {doc.teams && (
+        <TeamsView
+          teams={doc.teams}
+          players={players}
+          {...(startersLabels ? { labels: [s.starters, s.reserves] } : {})}
+          {...(canPlanAll
+            ? { onChange: (teams: SessionTeam[]) => void save(sessionDocOf(doc.groups, doc.notes, teams)) }
+            : {})}
+        />
+      )}
 
       {error && (
         <p className="error" role="alert">

@@ -764,6 +764,13 @@ export const it = {
         clearTeams: "Togli le squadre",
         teamName: (k: number) => `Squadra ${k + 1}`,
         goalkeepers: "Portieri",
+        movePlayer: (name: string) => `Sposta ${name}`,
+        sideStats: (x: { DEF: number; MID: number; FWD: number; left: number }) =>
+          `D ${x.DEF} · C ${x.MID} · A ${x.FWD}${x.left ? ` · mancini ${x.left}` : ""}`,
+        startersVsReserves: "Titolari contro riserve",
+        startersNeedLineup: "Vigilia della partita: prepara la distinta in Squad per dividere titolari e riserve.",
+        starters: "Titolari",
+        reserves: "Riserve",
         libraryTitle: "Libreria esercizi",
         suggested: "Suggeriti",
         all: "Tutti gli esercizi",

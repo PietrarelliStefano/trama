@@ -1488,6 +1488,23 @@ ul.field-rpe {
   display: flex;
   flex-direction: column;
 }
+.team-list {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.team-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.team-list select {
+  min-height: 28px;
+  padding: 2px 4px;
+  width: auto;
+}
 .card-exercises {
   margin: 4px 0 0;
   padding-left: 14px;
