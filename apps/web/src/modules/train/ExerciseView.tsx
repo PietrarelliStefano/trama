@@ -22,7 +22,8 @@ function Drawing({ exercise }: { exercise: Exercise }) {
   return <div className="drawing" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
-function DetailText({ exercise: e }: { exercise: Exercise }) {
+/** The written part of an exercise (space, players, rules, steps…): also in the field mode (plan 2.0, T6). */
+export function DetailText({ exercise: e }: { exercise: Exercise }) {
   const rows = (
     [
       [s.space, e.space],

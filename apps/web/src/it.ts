@@ -16,6 +16,7 @@ export const it = {
   chooseFile: "Scegli il file",
   /** Labels of the confirming buttons (ConfirmDialog of @trama/ui: say what happens). */
   ui: {
+    add: "Aggiungi",
     remove: "Elimina",
     takeOff: "Togli",
     replace: "Sostituisci",
@@ -518,6 +519,7 @@ export const it = {
       },
       field: {
         open: "In campo",
+        sections: "Sezioni della modalità campo",
         notFound: "Seduta non trovata: forse è stata eliminata.",
         offlineFirst: "Senza rete: apri la seduta una volta online per averla anche in campo.",
         allSaved: "Tutto salvato",
@@ -596,6 +598,11 @@ export const it = {
         tagsTitle: (name: string) => `Etichette · ${name}`,
         objective: "Obiettivo",
         objectives: { technical: "Tecnico", tactical: "Tattico", physical: "Fisico", mixed: "Misto" },
+        /** Plan 2.0, T7: filters over the grid. */
+        search: "Cerca nella libreria",
+        allObjectives: "Tutti gli obiettivi",
+        filterObjective: "Mostra",
+        shown: (n: number, all: number) => (n === all ? `${all} esercizi` : `${n} di ${all} esercizi`),
         load: "Carico",
         loads: ["basso", "medio", "alto"],
         playersMin: "Giocatori minimi",
@@ -669,6 +676,13 @@ export const it = {
         referencePrinciples: "Principi da seguire",
         notes: "Note per l'AI",
         rules: "Regole per l'AI",
+        /** Each section read only with «Modifica» (plan 2.0, T7); the fields save by themselves. */
+        edit: "Modifica",
+        editOf: (section: string) => `Modifica: ${section}`,
+        emptySection: "Ancora niente: tocca «Modifica» per scriverlo.",
+        yes: "sì",
+        no: "no",
+        rulesOn: (on: number, all: number) => `${on} su ${all} attive`,
         rulesHint: "Le stesse di TrainMind: spegnile quando non valgono per te.",
         ruleLabels: {
           system: "Un solo sistema di gioco per tutta la settimana (quello della partita)",
@@ -756,6 +770,10 @@ export const it = {
           "I principi della squadra, divisi per fase, con i sotto-principi. I cicli della stagione mettono in evidenza alcuni principi e la copertura conta quanto li alleni.",
         empty: "Il modello è vuoto: parti da un modello di base e cambialo come vuoi, o aggiungi i tuoi principi.",
         useStarter: "Parti dal modello di base",
+        rename: "Rinomina",
+        actionsOf: (name: string) => `Azioni su ${name}`,
+        addTo: (phase: string) => `Nuovo principio: ${phase}`,
+        addSubTo: (name: string) => `Nuovo sotto-principio di ${name}`,
         phases: {
           possession: "Possesso",
           non_possession: "Non possesso",
@@ -778,6 +796,9 @@ export const it = {
           `Eliminare «${name}»? Spariscono anche i suoi sotto-principi e dai cicli in cui era in evidenza.`,
       },
       season: {
+        /** Plan 2.0, T7: the cycle read only, edited in a side panel that saves by itself. */
+        editCycle: "Modifica il ciclo",
+        dates: "Date",
         title: "Stagione",
         none: "Nessuna stagione: la crea l'allenatore.",
         newTitle: "Nuova stagione",
@@ -818,6 +839,10 @@ export const it = {
           `${n}′ di esercizi senza un principio del modello: scrivi nel campo «Principio» dell'esercizio un nome del modello di gioco.`,
       },
       sessionEdit: {
+        /** The whole page of a session (plan 2.0, T6: `#/settimana/seduta/<id>`). */
+        openPage: "Apri a pagina intera",
+        backToWeek: "Torna alla settimana",
+        missing: "Questa seduta non c'è più: forse è stata spostata o eliminata.",
         print: "Stampa",
         printNow: "Stampa la seduta",
         notFound: "Seduta non trovata: forse è stata eliminata.",

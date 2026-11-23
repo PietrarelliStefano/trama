@@ -468,7 +468,17 @@ try {
     (await sessionAttendance.getByText("Disponibili già segnati presenti").count()) === 1,
     "presenze già compilate con i disponibili, come in TrainMind",
   );
+  // Plan 2.0, T6: the attendance of the whole squad in seconds, whatever its size («Tutti presenti», then save).
+  const attendanceStart = Date.now();
   await sessionAttendance.getByRole("button", { name: "Tutti presenti" }).click();
+  await sessionAttendance.getByRole("button", { name: "Salva presenze" }).click();
+  await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
+  const attendanceSeconds = (Date.now() - attendanceStart) / 1000;
+  const attendanceRows = await sessionAttendance.getByLabel(/^RPE: /).count();
+  check(
+    attendanceSeconds < 30,
+    `presenze di tutta la rosa (${attendanceRows} giocatori) in ${attendanceSeconds.toFixed(1)} s, con due tocchi`,
+  );
   await sessionAttendance.getByLabel("RPE: Giocatore Tre").fill("6");
   await sessionAttendance.getByLabel("RPE di squadra").fill("5");
   await sessionAttendance.getByRole("button", { name: "Salva presenze" }).click();
@@ -547,6 +557,22 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta.png`, fullPage: true });
   if (SHOTS) await page.locator(".teams").screenshot({ path: `${SHOTS}/app-squadre-seduta.png` });
+  // Plan 2.0, T6: the session on its own page (#/settimana/seduta/<id>), and back to the week with it open.
+  const sessionTitle = (await page.locator(".session-sheet h2").first().textContent())
+    .replace(/^\s*MD[+-]?\d?\s*/, "")
+    .trim();
+  await page.getByRole("link", { name: "Apri a pagina intera" }).click();
+  await page.waitForFunction(() => /^#\/settimana\/seduta\/[\w-]+$/.test(location.hash));
+  await page.getByRole("heading", { level: 1, name: sessionTitle }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("ol.exercise-list li").count()) === before + 1 &&
+      (await page.locator(".team-box").count()) === 2,
+    "la seduta a pagina intera ha esercizi e squadre come il pannello",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta-pagina.png`, fullPage: true });
+  await page.getByRole("link", { name: "Torna alla settimana" }).click();
+  await page.locator(".session-sheet").waitFor({ timeout: 5000 });
+  check(true, "dalla pagina della seduta si torna alla settimana con la seduta aperta");
   await page.getByRole("link", { name: "Stampa" }).click();
   await page.locator(".print-exercise").first().waitFor({ timeout: 5000 });
   check(
@@ -578,20 +604,27 @@ try {
   // Train F1: game model, season with cycles, highlighted principle and its coverage.
   await page.getByRole("tab", { name: "Metodo e modello" }).click();
   await page.getByRole("button", { name: "Parti dal modello di base" }).click();
-  await page.locator(".principle input").first().waitFor({ timeout: 5000 });
-  check((await page.locator(".principle input").count()) >= 10, "modello di gioco di base con i principi per fase");
-  await page.getByLabel("Nuovo sotto-principio").first().fill("Terzo uomo");
-  await page.getByLabel("Nuovo sotto-principio").first().press("Enter");
-  await page.locator(".subs .principle input").first().waitFor({ timeout: 5000 });
+  await page.locator(".principle").first().waitFor({ timeout: 5000 });
+  check((await page.locator(".principle").count()) >= 10, "modello di gioco di base con i principi per fase");
+  // Plan 2.0, T7: no fields always open; «+ Sotto-principio» asks the name in a dialog.
+  await page
+    .getByRole("button", { name: /^Nuovo sotto-principio di / })
+    .first()
+    .click();
+  await page.getByLabel("Nuovo sotto-principio", { exact: true }).fill("Terzo uomo");
+  await page.getByLabel("Nuovo sotto-principio", { exact: true }).press("Enter");
+  await page.locator(".subs .principle").first().waitFor({ timeout: 5000 });
   check(true, "sotto-principio aggiunto");
   await page.getByRole("tab", { name: "Stagione" }).click();
   await page.getByRole("button", { name: "Crea la stagione" }).click();
   await page.locator(".timeline .cycle").first().waitFor({ timeout: 10000 });
   check((await page.locator(".timeline .cycle").count()) >= 12, "stagione divisa in cicli da 4 settimane");
   check(await page.locator(".timeline .cycle.now").isVisible(), "il ciclo di oggi è segnato");
+  // The cycle is read only; «Modifica il ciclo» opens a side panel that saves by itself (plan 2.0, T7).
+  await page.getByRole("button", { name: "Modifica il ciclo" }).click();
   await page.getByLabel("Riaggressione", { exact: true }).check();
-  await page.getByRole("button", { name: "Salva il ciclo" }).click();
   await page.locator(".tu-toast", { hasText: "Ciclo salvato." }).first().waitFor({ timeout: 5000 });
+  await page.keyboard.press("Escape");
   const cov = page.locator("ul.coverage li.highlighted", { hasText: "Riaggressione" });
   await cov.waitFor({ timeout: 5000 });
   check(
@@ -661,9 +694,18 @@ try {
   // Train F2: tags in the library and suggested exercises in the session.
   await page.getByRole("tab", { name: "Libreria" }).click();
   await page.getByRole("button", { name: "Copia in libreria gli esercizi base" }).click();
-  const rondo = page.locator("table.list tr", { hasText: "Rondo 5c2 a due tocchi" });
+  const rondo = page.locator(".library-card", { hasText: "Rondo 5c2 a due tocchi" });
   await rondo.waitFor({ timeout: 10000 });
-  check((await page.locator("table.list tr").count()) >= 30, "esercizi base copiati nella libreria della società");
+  check((await page.locator(".library-card").count()) >= 30, "esercizi base copiati nella libreria della società");
+  check((await page.locator(".library-card .library-thumb svg").count()) >= 20, "libreria a griglia con i disegni");
+  await page.getByLabel("Cerca nella libreria").fill("rondo");
+  check(
+    (await page.locator(".library-card").count()) >= 1 &&
+      (await page.locator(".library-card").count()) < 30 &&
+      (await page.locator(".library-card").allTextContents()).every((x) => /rondo/i.test(x)),
+    "la ricerca filtra la griglia",
+  );
+  await page.getByLabel("Cerca nella libreria").fill("");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-libreria.png` });
   await rondo.getByRole("button", { name: "Etichette" }).click();
   await page.getByLabel("Obiettivo").selectOption("tactical");
@@ -1060,14 +1102,23 @@ try {
   await nav.getByRole("link", { name: "Train" }).click();
   // Parity with TrainMind: the team's method and the week's match go to the AI, without names.
   await page.getByRole("tab", { name: "Metodo e modello" }).click();
+  // Each section read only with «Modifica»: the fields open in a side panel and save by themselves (plan 2.0, T7).
+  await page.getByRole("button", { name: "Modifica: Squadra" }).click();
   await page.getByLabel("Livello").fill("Juniores regionali");
   await page.getByRole("button", { name: "Aggiungi un sistema" }).click();
   await page.getByLabel("Sistema", { exact: true }).fill("1-4-3-3");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Modifica: Staff e seduta" }).click();
   await page.getByLabel("Note per l'AI").fill("Giocatore Tre para tutto, Quattro meno");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Modifica: Regole per l'AI" }).click();
   await page.getByLabel("Spazio per giocatore in base al tipo di esercizio").uncheck();
-  await page.getByRole("button", { name: "Salva il metodo" }).click();
   await page.locator(".tu-toast", { hasText: "Metodo salvato" }).first().waitFor({ timeout: 5000 });
-  check(true, "metodo della squadra salvato");
+  await page.keyboard.press("Escape");
+  check(
+    (await page.getByRole("region", { name: "Squadra", exact: true }).textContent()).includes("Juniores regionali"),
+    "metodo della squadra salvato da solo e mostrato come documento",
+  );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-metodo.png` });
   await page.getByRole("tab", { name: "Settimana" }).click();
   // «Partita della settimana» lives in a side panel (plan 2.0, T5).

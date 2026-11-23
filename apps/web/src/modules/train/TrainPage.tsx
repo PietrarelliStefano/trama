@@ -32,6 +32,7 @@ import { FieldMode } from "./field/FieldMode";
 import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
 import { SessionPanel } from "./SessionPanel";
+import { SessionPage } from "./session/SessionPage";
 import { ShareButton } from "./ShareButton";
 import { setChatWeek, WEEK_CHANGED_EVENT } from "./ai/chatStore";
 import { WEEK_DRAFT_EVENT, WeekDraftButton } from "./ai/WeekDraftPanel";
@@ -486,6 +487,9 @@ export default function TrainPage() {
   if (print && team) return <PrintSession team={team} eventId={print} />;
   const field = /^#\/settimana\/campo\/([\w-]+)/.exec(location.hash)?.[1];
   if (field && team) return <FieldMode team={team} eventId={field} />;
+  // A session on its own page (plan 2.0, T6); `#/settimana/seduta/<monday>/<id>` still opens the panel in its week.
+  const sessionPage = /^#\/settimana\/seduta\/(?!\d{4}-\d{2}-\d{2}\/)([\w-]+)$/.exec(location.hash)?.[1];
+  if (sessionPage && team) return <SessionPage key={sessionPage} team={team} eventId={sessionPage} canEdit={canEdit} />;
   const tab = tabNow;
   if (tab === "players" && team && /\/stampa$/.test(location.hash))
     return <PlayersPage team={team} canEdit={canEdit} />;
