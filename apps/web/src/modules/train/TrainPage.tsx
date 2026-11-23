@@ -318,6 +318,27 @@ export default function TrainPage() {
     setDir(to > monday ? 1 : to < monday ? -1 : 0);
     setMonday(to);
   };
+  // A link to one session (`#/settimana/seduta/<monday>/<id>`, e.g. from «Da fare» in Oggi): its week, then the
+  // session open; the address goes back to the week's.
+  const wanted = useRef<string | null>(null);
+  useEffect(() => {
+    const go = () => {
+      const m = /^#\/settimana\/seduta\/(\d{4}-\d{2}-\d{2})\/([\w-]+)/.exec(location.hash);
+      if (!m) return;
+      wanted.current = m[2]!;
+      setMonday(m[1]!);
+      history.replaceState(null, "", "#/settimana");
+    };
+    go();
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, []);
+  useEffect(() => {
+    if (wanted.current && week?.items.some((i) => i.event.id === wanted.current)) {
+      setOpen(wanted.current);
+      wanted.current = null;
+    }
+  }, [week]);
   // The session sheet: Esc closes it (not while one of its own dialogs is open), focus goes back to the card.
   const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {

@@ -50,8 +50,17 @@ export const it = {
       lineup: "Prepara la distinta",
       plan: "Scrivi il piano gara",
       session: "La seduta di oggi non ha ancora esercizi",
-      rpe: (n: number) => (n === 1 ? "Manca 1 RPE dell'ultima seduta" : `Mancano ${n} RPE dell'ultima seduta`),
+      rpe: (n: number) => (n === 1 ? "Manca 1 RPE" : `Mancano ${n} RPE`),
       review: "Com'è andata l'ultima partita?",
+      attendance: (n: number) =>
+        n === 1
+          ? "1 seduta senza presenze: il carico di quel giorno manca"
+          : `${n} sedute senza presenze: il carico di quei giorni manca`,
+      result: (n: number) => (n === 1 ? "Manca il risultato di una partita" : `Manca il risultato di ${n} partite`),
+      emptyWeek: (n: number) =>
+        n === 1
+          ? "1 seduta dei prossimi giorni non ha ancora esercizi"
+          : `${n} sedute dei prossimi giorni non hanno ancora esercizi`,
     },
     whereMatch: (opponent: string) => `partita contro ${opponent}`,
     whereSession: (title: string) => title,

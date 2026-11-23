@@ -10,7 +10,8 @@ import { core } from "../store";
 import { localIso, localParts, today } from "../team/dates";
 import { loadWeek, toWeekEvents } from "../modules/train/week";
 
-export type TodoKind = "lineup" | "plan" | "callups" | "rpe" | "review" | "session";
+export type TodoKind =
+  "lineup" | "plan" | "callups" | "rpe" | "review" | "session" | "attendance" | "result" | "emptyWeek";
 
 export interface Todo {
   kind: TodoKind;
@@ -27,6 +28,15 @@ export interface TodoInput {
   nextMatch: { opponent: string; called: number; pending: number; hasLineup: boolean; planReady: boolean } | null;
   /** The last training of the last two days: players present without RPE. */
   lastTraining: { title: string; missingRpe: number } | null;
+  /**
+   * Trainings of the last 7 days (before today), most recent first: attendance saved (rows) and players present
+   * without RPE. `href` opens the session in Train.
+   */
+  pastTrainings?: { title: string; href: string; attendance: number; missingRpe: number }[];
+  /** Matches of the last 14 days without a score. */
+  matchesNoResult?: { opponent: string }[];
+  /** Trainings of the next 6 days (after today) without exercises; `href` opens the first. */
+  emptyAhead?: { count: number; href: string } | null;
   /** The last match of the last 8 days and whether its week has the coach's review. */
   lastMatch: { opponent: string; reviewed: boolean } | null;
   /** Today's training exists but has no exercises yet. */
@@ -44,16 +54,40 @@ export function todos(i: TodoInput): Todo[] {
     if (!m.hasLineup) out.push({ kind: "lineup", product: "squad", href: "#/partite", name: m.opponent });
     else if (!m.planReady) out.push({ kind: "plan", product: "squad", href: "#/partite", name: m.opponent });
   }
+  if (i.squad && i.matchesNoResult?.length)
+    out.push({
+      kind: "result",
+      product: "squad",
+      href: "#/partite",
+      count: i.matchesNoResult.length,
+      name: i.matchesNoResult[0]!.opponent,
+    });
   if (i.train) {
     if (i.emptySessionToday) out.push({ kind: "session", product: "train", href: "#/settimana" });
-    if (i.lastTraining?.missingRpe)
+    const past = i.pastTrainings ?? [];
+    // Sessions held without attendance: the load of those days is missing (the oldest opened first).
+    const noAttendance = past.filter((x) => x.attendance === 0);
+    if (noAttendance.length)
+      out.push({
+        kind: "attendance",
+        product: "train",
+        href: noAttendance.at(-1)!.href,
+        count: noAttendance.length,
+        name: noAttendance.at(-1)!.title,
+      });
+    const missing = past.length ? past.reduce((n, x) => n + x.missingRpe, 0) : (i.lastTraining?.missingRpe ?? 0);
+    if (missing) {
+      const first = past.find((x) => x.missingRpe);
       out.push({
         kind: "rpe",
         product: "train",
-        href: "#/squadra/calendario",
-        count: i.lastTraining.missingRpe,
-        name: i.lastTraining.title,
+        href: first?.href ?? "#/squadra/calendario",
+        count: missing,
+        name: first?.title ?? i.lastTraining?.title ?? "",
       });
+    }
+    if (i.emptyAhead?.count)
+      out.push({ kind: "emptyWeek", product: "train", href: i.emptyAhead.href, count: i.emptyAhead.count });
     if (i.lastMatch && !i.lastMatch.reviewed)
       out.push({ kind: "review", product: "train", href: "#/settimana", name: i.lastMatch.opponent });
   }
@@ -136,6 +170,27 @@ export async function loadToday(
       rights.train ? quiet(core.listPrinciples(team.orgId), []) : [],
       rights.board ? quiet(listBoards(), []) : [],
     ]);
+  // Trainings of the last 7 days and of the next 6, for «Da fare» (attendance, RPE, sessions still empty).
+  const sessionHref = (e: CalendarEvent) => `#/settimana/seduta/${mondayOf(dateOf(e))}/${e.id}`;
+  const recent = rights.train
+    ? events
+        .filter((e) => e.kind === "training" && dateOf(e) < day && dateOf(e) >= addDays(day, -7))
+        .sort((a, b) => b.startsAt.localeCompare(a.startsAt))
+    : [];
+  const ahead = rights.train
+    ? events
+        .filter((e) => e.kind === "training" && dateOf(e) > day && dateOf(e) <= addDays(day, 6))
+        .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    : [];
+  const [recentAtt, aheadSessions] = await Promise.all([
+    Promise.all(recent.map((e) => quiet(core.listAttendance(e.id), []))),
+    ahead.length ? quiet(core.listSessions(ahead.map((e) => e.id)), []) : Promise.resolve([] as TrainSession[]),
+  ]);
+  const itemsOf = (s: TrainSession | undefined) => {
+    const d = s?.doc as { groups?: { items?: unknown[] }[]; items?: unknown[] } | null | undefined;
+    return d?.groups?.reduce((a, g) => a + (g.items?.length ?? 0), 0) ?? d?.items?.length ?? 0;
+  };
+  const emptyAhead = ahead.filter((e) => itemsOf(aheadSessions.find((s) => s.eventId === e.id)) === 0);
   const session = sessions[0] ?? null;
   const doc = session?.doc as { groups?: { items?: unknown[] }[]; items?: unknown[] } | null | undefined;
   const exercises = doc?.groups?.reduce((a, g) => a + (g.items?.length ?? 0), 0) ?? doc?.items?.length ?? 0;
@@ -166,6 +221,24 @@ export async function loadToday(
         ? { opponent: lastMatchEvent.match?.opponent ?? "", reviewed: !!weeks[0]?.review }
         : null,
       emptySessionToday: !!todayTraining && exercises === 0,
+      pastTrainings: recent.map((e, k) => ({
+        title: e.title ?? "",
+        href: sessionHref(e),
+        attendance: recentAtt[k]!.length,
+        missingRpe: recentAtt[k]!.filter((a) => (a.status === "present" || a.status === "late") && a.rpe === null)
+          .length,
+      })),
+      matchesNoResult: events
+        .filter(
+          (e) =>
+            e.kind === "match" &&
+            dateOf(e) < day &&
+            dateOf(e) >= addDays(day, -14) &&
+            (e.match?.goalsFor === undefined || e.match?.goalsAgainst === undefined),
+        )
+        .sort((a, b) => b.startsAt.localeCompare(a.startsAt))
+        .map((e) => ({ opponent: e.match?.opponent ?? "" })),
+      emptyAhead: emptyAhead.length ? { count: emptyAhead.length, href: sessionHref(emptyAhead[0]!) } : null,
     }),
     session: todayTraining ? { event: todayTraining, session, exercises } : null,
     nextMatch: nextMatchEvent
