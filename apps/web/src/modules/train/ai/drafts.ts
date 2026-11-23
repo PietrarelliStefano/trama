@@ -16,7 +16,8 @@ import { core } from "../../../store";
 import { writeSession, type WeekData, type WeekItem } from "../week";
 
 /** A training already done (attendance or RPE recorded): the AI never takes its place (TrainMind keeps it). */
-export const isDone = (i: WeekItem) => i.event.kind === "training" && (i.present > 0 || i.rpes.length > 0);
+export const isDone = (i: WeekItem) =>
+  i.event.kind === "training" && (i.present > 0 || i.rpes.length > 0 || i.session?.outcome?.status === "done");
 
 /**
  * Days the AI designs by default (TrainMind's `aiDefaultDays`): the team's training days and the days that already

@@ -1,9 +1,11 @@
 /**
- * One session of the week (block 6): focus, planned RPE, notes, the exercises with their drawing (Trama
- * Board editor), the library (the organisation's and TrainMind's base drills), the teams of the day and
- * the print page. Everything is saved in the session document (`session/1`).
+ * One session of the week, as TrainMind's session (23/11): three tabs. «Scheda» reads it (exercises with the
+ * drawing and every text, the teams of the day); «Modifica» works on a copy saved with «Salva» and dropped with
+ * «Annulla» (day, type, length, title, goal, planned RPE, groups, exercises, library, AI); «Dopo la seduta» has
+ * the state («Svolta»), attendance and RPE, how each exercise went, «Salva in libreria», notes, quick ratings
+ * and guests. Saving a session as held puts its exercises in the library (TrainMind's `saveToLibrary`).
  */
-import { useConfirm } from "@trama/ui";
+import { Tabs, useConfirm } from "@trama/ui";
 import { AttendancePanel } from "../../team/Calendar";
 import {
   outOn,
@@ -42,8 +44,8 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
-import { localIso, localParts, today } from "../../team/dates";
-import { sessionTeams, startersTeams } from "./exercises";
+import { localIso, localParts } from "../../team/dates";
+import { sameNameDrill, sessionTeams, startersTeams, toDrillInput } from "./exercises";
 import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
 import { ShareButton } from "./ShareButton";
@@ -53,8 +55,9 @@ import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
 import { ALL_POSITIONS, isMatchEve, roleOf } from "@trama/lineup";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import { timersOf, type WeekData, type WeekItem } from "./week";
-import { duplicateSession, moveSession } from "./weekTools";
+import { duplicateSession } from "./weekTools";
 import { ExerciseList } from "./session/ExerciseList";
+import { ExerciseDetails, ExerciseFullscreen } from "./ExerciseView";
 import { ExerciseDialog } from "./session/ExerciseDetail";
 import { LibraryDialog } from "./session/LibraryDialog";
 import { TeamsPanel } from "./session/TeamsPanel";
@@ -62,6 +65,18 @@ import { freeDays, type SuggestInput } from "./session/parts";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
+
+export type SessionTab = "sheet" | "edit" | "after";
+/** The session's data that «Modifica» changes besides its document (TrainMind's «Giorno, Tipo, Durata, Titolo»). */
+interface SessionMeta {
+  title: string;
+  minutes: number;
+  md: string | null;
+  plannedRpe: number | null;
+  focus: string;
+  day: Weekday;
+}
+const MD_TYPES = ["MD+1", "MD+2", "MD+3", "MD-3", "MD-2", "MD-1"] as const;
 /** A guest as a player of the session (for counts, teams and groups); never in the squad. */
 const guestPlayer = (g: SessionGuest, teamId: string): Player => ({
   id: g.id,
@@ -85,6 +100,8 @@ export function SessionPanel({
   onClose,
   week,
   page = false,
+  startTab = "sheet",
+  fresh = false,
 }: {
   item: WeekItem;
   team: Team;
@@ -95,12 +112,33 @@ export function SessionPanel({
   week?: WeekData | null;
   /** On its own page (`#/settimana/seduta/<id>`): the page has the title and «Torna alla settimana». */
   page?: boolean;
+  /** The tab it opens on: a new session opens on «Modifica», as in TrainMind. */
+  startTab?: SessionTab;
+  /** Just created by «+ Seduta»: «Annulla» before any «Salva» removes it (TrainMind keeps a draft). */
+  fresh?: boolean;
 }) {
   const [askConfirm, confirmDialog] = useConfirm();
+  // «Modifica» works on a copy (`doc`, `meta`); `saved` and `savedMeta` are what is stored.
   const [doc, setDoc] = useState<SessionDocV2>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
+  const [saved, setSaved] = useState<SessionDocV2>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
+  const metaOf = (): SessionMeta => ({
+    title: item.event.title ?? "",
+    minutes: item.event.durationMin ?? 90,
+    md: item.session?.md ?? null,
+    plannedRpe: item.session?.plannedRpe ?? null,
+    focus: item.session?.focus ?? "",
+    day: item.day,
+  });
+  const [meta, setMeta] = useState<SessionMeta>(metaOf);
+  const [savedMeta, setSavedMeta] = useState<SessionMeta>(metaOf);
+  const [everSaved, setEverSaved] = useState(!fresh);
+  const dirty = JSON.stringify(doc) !== JSON.stringify(saved) || JSON.stringify(meta) !== JSON.stringify(savedMeta);
+  const [tab, setTab] = useState<SessionTab>(startTab);
+  const focus = meta.focus;
+  const setFocus = (v: string) => setMeta((m) => ({ ...m, focus: v }));
+  const [full, setFull] = useState<number | null>(null);
   const [gid, setGid] = useState("main");
   const [notice, setNotice] = useState("");
-  const [focus, setFocus] = useState(item.session?.focus ?? "");
   const [error, setError] = useState("");
   const [drills, setDrills] = useState<Drill[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
@@ -144,6 +182,7 @@ export function SessionPanel({
   const realRpe = mean(item.rpes);
   const group: SessionGroup = doc.groups.find((g) => g.id === gid) ?? mainOf(doc);
   const items = group.items;
+  const savedItems = (saved.groups.find((g) => g.id === gid) ?? mainOf(saved)).items;
   const canPlanAll = canEdit && scope === null;
   const canPlanRpe = canEdit && (scope === null || scope.includes("recovery"));
   const canEditGroup = canEdit && (scope === null || scope.includes(group.kind));
@@ -173,22 +212,26 @@ export function SessionPanel({
       live = false;
     };
   }, [week, item.day, team.id]);
-  // How the exercises went: shown from the session's day on, saved beside the session (sessions.outcome).
-  const held = localParts(item.event.startsAt).date <= today();
+  // How the exercises went, saved beside the session (sessions.outcome) from «Dopo la seduta».
   const canRate = canEdit;
   const [outcome, setOutcome] = useState<SessionOutcome>(() => item.session?.outcome ?? { items: {} });
-  const rate = async (key: string, o: ExerciseOutcome) => {
-    const items = { ...outcome.items };
-    if (o.done === false || o.rating) items[key] = o;
-    else delete items[key];
-    const next = { items };
-    setOutcome(next);
-    try {
-      await core.saveSessionOutcome(item.event.id, next);
-      onChange();
-    } catch (e) {
-      setError((e as Error).message);
-    }
+  // «Dopo la seduta» is also saved with its own «Salva»: state, exercises done and rated, library, notes.
+  const [after, setAfter] = useState<SessionOutcome>(() => item.session?.outcome ?? { items: {} });
+  const [afterNotes, setAfterNotes] = useState(saved.notes ?? "");
+  const libraryKeys = (d: SessionDocV2) =>
+    new Set(
+      d.groups.flatMap((g) =>
+        g.items.filter((e) => e.id && !e.drillId && e.phase !== "attivazione").map((e) => `${g.id}:${e.id}`),
+      ),
+    );
+  const [toLibrary, setToLibrary] = useState<ReadonlySet<string>>(() => libraryKeys(saved));
+  const rate = (key: string, o: ExerciseOutcome) => {
+    setAfter((a) => {
+      const items = { ...a.items };
+      if (o.done === false || o.rating) items[key] = o;
+      else delete items[key];
+      return { ...a, items };
+    });
   };
   const startersLabels =
     !!eve?.lineup && doc.teams?.length === 2 && doc.teams[0]!.ids.every((id) => eve.lineup!.slots.includes(id));
@@ -269,16 +312,145 @@ export function SessionPanel({
     })().catch((e: Error) => setError(e.message));
   }, [team.id, item.event.id, item.event.startsAt, loadDrills, guestsVersion]);
 
-  const save = async (next: SessionDocV2, patch: { focus?: string; plannedRpe?: number | null } = {}) => {
+  /** A change in «Modifica»: on the copy, stored only with «Salva». */
+  const save = async (next: SessionDocV2, patch: Partial<SessionMeta> = {}) => {
     setError("");
     setDoc(next);
+    if (Object.keys(patch).length) setMeta((m) => ({ ...m, ...patch }));
+  };
+  /** Writes a document at once on top of what is stored (teams of the day, after the session). */
+  const persistDoc = async (next: SessionDocV2) => {
+    await core.saveSession(item.event.id, {
+      md: savedMeta.md as SessionInput["md"],
+      plannedRpe: savedMeta.plannedRpe,
+      focus: savedMeta.focus || null,
+      doc: next as unknown as SessionInput["doc"],
+    });
+    setSaved(next);
+    setEverSaved(true);
+  };
+  /** «Salva» of «Modifica»: day, title and length on the event, the rest on the session. */
+  const commit = async () => {
+    setError("");
     try {
+      const startsAt =
+        meta.day !== savedMeta.day && week
+          ? localIso(addDays(week.monday, meta.day), localParts(item.event.startsAt).time)
+          : item.event.startsAt;
+      if (meta.title !== savedMeta.title || meta.minutes !== savedMeta.minutes || startsAt !== item.event.startsAt)
+        await core.updateEvent(item.event.id, {
+          kind: item.event.kind,
+          startsAt,
+          durationMin: meta.minutes,
+          title: meta.title.trim() || null,
+          location: item.event.location,
+          match: item.event.match,
+        });
       await core.saveSession(item.event.id, {
-        md: (item.session?.md ?? null) as SessionInput["md"],
-        plannedRpe: patch.plannedRpe !== undefined ? patch.plannedRpe : (item.session?.plannedRpe ?? null),
-        focus: (patch.focus ?? focus) || null,
-        doc: next as unknown as SessionInput["doc"],
+        md: meta.md as SessionInput["md"],
+        plannedRpe: meta.plannedRpe,
+        focus: meta.focus.trim() || null,
+        doc: doc as unknown as SessionInput["doc"],
       });
+      setSaved(doc);
+      setSavedMeta(meta);
+      setEverSaved(true);
+      setNotice(s.sessionSaved);
+      setTab("sheet");
+      onChange();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+  /** «Annulla» of «Modifica»: back to what is stored; a new session never saved goes away (TrainMind's draft). */
+  const cancel = async () => {
+    if (!everSaved) {
+      try {
+        await core.deleteEvent(item.event.id);
+      } catch {
+        // Already gone.
+      }
+      onClose();
+      onChange();
+      return;
+    }
+    setDoc(saved);
+    setMeta(savedMeta);
+    setTab("sheet");
+  };
+  /** Closing with unsaved changes asks first. */
+  const close = async () => {
+    if (dirty && !(await askConfirm(s.unsaved, { action: s.discard, danger: true }))) return;
+    if (!everSaved) return void cancel();
+    onClose();
+  };
+  /** «Salva» of «Dopo la seduta»: state, exercises, notes; held → its new exercises go in the library. */
+  const saveAfter = async () => {
+    setError("");
+    try {
+      const next: SessionOutcome = {
+        items: after.items,
+        ...(after.status === "done" ? { status: "done" as const } : {}),
+      };
+      await core.saveSessionOutcome(item.event.id, next);
+      let added = 0;
+      let groups = saved.groups;
+      if (next.status === "done") {
+        const category = savedMeta.md ? (MD_INFO[savedMeta.md as keyof typeof MD_INFO]?.type ?? null) : null;
+        groups = [];
+        for (const g of saved.groups) {
+          const items: Exercise[] = [];
+          for (const e of g.items) {
+            const key = `${g.id}:${e.id}`;
+            if (!e.drillId && toLibrary.has(key) && next.items[key]?.done !== false) {
+              // One with the same name already in the club's library: this session counts as one more use of it.
+              const same = sameNameDrill(drills, e.name);
+              if (same) items.push({ ...e, drillId: same.id, drillVersion: same.version });
+              else {
+                const d = await core.saveDrill(team.orgId, toDrillInput(e, category));
+                items.push({ ...e, drillId: d.id, drillVersion: d.version });
+                added++;
+              }
+            } else items.push(e);
+          }
+          groups.push({ ...g, items });
+        }
+      }
+      const nextDoc = sessionDocOf(groups, afterNotes, saved.teams);
+      await persistDoc(nextDoc);
+      // The copy of «Modifica» takes the library ids and the notes, keeping its own changes.
+      const ids = new Map(groups.flatMap((g) => g.items.map((e) => [`${g.id}:${e.id}`, e] as const)));
+      setDoc((d) =>
+        sessionDocOf(
+          d.groups.map((g) => ({
+            ...g,
+            items: g.items.map((e) => {
+              const stored = ids.get(`${g.id}:${e.id}`);
+              return stored?.drillId && !e.drillId
+                ? { ...e, drillId: stored.drillId, drillVersion: stored.drillVersion! }
+                : e;
+            }),
+          })),
+          afterNotes,
+          d.teams,
+        ),
+      );
+      setOutcome(next);
+      setAfter(next);
+      setToLibrary(libraryKeys(nextDoc));
+      setNotice(next.status === "done" ? s.savedHeld(added) : s.savedAfter);
+      if (added) void loadDrills();
+      onChange();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+  /** The teams of the day are saved at once (TrainMind saves them outside «Salva»). */
+  const saveTeams = async (teams: SessionTeam[] | undefined) => {
+    setError("");
+    try {
+      await persistDoc(sessionDocOf(saved.groups, saved.notes, teams));
+      setDoc((d) => sessionDocOf(d.groups, d.notes, teams));
       onChange();
     } catch (err) {
       setError((err as Error).message);
@@ -380,20 +552,21 @@ export function SessionPanel({
     }
   };
 
-  return (
-    <section className={page ? "stack session-page" : "panel stack"} aria-label={t.session}>
+  const header = (
+    <>
       {!page && (
         <div className="row between">
           <h2>
-            {item.session?.md && (
-              <span className={`md-chip ${MD_INFO[item.session.md as keyof typeof MD_INFO]?.kind ?? ""}`}>
-                {item.session.md}
+            {savedMeta.md && (
+              <span className={`md-chip ${MD_INFO[savedMeta.md as keyof typeof MD_INFO]?.kind ?? ""}`}>
+                {savedMeta.md}
               </span>
             )}{" "}
-            {item.event.title ?? t.session}
+            {savedMeta.title || t.session}
+            {outcome.status === "done" && <span className="badge">{s.held}</span>}
           </h2>
           {/* Always in the corner of the sticky header, on a phone too (22/11: «non ho modo di chiudere»). */}
-          <button className="sheet-close" onClick={onClose} aria-label={t.close} title={`${t.close} (Esc)`}>
+          <button className="sheet-close" onClick={() => void close()} aria-label={t.close} title={`${t.close} (Esc)`}>
             ✕
           </button>
         </div>
@@ -411,7 +584,7 @@ export function SessionPanel({
             label={it.modules.train.share.shareSession}
             options={[
               { value: "", label: it.modules.train.share.allGroups },
-              ...doc.groups.map((g) => ({ value: g.id, label: g.name })),
+              ...saved.groups.map((g) => ({ value: g.id, label: g.name })),
             ]}
           />
         )}
@@ -422,65 +595,238 @@ export function SessionPanel({
           {s.print}
         </a>
         {canPlanAll && week && (
-          <>
-            <select
-              aria-label={s.moveTo}
-              value=""
-              onChange={(e) => {
-                const day = Number(e.target.value) as Weekday;
-                if (e.target.value === "") return;
-                void moveSession(item, week, day).then(onChange, (err: Error) => setError(err.message));
-              }}
-            >
-              <option value="">{s.moveTo}</option>
-              {freeDays(week, item.day, false).map((d) => (
-                <option key={d} value={d}>
-                  {t.days[d]} {week.md[d] ?? ""}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={s.duplicateTo}
-              value=""
-              onChange={(e) => {
-                if (e.target.value === "") return;
-                const day = Number(e.target.value) as Weekday;
-                void duplicateSession(team, item, week, day).then(
-                  () => {
-                    setNotice(s.duplicated(t.days[day] ?? ""));
-                    onChange();
-                  },
-                  (err: Error) => setError(err.message),
-                );
-              }}
-            >
-              <option value="">{s.duplicateTo}</option>
-              {freeDays(week, item.day, true).map((d) => (
-                <option key={d} value={d}>
-                  {t.days[d]} {week.md[d] ?? ""}
-                </option>
-              ))}
-            </select>
-          </>
+          <select
+            aria-label={s.duplicateTo}
+            value=""
+            onChange={(e) => {
+              if (e.target.value === "") return;
+              const day = Number(e.target.value) as Weekday;
+              void duplicateSession(team, item, week, day).then(
+                () => {
+                  setNotice(s.duplicated(t.days[day] ?? ""));
+                  onChange();
+                },
+                (err: Error) => setError(err.message),
+              );
+            }}
+          >
+            <option value="">{s.duplicateTo}</option>
+            {freeDays(week, item.day, true).map((d) => (
+              <option key={d} value={d}>
+                {t.days[d]} {week.md[d] ?? ""}
+              </option>
+            ))}
+          </select>
         )}
       </div>
+      <Tabs
+        label={t.session}
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: "sheet", label: s.tabSheet },
+          ...(canEdit ? [{ value: "edit" as const, label: dirty ? `${s.tabEdit} •` : s.tabEdit }] : []),
+          { value: "after", label: s.tabAfter },
+        ]}
+      />
+      {notice && <p className="notice">{notice}</p>}
+    </>
+  );
+
+  const groupTabs = (
+    <div className="row between">
+      <div className="modes" role="tablist" aria-label={s.groupsTab}>
+        {doc.groups.map((g) => (
+          <button
+            key={g.id}
+            role="tab"
+            aria-selected={g.id === group.id}
+            className={g.id === group.id ? "on" : ""}
+            onClick={() => setGid(g.id)}
+          >
+            {g.name} {members.get(g.id)?.length ?? 0}
+          </button>
+        ))}
+      </div>
+      {tab === "edit" && canPlanAll && (
+        <div className="row tight">
+          <button onClick={() => void propose()}>{s.proposeGroups}</button>
+          {doc.groups.length <= MAX_EXTRA_GROUPS && (
+            <select
+              aria-label={s.addGroup}
+              value=""
+              onChange={(e) => e.target.value && addGroup(e.target.value as GroupKind)}
+            >
+              <option value="">+ {s.addGroup}</option>
+              {(["recovery", "goalkeepers", "individual", "other"] as const).map((k) => (
+                <option key={k} value={k}>
+                  {s.groupKinds[k]}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  // The teams of the day (TrainMind's «Squadre della seduta», in the sheet): saved at once.
+  const teamsBlock = (
+    <>
+      <h3>{s.teams}</h3>
+      <p className="muted">{s.teamsHint(mainPlayers.length)}</p>
+      {canPlanAll && (
+        <div className="row">
+          <label className="field small">
+            <span>{s.groups}</span>
+            <select value={groups} onChange={(e) => setGroups(Number(e.target.value))}>
+              {[2, 3, 4].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            disabled={mainPlayers.length < 2}
+            onClick={() => void saveTeams(sessionTeams(mainPlayers, groups, mainOf(saved).items, Date.now() % 100000))}
+          >
+            {saved.teams ? s.reshuffle : s.propose}
+          </button>
+          {saved.teams && (
+            <button className="ghost" onClick={() => void saveTeams(undefined)}>
+              {s.clearTeams}
+            </button>
+          )}
+        </div>
+      )}
+      {canPlanAll && eve && (
+        <div className="row">
+          <button
+            disabled={!eve.lineup}
+            onClick={() =>
+              eve.lineup &&
+              void saveTeams(startersTeams(mainPlayers, eve.lineup, eve.opponentSystem, Date.now() % 100000))
+            }
+          >
+            {s.startersVsReserves}
+          </button>
+          {!eve.lineup && <span className="muted small">{s.startersNeedLineup}</span>}
+        </div>
+      )}
+      {saved.teams && (
+        <TeamsPanel
+          teams={saved.teams}
+          players={players}
+          {...(startersLabels ? { labels: [s.starters, s.reserves] } : {})}
+          {...(canPlanAll ? { onChange: (teams: SessionTeam[]) => void saveTeams(teams) } : {})}
+        />
+      )}
+    </>
+  );
+
+  const sheet = (
+    <>
+      <div className="row tight">
+        <span className="badge">{t.minutes(savedMeta.minutes)}</span>
+        {savedMeta.plannedRpe !== null && <span className="badge">RPE {savedMeta.plannedRpe}</span>}
+        <span className="muted">
+          {t.realRpe}: {realRpe ?? "—"} · {t.present(item.present)}
+        </span>
+      </div>
+      {savedMeta.focus && <p>{savedMeta.focus}</p>}
+      {limited.length > 0 && (
+        <p className="notice">
+          <b>{s.limited}:</b>{" "}
+          {limited.map((l) => `${playerName(players.find((p) => p.id === l.id)!)} (${l.why})`).join(", ")}
+        </p>
+      )}
+      {teamsBlock}
+      {saved.groups.length > 1 && groupTabs}
+      <h3>{t.exercises}</h3>
+      {!savedItems.length && <p className="muted">{s.empty}</p>}
+      <ol className="exercise-list sheet-exercises">
+        {savedItems.map((e, k) => (
+          <li key={e.id ?? k} className="exercise-row tu-wrap">
+            <span className="grow">
+              <span className="muted">{t.phases[String(e.phase) as keyof typeof t.phases] ?? e.phase}</span>{" "}
+              <b>{e.name}</b> <span className="muted">{t.minutes(e.minutes)}</span>
+              {e.id && timed.has(`${gid}:${e.id}`) && (
+                <span className="badge">{s.realTime(Math.round(timed.get(`${gid}:${e.id}`)! / 60))}</span>
+              )}
+            </span>
+            <ExerciseDetails exercise={e} onFullscreen={() => setFull(k)} />
+          </li>
+        ))}
+      </ol>
+      {full !== null && savedItems[full] && (
+        <ExerciseFullscreen exercises={savedItems} start={full} onClose={() => setFull(null)} />
+      )}
+      {saved.notes && (
+        <p>
+          <b>{s.notes}:</b> {saved.notes}
+        </p>
+      )}
+    </>
+  );
+
+  const edit = (
+    <>
       <div className="row">
-        <label className="field grow">
-          <span>{t.focus}</span>
-          <input
-            value={focus}
-            maxLength={500}
+        {week && (
+          <label className="field small">
+            <span>{s.day}</span>
+            <select
+              value={meta.day}
+              disabled={!canPlanAll}
+              onChange={(e) => {
+                const day = Number(e.target.value) as Weekday;
+                const md = week.md[day];
+                setMeta((m) => ({ ...m, day, md: md && md !== "MD" ? md : m.md }));
+              }}
+            >
+              {[item.day, ...freeDays(week, item.day, false)]
+                .sort((a, b) => a - b)
+                .map((d) => (
+                  <option key={d} value={d}>
+                    {t.daysLong[d]} {week.md[d] ?? ""}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
+        <label className="field small">
+          <span>{s.type}</span>
+          <select
+            value={meta.md ?? ""}
             disabled={!canPlanAll}
-            onChange={(e) => setFocus(e.target.value)}
-            onBlur={() => focus !== (item.session?.focus ?? "") && void save(doc, { focus })}
+            onChange={(e) => setMeta((m) => ({ ...m, md: e.target.value || null }))}
+          >
+            <option value="">—</option>
+            {MD_TYPES.map((md) => (
+              <option key={md} value={md}>
+                {md} · {MD_INFO[md].type}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field small">
+          <span>{s.length}</span>
+          <input
+            type="number"
+            min={10}
+            max={240}
+            value={meta.minutes}
+            disabled={!canPlanAll}
+            onChange={(e) => setMeta((m) => ({ ...m, minutes: Number(e.target.value) || m.minutes }))}
           />
         </label>
         <label className="field small">
           <span>{t.plannedRpe}</span>
           <select
-            value={item.session?.plannedRpe ?? ""}
+            value={meta.plannedRpe ?? ""}
             disabled={!canPlanRpe}
-            onChange={(e) => void save(doc, { plannedRpe: e.target.value ? Number(e.target.value) : null })}
+            onChange={(e) => setMeta((m) => ({ ...m, plannedRpe: e.target.value ? Number(e.target.value) : null }))}
           >
             <option value="">—</option>
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
@@ -491,54 +837,21 @@ export function SessionPanel({
           </select>
         </label>
       </div>
-      <p className="muted">
-        {t.realRpe}: {realRpe ?? "—"} · {t.present(item.present)} · {s.total(total, item.event.durationMin)}
-      </p>
-      {/* Attendance and RPE near the top (TrainMind's «Presenze e RPE»), open from the session's day on until saved. */}
-      <details className="attendance-box" open={!item.present && localParts(item.event.startsAt).date <= today()}>
-        <summary>
-          {it.calendar.attendanceRpe} · {t.present(item.present)}
-        </summary>
-        {outToday && (
-          <AttendancePanel event={item.event} players={players} onSaved={onChange} embedded unavailable={outToday} />
-        )}
-      </details>
-
-      <div className="row between">
-        <div className="modes" role="tablist" aria-label={s.groupsTab}>
-          {doc.groups.map((g) => (
-            <button
-              key={g.id}
-              role="tab"
-              aria-selected={g.id === group.id}
-              className={g.id === group.id ? "on" : ""}
-              onClick={() => setGid(g.id)}
-            >
-              {g.name} {members.get(g.id)?.length ?? 0}
-            </button>
-          ))}
-        </div>
-        {canPlanAll && (
-          <div className="row tight">
-            <button onClick={() => void propose()}>{s.proposeGroups}</button>
-            {doc.groups.length <= MAX_EXTRA_GROUPS && (
-              <select
-                aria-label={s.addGroup}
-                value=""
-                onChange={(e) => e.target.value && addGroup(e.target.value as GroupKind)}
-              >
-                <option value="">+ {s.addGroup}</option>
-                {(["recovery", "goalkeepers", "individual", "other"] as const).map((k) => (
-                  <option key={k} value={k}>
-                    {s.groupKinds[k]}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        )}
-      </div>
-      {notice && <p className="notice">{notice}</p>}
+      <label className="field">
+        <span>{s.title}</span>
+        <input
+          value={meta.title}
+          maxLength={200}
+          disabled={!canPlanAll}
+          onChange={(e) => setMeta((m) => ({ ...m, title: e.target.value }))}
+        />
+      </label>
+      <label className="field">
+        <span>{t.focus}</span>
+        <input value={focus} maxLength={500} disabled={!canPlanAll} onChange={(e) => setFocus(e.target.value)} />
+      </label>
+      <p className={total > meta.minutes ? "warn-text" : "muted"}>{s.minutesOf(total, meta.minutes)}</p>
+      {groupTabs}
       {group.id !== "main" && (
         <div className="stack tight group-edit">
           <div className="row">
@@ -596,11 +909,11 @@ export function SessionPanel({
         groupId={group.id}
         timed={timed}
         drills={drills}
-        held={held}
+        held={false}
         outcome={outcome}
-        canRate={canRate}
+        canRate={false}
         canEdit={canEditGroup}
-        onRate={(key, o) => void rate(key, o)}
+        onRate={() => undefined}
         onMove={move}
         onEdit={(k) => setEditing(k)}
         onRemove={(k) => void save(withItems(items.filter((_, i) => i !== k)))}
@@ -620,13 +933,8 @@ export function SessionPanel({
                   aiContext(team, mondayOf(day)),
                   core.listDrills(team.orgId).catch(() => []),
                 ]);
-                const draft = await proposeSession(
-                  team.id,
-                  ctx,
-                  ai.sessionRequest(item.session?.md ?? "", item.event.durationMin ?? 90, focus),
-                );
+                const draft = await proposeSession(team.id, ctx, ai.sessionRequest(meta.md ?? "", meta.minutes, focus));
                 if (items.length && !(await askConfirm(ai.replaceItems, { action: it.ui.replace }))) return;
-                if (!focus && draft.focus) setFocus(draft.focus);
                 await save(
                   withItems(draft.exercises.map((e) => draftExercise(e, lib))),
                   focus ? {} : { focus: draft.focus },
@@ -664,18 +972,146 @@ export function SessionPanel({
           </button>
         </form>
       )}
+      <div className="row end edit-actions">
+        {canPlanAll && everSaved && (
+          <button
+            className="ghost danger"
+            onClick={async () => {
+              if (!(await askConfirm(t.confirmDelete, { action: it.ui.remove, danger: true }))) return;
+              try {
+                await core.deleteEvent(item.event.id);
+                onClose();
+                onChange();
+              } catch (err) {
+                setError((err as Error).message);
+              }
+            }}
+          >
+            {t.deleteSession}
+          </button>
+        )}
+        <span className="grow" />
+        <button onClick={() => void cancel()}>{s.cancel}</button>
+        <button className="primary" disabled={!dirty && everSaved} onClick={() => void commit()}>
+          {s.save}
+        </button>
+      </div>
+    </>
+  );
 
+  const allItems = saved.groups.flatMap((g) =>
+    g.items.map((e) => ({ e, key: `${g.id}:${e.id}`, group: saved.groups.length > 1 ? g.name : "" })),
+  );
+  const afterTab = (
+    <>
+      <label className="field small">
+        <span>{s.state}</span>
+        <select
+          value={after.status ?? ""}
+          disabled={!canRate}
+          onChange={(e) =>
+            setAfter((a) => {
+              const { status: _s, ...rest } = a;
+              return e.target.value === "done" ? { ...rest, status: "done" } : rest;
+            })
+          }
+        >
+          <option value="">{s.toDo}</option>
+          <option value="done">{s.held}</option>
+        </select>
+      </label>
+      {/* Attendance and RPE (TrainMind's «Presenze e RPE»): saved with its own button, as the calendar. */}
+      <h3>
+        {it.calendar.attendanceRpe} · {t.present(item.present)}
+      </h3>
+      {outToday && (
+        <AttendancePanel event={item.event} players={players} onSaved={onChange} embedded unavailable={outToday} />
+      )}
+      <h3>{s.doneExercises}</h3>
+      <p className="muted small">{s.doneExercisesHint}</p>
+      <ul className="after-exercises">
+        {allItems.map(({ e, key, group: g }) => {
+          const o = after.items[key] ?? {};
+          return (
+            <li key={key} className="row tight">
+              <span className="grow">
+                {g && <span className="muted">{g} · </span>}
+                <b>{e.name}</b> <span className="muted">{t.minutes(e.minutes)}</span>
+              </span>
+              <label className="row tight small">
+                <input
+                  type="checkbox"
+                  checked={o.done !== false}
+                  disabled={!canRate || !e.id}
+                  aria-label={`${s.done} · ${e.name}`}
+                  onChange={(x) => rate(key, { ...o, done: x.target.checked })}
+                />
+                {s.done}
+              </label>
+              <select
+                value={o.rating ?? ""}
+                disabled={!canRate || !e.id}
+                aria-label={`${s.rating} · ${e.name}`}
+                onChange={(x) => {
+                  const { rating: _r, ...rest } = o;
+                  rate(key, x.target.value ? { ...rest, rating: x.target.value as "good" | "review" } : rest);
+                }}
+              >
+                <option value="">{s.rating}</option>
+                <option value="good">{s.ratings.good}</option>
+                <option value="review">{s.ratings.review}</option>
+              </select>
+              {e.drillId ? (
+                <span className="muted small">{s.inLibrary}</span>
+              ) : (
+                <label className="row tight small">
+                  <input
+                    type="checkbox"
+                    checked={toLibrary.has(key)}
+                    disabled={!canRate || !e.id}
+                    aria-label={`${s.saveLibrary} · ${e.name}`}
+                    onChange={(x) =>
+                      setToLibrary((set) => {
+                        const n = new Set(set);
+                        if (x.target.checked) n.add(key);
+                        else n.delete(key);
+                        return n;
+                      })
+                    }
+                  />
+                  {s.saveLibrary}
+                </label>
+              )}
+            </li>
+          );
+        })}
+      </ul>
       <label className="field">
-        <span>{s.notes}</span>
+        <span>{s.afterNotes}</span>
         <textarea
           rows={2}
           disabled={!canPlanAll}
-          defaultValue={doc.notes ?? ""}
-          onBlur={(e) =>
-            e.target.value !== (doc.notes ?? "") && void save(sessionDocOf(doc.groups, e.target.value, doc.teams))
-          }
+          value={afterNotes}
+          placeholder={s.afterNotesHint}
+          onChange={(e) => setAfterNotes(e.target.value)}
         />
       </label>
+      {canRate && (
+        <div className="row end">
+          <button
+            onClick={() => {
+              setAfter(outcome);
+              setAfterNotes(saved.notes ?? "");
+              setToLibrary(libraryKeys(saved));
+            }}
+          >
+            {s.cancel}
+          </button>
+          <button className="primary" onClick={() => void saveAfter()}>
+            {s.save}
+          </button>
+        </div>
+      )}
 
       <h3>{s.quickRatings}</h3>
       <p className="muted">{s.quickRatingsHint}</p>
@@ -729,12 +1165,6 @@ export function SessionPanel({
           })}
       </ul>
 
-      {limited.length > 0 && (
-        <p className="notice">
-          <b>{s.limited}:</b>{" "}
-          {limited.map((l) => `${playerName(players.find((p) => p.id === l.id)!)} (${l.why})`).join(", ")}
-        </p>
-      )}
       <h3>{s.guests}</h3>
       <p className="muted small">{s.guestsHint}</p>
       {guests.length > 0 && (
@@ -805,96 +1235,19 @@ export function SessionPanel({
           </button>
         </form>
       )}
+    </>
+  );
 
-      <h3>{s.teams}</h3>
-      <p className="muted">{s.teamsHint(mainPlayers.length)}</p>
-      {canPlanAll && (
-        <div className="row">
-          <label className="field small">
-            <span>{s.groups}</span>
-            <select value={groups} onChange={(e) => setGroups(Number(e.target.value))}>
-              {[2, 3, 4].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            disabled={mainPlayers.length < 2}
-            onClick={() =>
-              void save(
-                sessionDocOf(
-                  doc.groups,
-                  doc.notes,
-                  sessionTeams(mainPlayers, groups, mainOf(doc).items, Date.now() % 100000),
-                ),
-              )
-            }
-          >
-            {doc.teams ? s.reshuffle : s.propose}
-          </button>
-          {doc.teams && (
-            <button className="ghost" onClick={() => void save(sessionDocOf(doc.groups, doc.notes))}>
-              {s.clearTeams}
-            </button>
-          )}
-        </div>
-      )}
-      {canPlanAll && eve && (
-        <div className="row">
-          <button
-            disabled={!eve.lineup}
-            onClick={() =>
-              eve.lineup &&
-              void save(
-                sessionDocOf(
-                  doc.groups,
-                  doc.notes,
-                  startersTeams(mainPlayers, eve.lineup, eve.opponentSystem, Date.now() % 100000),
-                ),
-              )
-            }
-          >
-            {s.startersVsReserves}
-          </button>
-          {!eve.lineup && <span className="muted small">{s.startersNeedLineup}</span>}
-        </div>
-      )}
-      {doc.teams && (
-        <TeamsPanel
-          teams={doc.teams}
-          players={players}
-          {...(startersLabels ? { labels: [s.starters, s.reserves] } : {})}
-          {...(canPlanAll
-            ? { onChange: (teams: SessionTeam[]) => void save(sessionDocOf(doc.groups, doc.notes, teams)) }
-            : {})}
-        />
-      )}
-
+  return (
+    <section className={page ? "stack session-page" : "panel stack"} aria-label={t.session}>
+      {header}
+      {tab === "sheet" && sheet}
+      {tab === "edit" && canEdit && edit}
+      {tab === "after" && afterTab}
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
-      )}
-      {canPlanAll && (
-        <div className="row end">
-          <button
-            className="ghost danger"
-            onClick={async () => {
-              if (!(await askConfirm(t.confirmDelete, { action: it.ui.remove, danger: true }))) return;
-              try {
-                await core.deleteEvent(item.event.id);
-                onClose();
-                onChange();
-              } catch (err) {
-                setError((err as Error).message);
-              }
-            }}
-          >
-            {t.deleteSession}
-          </button>
-        </div>
       )}
       {picking && (
         <LibraryDialog

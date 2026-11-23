@@ -417,6 +417,8 @@ export default function TrainPage() {
   const [templating, setTemplating] = useState(false);
   // «Partita della settimana» in a side panel (plan 2.0, T5): opening it closes the session panel and back.
   const [planOpen, setPlanOpen] = useState(false);
+  // The session just made by «+ Seduta»: it opens on «Modifica» and «Annulla» removes it (TrainMind's draft).
+  const [freshId, setFreshId] = useState<string | null>(null);
   // The goal on the page is read again when the side panel changes the plan.
   const [goalVersion, setGoalVersion] = useState(0);
   useEffect(() => {
@@ -758,6 +760,9 @@ export default function TrainPage() {
                                     RPE {i.session.plannedRpe}
                                   </span>
                                 ) : null}
+                                {i.session?.outcome?.status === "done" && (
+                                  <span className="badge">{it.modules.train.sessionEdit.held}</span>
+                                )}
                                 {i.present > 0 && <span className="muted card-meta">{t.present(i.present)}</span>}
                                 {(() => {
                                   // The first exercises on the card, as TrainMind's week (the session at a glance).
@@ -792,6 +797,7 @@ export default function TrainPage() {
                                   });
                                   await reload();
                                   setPlanOpen(false);
+                                  setFreshId(id);
                                   setOpen(id);
                                 } catch (e) {
                                   setError((e as Error).message);
@@ -826,7 +832,9 @@ export default function TrainPage() {
                       exit={{ opacity: 0, transition: { duration: 0.1 } }}
                     >
                       <SessionPanel
+                        key={opened.event.id}
                         item={opened}
+                        {...(freshId === opened.event.id ? { startTab: "edit" as const, fresh: true } : {})}
                         team={team}
                         canEdit={canEdit}
                         onChange={reload}

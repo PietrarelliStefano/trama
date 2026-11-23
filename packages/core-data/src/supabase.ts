@@ -49,6 +49,7 @@ import {
   readModelSessions,
   type DrillUsage,
   type SessionOutcome,
+  hasOutcome,
   readOutcome,
   type ChatThread,
   type ChatThreadSummary,
@@ -451,7 +452,7 @@ export class CoreData {
     must(
       await this.db
         .from("sessions")
-        .update({ outcome: Object.keys(clean.items).length ? clean : null })
+        .update({ outcome: hasOutcome(clean) ? clean : null })
         .eq("event_id", eventId)
         .select("event_id"),
     );

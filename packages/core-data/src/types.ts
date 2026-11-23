@@ -245,12 +245,15 @@ export interface ExerciseOutcome {
 /** The exercises' outcome by "<group>:<item>" (the keys of the field timers). */
 export interface SessionOutcome {
   items: Record<string, ExerciseOutcome>;
+  /** TrainMind's «Stato»: the session was held («Svolta»); absent = to be done. */
+  status?: "done";
 }
 
 /** An outcome as stored, kept to what is known (other keys and values dropped). */
 export function readOutcome(raw: unknown): SessionOutcome {
   const items = (raw as { items?: unknown } | null)?.items;
   const out: SessionOutcome = { items: {} };
+  if ((raw as { status?: unknown } | null)?.status === "done") out.status = "done";
   if (!items || typeof items !== "object") return out;
   for (const [k, v] of Object.entries(items as Record<string, unknown>).slice(0, 200)) {
     if (!/^[\w-]{1,40}:[\w-]{1,40}$/.test(k) || !v || typeof v !== "object") continue;
@@ -262,6 +265,9 @@ export function readOutcome(raw: unknown): SessionOutcome {
   }
   return out;
 }
+
+/** True when an outcome carries something worth storing (a status or an exercise's result). */
+export const hasOutcome = (o: SessionOutcome) => o.status === "done" || Object.keys(o.items).length > 0;
 
 /** Uses of a library exercise in sessions already held (TrainMind's `usi`, `ultimoUso`, `valutazione`). */
 export interface DrillUsage {

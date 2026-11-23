@@ -93,6 +93,10 @@ export function toDrillInput(e: Exercise, category: string | null = null): Drill
   };
 }
 
+/** The club's library exercise with the same name (case and spaces ignored): saved again, not doubled. */
+export const sameNameDrill = (drills: readonly Drill[], name: string) =>
+  drills.find((d) => d.name.trim().toLowerCase() === name.trim().toLowerCase());
+
 /** The organisation's exercises first, then TrainMind's base library. */
 export function libraryEntries(drills: readonly Drill[]): LibraryEntry[] {
   return [

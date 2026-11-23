@@ -864,6 +864,36 @@ export const it = {
           `${n}′ di esercizi senza un principio del modello: scrivi nel campo «Principio» dell'esercizio un nome del modello di gioco.`,
       },
       sessionEdit: {
+        tabSheet: "Scheda",
+        tabEdit: "Modifica",
+        tabAfter: "Dopo la seduta",
+        sessionSaved: "Seduta salvata.",
+        unsaved: "Ci sono modifiche non salvate in «Modifica». Uscire e perderle?",
+        discard: "Esci senza salvare",
+        held: "Svolta",
+        toDo: "Da svolgere",
+        state: "Stato",
+        day: "Giorno",
+        type: "Tipo",
+        length: "Durata (min)",
+        title: "Titolo",
+        minutesOf: (sum: number, of: number) => `${sum}′ su ${of}′`,
+        cancel: "Annulla",
+        save: "Salva",
+        doneExercises: "Esercizi svolti",
+        doneExercisesHint:
+          "Quando salvi la seduta come «Svolta», gli esercizi spuntati in «Salva in libreria» vanno tra i tuoi esercizi con disegno e valutazione.",
+        rating: "Valutazione",
+        inLibrary: "già in libreria",
+        afterNotes: "Note sulla seduta",
+        afterNotesHint: "Cosa ha funzionato, cosa riprendere, chi ha svolto lavoro differenziato",
+        savedHeld: (n: number) =>
+          n === 0
+            ? "Seduta salvata come svolta."
+            : n === 1
+              ? "Seduta salvata, 1 esercizio in libreria."
+              : `Seduta salvata, ${n} esercizi in libreria.`,
+        savedAfter: "Seduta salvata.",
         /** The whole page of a session (plan 2.0, T6: `#/settimana/seduta/<id>`). */
         openPage: "Apri a pagina intera",
         backToWeek: "Torna alla settimana",
