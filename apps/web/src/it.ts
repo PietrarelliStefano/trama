@@ -1014,6 +1014,12 @@ export const it = {
       saveLineup: "Salva la distinta",
       sheet: "Distinta",
       report: "Report della partita",
+      condition: {
+        red: "prontezza rossa",
+        yellow: "prontezza gialla",
+        limited: "acciaccato o appena rientrato",
+        trained: (present: number, total: number) => `${present} allenamenti su ${total}`,
+      },
       openReport: "Report della partita",
       startedShort: "tit.",
       subShort: "sub.",
