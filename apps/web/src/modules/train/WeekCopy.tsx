@@ -7,7 +7,7 @@ import { addDays } from "@trama/method";
 import { useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
-import { useConfirm } from "../../ui/ConfirmDialog";
+import { useConfirm } from "@trama/ui";
 import { loadWeek, type WeekData } from "./week";
 import { applyCopy, weekSessions } from "./weekTools";
 
