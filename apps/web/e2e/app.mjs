@@ -1209,7 +1209,7 @@ try {
         (b) =>
           b.textContent.includes("Ripresa staff") && b.closest(".week-day")?.querySelector(".wd")?.textContent !== d,
       ),
-    before,
+    copiedDay,
   );
   const cardsBefore = await page.locator("button.week-card").count();
   await page.getByLabel("Duplica su…").selectOption({ index: 1 });
