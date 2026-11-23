@@ -1031,6 +1031,15 @@ try {
     (await page.locator("li.exercise-row", { hasText: "Rondo AI" }).count()) === 1,
     "gli esercizi della proposta sono nella seduta",
   );
+  const rondoRow = page.locator("li.exercise-row", { hasText: "Rondo AI" });
+  await rondoRow.getByRole("button", { name: "Dettagli" }).click();
+  check(
+    (await rondoRow.locator(".exercise-details").textContent()).includes("Coaching") &&
+      (await rondoRow.locator(".exercise-details .drawing svg").count()) === 1,
+    "aprendo la seduta si leggono i dettagli dell'esercizio, con il disegno grande",
+  );
+  if (SHOTS) await rondoRow.screenshot({ path: `${SHOTS}/app-dettagli-esercizio.png` });
+  await rondoRow.getByRole("button", { name: "Chiudi i dettagli" }).click();
   await page.getByRole("button", { name: "Genera gli esercizi con l'AI" }).click();
   // Exercises already there: the app asks before replacing them, with its own dialog (no window.confirm).
   const replaceAsk = page.getByRole("alertdialog");

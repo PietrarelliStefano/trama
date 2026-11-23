@@ -848,6 +848,8 @@ export const it = {
         fromOrg: "della società",
         fromBase: "base",
         noDrawing: "Senza disegno",
+        details: "Dettagli",
+        hideDetails: "Chiudi i dettagli",
         editTitle: "Esercizio",
         newer: "In libreria c'è una versione più nuova di questo esercizio.",
         takeNewer: "Riprendi la nuova versione",
