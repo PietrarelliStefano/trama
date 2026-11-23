@@ -54,10 +54,17 @@ export function Login() {
               {it.signInError(reason)}
             </p>
           )}
-          <button type="button" className="primary big" onClick={google} disabled={busy}>
-            {/* Google's own mark, unaltered, as its sign-in guidelines ask (docs/BRAND.md §6). */}
-            <img className="google-g" src={googleG} alt="" width={24} height={24} />
-            {it.signInGoogle}
+          {/* Only Google's own mark, unaltered, on its white disc (docs/BRAND.md §6; Stefano, 23/11: no amber button).
+              The name stays for screen readers and as the tooltip. */}
+          <button
+            type="button"
+            className="google-only"
+            onClick={google}
+            disabled={busy}
+            aria-label={it.signInGoogle}
+            title={it.signInGoogle}
+          >
+            <img className="google-g" src={googleG} alt="" width={56} height={56} />
           </button>
         </motion.div>
       </main>

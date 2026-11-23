@@ -564,7 +564,7 @@ input[type="checkbox"] {
 .login-card .error {
   margin-top: 16px;
 }
-.login-card .big {
+.login-card .google-only {
   margin-top: 32px;
 }
 .wordmark {
@@ -607,16 +607,28 @@ input[type="checkbox"] {
   letter-spacing: 0.01em;
   color: var(--ink);
 }
-.login .big {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 54px;
-  font-size: 1rem;
-  border-radius: 0;
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
+/* Sign-in: Google's mark alone on its white disc, no amber button (23/11). */
+.login .google-only {
+  align-self: flex-start;
+  width: 56px;
+  height: 56px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: var(--trama-shadow-panel);
+  transition: transform var(--trama-motion-tick) var(--trama-motion-ease);
+}
+.login .google-only:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+.login .google-only:focus-visible {
+  outline-offset: 4px;
+}
+.login .google-only:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 .google-g {
   flex: none;

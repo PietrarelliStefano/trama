@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { contrast } from "./contrast";
 import { tokensCss } from "./css";
-import { field, ui } from "./tokens";
+import { app, field, motion, type, ui } from "./tokens";
 
 describe("tokens.css", () => {
   it("is exactly what the constants generate (run build:css after changing tokens.ts)", () => {
@@ -32,6 +32,24 @@ describe("contrast (BRAND §3: WCAG AA)", () => {
     expect(contrast(t.select, t.panel)).toBeGreaterThanOrEqual(3);
   });
 
+  it.each(["dark", "light"] as const)(
+    "%s theme: secondary text ≥ 4.5:1 on the background and every surface",
+    (theme) => {
+      const t = ui[theme];
+      for (const surface of [t.bg, t.panel, t.surface1, t.surface2, t.surface3])
+        expect(contrast(t.textMuted, surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t.slate, t.surface1)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t.productBoard, t.panel)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it("tokens 2.0: secondary text 8.5:1 on the dark background, match is the amber, board the sky blue", () => {
+    expect(contrast(ui.dark.textMuted, ui.dark.bg)).toBeGreaterThanOrEqual(8.4);
+    expect(ui.dark.match).toBe(ui.dark.accent);
+    expect(ui.light.match).toBe(ui.light.accent);
+    expect(app.board).toBe("#3FB8E6");
+  });
+
   it("never white text on amber", () => {
     expect(contrast("#FFFFFF", ui.dark.accent)).toBeLessThan(4.5);
   });
@@ -39,5 +57,19 @@ describe("contrast (BRAND §3: WCAG AA)", () => {
   it("team colours are not amber; the label pill takes dark text", () => {
     for (const c of [field.teamA, field.teamB, field.teamN]) expect(c).not.toBe(ui.dark.accent);
     expect(contrast(field.tagPill, "#1D1503")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("type and motion (tokens 2.0)", () => {
+  it("has the scale of the 2.0 plan", () => {
+    expect([type.page.size, type.section.size, type.text.size, type.label.size]).toEqual([40, 16, 14, 13]);
+    expect([type.dataSm.size, type.dataMd.size, type.dataLg.size]).toEqual([24, 36, 120]);
+    expect(tokensCss()).toContain("--trama-type-page-size: 40px;");
+    expect(tokensCss()).toContain("--trama-type-data-lg-size: 120px;");
+  });
+
+  it("has the panel and tick durations", () => {
+    expect([motion.panel, motion.tick]).toEqual([240, 180]);
+    expect(tokensCss()).toContain("--trama-motion-panel: 240ms;");
   });
 });
