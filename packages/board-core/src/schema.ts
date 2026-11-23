@@ -1,6 +1,7 @@
 /**
- * Zod schema of the BoardDoc format `board/2` (docs/BOARDMIND_PROGETTAZIONE.md §4, §16).
- * board/2 = board/1 plus optional style fields (labels, photo, size, connect, stripes…): see migrate.ts.
+ * Zod schema of the BoardDoc format `board/3` (docs/BOARDMIND_PROGETTAZIONE.md §4, §16).
+ * board/2 = board/1 plus optional style fields (labels, photo, size, connect, stripes…); board/3 = board/2 plus the
+ * phase camera: see migrate.ts.
  * The TypeScript types in `types.ts` are inferred from here: the schema is the single source of truth.
  * Objects are strict: an unknown field is an error, so typos do not slip through silently.
  * Cross-field rules (unique ids, references, total duration…) live in `validate.ts`.
@@ -187,6 +188,22 @@ export const annotationSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
+/**
+ * Camera of a phase (board/3, 23/11): what the frame shows when the phase is reached — the whole pitch, the ball
+ * followed with a zoom, or a rectangle in metres. A phase without one keeps the previous phase's.
+ */
+export const cameraSchema = z.discriminatedUnion("mode", [
+  z.strictObject({ mode: z.literal("fit") }),
+  z.strictObject({ mode: z.literal("ball"), zoom: z.number().min(1).max(4) }),
+  z.strictObject({
+    mode: z.literal("frame"),
+    x: finite,
+    y: finite,
+    w: z.number().positive(),
+    h: z.number().positive(),
+  }),
+]);
+
 export const phaseSchema = z.strictObject({
   id,
   duration: seconds,
@@ -200,7 +217,7 @@ export const phaseSchema = z.strictObject({
     error: it.schema.tooManyAnnotations(LIMITS.maxAnnotationsPerPhase),
   }),
   caption: z.string().exactOptional(),
-  // `camera?: Camera` is announced for v0.2 but not specified yet (§4.2): it is not part of board/1.
+  camera: cameraSchema.exactOptional(),
 });
 
 // ── Settings (§4.4) ────────────────────────────────────────────────────────
@@ -222,7 +239,7 @@ export const boardSettingsSchema = z.strictObject({
 // ── Document ───────────────────────────────────────────────────────────────
 
 export const boardDocSchema = z.strictObject({
-  schema: z.literal("board/2"),
+  schema: z.literal("board/3"),
   id,
   title: z.string(),
   pitch: pitchSchema,
@@ -239,4 +256,16 @@ export const boardDocSchema = z.strictObject({
     tags: z.array(z.string()),
     locale: z.literal("it"),
   }),
+});
+
+/**
+ * `board/2` as Trama Match writes it («Apri in Trama Board»): the same document without cameras. Exported to
+ * the Match repo as JSON Schema (`pnpm sync:match`); the suite opens it through the 2 → 3 migration.
+ */
+export const boardDocSchemaV2 = boardDocSchema.extend({
+  schema: z.literal("board/2"),
+  phases: z
+    .array(phaseSchema.omit({ camera: true }))
+    .min(1)
+    .max(LIMITS.maxPhases),
 });

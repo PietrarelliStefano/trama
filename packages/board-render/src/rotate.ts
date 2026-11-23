@@ -45,7 +45,17 @@ export function rotateScene(scene: Scene): Scene {
       }
     }
   });
-  return { ...scene, pitch: { ...scene.pitch, w: scene.pitch.h, h: scene.pitch.w }, entities, annotations };
+  // The camera's rectangle turns with the pitch: (x, y, w, h) → (y, W − x − w, h, w).
+  const camera = scene.camera
+    ? { x: scene.camera.y, y: W - scene.camera.x - scene.camera.w, w: scene.camera.h, h: scene.camera.w }
+    : undefined;
+  return {
+    ...scene,
+    pitch: { ...scene.pitch, w: scene.pitch.h, h: scene.pitch.w },
+    entities,
+    annotations,
+    ...(camera ? { camera } : {}),
+  };
 }
 
 function rotateCmd(c: PathCmd, W: number): PathCmd {

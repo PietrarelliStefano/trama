@@ -56,7 +56,8 @@ export function layoutFor(doc: BoardDoc, width: number, height: number, options:
     banner: null,
     unit: 1,
   };
-  const { view } = buildDrawList(stillScene(doc, 0), drawOptions(probe, options));
+  // The box of the board is sized on the whole pitch; the camera then zooms inside it.
+  const { view } = buildDrawList(stillScene(doc, 0), { ...drawOptions(probe, options), followCamera: false });
   return frameLayout(width, height, {
     caption: doc.phases.some((p) => p.caption),
     title: Boolean(options.title && doc.title),

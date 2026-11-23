@@ -228,7 +228,7 @@ export async function drawingPng(e: Exercise, width = 900): Promise<{ url: strin
   const doc = exerciseBoard(e);
   if (!doc) return null;
   const scene = stillScene(doc, 0);
-  const { w, h } = buildDrawList(scene).view;
+  const { w, h } = buildDrawList(scene, { followCamera: false }).view;
   const ratio = h / w;
   const canvas = document.createElement("canvas");
   canvas.width = width;

@@ -3,7 +3,7 @@
  */
 
 /** Current version of the BoardDoc format. */
-export const BOARD_SCHEMA = "board/2" as const;
+export const BOARD_SCHEMA = "board/3" as const;
 
 /** Standard full pitch, in metres. */
 export const FULL_PITCH = { w: 105, h: 68 } as const;
@@ -39,6 +39,7 @@ export type { Scene, SceneAnnotation, SceneEntity, SceneOptions, SceneTrail } fr
 export { fromTrainMind, normalizeTrainMindSchema, toTrainMind, TRAINMIND_COLORS } from "./trainmind";
 export { autoSchema, type ExerciseText } from "./autoSchema";
 export { boardFromDraft, type BoardDraft } from "./fromDraft";
+export { cameraAt, cameraRect, MIN_FRAME, phaseCameras, type CameraRect } from "./camera";
 export type {
   FromTrainMindOptions,
   TrainMindElement,

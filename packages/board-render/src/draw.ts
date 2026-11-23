@@ -24,6 +24,11 @@ export interface DrawOptions {
   rotate?: boolean;
   /** Stylised stands around the pitch: export videos only, never the editor (19/11/2026, §16.2). */
   stadium?: boolean;
+  /**
+   * Follow the board's phase camera (board/3) when the scene has one: player, previews and exports. The editor
+   * passes false while editing (the whole pitch, to place things), and so does whoever measures the full board.
+   */
+  followCamera?: boolean;
 }
 
 /** Colours of the stands: neutral grey Lavagna tones (§16.2). */
@@ -58,7 +63,12 @@ export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList
   const m = metrics(scene.pitch, scene.settings.playerSize);
   const band = options.stadium ? Math.max(scene.pitch.w, scene.pitch.h) * 0.09 : 0;
   const edge = m.margin + band;
-  const view = { x: -edge, y: -edge, w: scene.pitch.w + 2 * edge, h: scene.pitch.h + 2 * edge };
+  // The phase camera narrows the view to its rectangle, with a little margin (the renderers zoom on it).
+  const cam = options.followCamera !== false ? scene.camera : undefined;
+  const pad = m.margin * 0.4;
+  const view = cam
+    ? { x: cam.x - pad, y: cam.y - pad, w: cam.w + 2 * pad, h: cam.h + 2 * pad }
+    : { x: -edge, y: -edge, w: scene.pitch.w + 2 * edge, h: scene.pitch.h + 2 * edge };
   const teams = new Map(scene.teams.map((t) => [t.id, t]));
   const out: Primitive[] = options.stadium ? stadium(scene.pitch.w, scene.pitch.h, m.margin * 0.55, band) : [];
   out.push(

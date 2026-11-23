@@ -9,6 +9,7 @@ import type {
   ballMotionSchema,
   boardDocSchema,
   boardSettingsSchema,
+  cameraSchema,
   entityKindSchema,
   entitySchema,
   motionSchema,
@@ -21,6 +22,7 @@ import type {
 } from "./schema";
 
 export type BoardDoc = z.infer<typeof boardDocSchema>;
+export type PhaseCamera = z.infer<typeof cameraSchema>;
 export type Pitch = z.infer<typeof pitchSchema>;
 export type TeamId = z.infer<typeof teamIdSchema>;
 export type Team = z.infer<typeof teamSchema>;

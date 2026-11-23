@@ -7,7 +7,7 @@ import { describe, expectTypeOf, it } from "vitest";
 import type * as T from "./types";
 
 interface BoardDoc {
-  schema: "board/2";
+  schema: "board/3";
   id: string;
   title: string;
   pitch: Pitch;
@@ -73,6 +73,8 @@ interface Phase {
   ball?: BallMotion;
   annotations: Annotation[];
   caption?: string;
+  camera?:
+    { mode: "fit" } | { mode: "ball"; zoom: number } | { mode: "frame"; x: number; y: number; w: number; h: number };
 }
 
 interface Pos {
