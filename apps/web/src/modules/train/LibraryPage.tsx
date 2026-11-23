@@ -1,15 +1,44 @@
 /**
- * The organisation's library of exercises (F2): tags for the suggestions (principles of the game model,
- * objective, load, players, MD days, age categories). TrainMind's base drills can be copied in to tag them.
+ * The organisation's library of exercises (F2), as TrainMind's «Esercizi»: the club's exercises with the base
+ * ones beside them, filters by origin («I miei», «Base») and category, new exercises and changes with the drawing,
+ * «Crea con l'assistente», tags for the suggestions (principles, objective, load, players, MD days, categories).
  */
 import { Button, EmptyState, Field, FieldRow, IconButton, Input, Notice, Select, useConfirm } from "@trama/ui";
 import { X } from "lucide-react";
 import type { Drill, DrillTags, DrillUsage, Principle, Team } from "@trama/core-data";
-import { GAME_PHASES } from "@trama/method";
+import { GAME_PHASES, mondayOf, type Exercise } from "@trama/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
-import { boardSvg, exerciseBoard, fromDrill, libraryEntries, toDrillInput } from "./exercises";
+import { boardSvg, exerciseBoard, fromDrill, libraryEntries, sameNameDrill, toDrillInput } from "./exercises";
+import { ExerciseDialog } from "./session/ExerciseDetail";
+import { drawExercise, proposeExercise } from "./ai/aiClient";
+import { aiContext, scrubNames } from "./ai/context";
+import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
+import { today } from "../../team/dates";
+
+const BLANK: Exercise = {
+  name: "",
+  phase: "centrale",
+  minutes: 15,
+  space: "",
+  players: "",
+  description: "",
+  principle: "",
+  coaching: "",
+};
+
+function ExerciseThumb({ exercise }: { exercise: Exercise }) {
+  const svg = useMemo(() => {
+    const b = exerciseBoard(exercise);
+    return b ? boardSvg(b, exercise.name) : null;
+  }, [exercise]);
+  return svg ? (
+    <div className="drawing" dangerouslySetInnerHTML={{ __html: svg }} />
+  ) : (
+    <div className="drawing empty">{it.modules.train.sessionEdit.noDrawing}</div>
+  );
+}
 
 const t = it.modules.train.library;
 const MD = [-4, -3, -2, -1, 0, 1, 2, 3];
@@ -208,6 +237,13 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [objective, setObjective] = useState("all");
+  // TrainMind's «Tutti / I miei» plus the base exercises, and the category.
+  const [origin, setOrigin] = useState<"all" | "mine" | "base">("all");
+  const [category, setCategory] = useState("all");
+  // The exercise open in the editor: a club's one (with its drill), or a new one.
+  const [open, setOpen] = useState<{ exercise: Exercise; drill: Drill | null } | null>(null);
+  const [ask, setAsk] = useState("");
+  const [asking, setAsking] = useState(false);
   const reload = useCallback(async () => {
     try {
       const [d, p, u] = await Promise.all([
@@ -243,9 +279,49 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
   const q = query.trim().toLowerCase();
   const shown = drills.filter(
     (d) =>
+      origin !== "base" &&
+      (category === "all" || (d.category ?? "") === category) &&
       (!q || d.name.toLowerCase().includes(q) || summary(d).toLowerCase().includes(q)) &&
       (objective === "all" ? true : objective === "none" ? !d.tags : d.tags?.objective === objective),
   );
+  // The base exercises not yet in the club's library (TrainMind shows them beside the coach's own).
+  const base = libraryEntries([]).filter(
+    (e) =>
+      origin !== "mine" &&
+      objective === "all" &&
+      !sameNameDrill(drills, e.exercise.name) &&
+      (category === "all" || e.category === category) &&
+      (!q || e.exercise.name.toLowerCase().includes(q)),
+  );
+  const categories = [
+    ...new Set([...drills.map((d) => d.category ?? ""), ...libraryEntries([]).map((e) => e.category)].filter(Boolean)),
+  ].sort();
+  const saveOpen = async (e: Exercise) => {
+    setError("");
+    try {
+      await core.saveDrill(
+        team.orgId,
+        toDrillInput(e, open?.drill?.category ?? null),
+        open?.drill?.id ?? sameNameDrill(drills, e.name)?.id,
+      );
+      await reload();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+  const aiTools = {
+    replace: async (e: Exercise, change: string): Promise<Exercise> => {
+      const players = await core.listPlayers(team.id).catch(() => []);
+      const draft = await proposeExercise(
+        team.id,
+        await aiContext(team, mondayOf(today())),
+        scrubNames(it.modules.train.ai.replaceRequest(t.libraryWhere, describeExercise(e), change), players),
+      );
+      return draftExercise(draft, drills);
+    },
+    draw: async (e: Exercise): Promise<Exercise> =>
+      withDrawing(e, await drawExercise(team.id, await aiContext(team, mondayOf(today())), describeExercise(e))),
+  };
   return (
     <section className="panel stack" aria-label={t.title}>
       <h2>{t.title}</h2>
@@ -253,6 +329,9 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
       {error && <Notice tone="error">{error}</Notice>}
       {canEdit && (
         <div className="row">
+          <Button variant="primary" onClick={() => setOpen({ exercise: { ...BLANK }, drill: null })}>
+            + {t.newExercise}
+          </Button>
           <Button
             disabled={busy}
             onClick={async () => {
@@ -275,13 +354,64 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
           </Button>
         </div>
       )}
-      {!drills.length && <EmptyState title={t.empty} />}
+      {canEdit && (
+        // TrainMind's «Crea con l'assistente»: the AI drafts it, the coach checks it in the editor and saves it.
+        <form
+          className="row ai-tools"
+          onSubmit={async (x) => {
+            x.preventDefault();
+            setError("");
+            setAsking(true);
+            try {
+              const players = await core.listPlayers(team.id).catch(() => []);
+              const draft = await proposeExercise(
+                team.id,
+                await aiContext(team, mondayOf(today())),
+                scrubNames(ask, players),
+              );
+              setOpen({ exercise: draftExercise(draft, drills), drill: null });
+              setAsk("");
+            } catch (err) {
+              setError((err as Error).message);
+            } finally {
+              setAsking(false);
+            }
+          }}
+        >
+          <label className="field grow">
+            <span>{t.askAi}</span>
+            <input value={ask} placeholder={t.askAiHint} onChange={(x) => setAsk(x.target.value)} />
+          </label>
+          <button type="submit" className="ai-button" disabled={asking || !ask.trim()}>
+            {asking ? it.modules.train.ai.thinking : t.createWithAi}
+          </button>
+        </form>
+      )}
+      {!drills.length && !base.length && <EmptyState title={t.empty} />}
       {/* One notice with the count instead of a warning on every row. */}
       {drills.some((d) => !d.tags) && (
         <Notice tone="warn">{t.untaggedSummary(drills.filter((d) => !d.tags).length)}</Notice>
       )}
-      {drills.length > 0 && (
+      {(drills.length > 0 || base.length > 0) && (
         <FieldRow>
+          <Field label={t.origin}>
+            <Select
+              value={origin}
+              onChange={(e) => setOrigin(e.target.value as "all" | "mine" | "base")}
+              options={[
+                { value: "all", label: t.originAll },
+                { value: "mine", label: t.originMine },
+                { value: "base", label: t.originBase },
+              ]}
+            />
+          </Field>
+          <Field label={t.category}>
+            <Select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              options={[{ value: "all", label: t.allCategories }, ...categories.map((c) => ({ value: c, label: c }))]}
+            />
+          </Field>
           <Field label={t.search}>
             <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
           </Field>
@@ -299,7 +429,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
               ]}
             />
           </Field>
-          <span className="muted small">{t.shown(shown.length, drills.length)}</span>
+          <span className="muted small">{t.shown(shown.length + base.length, drills.length + base.length)}</span>
         </FieldRow>
       )}
       {/* Plan 2.0, T7: a grid of drawings instead of a table of names. */}
@@ -327,6 +457,9 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
               </div>
               {canEdit && (
                 <div className="row tight">
+                  <Button size="sm" onClick={() => setOpen({ exercise: fromDrill(d), drill: d })}>
+                    {it.modules.train.sessionEdit.edit}
+                  </Button>
                   <Button size="sm" onClick={() => setEditing(d)}>
                     {t.tags}
                   </Button>
@@ -345,7 +478,49 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
             </li>
           );
         })}
+        {base.map((e) => (
+          <li key={e.key} className="panel stack library-card">
+            <ExerciseThumb exercise={e.exercise} />
+            <div className="stack tight">
+              <b>
+                {e.exercise.name} <span className="muted">{e.exercise.minutes}′</span>
+              </b>
+              <span className="small muted">
+                <span className="badge">{t.baseBadge}</span> {e.category}
+              </span>
+            </div>
+            {canEdit && (
+              <div className="row tight">
+                <Button
+                  size="sm"
+                  onClick={async () => {
+                    try {
+                      await core.saveDrill(team.orgId, toDrillInput(e.exercise, e.category || null));
+                      await reload();
+                    } catch (err) {
+                      setError((err as Error).message);
+                    }
+                  }}
+                >
+                  {t.addToMine}
+                </Button>
+              </div>
+            )}
+          </li>
+        ))}
       </ul>
+      {open && (
+        <ExerciseDialog
+          exercise={open.exercise}
+          drills={drills}
+          orgId={team.orgId}
+          inLibrary
+          onLibrary={() => void reload()}
+          onClose={() => setOpen(null)}
+          onSave={(e) => void saveOpen(e)}
+          {...(canEdit ? { aiTools } : {})}
+        />
+      )}
       {editing && (
         <TagsDialog drill={editing} principles={principles} onDone={reload} onClose={() => setEditing(null)} />
       )}

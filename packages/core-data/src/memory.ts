@@ -331,6 +331,11 @@ export class MemoryCoreData implements CoreApi {
     return this.attendance.filter((a) => a.eventId === eventId).map((a) => ({ ...a }));
   }
 
+  async listAttendanceFor(eventIds: readonly string[]): Promise<Attendance[]> {
+    const ids = new Set(eventIds);
+    return this.attendance.filter((a) => ids.has(a.eventId)).map((a) => ({ ...a }));
+  }
+
   async setAttendance(eventId: string, entries: AttendanceInput[]): Promise<Attendance[]> {
     const event = this.events.find((e) => e.id === eventId);
     if (!event) throw notFound();

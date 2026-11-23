@@ -32,7 +32,10 @@ export function ExerciseDialog({
   onLibrary,
   onClose,
   aiTools,
+  inLibrary = false,
 }: {
+  /** Opened from the library: «Salva» stores the exercise there, no separate «Salva in libreria». */
+  inLibrary?: boolean;
   exercise: Exercise;
   drills: readonly Drill[];
   orgId: string;
@@ -243,30 +246,38 @@ export function ExerciseDialog({
         )}
         {message && <p className="muted">{message}</p>}
         <div className="row spread">
-          <button
-            type="button"
-            className="ghost"
-            onClick={async () => {
-              setError("");
-              try {
-                // Not from the library but one with the same name is there: that one is updated, not doubled.
-                const d = await core.saveDrill(orgId, toDrillInput(e), e.drillId ?? sameNameDrill(drills, e.name)?.id);
-                setE({ ...e, drillId: d.id, drillVersion: d.version });
-                setMessage(s.savedInLibrary);
-                onLibrary();
-              } catch (err) {
-                setError((err as Error).message);
-              }
-            }}
-          >
-            {e.drillId ? s.updateLibrary : s.saveLibrary}
-          </button>
+          {inLibrary ? (
+            <span />
+          ) : (
+            <button
+              type="button"
+              className="ghost"
+              onClick={async () => {
+                setError("");
+                try {
+                  // Not from the library but one with the same name is there: that one is updated, not doubled.
+                  const d = await core.saveDrill(
+                    orgId,
+                    toDrillInput(e),
+                    e.drillId ?? sameNameDrill(drills, e.name)?.id,
+                  );
+                  setE({ ...e, drillId: d.id, drillVersion: d.version });
+                  setMessage(s.savedInLibrary);
+                  onLibrary();
+                } catch (err) {
+                  setError((err as Error).message);
+                }
+              }}
+            >
+              {e.drillId ? s.updateLibrary : s.saveLibrary}
+            </button>
+          )}
           <div className="row">
             <button type="button" onClick={() => ref.current?.close()}>
               {it.cancel}
             </button>
             <button type="submit" className="primary">
-              {s.apply}
+              {inLibrary ? s.save : s.apply}
             </button>
           </div>
         </div>
