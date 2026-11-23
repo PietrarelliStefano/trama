@@ -41,6 +41,7 @@ import {
   type SessionTeam,
   type SuggestContext,
   type SuggestReason,
+  type Weekday,
   matchProblems,
 } from "@trama/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -75,6 +76,7 @@ import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
 import { ALL_POSITIONS, isMatchEve, roleOf } from "@trama/lineup";
 import { exercisesBetween, loadSeasonData, seasonAt } from "./season";
 import { timersOf, type WeekData, type WeekItem } from "./week";
+import { duplicateSession, moveSession } from "./weekTools";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
@@ -104,6 +106,15 @@ function Preview({ exercise, className = "thumb" }: { exercise: Exercise; classN
   }, [exercise]);
   if (!svg) return <div className={`${className} empty`}>{s.noDrawing}</div>;
   return <div className={className} dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+
+/** Days a session can go to: not the match day; for a move not its own day nor a day that has a training. */
+function freeDays(week: WeekData, own: number, duplicate: boolean): Weekday[] {
+  return ([0, 1, 2, 3, 4, 5, 6] as Weekday[]).filter(
+    (d) =>
+      !week.items.some((i) => i.day === d && i.event.kind === "match") &&
+      (duplicate || (d !== own && !week.items.some((i) => i.day === d && i.event.kind === "training"))),
+  );
 }
 
 function useDialog() {
@@ -983,6 +994,48 @@ export function SessionPanel({
         <a className="button" href={`#/settimana/stampa/${item.event.id}`}>
           {s.print}
         </a>
+        {canPlanAll && week && (
+          <>
+            <select
+              aria-label={s.moveTo}
+              value=""
+              onChange={(e) => {
+                const day = Number(e.target.value) as Weekday;
+                if (e.target.value === "") return;
+                void moveSession(item, week, day).then(onChange, (err: Error) => setError(err.message));
+              }}
+            >
+              <option value="">{s.moveTo}</option>
+              {freeDays(week, item.day, false).map((d) => (
+                <option key={d} value={d}>
+                  {t.days[d]} {week.md[d] ?? ""}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label={s.duplicateTo}
+              value=""
+              onChange={(e) => {
+                if (e.target.value === "") return;
+                const day = Number(e.target.value) as Weekday;
+                void duplicateSession(team, item, week, day).then(
+                  () => {
+                    setNotice(s.duplicated(t.days[day] ?? ""));
+                    onChange();
+                  },
+                  (err: Error) => setError(err.message),
+                );
+              }}
+            >
+              <option value="">{s.duplicateTo}</option>
+              {freeDays(week, item.day, true).map((d) => (
+                <option key={d} value={d}>
+                  {t.days[d]} {week.md[d] ?? ""}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
       </div>
       <div className="row">
         <label className="field grow">

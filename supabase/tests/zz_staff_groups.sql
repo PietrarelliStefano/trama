@@ -74,5 +74,12 @@ select tests.ok('il preparatore dei portieri modifica il gruppo portieri',
 :as_vice
 update public.sessions set focus = 'Pressione', doc = jsonb_set(doc, '{groups,0,items}', '[{"id": "e4", "name": "Pressing", "minutes": 20}]') where event_id = (select id from tests.grp_ids where key = 'ev');
 select tests.ok('il vice modifica tutta la seduta', (select focus = 'Pressione' from public.sessions where event_id = (select id from tests.grp_ids where key = 'ev')));
+:as_fit
+select tests.expect_error('il preparatore non elimina la seduta',
+  $q$delete from public.sessions where event_id = (select id from tests.grp_ids where key = 'ev')$q$, 'non crei');
+:as_coach
+delete from public.events where id = (select id from tests.grp_ids where key = 'ev');
+select tests.ok('l''allenatore elimina un allenamento con la sua seduta',
+  not exists (select 1 from public.sessions where event_id = (select id from tests.grp_ids where key = 'ev')));
 reset role;
 delete from public.orgs where id = (select id from tests.grp_ids where key = 'org');

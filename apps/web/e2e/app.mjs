@@ -1186,6 +1186,61 @@ try {
   );
   await page.getByRole("button", { name: "← Lavagne" }).click();
   await page.unroute("**/api/ai");
+  // Faster weeks: copy the previous week, save it as a model, move a session (menu and drag), duplicate one.
+  await nav.getByRole("link", { name: "Train" }).click();
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.locator("button.week-card", { hasText: "Ripresa staff" }).waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Settimana successiva" }).click();
+  await page.getByRole("button", { name: "Copia e modelli" }).click();
+  await page.getByRole("button", { name: "Riempi la settimana" }).click();
+  await page.getByText(/sedute? creat/).waitFor({ timeout: 10_000 });
+  await page.getByLabel("Nome del modello").fill("Settimana di prova");
+  await page.getByRole("button", { name: "Salva il modello" }).click();
+  await page.getByText("Modello «Settimana di prova» salvato.").waitFor({ timeout: 5000 });
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("dialog[open] select option")].some((o) =>
+      o.textContent.includes("Settimana di prova"),
+    ),
+  );
+  check(true, "settimana copiata dalla precedente e salvata come modello");
+  await page.getByRole("button", { name: "Chiudi", exact: true }).last().click();
+  const copied = page.locator("button.week-card", { hasText: "Ripresa staff" });
+  await copied.waitFor({ timeout: 5000 });
+  const dayOf = async (card) => card.evaluate((el) => el.closest(".week-day")?.querySelector(".wd")?.textContent ?? "");
+  const copiedDay = await dayOf(copied);
+  await copied.click();
+  await page.getByLabel("Sposta a…").selectOption({ index: 1 });
+  await page.waitForFunction(
+    (d) =>
+      [...document.querySelectorAll("button.week-card")].some(
+        (b) =>
+          b.textContent.includes("Ripresa staff") && b.closest(".week-day")?.querySelector(".wd")?.textContent !== d,
+      ),
+    copiedDay,
+  );
+  const cardsBefore = await page.locator("button.week-card").count();
+  await page.getByLabel("Duplica su…").selectOption({ index: 1 });
+  await page.getByText(/Seduta duplicata su/).waitFor({ timeout: 5000 });
+  await page.waitForFunction((n) => document.querySelectorAll("button.week-card").length === n + 1, cardsBefore);
+  check(true, "seduta spostata su un altro giorno e duplicata dalla seduta aperta");
+  await page.keyboard.press("Escape");
+  await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
+  const durata = page.locator("button.week-card", { hasText: "Durata AI" });
+  const fromDay = await dayOf(durata);
+  const emptyDay = page
+    .locator(".week-day:not(.matchday)")
+    .filter({ hasNot: page.locator("button.week-card") })
+    .first();
+  await durata.dragTo(emptyDay);
+  await page.waitForFunction(
+    (d) =>
+      [...document.querySelectorAll("button.week-card")].some(
+        (b) => b.textContent.includes("Durata AI") && b.closest(".week-day")?.querySelector(".wd")?.textContent !== d,
+      ),
+    fromDay,
+  );
+  check(true, "seduta spostata trascinandola su un altro giorno");
+  await page.getByRole("button", { name: "Questa settimana" }).click();
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
   await nav.getByRole("link", { name: /^Squad / }).click();
   await nav.getByRole("tab", { name: "Partite" }).click();

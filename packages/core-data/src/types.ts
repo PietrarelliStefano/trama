@@ -688,6 +688,49 @@ export function cleanChat(list: unknown): ChatMessage[] {
     }));
 }
 
+/** A session of a saved week model (23/11): day 0 = Monday, the time, Train's fields and the document. */
+export interface WeekModelSession {
+  day: number;
+  time: string;
+  minutes: number | null;
+  title: string | null;
+  md: string | null;
+  plannedRpe: number | null;
+  focus: string | null;
+  /** The session document (`session/2`), without the teams of the day; null for an empty session. */
+  doc: unknown;
+}
+
+export interface WeekModel {
+  id: string;
+  teamId: string;
+  name: string;
+  sessions: WeekModelSession[];
+  updatedAt: string;
+}
+
+/** The sessions of a model as stored, kept in range (at most 14, days 0–6, times HH:MM). */
+export function readModelSessions(raw: unknown): WeekModelSession[] {
+  return (Array.isArray(raw) ? raw : []).slice(0, 14).flatMap((x): WeekModelSession[] => {
+    const s = x as Partial<WeekModelSession> | null;
+    if (!s || !Number.isInteger(s.day) || (s.day as number) < 0 || (s.day as number) > 6) return [];
+    const num = (v: unknown, lo: number, hi: number) =>
+      typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : null;
+    return [
+      {
+        day: s.day as number,
+        time: typeof s.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time) ? s.time : "18:00",
+        minutes: num(s.minutes, 1, 600),
+        title: typeof s.title === "string" ? s.title.slice(0, 200) : null,
+        md: typeof s.md === "string" ? s.md : null,
+        plannedRpe: num(s.plannedRpe, 1, 10),
+        focus: typeof s.focus === "string" ? s.focus.slice(0, 500) : null,
+        doc: s.doc && typeof s.doc === "object" ? s.doc : null,
+      },
+    ];
+  });
+}
+
 /** A saved conversation of the assistant (TrainMind's «Storico»): the person's own, at most `MAX_CHAT_THREADS`. */
 export interface ChatThreadSummary {
   id: string;

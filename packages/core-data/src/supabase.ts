@@ -44,6 +44,9 @@ import {
   type Principle,
   type TrainWeek,
   type ChatMessage,
+  type WeekModel,
+  type WeekModelSession,
+  readModelSessions,
   type DrillUsage,
   type SessionOutcome,
   readOutcome,
@@ -750,6 +753,53 @@ export class CoreData {
         .upsert({ team_id: teamId, messages: cleanChat(messages) }, { onConflict: "team_id,user_id" })
         .select("team_id"),
     );
+  }
+
+  /** The team's saved models of a week, by name. */
+  async listWeekModels(teamId: string): Promise<WeekModel[]> {
+    const rows = must(
+      await this.db
+        .from("week_models")
+        .select("id, team_id, name, sessions, updated_at")
+        .eq("team_id", teamId)
+        .order("name"),
+    ) as { id: string; team_id: string; name: string; sessions: unknown; updated_at: string }[];
+    return rows.map((r) => ({
+      id: r.id,
+      teamId: r.team_id,
+      name: r.name,
+      sessions: readModelSessions(r.sessions),
+      updatedAt: r.updated_at,
+    }));
+  }
+
+  /** Saves a model (a new one without `id`, or replaces the sessions and name of an existing one). */
+  async saveWeekModel(teamId: string, name: string, sessions: WeekModelSession[], id?: string): Promise<WeekModel> {
+    const clean = { name: name.trim().slice(0, 80), sessions: readModelSessions(sessions) };
+    const q = id
+      ? this.db.from("week_models").update(clean).eq("id", id)
+      : this.db.from("week_models").insert({ team_id: teamId, ...clean });
+    const rows = must(await q.select("id, team_id, name, sessions, updated_at")) as {
+      id: string;
+      team_id: string;
+      name: string;
+      sessions: unknown;
+      updated_at: string;
+    }[];
+    const r = rows[0];
+    if (!r) throw new Error(it.errors.notFound);
+    return {
+      id: r.id,
+      teamId: r.team_id,
+      name: r.name,
+      sessions: readModelSessions(r.sessions),
+      updatedAt: r.updated_at,
+    };
+  }
+
+  async deleteWeekModel(id: string): Promise<void> {
+    const { error } = await this.db.from("week_models").delete().eq("id", id);
+    if (error) throw coreError(error);
   }
 
   /** The person's saved conversations with the assistant for this team, newest first. */

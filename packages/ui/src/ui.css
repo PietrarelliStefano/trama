@@ -1026,6 +1026,15 @@
     border-left: 0;
   }
 }
+/* Drag and drop: an element that can be dragged and the place where it would land. */
+[draggable="true"].tu-draggable {
+  cursor: grab;
+}
+.tu-drop-target {
+  outline: 2px dashed var(--trama-product-train);
+  outline-offset: -4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tu-drawer,
   .tu-toast {
