@@ -44,6 +44,9 @@ import {
   type Principle,
   type TrainWeek,
   type ChatMessage,
+  type DrillUsage,
+  type SessionOutcome,
+  readOutcome,
   type ChatThread,
   type ChatThreadSummary,
   chatTitle,
@@ -160,7 +163,7 @@ const MEMBER = "id, org_id, team_id, user_id, role, staff_function, display_name
 const PLAYER = "id, team_id, first_name, last_name, number, positions, foot, birth_year, user_id";
 const EVENT = "id, team_id, kind, starts_at, duration_min, title, location, match, source, source_uid";
 const ATTENDANCE = "event_id, player_id, status, rpe, minutes";
-const SESSION = "event_id, md, planned_rpe, focus, doc";
+const SESSION = "event_id, md, planned_rpe, focus, doc, outcome";
 const CONSENT = "id, player_id, kind, granted_as, policy_version, granted_at, revoked_at";
 const WELLNESS = "player_id, day, sleep, stress, fatigue, soreness, note, source";
 const DRILL =
@@ -437,6 +440,34 @@ export class CoreData {
         .single(),
     );
     return sessionFromRow(row as Rows[number]);
+  }
+
+  /** How the exercises of a held session went; the session's other fields stay. */
+  async saveSessionOutcome(eventId: string, outcome: SessionOutcome): Promise<void> {
+    const clean = readOutcome(outcome);
+    must(
+      await this.db
+        .from("sessions")
+        .update({ outcome: Object.keys(clean.items).length ? clean : null })
+        .eq("event_id", eventId)
+        .select("event_id"),
+    );
+  }
+
+  /** Uses of the organisation's library exercises, from the sessions held. */
+  async drillUsage(orgId: string): Promise<DrillUsage[]> {
+    const rows = must(await this.db.rpc("drill_usage", { p_org: orgId })) as {
+      drill_id: string;
+      uses: number;
+      last_used: string | null;
+      rating: string | null;
+    }[];
+    return rows.map((r) => ({
+      drillId: r.drill_id,
+      uses: r.uses,
+      lastUsed: r.last_used,
+      rating: r.rating === "good" || r.rating === "review" ? r.rating : null,
+    }));
   }
 
   async deleteSession(eventId: string): Promise<void> {

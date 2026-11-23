@@ -20,6 +20,9 @@ import type {
   MatchAnalysis,
   MatchPlan,
   ChatMessage,
+  DrillUsage,
+  ExerciseRating,
+  SessionOutcome,
   ChatThread,
   ChatThreadSummary,
   SessionGuest,
@@ -56,7 +59,7 @@ import type {
   InviteInfo,
   StaffFunction,
 } from "./types";
-import { chatTitle, cleanChat, MAX_CHAT_THREADS, readMatchPlan, readStandings } from "./types";
+import { chatTitle, cleanChat, MAX_CHAT_THREADS, readMatchPlan, readOutcome, readStandings } from "./types";
 import {
   attendanceInput,
   availabilityInput,
@@ -373,9 +376,60 @@ export class MemoryCoreData implements CoreApi {
     const event = this.events.find((e) => e.id === eventId);
     if (!event || event.kind !== "training") throw notFound();
     const s = check(sessionInput, input);
-    const row: TrainSession = { eventId, md: s.md, plannedRpe: s.plannedRpe, focus: s.focus, doc: s.doc };
+    const old = this.sessions.find((x) => x.eventId === eventId);
+    const row: TrainSession = {
+      eventId,
+      md: s.md,
+      plannedRpe: s.plannedRpe,
+      focus: s.focus,
+      doc: s.doc,
+      ...(old?.outcome ? { outcome: old.outcome } : {}),
+    };
     this.sessions = [...this.sessions.filter((x) => x.eventId !== eventId), row];
     return { ...row };
+  }
+
+  async saveSessionOutcome(eventId: string, outcome: SessionOutcome): Promise<void> {
+    if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
+    const clean = readOutcome(outcome);
+    this.sessions = this.sessions.map((s) => {
+      if (s.eventId !== eventId) return s;
+      const { outcome: _o, ...rest } = s;
+      return Object.keys(clean.items).length ? { ...rest, outcome: clean } : rest;
+    });
+  }
+
+  /** As the database's `drill_usage`: library exercises in sessions already held, not marked as skipped. */
+  async drillUsage(orgId: string): Promise<DrillUsage[]> {
+    const teams = new Set(this.teams.filter((t) => t.orgId === orgId).map((t) => t.id));
+    const now = this.now();
+    const by = new Map<string, { uses: number; last: string; rating: ExerciseRating | null; ratedOn: string }>();
+    for (const s of this.sessions) {
+      const e = this.events.find((x) => x.id === s.eventId);
+      if (!e || !teams.has(e.teamId) || e.startsAt > now) continue;
+      if (!this.attendance.some((a) => a.eventId === e.id && (a.status === "present" || a.status === "late"))) continue;
+      const d = s.doc as {
+        schema?: string;
+        groups?: { id: string; items: { id?: string; drillId?: string }[] }[];
+      } | null;
+      const groups = d?.schema === "session/2" ? (d.groups ?? []) : [];
+      const day = e.startsAt.slice(0, 10);
+      for (const g of groups)
+        for (const i of g.items) {
+          if (!i.drillId) continue;
+          const o = s.outcome?.items[`${g.id}:${i.id}`];
+          if (o?.done === false) continue;
+          const u = by.get(i.drillId) ?? { uses: 0, last: "", rating: null, ratedOn: "" };
+          u.uses++;
+          if (day > u.last) u.last = day;
+          if (o?.rating && day >= u.ratedOn) {
+            u.rating = o.rating;
+            u.ratedOn = day;
+          }
+          by.set(i.drillId, u);
+        }
+    }
+    return [...by].map(([drillId, u]) => ({ drillId, uses: u.uses, lastUsed: u.last || null, rating: u.rating }));
   }
 
   async deleteSession(eventId: string): Promise<void> {

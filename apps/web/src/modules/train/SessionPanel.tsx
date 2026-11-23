@@ -11,8 +11,10 @@ import {
   recentlyBack,
   type SessionGuest,
   type Drill,
+  type ExerciseOutcome,
   type LineupDoc,
   type Player,
+  type SessionOutcome,
   type SessionInput,
   type SessionRating,
   type Team,
@@ -738,6 +740,23 @@ export function SessionPanel({
       live = false;
     };
   }, [week, item.day, team.id]);
+  // How the exercises went: shown from the session's day on, saved beside the session (sessions.outcome).
+  const held = localParts(item.event.startsAt).date <= today();
+  const canRate = canEdit;
+  const [outcome, setOutcome] = useState<SessionOutcome>(() => item.session?.outcome ?? { items: {} });
+  const rate = async (key: string, o: ExerciseOutcome) => {
+    const items = { ...outcome.items };
+    if (o.done === false || o.rating) items[key] = o;
+    else delete items[key];
+    const next = { items };
+    setOutcome(next);
+    try {
+      await core.saveSessionOutcome(item.event.id, next);
+      onChange();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
   const startersLabels =
     !!eve?.lineup && doc.teams?.length === 2 && doc.teams[0]!.ids.every((id) => eve.lineup!.slots.includes(id));
 
@@ -1104,6 +1123,40 @@ export function SessionPanel({
               </span>
               {e.players && <span className="muted small">{e.players}</span>}
               {e.description && <span className="small clamp">{e.description}</span>}
+              {held &&
+                e.id &&
+                (() => {
+                  // After the session (TrainMind's «Dopo»): done or skipped, and how it went.
+                  const key = `${group.id}:${e.id}`;
+                  const o = outcome.items[key] ?? {};
+                  return (
+                    <div className="row tight exercise-outcome">
+                      <label className="row tight small">
+                        <input
+                          type="checkbox"
+                          checked={o.done !== false}
+                          disabled={!canRate}
+                          onChange={(x) => void rate(key, { ...o, done: x.target.checked })}
+                        />
+                        {s.done}
+                      </label>
+                      {(["good", "review"] as const).map((r) => (
+                        <button
+                          key={r}
+                          className={`ghost small${o.rating === r ? " on" : ""}`}
+                          aria-pressed={o.rating === r}
+                          disabled={!canRate}
+                          onClick={() => {
+                            const { rating: _r, ...rest } = o;
+                            void rate(key, o.rating === r ? rest : { ...o, rating: r });
+                          }}
+                        >
+                          {s.ratings[r]}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
             </div>
             {canEditGroup && (
               <div className="row tight">
