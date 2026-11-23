@@ -9,9 +9,11 @@ import {
   daysForSlots,
   DEFAULT_PROFILE,
   isoWeek,
+  mainOf,
   MD_INFO,
   mondayOf,
   overCompressedCap,
+  readSessionDoc,
   weekChange,
   weekLoads,
   type MdLabel,
@@ -394,7 +396,9 @@ export default function TrainPage() {
   const opened = week?.items.find((i) => i.event.id === open) ?? null;
   const matchOfWeek = week?.items.find((i) => i.event.kind === "match") ?? null;
 
-  const change = loads && prevLoads ? weekChange(loads.realWeek.load, prevLoads.realWeek.load) : null;
+  // As TrainMind: what is planned against what was done the week before, with a warning beyond ±15%.
+  const change = loads && prevLoads ? weekChange(loads.plannedWeek.load, prevLoads.realWeek.load) : null;
+  const changeWarn = change !== null && Math.abs(change) > 15;
   const changeLabel = change === null ? "—" : `${change > 0 ? "+" : ""}${change}%`;
   const print = /^#\/settimana\/stampa\/([\w-]+)/.exec(location.hash)?.[1];
   if (print && team) return <PrintSession team={team} eventId={print} />;
@@ -596,6 +600,21 @@ export default function TrainPage() {
                                   </span>
                                 ) : null}
                                 {i.present > 0 && <span className="muted card-meta">{t.present(i.present)}</span>}
+                                {(() => {
+                                  // The first exercises on the card, as TrainMind's week (the session at a glance).
+                                  const doc = readSessionDoc(i.session?.doc);
+                                  const items = doc ? mainOf(doc).items : [];
+                                  return items.length ? (
+                                    <ul className="card-exercises">
+                                      {items.slice(0, 4).map((e, k) => (
+                                        <li key={e.id ?? k}>{e.name}</li>
+                                      ))}
+                                      {items.length > 4 && (
+                                        <li className="muted">{t.moreExercises(items.length - 4)}</li>
+                                      )}
+                                    </ul>
+                                  ) : null;
+                                })()}
                               </button>
                             ),
                           )}
@@ -693,16 +712,26 @@ export default function TrainPage() {
                       todayIdx={DAYS.findIndex((d) => addDays(monday, d) === today())}
                     />
                     <div className="kpis">
-                      <div className="kpi">
-                        <b>{changeLabel}</b>
-                        <span>{t.kpiChange}</span>
+                      {/* On the planned load (TrainMind): it helps while planning, not only once the week is done. */}
+                      <div className={`kpi${changeWarn ? " warn" : ""}`} title={changeWarn ? t.changeWarn : undefined}>
+                        <b>
+                          {changeWarn && (
+                            <span className="warn-icon" aria-hidden="true">
+                              ⚠{" "}
+                            </span>
+                          )}
+                          {changeLabel}
+                        </b>
+                        <span>{changeWarn ? t.changeWarn : t.kpiChange}</span>
                       </div>
-                      <div className={`kpi${(loads.realWeek.monotony ?? 0) > 2 ? " warn" : ""}`}>
-                        <b>{loads.realWeek.monotony ? loads.realWeek.monotony.toFixed(1).replace(".", ",") : "—"}</b>
+                      <div className={`kpi${(loads.plannedWeek.monotony ?? 0) > 2 ? " warn" : ""}`}>
+                        <b>
+                          {loads.plannedWeek.monotony ? loads.plannedWeek.monotony.toFixed(1).replace(".", ",") : "—"}
+                        </b>
                         <span>{t.kpiMonotony}</span>
                       </div>
                       <div className="kpi">
-                        <b>{loads.realWeek.strain ? Math.round(loads.realWeek.strain) : "—"}</b>
+                        <b>{loads.plannedWeek.strain ? Math.round(loads.plannedWeek.strain) : "—"}</b>
                         <span>{t.strain}</span>
                       </div>
                     </div>

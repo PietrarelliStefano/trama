@@ -221,8 +221,10 @@ export const it = {
       eyebrow: (team: string) => `Train · ${team}`,
       towards: (day: string, opponent: string) => `partita ${day}${opponent ? ` contro ${opponent}` : ""}`,
       daysLong: ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
-      kpiChange: "sulla settimana prima",
-      kpiMonotony: "monotonia (meglio sotto 2)",
+      moreExercises: (n: number) => (n === 1 ? "+1 esercizio" : `+${n} esercizi`),
+      kpiChange: "previsto sul fatto della settimana prima",
+      changeWarn: "oltre ±15% sulla settimana prima: rivedi il carico",
+      kpiMonotony: "monotonia prevista (meglio sotto 2)",
       emptyWeek: "Settimana ancora vuota",
       emptyWeekHint:
         "Usa «Settimana tipo» qui sopra (i giorni si contano dalla partita in calendario), chiedi una proposta all'assistente o aggiungi una seduta nel giorno che vuoi.",
