@@ -668,6 +668,7 @@ export default function TrainPage() {
                         canEdit={canEdit}
                         onChange={reload}
                         onClose={() => setOpen(null)}
+                        week={week}
                       />
                     </motion.div>
                   </AnimatePresence>

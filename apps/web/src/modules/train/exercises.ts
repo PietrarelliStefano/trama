@@ -4,8 +4,8 @@
  */
 import { createBoard, fromTrainMind, migrate, stillScene, type BoardDoc } from "@trama/board-core";
 import { buildDrawList, renderCanvas, renderSvg } from "@trama/board-render";
-import type { Drill, DrillInput, Player } from "@trama/core-data";
-import { lineupPlayer, mulberry32, proposeSessionTeams, sessionSystems } from "@trama/lineup";
+import type { Drill, DrillInput, LineupDoc, Player } from "@trama/core-data";
+import { lineupPlayer, mulberry32, proposeSessionTeams, proposeStarters, roleOf, sessionSystems } from "@trama/lineup";
 import { BASE_DRILLS, drillCopy, type Exercise, type SessionTeam } from "@trama/method";
 import baseDrawings from "@trama/board-core/fixtures/trainmind-base-drills.json";
 
@@ -138,6 +138,53 @@ export function sessionTeams(
     exerciseTexts: exercises.flatMap((e) => [e.name, e.players, e.description, e.system ?? ""]),
   });
   return proposeSessionTeams(present, k, systems, mulberry32(seed));
+}
+
+/**
+ * Eve of the match (TrainMind's «titolari contro riserve»): team 1 the present starters of the line-up saved in
+ * Squad, team 2 the present reserves, each split in A and B.
+ */
+export function startersTeams(
+  present: readonly Player[],
+  lineup: LineupDoc,
+  opponentSystem: string | null,
+  seed: number,
+): SessionTeam[] {
+  const split = proposeStarters({
+    formation: { system: lineup.system, slots: lineup.slots },
+    opponentSystem,
+    present: present.map((p) => p.id),
+    players: present.map((p) => lineupPlayer({ id: p.id, positions: p.positions, foot: p.foot })),
+    random: mulberry32(seed),
+  });
+  return [split.starters, split.reserves];
+}
+
+/** Where a player can go in the teams of the session: a side (A, B) or the goalkeepers of a team. */
+export type TeamSlot = { team: number; side: "A" | "B" | "goalkeepers" };
+
+/** The teams with one player moved (TrainMind's manual changes); the ids of each team follow its sides. */
+export function moveInTeams(teams: readonly SessionTeam[], id: string, to: TeamSlot): SessionTeam[] {
+  const out = teams.map((t) => ({
+    ids: t.ids.filter((x) => x !== id),
+    sub: { A: t.sub.A.filter((x) => x !== id), B: t.sub.B.filter((x) => x !== id) },
+    goalkeepers: t.goalkeepers.filter((x) => x !== id),
+  }));
+  const target = out[to.team];
+  if (!target) return teams.map((t) => ({ ...t }));
+  if (to.side === "goalkeepers") target.goalkeepers.push(id);
+  else {
+    target.sub[to.side].push(id);
+    target.ids.push(id);
+  }
+  return out;
+}
+
+/** Roles and left-footed players of a side (TrainMind's `teamStats`), to see at a glance if it is balanced. */
+export function sideStats(ids: readonly string[], players: readonly Player[]) {
+  const of = ids.map((id) => players.find((p) => p.id === id)).filter((p): p is Player => !!p);
+  const count = (r: string) => of.filter((p) => roleOf(p.positions) === r).length;
+  return { DEF: count("DEF"), MID: count("MID"), FWD: count("FWD"), left: of.filter((p) => p.foot === "left").length };
 }
 
 /** A text field of an exercise as TrainMind or the AI stored it (string, list or object), for showing and editing. */

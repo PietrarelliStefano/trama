@@ -430,6 +430,17 @@ try {
   await page.getByRole("button", { name: "Proponi le squadre" }).click();
   await page.locator(".team-box").first().waitFor({ timeout: 5000 });
   check((await page.locator(".team-box").count()) === 2, "squadre della seduta proposte tra i giocatori disponibili");
+  // As in TrainMind the teams can be changed by hand: a player moved to the other team; each side shows its roles.
+  const inFirst = await page.locator(".team-box").first().locator("li").count();
+  await page.locator(".team-box").first().locator("select").first().selectOption({ label: "Squadra 2 · A" });
+  await page.waitForFunction(
+    (n) => document.querySelectorAll(".team-box")[0]?.querySelectorAll("li").length === n - 1,
+    inFirst,
+  );
+  check(
+    /D \d+ · C \d+ · A \d+/.test(await page.locator(".teams").textContent()),
+    "un giocatore spostato a mano nell'altra squadra, con ruoli contati per lato",
+  );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta.png`, fullPage: true });
   await page.getByRole("link", { name: "Stampa" }).click();
   await page.locator(".print-exercise").first().waitFor({ timeout: 5000 });
