@@ -42,7 +42,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
-import { localIso, localParts } from "../../team/dates";
+import { localIso, localParts, today } from "../../team/dates";
 import { EditorHost } from "../board/hosts";
 import {
   blankBoard,
@@ -610,6 +610,8 @@ export function SessionPanel({
   const [drills, setDrills] = useState<Drill[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
   const [present, setPresent] = useState<Player[]>([]);
+  // Who is out on the session's day (id → reason): the attendance starts filled in from it.
+  const [outToday, setOutToday] = useState<ReadonlyMap<string, string> | undefined>(undefined);
   const [guests, setGuests] = useState<SessionGuest[]>([]);
   const [guestsVersion, setGuestsVersion] = useState(0);
   const [guestName, setGuestName] = useState("");
@@ -712,6 +714,7 @@ export function SessionPanel({
       setPlayers([...ps, ...guestPlayers]);
       const here = att.filter((a) => a.status === "present" || a.status === "late").map((a) => a.playerId);
       const out = outOn(av, day, around);
+      setOutToday(out);
       const back = recentlyBack(av, day);
       const doubtful = new Set(
         av
@@ -908,6 +911,15 @@ export function SessionPanel({
       <p className="muted">
         {t.realRpe}: {realRpe ?? "—"} · {t.present(item.present)} · {s.total(total, item.event.durationMin)}
       </p>
+      {/* Attendance and RPE near the top (TrainMind's «Presenze e RPE»), open from the session's day on until saved. */}
+      <details className="attendance-box" open={!item.present && localParts(item.event.startsAt).date <= today()}>
+        <summary>
+          {it.calendar.attendanceRpe} · {t.present(item.present)}
+        </summary>
+        {outToday && (
+          <AttendancePanel event={item.event} players={players} onSaved={onChange} embedded unavailable={outToday} />
+        )}
+      </details>
 
       <div className="row between">
         <div className="modes" role="tablist" aria-label={s.groupsTab}>
@@ -1275,7 +1287,6 @@ export function SessionPanel({
       )}
       {doc.teams && <TeamsView teams={doc.teams} players={players} />}
 
-      <AttendancePanel event={item.event} players={players} onSaved={onChange} embedded />
       {error && (
         <p className="error" role="alert">
           {error}

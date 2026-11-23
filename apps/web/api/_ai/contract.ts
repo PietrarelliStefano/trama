@@ -529,6 +529,7 @@ export function staffText(answer: string): string {
 export const SYSTEM: Record<AiKind, string> = {
   week: `${METHOD}
 Proponi la settimana successiva: per ogni giorno di allenamento il tipo di seduta (giorno MD), obiettivo, RPE previsto, minuti ed esercizi.
+Ciò che è già in programma nella settimana da proporre è in "nextWeek" (partita e giorni MD compresi): usa i suoi giorni MD; le sedute che proponi prendono il posto di quelle già presenti negli stessi giorni.
 Preferisci gli esercizi della libreria (usa il loro id in libraryId); crea esercizi nuovi solo se mancano, con libraryId null.
 Le osservazioni (da 3 a 5) spiegano le scelte partendo da carichi, prontezza, copertura dei principi e partita.
 Non disegnare gli esercizi (il disegno si chiede dopo, esercizio per esercizio) e scrivi i campi di testo in modo breve: una o due frasi ciascuno.`,
