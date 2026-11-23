@@ -54,7 +54,7 @@ insert into public.entitlements (org_id, module, tier, status, source)
 values ((select id from tests.grp_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
 :as_coach
 insert into public.sessions (event_id, planned_rpe, doc) values ((select id from tests.grp_ids where key = 'ev'), 6,
-  '{"schema": "session/2", "groups": [{"id": "main", "kind": "main", "name": "Principale", "playerIds": "rest", "items": []}, {"id": "rec", "kind": "recovery", "name": "Recupero", "playerIds": [], "items": []}, {"id": "gk", "kind": "goalkeepers", "name": "Portieri", "playerIds": [], "items": []}]}');
+  '{"schema": "session/3", "groups": [{"id": "main", "kind": "main", "name": "Principale", "playerIds": "rest", "items": []}, {"id": "rec", "kind": "recovery", "name": "Recupero", "playerIds": [], "items": []}, {"id": "gk", "kind": "goalkeepers", "name": "Portieri", "playerIds": [], "items": []}]}');
 
 :as_fit
 update public.sessions set planned_rpe = 5, doc = jsonb_set(doc, '{groups,1,items}', '[{"id": "e1", "name": "Bici", "minutes": 20}]') where event_id = (select id from tests.grp_ids where key = 'ev');

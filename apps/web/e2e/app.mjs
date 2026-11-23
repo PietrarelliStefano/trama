@@ -647,6 +647,11 @@ try {
     /D \d+ · C \d+ · A \d+/.test(await page.locator(".teams").textContent()),
     "un giocatore spostato a mano nell'altra squadra, con ruoli contati per lato",
   );
+  // As TrainMind: each exercise says how the teams of the day play it (session/3).
+  check(
+    (await page.locator(".sheet-teams", { hasText: /Rossi contro Blu|Campo 1: Rossi A – Blu A/ }).count()) >= 1,
+    "negli esercizi la divisione delle squadre del giorno («Rossi contro Blu», «Campo 1: Rossi A – Blu A»)",
+  );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta.png`, fullPage: true });
   if (SHOTS) await page.locator(".teams").screenshot({ path: `${SHOTS}/app-squadre-seduta.png` });
   // Plan 2.0, T6: the session on its own page (#/settimana/seduta/<id>), and back to the week with it open.

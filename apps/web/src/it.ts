@@ -878,6 +878,11 @@ export const it = {
       },
       sessionEdit: {
         tabSheet: "Scheda",
+        against: " contro ",
+        fields: (a: string, b: string) => `Campo 1: ${a} A – ${b} A · Campo 2: ${a} B – ${b} B`,
+        teamsMode: "Squadre",
+        teamsModes: { auto: "Come viene", teams: "Squadre", sub: "Sottogruppi A/B", none: "Nessuna divisione" },
+        teamsNeeded: "Componi le squadre della seduta nella «Scheda»",
         coverOk: (system: string) => `${system} ✓`,
         coverSmall: (system: string, n: number, list: string) => `${system} ✓ (in ${n}: senza ${list})`,
         coverMissing: (system: string, list: string) => `${system}: manca ${list}`,

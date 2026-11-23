@@ -47,7 +47,7 @@ insert into public.entitlements (org_id, module, tier, status, source)
 values ((select id from tests.share_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
 :as_coach
 insert into public.sessions (event_id, focus, planned_rpe, doc) values ((select id from tests.share_ids where key = 'ev'), 'Pressione', 7,
-  jsonb_build_object('schema', 'session/2', 'notes', 'nota dello staff riservata', 'teams', jsonb_build_array(jsonb_build_object('ids', jsonb_build_array((select id from tests.share_ids where key = 'p1')))),
+  jsonb_build_object('schema', 'session/3', 'notes', 'nota dello staff riservata', 'teams', jsonb_build_array(jsonb_build_object('ids', jsonb_build_array((select id from tests.share_ids where key = 'p1')))),
     'groups', jsonb_build_array(
       jsonb_build_object('id', 'main', 'name', 'Principale', 'kind', 'main', 'playerIds', 'rest', 'items', jsonb_build_array(jsonb_build_object('id', 'e1', 'name', 'Rondo', 'minutes', 15))),
       jsonb_build_object('id', 'rec', 'name', 'Recupero', 'kind', 'recovery', 'playerIds', jsonb_build_array((select id from tests.share_ids where key = 'p1')), 'items', jsonb_build_array(jsonb_build_object('id', 'e2', 'name', 'Bici', 'minutes', 20))))));

@@ -13,6 +13,8 @@ import {
   weekChange,
   weekLoads,
   weekMdLabels,
+  migrateSessionDocV2,
+  teamsModeOf,
 } from "./week";
 
 describe("week of Train", () => {
@@ -30,21 +32,21 @@ describe("week of Train", () => {
     expect(weekMdLabels([], null)).toEqual([null, null, null, null, null, null, null]);
   });
 
-  it("writes session/2 with the main group, and reads session/1 migrating it", () => {
+  it("writes session/3 with the main group, and reads session/1 migrating it", () => {
     const s = templateSession(3, 6, { minutes: 90 });
     const doc = sessionDoc(s.exercises);
-    expect(doc.schema).toBe("session/2");
+    expect(doc.schema).toBe("session/3");
     expect(mainOf(readSessionDoc(JSON.parse(JSON.stringify(doc)))!).items.map((e) => e.name)).toEqual(
       s.exercises.map((e) => e.name),
     );
     const team = { ids: ["a", "b"], sub: { A: ["a"], B: ["b"] }, goalkeepers: ["g"] };
     expect(readSessionDoc(JSON.parse(JSON.stringify(sessionDoc([], "", [team]))))!.teams).toEqual([team]);
     expect(sessionDoc([])).toEqual({
-      schema: "session/2",
+      schema: "session/3",
       groups: [{ id: "main", name: "Principale", kind: "main", playerIds: "rest", items: [] }],
     });
     expect(readSessionDoc(null)).toBeNull();
-    expect(readSessionDoc({ schema: "session/3", groups: [] })).toBeNull();
+    expect(readSessionDoc({ schema: "session/4", groups: [] })).toBeNull();
     // Migration of version 1: one main group, exercises with ids, notes and teams kept.
     const v1 = { schema: "session/1", items: s.exercises.slice(0, 2), notes: "Campo B", teams: [team] };
     const v2 = readSessionDoc(JSON.parse(JSON.stringify(v1)))!;
@@ -52,6 +54,35 @@ describe("week of Train", () => {
     expect(mainOf(v2).items.map((e) => e.id)).toEqual(["e1", "e2"]);
     expect(v2.notes).toBe("Campo B");
     expect(migrateSessionDoc(v1 as never)).toEqual(v2);
+  });
+
+  it("session/2 → session/3: same groups and ids; each exercise may say how the teams play it", () => {
+    const s = templateSession(3, 6, { minutes: 90 });
+    const v2 = {
+      schema: "session/2",
+      groups: [
+        {
+          id: "main",
+          name: "Principale",
+          kind: "main",
+          playerIds: "rest",
+          items: s.exercises.map((e, i) => ({ ...e, id: `e${i + 1}` })),
+        },
+      ],
+      notes: "Campo B",
+    };
+    const v3 = readSessionDoc(JSON.parse(JSON.stringify(v2)))!;
+    expect(v3.schema).toBe("session/3");
+    expect(mainOf(v3).items.map((e) => e.id)).toEqual(v2.groups[0]!.items.map((e) => e.id));
+    expect(v3.notes).toBe("Campo B");
+    expect(migrateSessionDocV2(v2 as never)).toEqual(v3);
+    // The teams mode survives a round trip; an unknown value is dropped.
+    const items = [
+      { ...s.exercises[0]!, id: "e1", teams: "sub" },
+      { ...s.exercises[1]!, id: "e2", teams: "boh" },
+    ];
+    const read = readSessionDoc({ schema: "session/3", groups: [{ ...v2.groups[0]!, items }] })!;
+    expect(mainOf(read).items.map((e) => teamsModeOf(e))).toEqual(["sub", null]);
   });
 
   it("groups (F7): players of each group, minutes of a player on their own group", () => {
