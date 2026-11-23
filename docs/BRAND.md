@@ -70,9 +70,13 @@ Perché l'ambra (decisione del 19/11/2026):
 | Fondo | Notte `#0F1215` | Gesso `#ECEFE9` | |
 | Pannelli | Lavagna `#161A1F` | `#FFFFFF` | pannelli flottanti al 92% con sfocatura dove supportata |
 | Pannello rialzato | `#232931` | `#F4F5F2` | |
+| Superfici 1 / 2 / 3 (token 2.0, 23/11) | `#151A1F` / `#1B2127` / `#222930` | `#FFFFFF` / `#F6F7F4` / `#EDEFEA` | sezioni della pagina, righe rialzate, menu; `--trama-surface1…3` |
+| Righe tra elementi (`rule`) | `#262D35` | `#DDE1DA` | più quieta di `line`, che resta per i bordi |
 | Linee e bordi | `#2A3139` (bordi dei campi `#646E7A`, ≥ 3:1) | `#D9DDD6` | |
 | Testo | `#E5E8EC` | `#1B1F1C` | |
-| Testo secondario | `#8B95A1` | `#5D665F` | |
+| Testo secondario | `#A6AFB9` (8,5:1 sul fondo; era `#8B95A1`, 6,2:1) | `#5D665F` | ≥ 4,5:1 su fondo e su tutte le superfici, verificato da un test |
+| Recupero, informazione (`slate`) | `#8FA3B8` | `#4F6478` | mai per un'azione |
+| Giorno partita (`match`) | `#E6AD46` | `#E6AD46` | alias dell'ambra di `accent`, per i segni dei giorni partita |
 
 ### Colori del campo (non sono colori dell'interfaccia)
 
@@ -96,6 +100,16 @@ Regole: **mai l'ambra come colore di una squadra**; numeri ed etichette sui disc
 | Tutto il resto dell'interfaccia, documenti, PDF | **Inter** | 400, 500, 600, 700 |
 | Numeri tabellari, dati, codice | Inter con `font-variant-numeric: tabular-nums` (JetBrains Mono solo per codice) | |
 
+Scala (token 2.0, 23/11, oggetto `type` e variabili `--trama-type-<livello>-size/-font/-weight/-line`):
+
+| Livello | Dimensione | Carattere e peso |
+|---|---|---|
+| Titolo della pagina (`page`) | 40 px | Barlow Condensed 800 |
+| Titolo di sezione (`section`) | 16 px | Barlow Condensed 800 |
+| Testo (`text`) | 14 px | Inter 400 |
+| Etichetta (`label`) | 13 px | Inter 600 |
+| Dati (`dataSm` / `dataMd` / `dataLg`) | 24 / 36 / 120 px | Barlow Condensed 700 / 800 / 800, cifre tabellari |
+
 Sempre inclusi nei pacchetti (`@fontsource`), **mai da CDN**. Negli export (video, PNG, PDF) si aspetta che i font siano
 caricati prima di disegnare.
 
@@ -113,7 +127,7 @@ caricati prima di disegnare.
 Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - riquadro `#161A1F`, griglia 64, raggio 14, linee 3,5;
 - (logo di Trama Squad: `packages/tokens/icons/squad-icon-mono.svg`, disegnato il 21/11 dalla descrizione qui sotto)
-- (23/11, piano 2.0 T1: `squad-icon.svg` a colori nel riquadro, `board-icon.svg` ridisegnata nel colore di Board `#3FB8E6`, linee 3,5; il token `app.board` passa a `#3FB8E6` con T2)
+- (23/11, T2: il colore di Board è l'azzurro `#3FB8E6`, deciso il 20/11, in `app.board` e nella colonna dei prodotti; scelta di Stefano lo stesso giorno: le icone restano i disegni della suite, il ridisegno di Board e Squad fatto in T1 è annullato)
 - dentro una forma presa dal campo: Trama Match il campo intero, Trama Train il cerchio di centrocampo come settimana a 7 spicchi
   (lunedì in alto), Trama Board la lavagnetta con la freccia curva, Trama Squad tre pallini collegati a triangolo (il gruppo),
   Trama Scout una lente;
@@ -189,7 +203,8 @@ Trama parla come la grafica di una partita in TV, ma ogni elemento di regia corr
 | Linea del tempo | barra unica tagliata, fasi come segmenti; la fase corrente chiara con una riga ambra in basso; tempo in Barlow Condensed con cifre tabellari |
 | Campo | nelle app sempre visto dall'alto. **In prospettiva solo** per sito, social, pagina d'accesso e cartelli dei video, con oscuramento verso il bordo per la leggibilità |
 | Effetti | Faro (cono di luce, resto scurito), Focus (anello ambra, anche pulsante), scie tratteggiate: sono il linguaggio del marchio anche nel marketing |
-| Tipografia | Barlow Condensed 800 corsivo solo per il marchio e i blocchi ambra; titoli in Barlow Condensed 800 dritto maiuscolo; corpo Inter |
+| Tipografia | Barlow Condensed 800 corsivo solo per il marchio e i blocchi ambra; titoli in Barlow Condensed 800 dritto maiuscolo; corpo Inter; dimensioni dalla scala di §4 |
+| Pagina d'accesso | (23/11, scelta di Stefano) sotto i testi solo la «G» di Google sul suo disco bianco, senza pulsante ambra; «Continua con Google» resta come nome per i lettori di schermo e come suggerimento |
 | Sfumature | solo per oscurare il campo sotto i testi o per il Faro; mai come decorazione |
 
 Da evitare: punteggi, cronometri o loghi di emittenti finti; più di un blocco ambra grande per schermata; tagli diagonali su
@@ -203,7 +218,7 @@ tutto (le liste, le tabelle e i campi di testo restano dritti); campo in prospet
 |---|---|
 | Libreria | Motion (`motion/react`) nelle app React; `MotionConfig reducedMotion="user"` attorno alla pagina, così con «riduci movimento» restano solo le dissolvenze |
 | Quando | solo se spiega qualcosa: da dove arriva un elemento (pannello laterale), cosa è cambiato (settimana precedente/successiva che scorre nella direzione scelta, riquadro della seduta aperta che si sposta da una scheda all'altra), quanto vale un dato (barre del carico che crescono all'ingresso). Niente dissolvenze su ogni blocco, niente elementi che pulsano |
-| Durate | 150–250 ms per i cambi piccoli, fino a 350 ms per i pannelli; curva d'uscita rapida `[0.22, 1, 0.36, 1]`; molla solo per ciò che segue la mano o un elemento che si sposta |
+| Durate | token `motion` (2.0, 23/11): pannelli 240 ms (`--trama-motion-panel`), spunte e piccoli cambi 180 ms (`--trama-motion-tick`); curva d'uscita rapida `[0.22, 1, 0.36, 1]` (`--trama-motion-ease`); molla (`motion.spring`) solo per i riordini e ciò che segue la mano |
 | Cosa si anima | solo `transform` e `opacity` |
 | Stati selezionati | interruttori, schede, voti e gruppi selezionati in gesso su scuro e inchiostro su chiaro (`.on`), mai ambra pieno: l'ambra pieno è l'azione principale (§2) |
 | Colore degli stati | nei conteggi il colore dice lo stato (verde selezione = disponibili, arancio avviso = limitati, rosso = fuori, grigio se zero), mai l'ambra come bordo decorativo |

@@ -1,5 +1,5 @@
 /** `tokens.css` generated from the constants, so CSS and canvas never disagree. */
-import { cut, field, font, radius, shadow, space, ui, type UiRole } from "./tokens";
+import { cut, field, font, motion, radius, shadow, space, type, ui, type UiRole } from "./tokens";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -26,6 +26,17 @@ export function tokensCss(): string {
     ...Object.fromEntries(Object.entries(space).map(([k, v]) => [`--trama-space-${k}`, `${v}px`])),
     "--trama-shadow-panel": shadow.panel,
     "--trama-shadow-modal": shadow.modal,
+    ...Object.fromEntries(
+      Object.entries(type).flatMap(([k, t]) => [
+        [`--trama-type-${kebab(k)}-size`, `${t.size}px`],
+        [`--trama-type-${kebab(k)}-font`, t.font],
+        [`--trama-type-${kebab(k)}-weight`, t.weight],
+        [`--trama-type-${kebab(k)}-line`, t.lineHeight],
+      ]),
+    ),
+    "--trama-motion-panel": `${motion.panel}ms`,
+    "--trama-motion-tick": `${motion.tick}ms`,
+    "--trama-motion-ease": `cubic-bezier(${motion.ease.join(", ")})`,
   };
   return (
     "/* Generated from packages/tokens/src/tokens.ts (pnpm --filter @trama/tokens build:css): do not edit by hand. */\n" +
