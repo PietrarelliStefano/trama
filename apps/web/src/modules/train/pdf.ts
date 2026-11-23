@@ -9,7 +9,7 @@
 import { ui } from "@trama/tokens";
 import { jsPDF } from "jspdf";
 import type { Exercise, TrainProfile } from "@trama/method";
-import { exerciseText, stepsOf } from "./exercises";
+import { exerciseText, isTeamGame, stepsOf, teamsLine, teamsMode } from "./exercises";
 import { spaceCheck } from "./space";
 import { it } from "../../it";
 import { addSuiteFonts, type PdfFonts } from "./pdfFonts";
@@ -46,6 +46,12 @@ export interface PdfSession {
 }
 
 export type Drawing = { url: string; ratio: number } | null;
+
+/** The teams of the day in this exercise («Campo 1: Rossi A – Blu A …»), or "" (TrainMind's field PDF). */
+export function teamsText(e: Exercise, teamCount: number): string {
+  if (!teamCount || !(e.teams || isTeamGame(e))) return "";
+  return teamsLine(teamsMode(e), teamCount);
+}
 
 /** «21 m²/giocatore» with «stretto» / «largo» outside the range of the kind of work, or "". */
 export function spaceText(e: Exercise, md: string, spaces?: TrainProfile["spaces"]): string {
@@ -220,7 +226,9 @@ export async function sessionPdf(
         y += 6;
         y += write(e.name, 11, "bold", tx, tw);
         y += write(
-          [e.space, e.players, spaceText(e, data.md, data.spaces)].filter(Boolean).join(" · "),
+          [e.space, e.players, spaceText(e, data.md, data.spaces), teamsText(e, data.teams.length)]
+            .filter(Boolean)
+            .join(" · "),
           8.5,
           "normal",
           tx,
@@ -234,7 +242,14 @@ export async function sessionPdf(
         const ih = img ? Math.min(28, iw * img.ratio) : 0;
         const tx = M + 20 + iw + 4;
         const tw = W - M - tx;
-        const meta = [String(e.phase), `${e.minutes}'`, e.space, e.players, spaceText(e, data.md, data.spaces)]
+        const meta = [
+          String(e.phase),
+          `${e.minutes}'`,
+          e.space,
+          e.players,
+          spaceText(e, data.md, data.spaces),
+          teamsText(e, data.teams.length),
+        ]
           .filter(Boolean)
           .join(" · ");
         const stepLine = steps.length

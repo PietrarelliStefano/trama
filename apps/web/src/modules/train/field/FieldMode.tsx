@@ -6,7 +6,7 @@
  */
 import type { Team } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
-import { readSessionDoc, type SessionDocV2 } from "@trama/method";
+import { readSessionDoc, type SessionDoc } from "@trama/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../../it";
 import { core } from "../../../store";
@@ -26,7 +26,7 @@ interface FieldData {
   eventId: string;
   title: string;
   startsAt: string;
-  doc: SessionDocV2;
+  doc: SessionDoc;
   players: { id: string; name: string; number: number | null }[];
   attendance: Record<string, { status: Status; rpe: number | null }>;
   ratings: Record<string, number>;

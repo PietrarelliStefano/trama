@@ -17,7 +17,7 @@ export interface SessionTeam {
 /**
  * Content of a session, version 1: one main group with its exercises (as in TrainMind classic), the
  * notes and the teams of the day. Exercises may carry their drawing (`board`) and the library origin.
- * Read only: documents are written as `session/2` and version 1 is migrated when read.
+ * Read only: documents are written as `session/3` and versions 1 and 2 are migrated when read.
  */
 export interface SessionDocV1 {
   schema: "session/1";
@@ -49,6 +49,27 @@ export interface SessionDocV2 {
   teams?: SessionTeam[];
 }
 
+/**
+ * How the teams of the day play an exercise (TrainMind's «Squadre / Sottogruppi A/B / Nessuna»): whole teams
+ * against each other, sub-groups A and B on two fields, or no teams.
+ */
+export type TeamsMode = "teams" | "sub" | "none";
+export const TEAMS_MODES: readonly TeamsMode[] = ["teams", "sub", "none"];
+
+/**
+ * Content of a session, version 3 (23/11): as version 2, and each exercise may carry `teams` (`TeamsMode`).
+ * The current version: what the app writes and reads.
+ */
+export interface SessionDocV3 {
+  schema: "session/3";
+  groups: SessionGroup[];
+  notes?: string;
+  teams?: SessionTeam[];
+}
+
+/** The session document the app works with (the latest version). */
+export type SessionDoc = SessionDocV3;
+
 export const MAX_EXTRA_GROUPS = 4;
 
 /** Gives every exercise of the document an id unique in the session (kept when it already has one). */
@@ -74,12 +95,8 @@ const mainGroup = (items: readonly Exercise[]): SessionGroup => ({
 });
 
 /** A session document with only the main group (what the template week and the import write). */
-export const sessionDoc = (
-  items: readonly Exercise[],
-  notes?: string,
-  teams?: readonly SessionTeam[],
-): SessionDocV2 => ({
-  schema: "session/2",
+export const sessionDoc = (items: readonly Exercise[], notes?: string, teams?: readonly SessionTeam[]): SessionDoc => ({
+  schema: "session/3",
   groups: withItemIds([mainGroup(items)]),
   ...(notes ? { notes } : {}),
   ...(teams?.length ? { teams: teams.map((t) => ({ ...t })) } : {}),
@@ -90,26 +107,35 @@ export function sessionDocOf(
   groups: readonly SessionGroup[],
   notes?: string,
   teams?: readonly SessionTeam[],
-): SessionDocV2 {
+): SessionDoc {
   const main = groups.find((g) => g.id === "main") ?? mainGroup([]);
   return {
-    schema: "session/2",
+    schema: "session/3",
     groups: withItemIds([main, ...groups.filter((g) => g.id !== "main").slice(0, MAX_EXTRA_GROUPS)]),
     ...(notes ? { notes } : {}),
     ...(teams?.length ? { teams: teams.map((t) => ({ ...t })) } : {}),
   };
 }
 
-/** `session/1` → `session/2`: one main group with the exercises (ids given), notes and teams kept. */
-export function migrateSessionDoc(v1: SessionDocV1): SessionDocV2 {
+/** `session/1` → current: one main group with the exercises (ids given), notes and teams kept. */
+export function migrateSessionDoc(v1: SessionDocV1): SessionDoc {
   return sessionDoc(v1.items, v1.notes, v1.teams);
 }
 
+/** `session/2` → `session/3`: same groups, items and ids; no exercise has a teams mode yet (as the team's default). */
+export function migrateSessionDocV2(v2: SessionDocV2): SessionDoc {
+  return sessionDocOf(v2.groups, v2.notes, v2.teams);
+}
+
+/** The teams mode of an exercise: an unknown value reads as not set. */
+export const teamsModeOf = (e: { teams?: unknown }): TeamsMode | null =>
+  TEAMS_MODES.includes(e.teams as TeamsMode) ? (e.teams as TeamsMode) : null;
+
 /**
- * A session document read from the database, as `session/2` (version 1 migrated), or null if it is not
- * a version this code knows.
+ * A session document read from the database, as the current version (`session/3`; versions 1 and 2 migrated), or
+ * null if it is not a version this code knows.
  */
-export function readSessionDoc(doc: unknown): SessionDocV2 | null {
+export function readSessionDoc(doc: unknown): SessionDoc | null {
   const d = doc as Record<string, unknown> | null;
   if (!d || typeof d !== "object") return null;
   const notes = typeof d.notes === "string" ? d.notes : undefined;
@@ -121,18 +147,37 @@ export function readSessionDoc(doc: unknown): SessionDocV2 | null {
       ...(notes ? { notes } : {}),
       ...(teams ? { teams } : {}),
     });
-  if (d.schema === "session/2" && Array.isArray(d.groups)) {
+  if ((d.schema === "session/2" || d.schema === "session/3") && Array.isArray(d.groups)) {
     const groups = (d.groups as SessionGroup[]).filter((g) => g && typeof g.id === "string" && Array.isArray(g.items));
-    return sessionDocOf(groups, notes, teams);
+    if (d.schema === "session/2")
+      return migrateSessionDocV2({
+        schema: "session/2",
+        groups,
+        ...(notes ? { notes } : {}),
+        ...(teams ? { teams } : {}),
+      });
+    // Version 3: an exercise's teams mode is kept only when it is one this code knows.
+    return sessionDocOf(
+      groups.map((g) => ({
+        ...g,
+        items: g.items.map((e) => {
+          const { teams: mode, ...rest } = e as Exercise & { teams?: unknown };
+          const ok = teamsModeOf({ teams: mode });
+          return ok ? { ...rest, teams: ok } : rest;
+        }),
+      })),
+      notes,
+      teams,
+    );
   }
   return null;
 }
 
 /** The main group of a document. */
-export const mainOf = (doc: SessionDocV2): SessionGroup => doc.groups.find((g) => g.id === "main") ?? doc.groups[0]!;
+export const mainOf = (doc: SessionDoc): SessionGroup => doc.groups.find((g) => g.id === "main") ?? doc.groups[0]!;
 
 /** The group of a player among those present: the first extra group listing them, otherwise the main one. */
-export function groupOfPlayer(doc: SessionDocV2, playerId: string): SessionGroup {
+export function groupOfPlayer(doc: SessionDoc, playerId: string): SessionGroup {
   return (
     doc.groups.find((g) => g.id !== "main" && Array.isArray(g.playerIds) && g.playerIds.includes(playerId)) ??
     mainOf(doc)
@@ -140,14 +185,14 @@ export function groupOfPlayer(doc: SessionDocV2, playerId: string): SessionGroup
 }
 
 /** Planned minutes of a player in the session: the exercises of their group (F7: load on their own group). */
-export const playerMinutes = (doc: SessionDocV2, playerId: string, actual?: ReadonlyMap<string, number>) =>
+export const playerMinutes = (doc: SessionDoc, playerId: string, actual?: ReadonlyMap<string, number>) =>
   groupMinutes(doc, groupOfPlayer(doc, playerId).id, actual);
 
 /**
  * Minutes of a group: each exercise counts its real length when the field mode timed it (`actual`: seconds
  * by "group:item"), otherwise the planned one (docs/TRAIN_STAGIONE_E_GIOCATORI.md §5.1).
  */
-export function groupMinutes(doc: SessionDocV2, groupId: string, actual?: ReadonlyMap<string, number>): number {
+export function groupMinutes(doc: SessionDoc, groupId: string, actual?: ReadonlyMap<string, number>): number {
   const g = doc.groups.find((x) => x.id === groupId) ?? mainOf(doc);
   return Math.round(
     g.items.reduce((a, e) => {
@@ -158,7 +203,7 @@ export function groupMinutes(doc: SessionDocV2, groupId: string, actual?: Readon
 }
 
 /** Players of each group among those present: extra groups first, the main one takes the rest. */
-export function groupMembers(doc: SessionDocV2, present: readonly string[]): Map<string, string[]> {
+export function groupMembers(doc: SessionDoc, present: readonly string[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const taken = new Set<string>();
   for (const g of doc.groups)

@@ -87,6 +87,18 @@ select id,
 from tests.out_ids where key = 'marked';
 select tests.ok('una seduta segnata «Svolta» conta negli usi anche senza presenze',
   (select uses from public.drill_usage((select id from tests.out_ids where key = 'org'))) = 3);
+-- A session/3 document (teams mode on the exercise) is read as version 2.
+with e as (insert into public.events (team_id, kind, starts_at, duration_min) values ((select id from tests.out_ids where key = 'team'), 'training', '2026-11-13 18:00+01', 90) returning id)
+  insert into tests.out_ids select 'v3', id from e;
+insert into public.sessions (event_id, doc, outcome)
+select id,
+       jsonb_build_object('schema', 'session/3', 'groups', jsonb_build_array(jsonb_build_object(
+         'id', 'main', 'name', 'Principale', 'kind', 'main', 'playerIds', 'rest',
+         'items', jsonb_build_array(jsonb_build_object('id', 'e1', 'name', 'Rondo 5c2', 'teams', 'sub', 'drillId', (select id from tests.out_ids where key = 'drill')))))),
+       '{"status": "done", "items": {}}'::jsonb
+from tests.out_ids where key = 'v3';
+select tests.ok('una seduta session/3 conta negli usi come la versione 2',
+  (select uses from public.drill_usage((select id from tests.out_ids where key = 'org'))) = 4);
 reset role;
 set role anon;
 select tests.expect_error('senza accesso niente usi',

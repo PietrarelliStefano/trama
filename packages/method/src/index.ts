@@ -24,6 +24,9 @@ export {
   mainOf,
   MAX_EXTRA_GROUPS,
   migrateSessionDoc,
+  migrateSessionDocV2,
+  TEAMS_MODES,
+  teamsModeOf,
   playerMinutes,
   readSessionDoc,
   sessionDoc,
@@ -32,7 +35,17 @@ export {
   weekLoads,
   weekMdLabels,
 } from "./week";
-export type { GroupKind, SessionDocV1, SessionDocV2, SessionGroup, SessionTeam, WeekEvent } from "./week";
+export type {
+  GroupKind,
+  SessionDoc,
+  SessionDocV1,
+  SessionDocV2,
+  SessionDocV3,
+  SessionGroup,
+  SessionTeam,
+  TeamsMode,
+  WeekEvent,
+} from "./week";
 export { hooper, loadRatio, readiness, READINESS_V1 } from "./readiness";
 export type { Readiness, ReadinessColor, ReadinessReason, WellnessEntry } from "./readiness";
 export { coverage, cycleOf, GAME_PHASES, principlesOf, proposeCycles, seasonDates } from "./season";

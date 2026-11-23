@@ -145,6 +145,25 @@ export function ExerciseDialog({
             <div className="row">
               {text("space", s.space)}
               {text("players", s.players)}
+              {/* TrainMind's «Squadre / Sottogruppi A/B / Nessuna divisione» for this exercise (session/3). */}
+              <label className="field small">
+                <span>{s.teamsMode}</span>
+                <select
+                  value={e.teams ?? "auto"}
+                  onChange={(x) => {
+                    const { teams: _t, ...rest } = e;
+                    setE(
+                      x.target.value === "auto" ? rest : { ...rest, teams: x.target.value as "teams" | "sub" | "none" },
+                    );
+                  }}
+                >
+                  {(["auto", "teams", "sub", "none"] as const).map((m) => (
+                    <option key={m} value={m}>
+                      {s.teamsModes[m]}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
             {text("principle", s.principle)}
             <label className="field">
