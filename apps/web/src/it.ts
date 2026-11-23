@@ -491,6 +491,8 @@ export const it = {
         printNote: "Riepilogo senza dati sul benessere né note dello staff.",
       },
       library: {
+        usage: (uses: number, last: string | null) =>
+          `Usato ${uses === 1 ? "1 volta" : `${uses} volte`}${last ? `, l'ultima il ${last.slice(8, 10)}/${last.slice(5, 7)}` : ""} `,
         title: "Libreria esercizi",
         intro:
           "Gli esercizi della società con le etichette: i «Suggeriti» della seduta li ordinano per principi del ciclo, giorno MD e giocatori presenti.",
@@ -765,6 +767,8 @@ export const it = {
         teamName: (k: number) => `Squadra ${k + 1}`,
         goalkeepers: "Portieri",
         movePlayer: (name: string) => `Sposta ${name}`,
+        done: "Svolto",
+        ratings: { good: "✓ Funzionato", review: "↻ Da rivedere" },
         sideStats: (x: { DEF: number; MID: number; FWD: number; left: number }) =>
           `D ${x.DEF} · C ${x.MID} · A ${x.FWD}${x.left ? ` · mancini ${x.left}` : ""}`,
         startersVsReserves: "Titolari contro riserve",

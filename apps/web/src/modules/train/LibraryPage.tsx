@@ -2,7 +2,7 @@
  * The organisation's library of exercises (F2): tags for the suggestions (principles of the game model,
  * objective, load, players, MD days, age categories). TrainMind's base drills can be copied in to tag them.
  */
-import type { Drill, DrillTags, Principle, Team } from "@trama/core-data";
+import type { Drill, DrillTags, DrillUsage, Principle, Team } from "@trama/core-data";
 import { GAME_PHASES } from "@trama/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
@@ -185,14 +185,21 @@ function TagsDialog({
 export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean }) {
   const [drills, setDrills] = useState<Drill[] | null>(null);
   const [principles, setPrinciples] = useState<Principle[]>([]);
+  // How often each exercise was used in sessions held, and the last rating (TrainMind's «usi» and «valutazione»).
+  const [usage, setUsage] = useState<Map<string, DrillUsage>>(new Map());
   const [editing, setEditing] = useState<Drill | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const reload = useCallback(async () => {
     try {
-      const [d, p] = await Promise.all([core.listDrills(team.orgId), core.listPrinciples(team.orgId)]);
+      const [d, p, u] = await Promise.all([
+        core.listDrills(team.orgId),
+        core.listPrinciples(team.orgId),
+        core.drillUsage(team.orgId).catch((): DrillUsage[] => []),
+      ]);
       setDrills(d);
       setPrinciples(p);
+      setUsage(new Map(u.map((x) => [x.drillId, x])));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -261,6 +268,19 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
                 <b>{d.name}</b>
                 <br />
                 <span className="small muted">{summary(d)}</span>
+                {usage.get(d.id) && (
+                  <>
+                    <br />
+                    <span className="small drill-usage">
+                      {t.usage(usage.get(d.id)!.uses, usage.get(d.id)!.lastUsed)}
+                      {usage.get(d.id)!.rating && (
+                        <span className={`badge rating-${usage.get(d.id)!.rating}`}>
+                          {it.modules.train.sessionEdit.ratings[usage.get(d.id)!.rating!]}
+                        </span>
+                      )}
+                    </span>
+                  </>
+                )}
               </td>
               <td className="muted">{d.minutes ? `${d.minutes}′` : ""}</td>
               {canEdit && (

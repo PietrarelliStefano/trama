@@ -1488,6 +1488,17 @@ ul.field-rpe {
   display: flex;
   flex-direction: column;
 }
+.exercise-outcome {
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.exercise-outcome button {
+  min-height: 28px;
+  padding: 2px 8px;
+}
+.drill-usage .badge {
+  margin-left: 6px;
+}
 .team-list {
   margin: 0 0 6px;
   padding: 0;

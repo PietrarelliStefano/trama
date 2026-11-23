@@ -231,6 +231,44 @@ export interface TrainSession {
   focus: string | null;
   /** Versioned document (`session/1` today): read it with `readSessionDoc` of @trama/method. */
   doc: unknown;
+  /** How the exercises went (TrainMind's «Dopo»), beside the document. */
+  outcome?: SessionOutcome;
+}
+
+/** «Funzionato» or «da rivedere». */
+export type ExerciseRating = "good" | "review";
+/** One exercise after the session: done (default yes) and the coach's rating. */
+export interface ExerciseOutcome {
+  done?: boolean;
+  rating?: ExerciseRating;
+}
+/** The exercises' outcome by "<group>:<item>" (the keys of the field timers). */
+export interface SessionOutcome {
+  items: Record<string, ExerciseOutcome>;
+}
+
+/** An outcome as stored, kept to what is known (other keys and values dropped). */
+export function readOutcome(raw: unknown): SessionOutcome {
+  const items = (raw as { items?: unknown } | null)?.items;
+  const out: SessionOutcome = { items: {} };
+  if (!items || typeof items !== "object") return out;
+  for (const [k, v] of Object.entries(items as Record<string, unknown>).slice(0, 200)) {
+    if (!/^[\w-]{1,40}:[\w-]{1,40}$/.test(k) || !v || typeof v !== "object") continue;
+    const o = v as ExerciseOutcome;
+    const one: ExerciseOutcome = {};
+    if (o.done === false) one.done = false;
+    if (o.rating === "good" || o.rating === "review") one.rating = o.rating;
+    if (Object.keys(one).length) out.items[k] = one;
+  }
+  return out;
+}
+
+/** Uses of a library exercise in sessions already held (TrainMind's `usi`, `ultimoUso`, `valutazione`). */
+export interface DrillUsage {
+  drillId: string;
+  uses: number;
+  lastUsed: string | null;
+  rating: ExerciseRating | null;
 }
 
 export const sessionFromRow = (r: Row): TrainSession => ({
@@ -239,6 +277,7 @@ export const sessionFromRow = (r: Row): TrainSession => ({
   plannedRpe: (r.planned_rpe as number | null) ?? null,
   focus: (r.focus as string | null) ?? null,
   doc: r.doc ?? null,
+  ...(r.outcome ? { outcome: readOutcome(r.outcome) } : {}),
 });
 
 // ── Train: consents and wellness (F3, block 5b) ─────────────────────────

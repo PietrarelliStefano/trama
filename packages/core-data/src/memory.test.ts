@@ -394,3 +394,58 @@ describe("match plan in memory", () => {
     await expect(core.saveMatchPlan(t.id, plan)).rejects.toThrow();
   });
 });
+
+describe("how the exercises went, and the library's uses", () => {
+  it("keeps the outcome beside the session and counts the uses of the held sessions", async () => {
+    const core = new MemoryCoreData("u", () => "2026-11-20T12:00:00.000Z", [
+      { module: "train", tier: "pro" },
+      { module: "board", tier: "pro" },
+    ]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U17", season: "2026/27" });
+    const player = await core.createPlayer(team.id, { lastName: "Uno" });
+    const drill = await core.saveDrill(org, {
+      name: "Rondo 5c2",
+      category: null,
+      phase: "iniziale",
+      minutes: 15,
+      exercise: {},
+      board: null,
+    });
+    const doc = {
+      schema: "session/2",
+      groups: [
+        {
+          id: "main",
+          name: "Principale",
+          kind: "main",
+          playerIds: "rest",
+          items: [{ id: "e1", name: "Rondo 5c2", drillId: drill.id }],
+        },
+      ],
+    } as never;
+    const held = async (startsAt: string, present: boolean) => {
+      const e = await core.createEvent(team.id, { kind: "training", startsAt });
+      await core.saveSession(e.id, { md: null, plannedRpe: null, focus: "", doc });
+      if (present)
+        await core.setAttendance(e.id, [{ playerId: player.id, status: "present", rpe: null, minutes: null }]);
+      return e.id;
+    };
+    const a = await held("2026-11-02T18:00:00+01:00", true);
+    const b = await held("2026-11-09T18:00:00+01:00", true);
+    const skipped = await held("2026-11-16T18:00:00+01:00", true);
+    await held("2026-11-17T18:00:00+01:00", false);
+    await held("2026-12-01T18:00:00+01:00", true);
+    await core.saveSessionOutcome(a, { items: { "main:e1": { rating: "review" }, "bad key": { done: false } } });
+    await core.saveSessionOutcome(b, { items: { "main:e1": { done: true, rating: "good" } } });
+    await core.saveSessionOutcome(skipped, { items: { "main:e1": { done: false } } });
+    const [sa] = await core.listSessions([a]);
+    expect(sa!.outcome).toEqual({ items: { "main:e1": { rating: "review" } } });
+    // Saving the session again keeps the outcome.
+    await core.saveSession(a, { md: "MD-3", plannedRpe: 6, focus: "", doc });
+    expect((await core.listSessions([a]))[0]!.outcome?.items["main:e1"]?.rating).toBe("review");
+    expect(await core.drillUsage(org)).toEqual([
+      { drillId: drill.id, uses: 2, lastUsed: "2026-11-09", rating: "good" },
+    ]);
+  });
+});
