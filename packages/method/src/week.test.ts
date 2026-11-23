@@ -93,4 +93,12 @@ describe("week of Train", () => {
     expect(weekChange(1320, 1200)).toBe(10);
     expect(weekChange(100, 0)).toBeNull();
   });
+
+  it("counts the team's usual match day in the planned load when the match is not in the calendar", () => {
+    const trainings = [{ day: 1, kind: "training" as const, minutes: 80, plannedRpe: 6, rpes: [] }];
+    expect(weekLoads(trainings).planned).toEqual([0, 480, 0, 0, 0, 0, 0]);
+    const withDay = weekLoads(trainings, 6);
+    expect(withDay.planned).toEqual([0, 480, 0, 0, 0, 0, 855]);
+    expect(withDay.real).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  });
 });

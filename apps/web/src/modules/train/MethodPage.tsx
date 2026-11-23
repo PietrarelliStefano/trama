@@ -333,6 +333,51 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
             />
           </label>
         </div>
+        {/* The team's usual week (TrainMind's settings): the template week and the AI start from it. */}
+        <fieldset className="stack tight">
+          <legend className="muted small">{t.trainingDays}</legend>
+          <div className="row">
+            {days.map((d, i) => (
+              <label key={i} className="row tight training-day">
+                <input
+                  type="checkbox"
+                  aria-label={`${t.trainingDays}: ${d}`}
+                  checked={p.trainingDays.includes(i)}
+                  disabled={ro}
+                  onChange={(e) =>
+                    set({
+                      trainingDays: e.target.checked
+                        ? [...p.trainingDays, i].sort()
+                        : p.trainingDays.filter((x) => x !== i),
+                    })
+                  }
+                />
+                {d}
+                {p.trainingDays.includes(i) && (
+                  <input
+                    type="time"
+                    className="tiny"
+                    aria-label={`${t.timeOf} ${d}`}
+                    value={p.times[String(i)] ?? "18:00"}
+                    disabled={ro}
+                    onChange={(e) => set({ times: { ...p.times, [String(i)]: e.target.value } })}
+                  />
+                )}
+              </label>
+            ))}
+          </div>
+          <label className="field small">
+            <span>{t.sessionMinutes}</span>
+            <input
+              type="number"
+              min={30}
+              max={240}
+              value={p.sessionMinutes}
+              disabled={ro}
+              onChange={(e) => set({ sessionMinutes: Number(e.target.value) })}
+            />
+          </label>
+        </fieldset>
         {p.goalkeeperCoach === "sometimes" && (
           <fieldset className="stack tight">
             <legend className="muted small">{t.goalkeeperDays}</legend>

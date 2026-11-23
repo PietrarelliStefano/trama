@@ -131,21 +131,38 @@ export async function writeSession(team: Team, monday: string, s: PlannedSession
 export interface TemplateOptions {
   days: Weekday[];
   time: string;
+  /** Time of each day (the team's, Train › Metodo); `time` where missing. */
+  times?: Partial<Record<number, string>>;
+  /**
+   * Replace the sessions already planned on the chosen days (TrainMind's «Morfociclo di base»); a session already
+   * done (attendance or RPE) always stays.
+   */
+  replace?: boolean;
   minutes: number;
   warmUp: number;
   finalGame: number;
 }
 
-/** The template week of TrainMind on the chosen days; days that already have a session are left alone. */
+/**
+ * The template week of TrainMind on the chosen days; days that already have a session are left alone, unless
+ * `replace` (then only sessions already done stay).
+ */
 export async function createTemplateWeek(team: Team, week: WeekData, o: TemplateOptions): Promise<number> {
-  const busy = new Set(week.items.filter((i) => i.event.kind === "training").map((i) => i.day));
+  let trainings = week.items.filter((i) => i.event.kind === "training");
+  if (o.replace) {
+    const gone = trainings.filter((i) => o.days.includes(i.day) && !i.present && !i.rpes.length);
+    for (const i of gone) await core.deleteEvent(i.event.id);
+    trainings = trainings.filter((i) => !gone.includes(i));
+  }
+  const timeOf = (d: number) => o.times?.[d] ?? o.time;
+  const busy = new Set(trainings.map((i) => i.day));
   const days = o.days.filter((d) => !busy.has(d));
   // templateWeek falls back to the default slots without days: nothing chosen, nothing created.
   if (!days.length) return 0;
   if (week.compressed) {
     // Compressed week (F10): the type of each day from its MD label, without high-load days.
     const free = days.filter((d) => week.md[d] !== "MD");
-    for (const d of free) await writeSession(team, week.monday, compressedSession(week, d, o), o.time);
+    for (const d of free) await writeSession(team, week.monday, compressedSession(week, d, o), timeOf(d));
     return free.length;
   }
   const plan = templateWeek({
@@ -155,7 +172,7 @@ export async function createTemplateWeek(team: Team, week: WeekData, o: Template
     warmUp: o.warmUp,
     finalGame: o.finalGame,
   });
-  for (const s of plan) await writeSession(team, week.monday, s, o.time);
+  for (const s of plan) await writeSession(team, week.monday, s, timeOf(s.day));
   return plan.length;
 }
 
