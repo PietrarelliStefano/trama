@@ -6,7 +6,7 @@
  * function on Vercel and by the app; no dependency.
  */
 
-export type AiKind = "week" | "session" | "chat" | "review" | "exercise" | "drawing" | "adapt";
+export type AiKind = "week" | "session" | "chat" | "review" | "exercise" | "drawing" | "adapt" | "board";
 
 /** Kinds that plan training (the method's rules apply). */
 export const PLANNING_KINDS: readonly AiKind[] = ["week", "session", "chat", "exercise", "adapt"];
@@ -322,6 +322,91 @@ export const EXERCISE_SCHEMA = {
   properties: { exercise: exerciseSchema },
 } as const;
 
+const numberType = { type: "number" } as const;
+const idOrNull = { anyOf: [{ type: "string" }, { type: "null" }] } as const;
+
+/** «Lavagna da testo» (Trama Board): entities, then phase by phase positions in metres, the ball and arrows. */
+export const BOARD_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "pitch", "entities", "phases"],
+  properties: {
+    title: { type: "string" },
+    pitch: { type: "string", enum: ["full", "half"] },
+    entities: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", "kind", "team", "label"],
+        properties: {
+          id: { type: "string" },
+          kind: { type: "string", enum: ["player", "goalkeeper", "ball", "cone"] },
+          team: { anyOf: [{ type: "string", enum: ["A", "B"] }, { type: "null" }] },
+          label: { type: "string", description: "numero o sigla del ruolo, al massimo 3 caratteri" },
+        },
+      },
+    },
+    phases: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["caption", "positions", "ball", "arrows"],
+        properties: {
+          caption: { type: "string" },
+          positions: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["id", "x", "y"],
+              properties: { id: { type: "string" }, x: numberType, y: numberType },
+            },
+          },
+          ball: {
+            type: "object",
+            additionalProperties: false,
+            required: ["owner", "passTo"],
+            properties: { owner: idOrNull, passTo: idOrNull },
+          },
+          arrows: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["style", "from", "fromX", "fromY", "to", "toX", "toY"],
+              properties: {
+                style: { type: "string", enum: ["pass", "run", "dribble", "press"] },
+                from: idOrNull,
+                fromX: numberType,
+                fromY: numberType,
+                to: idOrNull,
+                toX: numberType,
+                toY: numberType,
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+/** The board draft read from the model's JSON (the app makes and validates the board); null if it is not one. */
+export function readBoardDraft(
+  raw: unknown,
+): { title: string; pitch: string; entities: unknown[]; phases: unknown[] } | null {
+  const d = raw as { title?: unknown; pitch?: unknown; entities?: unknown; phases?: unknown } | null;
+  if (!d || !Array.isArray(d.entities) || !Array.isArray(d.phases) || !d.phases.length) return null;
+  return {
+    title: String(d.title ?? "").slice(0, 120),
+    pitch: d.pitch === "half" ? "half" : "full",
+    entities: d.entities.slice(0, 60),
+    phases: d.phases.slice(0, 12),
+  };
+}
+
 export const DRAWING_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -547,6 +632,11 @@ ${DRAWING.replace(/^Per ogni esercizio nuovo[^\n]*\n/, "")}`,
 Adatta la seduta che ricevi ai giocatori presenti oggi: tieni obiettivo, giorno MD, ordine e durate, cambia numeri, squadre, jolly, rotazioni e spazi (con lo spazio per giocatore indicato) perché tutti abbiano un compito. Cambia un esercizio solo se con quei numeri non si può fare.
 Per ogni esercizio restituisci tutti i campi; libraryId null e disegno aggiornato ai nuovi numeri.
 ${DRAWING}`,
+  board: `Sei l'assistente di Trama Board, la lavagna tattica animata di Trama. L'allenatore descrive a parole una situazione di gioco; tu la trasformi in una lavagna animata.
+Campo in metri, origine in alto a sinistra, x lungo il lato lungo: "full" = campo intero 105×68, "half" = metà campo 52,5×68 con la porta attaccata sul lato destro (x = 52,5). La squadra A (quella dell'allenatore) attacca verso destra; B è l'avversario.
+Entità: i giocatori che servono a spiegare la situazione (di solito 4–11 per squadra, non tutti e 22 se non servono), un solo pallone, coni solo se richiesti. "id" brevi e unici (es. "a6", "b9", "palla"), "label" il numero di maglia o la sigla del ruolo (al massimo 3 caratteri).
+Fasi: da 2 a 6, ognuna un momento della sequenza con una "caption" breve in italiano. In ogni fase metti in "positions" chi si muove (chi non compare resta dov'era; nella prima fase mettili tutti). "ball": chi ha il pallone ("owner") e, se nella fase lo passa, a chi ("passTo"), altrimenti null. "arrows": al massimo 3 per fase per il movimento chiave (pass, run, dribble, press), con "from"/"to" id di un'entità oppure null e le coordinate in fromX/fromY/toX/toY.
+Posizioni realistiche per un modulo di calcio a 11, distanze credibili tra i reparti. Non usare nomi di persone. Scrivi in italiano.`,
   review: `${METHOD}
 La partita è finita: leggi il feedback del mister e indica cosa allenare la settimana prossima.
 Collega le priorità al modello di gioco (VOGLIO/OGGI) e alle fasi con voto più basso; tieni conto dei minuti giocati per il carico dei primi giorni.
@@ -566,13 +656,15 @@ export function userPrompt(kind: AiKind, context: AiContext, request: string): s
         ? `Costruisci la seduta richiesta: ${request}`
         : kind === "review"
           ? "Analizza la partita e indica cosa allenare la settimana prossima."
-          : kind === "exercise"
-            ? `Esercizio richiesto: ${request}`
-            : kind === "drawing"
-              ? `Esercizio da disegnare: ${request}`
-              : kind === "adapt"
-                ? `Seduta da adattare: ${request}`
-                : request;
+          : kind === "board"
+            ? `Situazione da disegnare: ${request}`
+            : kind === "exercise"
+              ? `Esercizio richiesto: ${request}`
+              : kind === "drawing"
+                ? `Esercizio da disegnare: ${request}`
+                : kind === "adapt"
+                  ? `Seduta da adattare: ${request}`
+                  : request;
   return `Dati della squadra (anonimi):\n${JSON.stringify(dataOf(context))}\n\n${ask}`;
 }
 

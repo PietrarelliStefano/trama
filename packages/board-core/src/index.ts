@@ -38,6 +38,7 @@ export { BALL_OFFSET_RADII } from "./size";
 export type { Scene, SceneAnnotation, SceneEntity, SceneOptions, SceneTrail } from "./scene";
 export { fromTrainMind, normalizeTrainMindSchema, toTrainMind, TRAINMIND_COLORS } from "./trainmind";
 export { autoSchema, type ExerciseText } from "./autoSchema";
+export { boardFromDraft, type BoardDraft } from "./fromDraft";
 export type {
   FromTrainMindOptions,
   TrainMindElement,

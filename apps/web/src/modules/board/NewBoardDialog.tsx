@@ -5,6 +5,9 @@ import { it } from "../../it";
 import { FilePick } from "../../FilePick";
 import { fromTemplate, type Template } from "./templates";
 import { useSession } from "../../session";
+import { boardFromDraft } from "@trama/board-core";
+import { useTeam } from "../../team/team";
+import { boardFromText } from "../train/ai/aiClient";
 
 type Kind = Template["kind"];
 
@@ -25,7 +28,10 @@ export function NewBoardDialog({
   const { store } = useSession();
   const ref = useRef<HTMLDialogElement>(null);
   const [title, setTitle] = useState("");
-  const [kind, setKind] = useState<Kind>("formations");
+  const [kind, setKind] = useState<Kind | "ai">("formations");
+  const [describe, setDescribe] = useState("");
+  const [working, setWorking] = useState(false);
+  const { team } = useTeam();
   const [a, setA] = useState<FormationKey>("4-3-3");
   const [b, setB] = useState<FormationKey>("4-4-2");
   const [size, setSize] = useState({ w: 40, h: 30 });
@@ -45,6 +51,25 @@ export function NewBoardDialog({
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (kind === "ai") {
+      // «Lavagna da testo»: the AI drafts entities and phases, the board engine makes and checks the document.
+      if (!team) return setError(it.aiNoTeam);
+      setWorking(true);
+      setError("");
+      try {
+        const draft = await boardFromText(team.id, describe.trim());
+        const doc = boardFromDraft({ ...draft, title: title.trim() || draft.title });
+        const summary = await store.createBoard(doc, folder || null);
+        setTitle("");
+        setDescribe("");
+        onCreated(summary.id);
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setWorking(false);
+      }
+      return;
+    }
     try {
       const template: Template =
         kind === "formations"
@@ -96,7 +121,23 @@ export function NewBoardDialog({
               {it.templates[k]}
             </label>
           ))}
+          <label className="radio">
+            <input type="radio" name="template" checked={kind === "ai"} onChange={() => setKind("ai")} />
+            {it.fromAi}
+          </label>
         </fieldset>
+        {kind === "ai" && (
+          <label className="field">
+            <span>{it.aiDescribe}</span>
+            <textarea
+              rows={4}
+              value={describe}
+              maxLength={2000}
+              placeholder={it.aiDescribeHint}
+              onChange={(e) => setDescribe(e.target.value)}
+            />
+          </label>
+        )}
         {kind === "formations" && (
           <div className="row">
             {formation(a, setA, it.teamA)}
@@ -160,8 +201,8 @@ export function NewBoardDialog({
           <button type="button" onClick={onClose}>
             {it.cancel}
           </button>
-          <button type="submit" className="primary">
-            {it.create}
+          <button type="submit" className="primary" disabled={working || (kind === "ai" && !describe.trim())}>
+            {working ? it.aiWorking : it.create}
           </button>
         </div>
       </form>

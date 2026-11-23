@@ -378,6 +378,7 @@ export const it = {
           sign_in: "Serve l'accesso con il tuo account per usare l'AI.",
           not_configured: "L'AI non è ancora configurata sul server (manca la chiave su Vercel).",
           needs_train: "Serve Trama Train attivo per usare l'AI.",
+          needs_board_pro: "La lavagna dall'AI è inclusa in Trama Board Pro (o con Trama Train).",
           forbidden: "Non hai i permessi su questa squadra.",
           names:
             "La richiesta contiene il nome di un giocatore: usa il numero o il ruolo. All'AI non arrivano mai nomi.",
@@ -1306,6 +1307,12 @@ export const it = {
     rect: "Spazio delimitato",
     import: "File JSON (Trama Board o esportato)",
   },
+  fromAi: "Dall'AI, descrivendola a parole",
+  aiDescribe: "Descrivi la situazione",
+  aiDescribeHint:
+    "Es. uscita a 3 dal basso contro il 4-4-2: il mediano si abbassa tra i centrali, il terzino si alza, palla all'esterno e verticale per la punta",
+  aiWorking: "L'AI disegna la lavagna…",
+  aiNoTeam: "Per usare l'AI scegli prima una squadra.",
   teamA: "Squadra A",
   teamB: "Squadra B",
   width: "Lunghezza (m)",

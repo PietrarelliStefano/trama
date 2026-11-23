@@ -869,6 +869,40 @@ try {
         },
       });
     if (body.kind === "drawing") return route.fulfill({ json: { drawing } });
+    if (body.kind === "board")
+      return route.fulfill({
+        json: {
+          title: "Uscita a 3 AI",
+          pitch: "half",
+          entities: [
+            { id: "a1", kind: "goalkeeper", team: "A", label: "1" },
+            { id: "a4", kind: "player", team: "A", label: "4" },
+            { id: "a6", kind: "player", team: "A", label: "6" },
+            { id: "b9", kind: "player", team: "B", label: "9" },
+            { id: "palla", kind: "ball", team: null, label: "" },
+          ],
+          phases: [
+            {
+              caption: "Il portiere riceve",
+              positions: [
+                { id: "a1", x: 3, y: 34 },
+                { id: "a4", x: 12, y: 22 },
+                { id: "a6", x: 18, y: 34 },
+                { id: "b9", x: 24, y: 34 },
+                { id: "palla", x: 3, y: 34 },
+              ],
+              ball: { owner: "a1", passTo: null },
+              arrows: [],
+            },
+            {
+              caption: "Il mediano si abbassa",
+              positions: [{ id: "a6", x: 9, y: 34 }],
+              ball: { owner: "a1", passTo: "a6" },
+              arrows: [{ style: "pass", from: "a1", fromX: 0, fromY: 0, to: "a6", toX: 0, toY: 0 }],
+            },
+          ],
+        },
+      });
     if (body.kind === "adapt")
       return route.fulfill({
         json: { focus: "", exercises: [ex("Adattato AI", "centrale", 30), ex("Partita adattata AI", "finale", 20)] },
@@ -1088,6 +1122,21 @@ try {
     "la settimana dopo propone l'obiettivo dell'analisi",
   );
   await page.getByRole("button", { name: "Questa settimana" }).click();
+  // Trama Board from text: the coach describes the situation, the AI drafts it, the board opens in the editor.
+  await nav.getByRole("link", { name: "Board" }).click();
+  await page.getByRole("button", { name: "Nuova lavagna", exact: true }).click();
+  await page.getByLabel("Dall'AI, descrivendola a parole").check();
+  await page.getByLabel("Descrivi la situazione").fill("Uscita a 3 dal basso con il mediano tra i centrali");
+  await page.getByRole("button", { name: "Crea", exact: true }).click();
+  await page.locator("trama-board-editor").waitFor({ timeout: 10_000 });
+  const boardBody = aiBodies.find((b) => b.kind === "board");
+  check(
+    !!boardBody &&
+      boardBody.request.includes("mediano") &&
+      (await page.getByLabel("Titolo", { exact: true }).last().inputValue()) === "Uscita a 3 AI",
+    "lavagna creata dall'AI a partire da una descrizione",
+  );
+  await page.getByRole("button", { name: "← Lavagne" }).click();
   await page.unroute("**/api/ai");
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
   await nav.getByRole("link", { name: "Squad" }).click();

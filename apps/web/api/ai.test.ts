@@ -35,13 +35,17 @@ function res() {
   });
 }
 
-function supabase(players: { first_name: string | null; last_name: string }[], used = 0) {
+function supabase(
+  players: { first_name: string | null; last_name: string }[],
+  used = 0,
+  rights: unknown[] = [{ module: "train", active: true }],
+) {
   return vi.fn(async (url: string) => {
     const u = String(url);
     const json = (v: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(v), { headers });
     if (u.endsWith("/auth/v1/user")) return json({ id: "u" });
     if (u.includes("/rest/v1/teams")) return json([{ org_id: "o" }]);
-    if (u.includes("/rpc/my_entitlements")) return json([{ module: "train", active: true }]);
+    if (u.includes("/rpc/my_entitlements")) return json(rights);
     if (u.includes("/rest/v1/players")) return json(players);
     if (u.includes("/rest/v1/ai_usage?")) return json([], { "content-range": `0-0/${used}` });
     return json({});
@@ -104,5 +108,23 @@ describe("AI function", () => {
     expect(params.model).toBe("claude-opus-5-5");
     expect(params.output_config.format.type).toBe("json_schema");
     expect(JSON.stringify(params.messages)).not.toContain("Cognomeuno");
+  });
+
+  it("draws a board from text without the team's picture, for Board Pro or Train only", async () => {
+    const draft = { title: "Uscita", pitch: "half", entities: [{ id: "a1" }], phases: [{ positions: [] }] };
+    create.mockReturnValue({
+      finalMessage: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(draft) }] }),
+    });
+    vi.stubGlobal("fetch", supabase([], 0, [{ module: "board", tier: "free", active: true }]));
+    expect((await call({ kind: "board", teamId: TEAM, request: "uscita a 3" })).body).toEqual({
+      error: "needs_board_pro",
+    });
+    vi.stubGlobal("fetch", supabase([], 0, [{ module: "board", tier: "pro", active: true }]));
+    const r = await call({ kind: "board", teamId: TEAM, request: "uscita a 3" });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ title: "Uscita", pitch: "half" });
+    const params = create.mock.calls.at(-1)![0];
+    expect(params.output_config.format.schema.required).toContain("phases");
+    expect(JSON.stringify(params.messages)).toContain("uscita a 3");
   });
 });

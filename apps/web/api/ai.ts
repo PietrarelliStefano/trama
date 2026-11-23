@@ -14,7 +14,9 @@ import {
   methodPrompt,
   DRAWING_SCHEMA,
   EXERCISE_SCHEMA,
+  readBoardDraft,
   readDrawing,
+  BOARD_SCHEMA,
   readExerciseDraft,
   readReviewAnalysis,
   readSessionDraft,
@@ -95,13 +97,14 @@ export default async function handler(req: Req, res: ServerResponse) {
     return send(res, 400, { error: "bad_request" });
   }
   const kind = body.kind as AiKind;
-  if (!["week", "session", "chat", "review", "exercise", "drawing", "adapt"].includes(kind))
+  if (!["week", "session", "chat", "review", "exercise", "drawing", "adapt", "board"].includes(kind))
     return send(res, 400, { error: "bad_request" });
   const teamId = String(body.teamId ?? "");
   const context = body.context as AiContext | undefined;
   const request = typeof body.request === "string" ? body.request.slice(0, 8000) : "";
   const messages = kind === "chat" ? cleanMessages(body.messages) : null;
-  if (!/^[0-9a-f-]{36}$/.test(teamId) || !context || (kind === "chat" && !messages))
+  // The board from text needs no picture of the team: only the coach's description.
+  if (!/^[0-9a-f-]{36}$/.test(teamId) || (!context && kind !== "board") || (kind === "chat" && !messages))
     return send(res, 400, { error: "bad_request" });
 
   // 2. The team, with the user's rights, and Trama Train active on its organisation.
@@ -117,8 +120,13 @@ export default async function handler(req: Req, res: ServerResponse) {
       body: JSON.stringify({ p_org: orgId }),
     })
   ).json()) as { module: string; active: boolean }[];
-  if (!Array.isArray(rights) || !rights.some((r) => r.module === "train" && r.active))
-    return send(res, 403, { error: "needs_train" });
+  const active = (m: string) => Array.isArray(rights) && rights.some((r) => r.module === m && r.active);
+  // The board from text: Trama Board Pro or Train; everything else: Train.
+  const boardPro =
+    Array.isArray(rights) &&
+    rights.some((r) => r.module === "board" && r.active && (r as { tier?: string }).tier !== "free");
+  if (kind === "board" ? !boardPro && !active("train") : !active("train"))
+    return send(res, 403, { error: kind === "board" ? "needs_board_pro" : "needs_train" });
 
   // 3. Never names towards the AI: the squad, read with the user's token, must not appear in the request.
   const players = (await (
@@ -157,8 +165,8 @@ export default async function handler(req: Req, res: ServerResponse) {
         fallbacks: "default",
         system: [
           { type: "text", text: SYSTEM.chat, cache_control: { type: "ephemeral" } },
-          { type: "text", text: methodPrompt(context, "chat") },
-          { type: "text", text: `Dati della squadra (anonimi):\n${JSON.stringify(dataOf(context))}` },
+          { type: "text", text: methodPrompt(context!, "chat") },
+          { type: "text", text: `Dati della squadra (anonimi):\n${JSON.stringify(dataOf(context!))}` },
         ],
         messages: messages!,
       });
@@ -186,6 +194,7 @@ export default async function handler(req: Req, res: ServerResponse) {
       review: [REVIEW_SCHEMA, readReviewAnalysis],
       exercise: [EXERCISE_SCHEMA, readExerciseDraft],
       drawing: [DRAWING_SCHEMA, readDrawing],
+      board: [BOARD_SCHEMA, readBoardDraft],
     } as const;
     const [schema, read] = answers[kind];
     const final = await client.beta.messages
@@ -200,9 +209,14 @@ export default async function handler(req: Req, res: ServerResponse) {
         fallbacks: "default",
         system: [
           { type: "text", text: SYSTEM[kind], cache_control: { type: "ephemeral" } },
-          { type: "text", text: methodPrompt(context, kind) },
+          ...(context ? [{ type: "text" as const, text: methodPrompt(context, kind) }] : []),
         ],
-        messages: [{ role: "user", content: userPrompt(kind, context, request) }],
+        messages: [
+          {
+            role: "user",
+            content: kind === "board" ? `Situazione da disegnare: ${request}` : userPrompt(kind, context!, request),
+          },
+        ],
       })
       .finalMessage();
     if (final.stop_reason === "refusal") return send(res, 422, { error: "refusal" });
