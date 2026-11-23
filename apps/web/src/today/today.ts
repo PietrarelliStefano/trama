@@ -8,7 +8,10 @@ import { outOn, recentlyBack, unavailableOn } from "@trama/core-data";
 import { addDays, MD_INFO, mondayOf, seenInMatches, weekLoads, type MdLabel, type PrincipleSeen } from "@trama/method";
 import { core } from "../store";
 import { localIso, localParts, today } from "../team/dates";
+import type { ProfileDay } from "@trama/ui";
+import { weekProfile } from "../modules/train/profile";
 import { loadWeek, toWeekEvents } from "../modules/train/week";
+import { it } from "../it";
 
 export type TodoKind =
   "lineup" | "plan" | "callups" | "rpe" | "review" | "session" | "attendance" | "result" | "emptyWeek";
@@ -97,18 +100,21 @@ export function todos(i: TodoInput): Todo[] {
 export interface TodayDay {
   date: string;
   md: string | null;
-  /** Title and planned RPE of the training of the day, if any. */
-  session: { title: string | null; rpe: number | null; kind: string | null } | null;
+  /** Title and planned RPE of the training of the day, if any; `href` opens it in one click. */
+  session: { title: string | null; rpe: number | null; kind: string | null; href: string } | null;
   /** Opponent of the match of the day, "" when unknown, null when there is no match. */
   match: string | null;
 }
 
 export interface TodayData {
   todos: Todo[];
-  session: { event: CalendarEvent; session: TrainSession | null; exercises: number } | null;
+  /** Today's training; `href` opens its session directly (plan 2.0 T5: one click from Oggi). */
+  session: { event: CalendarEvent; session: TrainSession | null; exercises: number; href: string } | null;
   nextMatch: { event: CalendarEvent; days: number; hasLineup: boolean; planReady: boolean } | null;
   squad: { total: number; available: number; limited: number; out: { player: Player; status: AvailabilityStatus }[] };
   week: { planned: number; real: number; monotony: number | null } | null;
+  /** This week (Monday to Sunday) day by day, for the profile: planned outline, done bar, match mark. */
+  profile: ProfileDay[] | null;
   /** Today and the six days after it, for the strip at the top (Train only): MD label, session, match. */
   days: TodayDay[] | null;
   position: { pos: number; points: number } | null;
@@ -240,7 +246,7 @@ export async function loadToday(
         .map((e) => ({ opponent: e.match?.opponent ?? "" })),
       emptyAhead: emptyAhead.length ? { count: emptyAhead.length, href: sessionHref(emptyAhead[0]!) } : null,
     }),
-    session: todayTraining ? { event: todayTraining, session, exercises } : null,
+    session: todayTraining ? { event: todayTraining, session, exercises, href: sessionHref(todayTraining) } : null,
     nextMatch: nextMatchEvent
       ? { event: nextMatchEvent, days: daysBetween(day, dateOf(nextMatchEvent)), hasLineup: !!lineup, planReady }
       : null,
@@ -257,6 +263,8 @@ export async function loadToday(
           monotony: loads.realWeek.monotony,
         }
       : null,
+    profile:
+      week && loads ? weekProfile(week.md, loads.planned, loads.real, week.monday, day, it.modules.train.days) : null,
     days: week
       ? Array.from({ length: 7 }, (_, k): TodayDay | null => {
           const date = addDays(day, k);
@@ -274,6 +282,7 @@ export async function loadToday(
                   title: training.event.title ?? null,
                   rpe: training.session?.plannedRpe ?? null,
                   kind: training.session?.md ? (MD_INFO[training.session.md as MdLabel]?.kind ?? null) : null,
+                  href: sessionHref(training.event),
                 }
               : null,
             match: match ? (match.event.match?.opponent ?? "") : null,

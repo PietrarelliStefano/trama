@@ -43,6 +43,8 @@ import { MethodPage } from "./MethodPage";
 import { WeekCopyDialog } from "./WeekCopy";
 import { moveSession } from "./weekTools";
 import { WeekPlanPanel } from "./WeekPlan";
+import { weekProfile } from "./profile";
+import { Button, Drawer, EmptyState, Menu, MicrocycleProfile, Notice, PageHeader, Section, Stat } from "@trama/ui";
 import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
 import { useTeam } from "../../team/team";
@@ -270,49 +272,6 @@ function LoadTrend({ team, monday }: { team: Team; monday: string }) {
 
 const TREND_WEEKS = 6;
 
-function LoadChart({ planned, real, todayIdx }: { planned: number[]; real: number[]; todayIdx: number }) {
-  const max = Math.max(1, ...planned, ...real);
-  const COL = 64;
-  const W = 7 * COL;
-  const H = 132;
-  const grow = (d: number) => ({
-    initial: { scaleY: 0 },
-    animate: { scaleY: 1 },
-    transition: { duration: 0.45, delay: 0.05 + d * 0.04, ease: [0.22, 1, 0.36, 1] as const },
-    style: { originY: 1, transformBox: "fill-box" as const },
-  });
-  return (
-    <svg className="load-chart" viewBox={`0 0 ${W} ${H + 22}`} role="img" aria-label={t.loads}>
-      {[0.5, 1].map((f) => (
-        <line key={f} className="load-grid" x1={0} x2={W} y1={H - f * H} y2={H - f * H} />
-      ))}
-      <line className="load-base" x1={0} x2={W} y1={H} y2={H} />
-      {DAYS.map((d) => {
-        const x = d * COL + COL / 2;
-        const hp = (planned[d]! / max) * H;
-        const hr = (real[d]! / max) * H;
-        return (
-          <g key={d} className={d === todayIdx ? "is-today" : undefined}>
-            {hp > 0 && (
-              <motion.rect className="bar-planned" x={x - 15} y={H - hp} width={30} height={hp} {...grow(d)}>
-                <title>{`${t.days[d]} · ${t.planned}: ${t.ua(planned[d]!)}`}</title>
-              </motion.rect>
-            )}
-            {hr > 0 && (
-              <motion.rect className="bar-real" x={x - 8} y={H - hr} width={16} height={hr} {...grow(d + 1)}>
-                <title>{`${t.days[d]} · ${t.real}: ${t.ua(real[d]!)}`}</title>
-              </motion.rect>
-            )}
-            <text x={x} y={H + 16} textAnchor="middle" className="bar-label">
-              {t.days[d]}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
 /** Week change: the days slide in from the side the coach is moving to (explains which way time went). */
 const weekSlide: Variants = {
   enter: (dir: number) => ({ opacity: 0, x: dir * 28 }),
@@ -384,6 +343,11 @@ export default function TrainPage() {
     }
   }, [open]);
   const [templating, setTemplating] = useState(false);
+  // «Partita della settimana» in a side panel (plan 2.0, T5): opening it closes the session panel and back.
+  const [planOpen, setPlanOpen] = useState(false);
+  useEffect(() => {
+    if (open) setPlanOpen(false);
+  }, [open]);
   const [copying, setCopying] = useState(false);
   // Drag and drop of a session onto another day.
   const [dragging, setDragging] = useState<string | null>(null);
@@ -500,36 +464,46 @@ export default function TrainPage() {
           </section>
         ) : (
           <>
-            <header className="top week-top">
-              <div className="stack tight">
-                <div className="eyebrow">{t.eyebrow(team.name)}</div>
-                <h1 className="team-name">{t.title}</h1>
-                {(matchOfWeek || position) && (
-                  <span className="muted">
+            <PageHeader
+              eyebrow={t.eyebrow(team.name)}
+              title={t.title}
+              meta={
+                matchOfWeek || position ? (
+                  <>
                     {matchOfWeek && t.towards(t.daysLong[matchOfWeek.day], matchOfWeek.event.match?.opponent ?? "")}
                     {matchOfWeek && position && " · "}
                     {position && it.modules.squad.standings.position(position.pos, position.points)}
-                  </span>
-                )}
-              </div>
-              <div className="row week-actions">
-                {canEdit && week && (
-                  <button className="primary" onClick={() => setTemplating(true)}>
-                    {t.template}
-                  </button>
-                )}
-                {canEdit && week && <button onClick={() => setCopying(true)}>{t.copyOpen}</button>}
-                {canEdit && <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />}
-                {canEdit && (
-                  <ShareButton
-                    kind="week"
-                    targetId={team.id}
-                    label={it.modules.train.share.shareWeek}
-                    options={[{ value: monday, label: "" }]}
-                  />
-                )}
-              </div>
-            </header>
+                  </>
+                ) : undefined
+              }
+              actions={
+                <>
+                  {week && (
+                    <Button
+                      aria-expanded={planOpen}
+                      onClick={() => {
+                        setOpen(null);
+                        setPlanOpen(!planOpen);
+                      }}
+                    >
+                      {it.modules.train.plan.title}
+                    </Button>
+                  )}
+                  {canEdit && week && <Button onClick={() => setCopying(true)}>{t.copyOpen}</Button>}
+                  {canEdit && <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />}
+                  {canEdit && (
+                    <ShareButton
+                      kind="week"
+                      targetId={team.id}
+                      label={it.modules.train.share.shareWeek}
+                      options={[{ value: monday, label: "" }]}
+                    />
+                  )}
+                  {/* The less frequent actions of the week («si sposta, non si toglie»). */}
+                  {canEdit && week && <Menu items={[{ label: t.template, onSelect: () => setTemplating(true) }]} />}
+                </>
+              }
+            />
             <div className="week-bar">
               <div className="week-switch" role="group" aria-label={t.weekNav}>
                 <button aria-label={t.prev} onClick={() => goWeek(addDays(monday, -7))}>
@@ -567,12 +541,8 @@ export default function TrainPage() {
                 </p>
               )}
             </div>
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-            {week?.compressed && <p className="notice warn">{t.compressed}</p>}
+            {error && <Notice tone="error">{error}</Notice>}
+            {week?.compressed && <Notice tone="warn">{t.compressed}</Notice>}
             <div className="week-stage">
               <AnimatePresence mode="popLayout" initial={false} custom={dir}>
                 {week && (
@@ -746,75 +716,71 @@ export default function TrainPage() {
               )}
             </AnimatePresence>
             {week && !week.items.length && (
-              <section className="panel stack empty-state">
-                <h2>{t.emptyWeek}</h2>
-                <p className="muted">{t.emptyWeekHint}</p>
-                <div>
-                  <a className="button ghost" href="#/squadra/calendario">
-                    {it.home.toCalendar}
-                  </a>
-                </div>
-              </section>
+              <EmptyState
+                title={t.emptyWeek}
+                text={t.emptyWeekHint}
+                action={
+                  canEdit ? (
+                    <Button variant="primary" onClick={() => setTemplating(true)}>
+                      {t.template}
+                    </Button>
+                  ) : undefined
+                }
+              />
             )}
             {/* Two columns: what was done and how the squad is on the left, what the week is for on the right. */}
             <div className="home-cols">
               <div className="stack">
-                {loads && (
-                  <section className="panel stack" aria-label={t.loads}>
-                    <div className="row between">
-                      <h2>{t.loads}</h2>
-                      <div className="row load-legend">
-                        <span>
-                          <i className="swatch bar-planned" /> {t.planned}: <b>{t.ua(loads.plannedWeek.load)}</b>
-                        </span>
-                        <span>
-                          <i className="swatch bar-real" /> {t.real}: <b>{t.ua(loads.realWeek.load)}</b>
-                        </span>
-                      </div>
-                    </div>
+                {loads && week && (
+                  <Section
+                    title={t.loads}
+                    label={t.loads}
+                    actions={
+                      <span className="load-legend">
+                        {t.planned}: <b>{t.ua(loads.plannedWeek.load)}</b> · {t.real}:{" "}
+                        <b>{t.ua(loads.realWeek.load)}</b>
+                      </span>
+                    }
+                  >
                     <p className="load-lead">
                       {loads.plannedWeek.load > 0
                         ? t.loadDone(Math.round((loads.realWeek.load / loads.plannedWeek.load) * 100))
                         : t.loadNone}
                     </p>
-                    <LoadChart
-                      planned={loads.planned}
-                      real={loads.real}
-                      todayIdx={DAYS.findIndex((d) => addDays(monday, d) === today())}
+                    {/* The suite's signature: planned as the outline, done as the bar, the match in amber. */}
+                    <MicrocycleProfile
+                      days={weekProfile(week.md, loads.planned, loads.real, week.monday, today(), t.days)}
                     />
-                    <div className="kpis">
+                    <div className="today-stats">
                       {/* On the planned load (TrainMind): it helps while planning, not only once the week is done. */}
-                      <div className={`kpi${changeWarn ? " warn" : ""}`} title={changeWarn ? t.changeWarn : undefined}>
-                        <b>
-                          {changeWarn && (
-                            <span className="warn-icon" aria-hidden="true">
-                              ⚠{" "}
-                            </span>
-                          )}
-                          {changeLabel}
-                        </b>
-                        <span>{changeWarn ? t.changeWarn : t.kpiChange}</span>
-                      </div>
-                      <div className={`kpi${(loads.plannedWeek.monotony ?? 0) > 2 ? " warn" : ""}`}>
-                        <b>
-                          {loads.plannedWeek.monotony ? loads.plannedWeek.monotony.toFixed(1).replace(".", ",") : "—"}
-                        </b>
-                        <span>{t.kpiMonotony}</span>
-                      </div>
-                      <div className="kpi">
-                        <b>{loads.plannedWeek.strain ? Math.round(loads.plannedWeek.strain) : "—"}</b>
-                        <span>{t.strain}</span>
-                      </div>
+                      <Stat
+                        tone={changeWarn ? "warn" : "neutral"}
+                        value={changeWarn ? `⚠ ${changeLabel}` : changeLabel}
+                        label={changeWarn ? t.changeWarn : t.kpiChange}
+                      />
+                      <Stat
+                        tone={(loads.plannedWeek.monotony ?? 0) > 2 ? "warn" : "neutral"}
+                        value={
+                          loads.plannedWeek.monotony ? loads.plannedWeek.monotony.toFixed(1).replace(".", ",") : "—"
+                        }
+                        label={t.kpiMonotony}
+                      />
+                      <Stat
+                        value={loads.plannedWeek.strain ? Math.round(loads.plannedWeek.strain) : "—"}
+                        label={t.strain}
+                      />
                     </div>
-                  </section>
+                  </Section>
                 )}
-                <ReadinessPanel team={team} canEdit={canEdit} />
                 <LoadTrend team={team} monday={monday} />
               </div>
               <div className="stack">
-                {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} />}
+                <ReadinessPanel team={team} canEdit={canEdit} />
               </div>
             </div>
+            <Drawer open={planOpen && !!week} title={it.modules.train.plan.title} onClose={() => setPlanOpen(false)}>
+              {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} inPanel />}
+            </Drawer>
             {copying && week && (
               <WeekCopyDialog team={team} week={week} onDone={() => void reload()} onClose={() => setCopying(false)} />
             )}

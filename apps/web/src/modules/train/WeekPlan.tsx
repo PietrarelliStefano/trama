@@ -306,7 +306,10 @@ export function WeekPlanPanel({
   monday,
   week,
   canEdit,
+  inPanel = false,
 }: {
+  /** Inside the side panel of the week (plan 2.0, T5): the panel already carries the title. */
+  inPanel?: boolean;
   team: Team;
   monday: string;
   week: WeekData;
@@ -347,9 +350,9 @@ export function WeekPlanPanel({
   const lastAi = last?.review?.ai;
 
   return (
-    <section className="panel stack week-plan" aria-label={t.title}>
+    <section className={`stack week-plan${inPanel ? "" : " panel"}`} aria-label={t.title}>
       <div className="row spread">
-        <h2>{t.title}</h2>
+        {!inPanel && <h2>{t.title}</h2>}
         {match && (
           <button onClick={() => setReviewing(true)}>
             {stored?.review ? t.reviewed(stored.review.goalsFor, stored.review.goalsAgainst) : t.review}
