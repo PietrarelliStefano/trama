@@ -8,8 +8,9 @@
  */
 import { ui } from "@trama/tokens";
 import { jsPDF } from "jspdf";
-import type { Exercise } from "@trama/method";
+import type { Exercise, TrainProfile } from "@trama/method";
 import { exerciseText, stepsOf } from "./exercises";
+import { spaceCheck } from "./space";
 import { it } from "../../it";
 import { addSuiteFonts, type PdfFonts } from "./pdfFonts";
 
@@ -40,9 +41,17 @@ export interface PdfSession {
   teams: PdfTeam[];
   notes: string;
   present: number | null;
+  /** The team's space ranges (Train › Metodo): m² per player beside each exercise, as TrainMind's field PDF. */
+  spaces?: TrainProfile["spaces"];
 }
 
 export type Drawing = { url: string; ratio: number } | null;
+
+/** «21 m²/giocatore» with «stretto» / «largo» outside the range of the kind of work, or "". */
+export function spaceText(e: Exercise, md: string, spaces?: TrainProfile["spaces"]): string {
+  const c = spaceCheck(e, md || null, spaces);
+  return c ? it.modules.train.sessionEdit.spacePerPlayer(c.perPlayer, c.verdict) : "";
+}
 
 /**
  * Text the PDF's fonts can write: with the suite's fonts the Latin set and the typographic signs of their
@@ -210,7 +219,14 @@ export async function sessionPdf(
         );
         y += 6;
         y += write(e.name, 11, "bold", tx, tw);
-        y += write([e.space, e.players].filter(Boolean).join(" · "), 8.5, "normal", tx, tw, ui.light.textMuted);
+        y += write(
+          [e.space, e.players, spaceText(e, data.md, data.spaces)].filter(Boolean).join(" · "),
+          8.5,
+          "normal",
+          tx,
+          tw,
+          ui.light.textMuted,
+        );
         for (const [x, size] of parts) y += write(x, size, "normal", tx, tw);
         y = Math.max(y, y0 + ih) + 4;
       } else {
@@ -218,7 +234,9 @@ export async function sessionPdf(
         const ih = img ? Math.min(28, iw * img.ratio) : 0;
         const tx = M + 20 + iw + 4;
         const tw = W - M - tx;
-        const meta = [String(e.phase), `${e.minutes}'`, e.space, e.players].filter(Boolean).join(" · ");
+        const meta = [String(e.phase), `${e.minutes}'`, e.space, e.players, spaceText(e, data.md, data.spaces)]
+          .filter(Boolean)
+          .join(" · ");
         const stepLine = steps.length
           ? `${s.steps}: ${steps.map((x, k) => `${k + 1}) ${x.title || shorten(x.description, 40)}`).join("  ->  ")}`
           : "";

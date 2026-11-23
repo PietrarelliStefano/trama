@@ -1099,6 +1099,24 @@
 .tu-self-start {
   align-self: flex-start;
 }
+/* Bib colour of a team of the day (TrainMind's Rossi, Blu, Gialli): the colours of the pitch's teams. */
+.tu-team-swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+.tu-team-swatch--0 {
+  background: var(--trama-field-team-b);
+}
+.tu-team-swatch--1 {
+  background: var(--trama-field-team-a);
+}
+.tu-team-swatch--2 {
+  background: var(--trama-field-team-n);
+}
 .tu-input-narrow {
   width: 4.5em;
 }

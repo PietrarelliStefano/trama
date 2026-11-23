@@ -1,6 +1,6 @@
 import type { LineupDoc, Player } from "@trama/core-data";
 import { describe, expect, it } from "vitest";
-import { moveInTeams, sideStats, startersTeams } from "./exercises";
+import { moveInTeams, sideStats, startersTeams, teamCoverage, teamsSystems } from "./exercises";
 
 const player = (id: string, position: string, foot: Player["foot"] = "right"): Player => ({
   id,
@@ -58,5 +58,44 @@ describe("teams of the session (parity with TrainMind)", () => {
     expect(reserves!.goalkeepers).toEqual(["g2"]);
     expect([...reserves!.ids].sort()).toEqual(["a2", "d3", "m2", "m3"]);
     expect([...starters!.sub.A, ...starters!.sub.B].sort()).toEqual(["a1", "d1", "d2", "m1"]);
+  });
+});
+
+describe("teams of the day against the systems (TrainMind)", () => {
+  it("balances on the match system of the week; the team's systems when nothing else says one", () => {
+    expect(teamsSystems([], { matchSystem: "1-4-3-3", teamSystems: ["1-3-5-2"] })).toEqual(["1-4-3-3"]);
+    expect(teamsSystems([], { teamSystems: ["1-3-5-2"] })).toEqual(["1-3-5-2"]);
+  });
+
+  it("says whether a team covers the system, or what is missing", () => {
+    const eleven = [
+      ["dc1", "Difensore centrale"],
+      ["dc2", "Difensore centrale"],
+      ["td", "Terzino destro"],
+      ["ts", "Terzino sinistro"],
+      ["med", "Mediano"],
+      ["mz1", "Mezzala"],
+      ["mz2", "Mezzala"],
+      ["ad", "Ala destra"],
+      ["as", "Ala sinistra"],
+      ["pc", "Attaccante centrale"],
+    ].map(([id, pos]) => player(id!, pos!));
+    const ids = eleven.map((p) => p.id);
+    expect(teamCoverage(ids, eleven, ["1-4-3-3"])).toEqual(["1-4-3-3 ✓"]);
+    // Eight players: places left empty because the team is small.
+    expect(teamCoverage(ids.slice(0, 8), eleven, ["1-4-3-3"])[0]).toMatch(/^1-4-3-3 ✓ \(in 8: senza/);
+    // Ten players without centre-backs: missing.
+    const noCb = [...eleven.filter((p) => !p.id.startsWith("dc")), player("x1", "Mediano"), player("x2", "Mediano")];
+    expect(
+      teamCoverage(
+        noCb.map((p) => p.id),
+        noCb,
+        ["1-4-3-3"],
+      )[0],
+    ).toMatch(/^1-4-3-3: manca centrale/);
+  });
+
+  it("two-footed players count with the left-footed, as TrainMind balances them", () => {
+    expect(sideStats(["a", "b"], [player("a", "Mediano", "both"), player("b", "Mediano", "left")]).left).toBe(2);
   });
 });

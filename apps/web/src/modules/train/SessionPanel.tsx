@@ -38,6 +38,7 @@ import {
   proposeGroups,
   sessionDocOf,
   type SessionTeam,
+  type TrainProfile,
   type Weekday,
   matchProblems,
 } from "@trama/method";
@@ -45,7 +46,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
-import { sameNameDrill, sessionTeams, startersTeams, toDrillInput } from "./exercises";
+import { sameNameDrill, sessionTeams, startersTeams, teamsSystems, toDrillInput } from "./exercises";
+import { spaceCheck } from "./space";
 import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
 import { ShareButton } from "./ShareButton";
@@ -137,6 +139,28 @@ export function SessionPanel({
   const focus = meta.focus;
   const setFocus = (v: string) => setMeta((m) => ({ ...m, focus: v }));
   const [full, setFull] = useState<number | null>(null);
+  // The team's space ranges (Train › Metodo): m² per player in the sheet, as TrainMind's badge.
+  const [spaces, setSpaces] = useState<TrainProfile["spaces"] | undefined>(undefined);
+  // Systems the teams of the day are balanced and checked on: the week's match system and the team's (TrainMind).
+  const [systemsOf, setSystemsOf] = useState<{ matchSystem: string | null; teamSystems: string[] }>({
+    matchSystem: null,
+    teamSystems: [],
+  });
+  useEffect(() => {
+    const monday = week?.monday ?? mondayOf(localParts(item.event.startsAt).date);
+    void Promise.all([
+      core.getTrainProfile(team.id).catch(() => null),
+      core.listTrainWeeks(team.id, monday, monday).catch(() => []),
+    ]).then(([p, plans]) => {
+      setSpaces(p?.spaces);
+      setSystemsOf({
+        matchSystem: plans[0]?.plan.matchSystem || null,
+        teamSystems: (p?.systems ?? []).map((x) => x.name).filter(Boolean),
+      });
+    });
+  }, [team.id, week?.monday, item.event.startsAt]);
+  // «Sostituisci dalla libreria»: the exercise being replaced keeps its minutes, phase and place.
+  const [replacing, setReplacing] = useState<number | null>(null);
   const [gid, setGid] = useState("main");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -689,7 +713,9 @@ export function SessionPanel({
           </label>
           <button
             disabled={mainPlayers.length < 2}
-            onClick={() => void saveTeams(sessionTeams(mainPlayers, groups, mainOf(saved).items, Date.now() % 100000))}
+            onClick={() =>
+              void saveTeams(sessionTeams(mainPlayers, groups, mainOf(saved).items, Date.now() % 100000, systemsOf))
+            }
           >
             {saved.teams ? s.reshuffle : s.propose}
           </button>
@@ -718,6 +744,7 @@ export function SessionPanel({
         <TeamsPanel
           teams={saved.teams}
           players={players}
+          systems={teamsSystems(mainOf(saved).items, systemsOf)}
           {...(startersLabels ? { labels: [s.starters, s.reserves] } : {})}
           {...(canPlanAll ? { onChange: (teams: SessionTeam[]) => void saveTeams(teams) } : {})}
         />
@@ -751,6 +778,17 @@ export function SessionPanel({
             <span className="grow">
               <span className="muted">{t.phases[String(e.phase) as keyof typeof t.phases] ?? e.phase}</span>{" "}
               <b>{e.name}</b> <span className="muted">{t.minutes(e.minutes)}</span>
+              {(() => {
+                const c = spaceCheck(e, savedMeta.md, spaces);
+                return c ? (
+                  <span
+                    className={`badge${c.verdict === "ok" ? "" : " warn"}`}
+                    title={s.spaceRange(c.range[0], c.range[1])}
+                  >
+                    {s.spacePerPlayer(c.perPlayer, c.verdict)}
+                  </span>
+                ) : null;
+              })()}
               {e.id && timed.has(`${gid}:${e.id}`) && (
                 <span className="badge">{s.realTime(Math.round(timed.get(`${gid}:${e.id}`)! / 60))}</span>
               )}
@@ -916,6 +954,7 @@ export function SessionPanel({
         onRate={() => undefined}
         onMove={move}
         onEdit={(k) => setEditing(k)}
+        onReplace={(k) => setReplacing(k)}
         onRemove={(k) => void save(withItems(items.filter((_, i) => i !== k)))}
       />
       {canEditGroup && (
@@ -1248,6 +1287,27 @@ export function SessionPanel({
         <p className="error" role="alert">
           {error}
         </p>
+      )}
+      {replacing !== null && items[replacing] && (
+        <LibraryDialog
+          drills={drills}
+          suggest={suggest}
+          onClose={() => setReplacing(null)}
+          onPick={(e) => {
+            const old = items[replacing]!;
+            setReplacing(null);
+            // TrainMind's «Sostituisci… dalla libreria»: same minutes and phase, same place in the session.
+            void save(
+              withItems(
+                items.map((x, i) =>
+                  i === replacing
+                    ? { ...e, minutes: old.minutes, phase: old.phase, ...(old.id ? { id: old.id } : {}) }
+                    : x,
+                ),
+              ),
+            );
+          }}
+        />
       )}
       {picking && (
         <LibraryDialog

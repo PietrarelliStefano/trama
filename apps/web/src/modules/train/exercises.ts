@@ -5,9 +5,20 @@
 import { autoSchema, createBoard, fromTrainMind, migrate, stillScene, type BoardDoc } from "@trama/board-core";
 import { buildDrawList, renderCanvas, renderSvg } from "@trama/board-render";
 import type { Drill, DrillInput, LineupDoc, Player } from "@trama/core-data";
-import { lineupPlayer, mulberry32, proposeSessionTeams, proposeStarters, roleOf, sessionSystems } from "@trama/lineup";
+import {
+  coverage,
+  lineupPlayer,
+  lineupStrings,
+  mulberry32,
+  needsOf,
+  proposeSessionTeams,
+  proposeStarters,
+  roleOf,
+  sessionSystems,
+} from "@trama/lineup";
 import { BASE_DRILLS, drillCopy, type Exercise, type SessionTeam } from "@trama/method";
 import baseDrawings from "@trama/board-core/fixtures/trainmind-base-drills.json";
+import { it } from "../../it";
 
 /**
  * Drawings of TrainMind's base drills, including the ones TrainMind draws automatically (`auto`): by id
@@ -139,12 +150,43 @@ export function sessionTeams(
   k: number,
   exercises: readonly Exercise[],
   seed: number,
+  /** TrainMind balances on the match system of the week and the team's systems too. */
+  systems: { matchSystem?: string | null; teamSystems?: readonly string[] } = {},
 ): SessionTeam[] {
   const present = players.map((p) => lineupPlayer({ id: p.id, positions: p.positions, foot: p.foot }));
-  const systems = sessionSystems({
+  return proposeSessionTeams(present, k, teamsSystems(exercises, systems), mulberry32(seed));
+}
+
+/** The systems the teams of the day are balanced on (TrainMind: match of the week, exercises, team). */
+export const teamsSystems = (
+  exercises: readonly Exercise[],
+  systems: { matchSystem?: string | null; teamSystems?: readonly string[] } = {},
+) =>
+  sessionSystems({
+    matchSystem: systems.matchSystem ?? null,
     exerciseTexts: exercises.flatMap((e) => [e.name, e.players, e.description, e.system ?? ""]),
+    teamSystems: systems.teamSystems ?? [],
   });
-  return proposeSessionTeams(present, k, systems, mulberry32(seed));
+
+/**
+ * How a team of the day covers each system (TrainMind's line under the team): «1-4-3-3 ✓», «✓ (in 8: senza
+ * punta)» when the team is too small for every place, «manca centrale» otherwise.
+ */
+export function teamCoverage(ids: readonly string[], players: readonly Player[], systems: readonly string[]): string[] {
+  const t = it.modules.train.sessionEdit;
+  const pl = players
+    .filter((p) => ids.includes(p.id))
+    .map((p) => lineupPlayer({ id: p.id, positions: p.positions, foot: p.foot }));
+  return systems.flatMap((sy) => {
+    const need = needsOf(sy);
+    if (!need) return [];
+    const c = coverage(pl, need);
+    const tot = Object.values(need).reduce((a, b) => a + b, 0);
+    const list = [...new Set(c.missing)].map((m) => lineupStrings.categories[m]).join(", ");
+    if (!c.missing.length) return [t.coverOk(sy)];
+    if (c.missing.length <= Math.max(0, tot - pl.length)) return [t.coverSmall(sy, pl.length, list)];
+    return [t.coverMissing(sy, list)];
+  });
 }
 
 /**
@@ -191,7 +233,13 @@ export function moveInTeams(teams: readonly SessionTeam[], id: string, to: TeamS
 export function sideStats(ids: readonly string[], players: readonly Player[]) {
   const of = ids.map((id) => players.find((p) => p.id === id)).filter((p): p is Player => !!p);
   const count = (r: string) => of.filter((p) => roleOf(p.positions) === r).length;
-  return { DEF: count("DEF"), MID: count("MID"), FWD: count("FWD"), left: of.filter((p) => p.foot === "left").length };
+  // Left-footed as TrainMind counts them for balance: the two-footed too.
+  return {
+    DEF: count("DEF"),
+    MID: count("MID"),
+    FWD: count("FWD"),
+    left: of.filter((p) => p.foot === "left" || p.foot === "both").length,
+  };
 }
 
 /** A text field of an exercise as TrainMind or the AI stored it (string, list or object), for showing and editing. */
