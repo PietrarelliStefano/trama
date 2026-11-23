@@ -47,5 +47,8 @@ export async function teamBackup(team: Team, now = new Date()) {
 /** File name of the backup: «Trama backup <team> <dd-mm-yyyy>.json». */
 export function backupFileName(team: Pick<Team, "name">, now = new Date()): string {
   const d = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`;
-  return `Trama backup ${team.name.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim()} ${d}.json`;
+  return `Trama backup ${team.name
+    .replace(/[\\/:*?"<>|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()} ${d}.json`;
 }
