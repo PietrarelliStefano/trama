@@ -9,6 +9,8 @@ export const it = {
   dateInvalid: "Scrivi la data come gg/mm/aaaa.",
   dateMin: (day: string) => `La data non può essere prima del ${day}.`,
   dateMax: (day: string) => `La data non può essere dopo il ${day}.`,
+  timePlaceholder: "hh:mm",
+  timeInvalid: "Scrivi l'ora come hh:mm, da 00:00 a 23:59.",
   decrease: (label: string) => `Meno ${label.toLowerCase()}`,
   increase: (label: string) => `Più ${label.toLowerCase()}`,
   notifications: "Notifiche",

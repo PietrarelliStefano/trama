@@ -9,6 +9,7 @@ import {
   ButtonLink,
   DataTable,
   DateField,
+  TimeField,
   Dialog,
   Drawer,
   DurationBar,
@@ -121,6 +122,7 @@ export function Catalog() {
     document.documentElement.dataset.theme === "light" ? "light" : "dark",
   );
   const [day, setDay] = useState("2026-11-24");
+  const [time, setTime] = useState("18:30");
   const [goals, setGoals] = useState<number | null>(2);
   const [past, setPast] = useState(false);
   const [view, setView] = useState<string>("list");
@@ -214,6 +216,13 @@ export function Catalog() {
           <FieldRow>
             <Field label={c.day}>
               <DateField value={day} onChange={setDay} />
+            </Field>
+          </FieldRow>
+        </Block>
+        <Block name="TimeField">
+          <FieldRow>
+            <Field label={c.time}>
+              <TimeField value={time} onChange={setTime} />
             </Field>
           </FieldRow>
         </Block>

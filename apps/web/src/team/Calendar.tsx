@@ -2,7 +2,7 @@
  * Calendario: trainings and matches of the team, and the attendance of each one (status, RPE,
  * minutes for matches). From today on by default; past events on request.
  */
-import { DateField, MonthGrid, monthDays, Segmented, useConfirm, type MonthEntry } from "@trama/ui";
+import { DateField, MonthGrid, TimeField, monthDays, Segmented, useConfirm, type MonthEntry } from "@trama/ui";
 import type {
   Attendance,
   AttendanceStatus,
@@ -87,7 +87,7 @@ function EventDialog({ onSave, onClose }: { onSave: (e: EventInput) => Promise<v
           </label>
           <label className="field">
             <span>{it.calendar.time}</span>
-            <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
+            <TimeField required value={time} onChange={setTime} />
           </label>
           <label className="field small">
             <span>{it.calendar.duration}</span>
