@@ -20,6 +20,7 @@ import {
   Input,
   ListRow,
   MatchSteps,
+  MonthGrid,
   Menu,
   MicrocycleProfile,
   Notice,
@@ -124,6 +125,8 @@ export function Catalog() {
   const [past, setPast] = useState(false);
   const [view, setView] = useState<string>("list");
   const [tab, setTab] = useState<string>("plan");
+  const [month, setMonth] = useState("2026-11");
+  const [picked, setPicked] = useState<string | null>("2026-11-24");
   const board = useMemo(() => demoBoard(), []);
   const columns: Column<Player>[] = [
     { key: "n", header: c.columns.number, numeric: true, cell: (p) => <PlayerNumber number={p.number} /> },
@@ -321,6 +324,16 @@ export function Catalog() {
         </Block>
         <Block name="MatchSteps">
           <MatchSteps steps={c.steps} />
+        </Block>
+        <Block name="MonthGrid">
+          <MonthGrid
+            month={month}
+            entries={c.monthEntries}
+            selected={picked}
+            today="2026-11-24"
+            onSelect={setPicked}
+            onMonth={setMonth}
+          />
         </Block>
         <Block name="DurationBar">
           <DurationBar segments={c.segments} />

@@ -30,3 +30,5 @@ export { DurationBar, MatchSteps, MicrocycleProfile, PitchThumb, PlayerNumber, S
 export type { DurationSegment, MatchStep, ProfileDay, Status } from "./football";
 export { CommandPalette, filterCommands, SaveIndicator } from "./command";
 export type { Command, SaveState } from "./command";
+export { MonthGrid, monthDays, shiftMonth } from "./MonthGrid";
+export type { MonthEntry } from "./MonthGrid";

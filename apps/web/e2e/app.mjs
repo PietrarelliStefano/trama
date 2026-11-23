@@ -304,6 +304,29 @@ try {
   await page.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(await page.getByText("2 presenti su 2").isVisible(), "presenze e RPE salvati");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-calendario.png`, fullPage: true });
+  // «Mese» (plan 2.0, T9): the month as a grid, the events of the day chosen under it.
+  await page.locator(".tu-segment", { hasText: "Mese" }).click();
+  const todayCell = page.locator(".tu-month-day.is-today");
+  await todayCell.waitFor({ timeout: 5000 });
+  check(
+    (await todayCell.locator(".tu-month-item.is-training").count()) === 1,
+    "vista mese: l'allenamento di oggi nel giorno",
+  );
+  check(
+    (await page.locator(".event-title").allTextContents()).join() === "Allenamento",
+    "vista mese: gli eventi del giorno scelto",
+  );
+  await page.getByRole("button", { name: "Mese dopo" }).click();
+  await page.getByText("Scegli un giorno per vederne gli eventi.").waitFor({ timeout: 5000 });
+  check(true, "vista mese: si passa al mese dopo");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  const monthExtra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  check(monthExtra <= 0, `vista mese usabile a 390 px, senza scorrere di lato (${monthExtra} px)`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-calendario-mese.png`, fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.locator(".tu-segment", { hasText: "Elenco" }).click();
+  await page.locator(".event").first().waitFor({ timeout: 5000 });
   // iCal import (core): the league's fixtures, imported twice without duplicates.
   const ics = Buffer.from(
     [
@@ -825,7 +848,7 @@ try {
   await page.getByLabel("Rientro previsto (facoltativo)").fill(dmy(at(10)));
   await page.getByLabel("Nota").fill("caviglia");
   await page.getByRole("button", { name: "Segna" }).click();
-  await page.locator(".player-head .badge", { hasText: "Infortunato" }).waitFor({ timeout: 5000 });
+  await page.locator(".player-head .tu-status", { hasText: "Infortunato" }).waitFor({ timeout: 5000 });
   check(
     (await page.locator("section[aria-label='Disponibilità'] li").first().textContent()).includes("rientro"),
     "infortunio segnato nella scheda con la data di rientro",
@@ -839,8 +862,9 @@ try {
   check(true, "la rosa mostra chi è fuori oggi");
   await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
   await page.getByRole("button", { name: "È rientrato" }).click();
-  await page.locator(".player-head .badge", { hasText: "Disponibile" }).waitFor({ timeout: 5000 });
+  await page.locator(".player-head .tu-status", { hasText: "Disponibile" }).waitFor({ timeout: 5000 });
   check(true, "«È rientrato» lo rimette disponibile");
+  await page.getByRole("tab", { name: "Stagione e valutazioni" }).click();
   await page.locator(".facts").waitFor({ timeout: 5000 });
   const facts = await page.locator(".facts").textContent();
   // The template week starts on Tuesday: on a Monday its first session (with the vote) is still ahead and the
@@ -954,6 +978,15 @@ try {
   check(
     (await page.getByLabel("Funzione di staff1@example.test").inputValue()) === "fitness",
     "funzione dello staff cambiata",
+  );
+  // Staff and the team's settings on one page (plan 2.0, T9).
+  const settings = page.locator("section[aria-label='Impostazioni della squadra']");
+  await settings.getByLabel("Categoria").fill("Juniores regionale");
+  await settings.getByRole("button", { name: "Salva le impostazioni" }).click();
+  await page.locator(".tu-toast", { hasText: "Impostazioni salvate." }).first().waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("header.top").textContent()).includes("Juniores regionale"),
+    "impostazioni della squadra salvate dalla pagina dello staff",
   );
   // Train AI (function simulated): week proposed and accepted, exercises generated, the assistant answers.
   const aiBodies = [];

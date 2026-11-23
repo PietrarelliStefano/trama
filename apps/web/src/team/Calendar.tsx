@@ -2,7 +2,7 @@
  * Calendario: trainings and matches of the team, and the attendance of each one (status, RPE,
  * minutes for matches). From today on by default; past events on request.
  */
-import { DateField, useConfirm } from "@trama/ui";
+import { DateField, MonthGrid, monthDays, Segmented, useConfirm, type MonthEntry } from "@trama/ui";
 import type {
   Attendance,
   AttendanceStatus,
@@ -436,28 +436,60 @@ export function Calendar({ team }: { team: Team }) {
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<CalendarEvent | null>(null);
   const [error, setError] = useState("");
+  // «Elenco» from today on (or everything), «Mese» a month at a time with the events of the day chosen.
+  const [view, setView] = useState<"list" | "month">("list");
+  const [month, setMonth] = useState(today().slice(0, 7));
+  const [day, setDay] = useState<string | null>(today());
 
-  const reload = useCallback(
-    () =>
-      Promise.all([core.listEvents(team.id, past ? undefined : localIso(today(), "00:00")), core.listPlayers(team.id)])
-        .then(([e, p]) => {
-          setEvents(e);
-          setPlayers(p);
-        })
-        .catch((e: Error) => setError(e.message)),
-    [team.id, past],
-  );
+  const reload = useCallback(() => {
+    const days = monthDays(month);
+    const range: [(string | undefined)?, string?] =
+      view === "month"
+        ? [localIso(days[0]!, "00:00"), localIso(days.at(-1)!, "23:59")]
+        : [past ? undefined : localIso(today(), "00:00")];
+    return Promise.all([core.listEvents(team.id, ...range), core.listPlayers(team.id)])
+      .then(([e, p]) => {
+        setEvents(e);
+        setPlayers(p);
+      })
+      .catch((e: Error) => setError(e.message));
+  }, [team.id, past, view, month]);
   useEffect(() => {
     void reload();
   }, [reload]);
 
+  const byDay: Record<string, MonthEntry[]> = {};
+  for (const e of events ?? [])
+    (byDay[localParts(e.startsAt).date] ??= []).push({
+      label: `${localParts(e.startsAt).time} ${titleOf(e)}`,
+      tone: e.kind,
+    });
+  const shown =
+    view === "month" ? (events ?? []).filter((e) => day && localParts(e.startsAt).date === day) : (events ?? []);
+
   return (
     <section className="panel stack">
       <div className="row between">
-        <label className="check">
-          <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
-          {it.calendar.past}
-        </label>
+        <div className="row">
+          <Segmented
+            label={it.calendar.view}
+            value={view}
+            onChange={(v) => {
+              setView(v);
+              setOpen(null);
+            }}
+            options={[
+              { value: "list", label: it.calendar.list },
+              { value: "month", label: it.calendar.month },
+            ]}
+          />
+          {view === "list" && (
+            <label className="check">
+              <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
+              {it.calendar.past}
+            </label>
+          )}
+        </div>
         <div className="row">
           <IcsImport team={team} onDone={() => void reload()} />
           <button className="primary" onClick={() => setAdding(true)}>
@@ -470,10 +502,32 @@ export function Calendar({ team }: { team: Team }) {
           {error}
         </p>
       )}
-      {events && !events.length && <p className="muted">{it.calendar.empty}</p>}
-      {events && events.length > 0 && (
+      {view === "month" && (
+        <MonthGrid
+          month={month}
+          entries={byDay}
+          selected={day}
+          today={today()}
+          onMonth={(m) => {
+            setMonth(m);
+            setDay(null);
+            setOpen(null);
+          }}
+          onSelect={(d) => {
+            setDay(d);
+            setOpen(null);
+          }}
+        />
+      )}
+      {view === "month" && day && <h3>{dayLabel(localIso(day, "12:00"))}</h3>}
+      {events && !shown.length && (
+        <p className="muted">
+          {view === "month" ? (day ? it.calendar.emptyDay : it.calendar.pickDay) : it.calendar.empty}
+        </p>
+      )}
+      {shown.length > 0 && (
         <ul className="events">
-          {events.map((e) => (
+          {shown.map((e) => (
             <li key={e.id} className={`event ${e.kind}${open?.id === e.id ? " on" : ""}`}>
               <button className="event-main" onClick={() => setOpen(open?.id === e.id ? null : e)}>
                 <span className="event-day">{dayLabel(e.startsAt)}</span>

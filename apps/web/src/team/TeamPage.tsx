@@ -9,6 +9,7 @@ import { Calendar } from "./Calendar";
 import { seasonOf } from "./dates";
 import { ImportTrainMind } from "./ImportTrainMind";
 import { Roster } from "./Roster";
+import { TeamSettings } from "./TeamSettings";
 import { Staff } from "./Staff";
 import { useTeam } from "./team";
 
@@ -126,7 +127,10 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
           ) : tab === "calendar" ? (
             <Calendar team={team} />
           ) : (
-            <Staff team={team} />
+            <>
+              <Staff team={team} />
+              <TeamSettings key={team.id} team={team} />
+            </>
           )}
         </>
       )}

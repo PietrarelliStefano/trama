@@ -1118,3 +1118,111 @@
     animation: none;
   }
 }
+
+/* ── Month (Calendario «Mese», plan 2.0 T9): seven columns that fit 390 px ─────────────────────── */
+.tu-month-head {
+  display: flex;
+  align-items: center;
+  gap: var(--trama-space-2);
+}
+.tu-month-title {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font: 700 1.05rem / 1.2 var(--trama-font-text);
+}
+.tu-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: var(--trama-space-2);
+}
+.tu-month-wd {
+  padding: var(--trama-space-1) 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--trama-text-muted);
+}
+.tu-month-day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  min-height: 88px;
+  padding: var(--trama-space-1);
+  border: 1px solid transparent;
+  background: var(--trama-surface1);
+  color: var(--trama-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tu-month-day:hover {
+  border-color: var(--trama-rule);
+}
+.tu-month-day:focus-visible {
+  outline: 2px solid var(--trama-focus);
+  outline-offset: -2px;
+}
+.tu-month-day.is-out {
+  color: var(--trama-text-muted);
+  background: none;
+}
+.tu-month-day[aria-pressed="true"] {
+  border-color: var(--trama-select);
+}
+.tu-month-n {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+.tu-month-day.is-today .tu-month-n {
+  color: var(--trama-select);
+  font-weight: 700;
+}
+.tu-month-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.tu-month-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+.tu-month-item.is-training .tu-dot {
+  background: var(--trama-product-train);
+}
+.tu-month-item.is-match .tu-dot {
+  background: var(--trama-product-squad);
+}
+.tu-month-item.is-other .tu-dot {
+  background: var(--trama-text-muted);
+}
+.tu-month-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tu-month-more {
+  font-size: 0.75rem;
+  color: var(--trama-text-muted);
+}
+@media (max-width: 640px) {
+  .tu-month-day {
+    min-height: 48px;
+    align-items: center;
+  }
+  .tu-month-items {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tu-month-label,
+  .tu-month-more {
+    display: none;
+  }
+}

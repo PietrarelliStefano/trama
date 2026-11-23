@@ -3,7 +3,7 @@
  * Data and availability belong to the core (any active module); the season summary and the evaluations of Train appear
  * only when the organisation has Train. No diagnosis is ever asked: the note is free text.
  */
-import { DateField, useConfirm } from "@trama/ui";
+import { Button, DateField, PlayerNumber, StatusDot, Tabs, TextLink, useConfirm } from "@trama/ui";
 import type { Availability, AvailabilityStatus, Player, Team } from "@trama/core-data";
 import { playerName, statusOn } from "@trama/core-data";
 import { addDays } from "@trama/method";
@@ -105,6 +105,7 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
   const [matchDays, setMatchDays] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<"availability" | "train">("availability");
   const reload = useCallback(async () => {
     try {
       const [players, av, events] = await Promise.all([
@@ -146,7 +147,7 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
   return (
     <>
       <section className="player-head" aria-label={playerName(player)}>
-        <span className="shirt-no big">{player.number ?? "–"}</span>
+        <PlayerNumber number={player.number} />
         <div className="stack tight grow">
           <h2>{playerName(player)}</h2>
           <span className="muted">
@@ -159,66 +160,77 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
               .join(" · ") || t.noData}
           </span>
         </div>
-        <span className={`badge${status ? " warn" : " ok"}`}>{status ? t.statuses[status] : t.available}</span>
+        <StatusDot status={status ? "out" : "ok"} label={status ? t.statuses[status] : t.available} />
         <div className="row">
-          {canEdit && <button onClick={() => setEditing(true)}>{it.roster.edit}</button>}
-          <a className="button ghost" href="#/squadra">
-            {t.toRoster}
-          </a>
+          {canEdit && <Button onClick={() => setEditing(true)}>{it.roster.edit}</Button>}
+          <TextLink href="#/squadra">{t.toRoster}</TextLink>
         </div>
       </section>
+      {train.known && (
+        <Tabs
+          label={t.sections}
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: "availability", label: t.availability },
+            { value: "train", label: t.train },
+          ]}
+        />
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      <section className="panel stack" aria-label={t.availability}>
-        <h2>{t.availability}</h2>
-        {!sorted.length && <p className="muted">{t.none}</p>}
-        {sorted.length > 0 && (
-          <ul className="plain-list">
-            {sorted.map((a) => {
-              const current = statusOn([a], now, matchDays) !== null;
-              return (
-                <li key={a.id}>
-                  <span>
-                    <b>{availabilityText(a)}</b>
-                    {a.note && <span className="muted"> · {a.note}</span>}
-                  </span>
-                  {canEdit && (
-                    <span className="row tight">
-                      {current && a.status !== "suspended" && (
-                        <button
-                          className="small"
-                          onClick={act(() =>
-                            a.fromDate >= now
-                              ? core.deleteAvailability(a.id)
-                              : core.endAvailability(a.id, addDays(now, -1)),
-                          )}
-                        >
-                          {t.isBack}
-                        </button>
-                      )}
-                      <button
-                        className="ghost danger small"
-                        aria-label={t.remove(availabilityText(a))}
-                        onClick={act(async () => {
-                          if (await askConfirm(t.confirmRemove, { action: it.ui.takeOff, danger: true }))
-                            await core.deleteAvailability(a.id);
-                        })}
-                      >
-                        ✕
-                      </button>
+      {(tab === "availability" || !train.known) && (
+        <section className="panel stack" aria-label={t.availability}>
+          <h2>{t.availability}</h2>
+          {!sorted.length && <p className="muted">{t.none}</p>}
+          {sorted.length > 0 && (
+            <ul className="plain-list">
+              {sorted.map((a) => {
+                const current = statusOn([a], now, matchDays) !== null;
+                return (
+                  <li key={a.id}>
+                    <span>
+                      <b>{availabilityText(a)}</b>
+                      {a.note && <span className="muted"> · {a.note}</span>}
                     </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {canEdit && <AvailabilityForm player={player} onSaved={() => void reload()} />}
-      </section>
-      {train.known && <PlayerDetail team={team} player={player} canEdit={train.active} embedded />}
+                    {canEdit && (
+                      <span className="row tight">
+                        {current && a.status !== "suspended" && (
+                          <button
+                            className="small"
+                            onClick={act(() =>
+                              a.fromDate >= now
+                                ? core.deleteAvailability(a.id)
+                                : core.endAvailability(a.id, addDays(now, -1)),
+                            )}
+                          >
+                            {t.isBack}
+                          </button>
+                        )}
+                        <button
+                          className="ghost danger small"
+                          aria-label={t.remove(availabilityText(a))}
+                          onClick={act(async () => {
+                            if (await askConfirm(t.confirmRemove, { action: it.ui.takeOff, danger: true }))
+                              await core.deleteAvailability(a.id);
+                          })}
+                        >
+                          ✕
+                        </button>
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {canEdit && <AvailabilityForm player={player} onSaved={() => void reload()} />}
+        </section>
+      )}
+      {train.known && tab === "train" && <PlayerDetail team={team} player={player} canEdit={train.active} embedded />}
       {editing && (
         <PlayerDialog
           player={player}
