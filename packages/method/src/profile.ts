@@ -68,6 +68,11 @@ export interface TrainProfile {
   goalkeeperDays: number[];
   /** Only one coach on the pitch: no separate groups that need a second one. */
   coachAlone: boolean;
+  /**
+   * The AI draws every new exercise of the week it proposes (one more request each, paid on the API account);
+   * off by default: the drawing is then guessed from the text, at no cost.
+   */
+  aiDrawings: boolean;
   /** Minutes of warm-up and of final game (0 = none). */
   activation: number;
   finalGame: number;
@@ -178,6 +183,7 @@ export const DEFAULT_PROFILE: TrainProfile = {
   goalkeeperCoach: "sometimes",
   goalkeeperDays: [],
   coachAlone: true,
+  aiDrawings: false,
   activation: 10,
   finalGame: 15,
   trainingDays: [],
@@ -237,6 +243,7 @@ export function readProfile(raw: unknown): TrainProfile {
     goalkeeperCoach: oneOf(["never", "sometimes", "always"] as const, p.goalkeeperCoach, "sometimes"),
     goalkeeperDays: days(p.goalkeeperDays),
     coachAlone: p.coachAlone !== false,
+    aiDrawings: p.aiDrawings === true,
     activation: int(p.activation, 0, 30) ?? DEFAULT_PROFILE.activation,
     finalGame: int(p.finalGame, 0, 45) ?? DEFAULT_PROFILE.finalGame,
     trainingDays: days(p.trainingDays),

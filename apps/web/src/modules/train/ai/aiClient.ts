@@ -10,6 +10,7 @@ import type {
   AiKind,
   ReviewAnalysis,
   SessionDraft,
+  TodayDraft,
   WeekDraft,
 } from "../../../../api/_ai/contract";
 import { it } from "../../../it";
@@ -54,6 +55,11 @@ async function call(kind: AiKind, teamId: string, context: AiContext | undefined
 /** «Lavagna da testo» (Trama Board): the coach's description → the AI's draft of the board (the app makes it). */
 export async function boardFromText(teamId: string, request: string): Promise<BoardDraft> {
   return (await (await call("board", teamId, undefined, { request })).json()) as BoardDraft;
+}
+
+/** «OGGI LA SQUADRA» per phase from the match reviews (TrainMind's «Compila "oggi" dalle analisi»). */
+export async function todayFromReviews(teamId: string, context: AiContext, reviews: string): Promise<TodayDraft> {
+  return (await (await call("today", teamId, context, { request: reviews })).json()) as TodayDraft;
 }
 
 export async function proposeWeek(teamId: string, context: AiContext, request = ""): Promise<WeekDraft> {

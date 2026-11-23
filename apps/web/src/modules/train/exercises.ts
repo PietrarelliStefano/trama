@@ -288,6 +288,20 @@ export interface ExerciseStep {
   title: string;
   players: string;
   description: string;
+  /** Drawing of the step (Trama Board `board/n`), or TrainMind's `schema`: each step has its own, as in TrainMind. */
+  board?: unknown;
+  schema?: unknown;
+}
+
+/** The drawing of a progression step, or null (no drawing guessed from the text: only the coach's). */
+export function stepBoard(st: ExerciseStep, title: string): BoardDoc | null {
+  try {
+    if (st.board) return migrate(st.board);
+    if (st.schema) return fromTrainMind(st.schema as Parameters<typeof fromTrainMind>[0], { title });
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 /** Progression steps, from TrainMind (`titolo`, `giocatori`, `descrizione`) or the AI (English keys). */
@@ -298,6 +312,8 @@ export function stepsOf(e: { steps?: unknown[] }): ExerciseStep[] {
       title: exerciseText(o.title ?? o.titolo),
       players: exerciseText(o.players ?? o.giocatori),
       description: exerciseText(o.description ?? o.descrizione ?? (typeof x === "string" ? x : "")),
+      ...(o.board ? { board: o.board } : {}),
+      ...(o.schema ? { schema: o.schema } : {}),
     };
   });
 }

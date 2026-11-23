@@ -15,6 +15,8 @@ import {
   DRAWING_SCHEMA,
   EXERCISE_SCHEMA,
   readBoardDraft,
+  readTodayDraft,
+  TODAY_SCHEMA,
   readDrawing,
   BOARD_SCHEMA,
   readExerciseDraft,
@@ -97,7 +99,7 @@ export default async function handler(req: Req, res: ServerResponse) {
     return send(res, 400, { error: "bad_request" });
   }
   const kind = body.kind as AiKind;
-  if (!["week", "session", "chat", "review", "exercise", "drawing", "adapt", "board"].includes(kind))
+  if (!["week", "session", "chat", "review", "exercise", "drawing", "adapt", "board", "today"].includes(kind))
     return send(res, 400, { error: "bad_request" });
   const teamId = String(body.teamId ?? "");
   const context = body.context as AiContext | undefined;
@@ -195,6 +197,7 @@ export default async function handler(req: Req, res: ServerResponse) {
       exercise: [EXERCISE_SCHEMA, readExerciseDraft],
       drawing: [DRAWING_SCHEMA, readDrawing],
       board: [BOARD_SCHEMA, readBoardDraft],
+      today: [TODAY_SCHEMA, readTodayDraft],
     } as const;
     const [schema, read] = answers[kind];
     const final = await client.beta.messages

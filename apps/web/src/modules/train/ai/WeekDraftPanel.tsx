@@ -7,15 +7,23 @@
  */
 import { Button, Dialog, useConfirm } from "@trama/ui";
 import type { Drill, Team } from "@trama/core-data";
-import { addDays, DEFAULT_PROFILE, EMPTY_WEEK_PLAN, timeOfDay, type TrainProfile, type WeekPlan } from "@trama/method";
+import {
+  addDays,
+  DEFAULT_PROFILE,
+  EMPTY_WEEK_PLAN,
+  timeOfDay,
+  type Exercise,
+  type TrainProfile,
+  type WeekPlan,
+} from "@trama/method";
 import { useEffect, useState } from "react";
 import type { WeekDraft } from "../../../../api/_ai/contract";
 import { it } from "../../../it";
 import { core } from "../../../store";
 import { today } from "../../../team/dates";
 import { aiContext, availableToday, scrubNames } from "./context";
-import { proposeWeek } from "./aiClient";
-import { applyDraftDay, checkWeekRequest, defaultDesignDays, isDone } from "./drafts";
+import { drawExercise, proposeWeek } from "./aiClient";
+import { applyDraftDay, checkWeekRequest, defaultDesignDays, describeExercise, isDone, withDrawing } from "./drafts";
 import { loadWeek, patchWeekPlan, type WeekData } from "../week";
 import { clearWeekJob, startWeekJob, useElapsed, useWeekJob } from "./weekJob";
 
@@ -369,7 +377,26 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
     ]);
     const day = draft.days[k]!;
     const method = proposal.design.free ? null : (profile ?? DEFAULT_PROFILE);
-    const how = await applyDraftDay(team, week, day, drills, timeOfDay(profile ?? DEFAULT_PROFILE, day.day), method);
+    // «Disegni fatti dall'AI» (Train › Metodo, off by default): one more request for each new exercise.
+    const draw = profile?.aiDrawings
+      ? await (async () => {
+          const [ctx, players] = await Promise.all([
+            aiContext(team, from, { next: true }),
+            core.listPlayers(team.id).catch(() => []),
+          ]);
+          return async (e: Exercise) =>
+            withDrawing(e, await drawExercise(team.id, ctx, scrubNames(describeExercise(e), players)));
+        })()
+      : undefined;
+    const how = await applyDraftDay(
+      team,
+      week,
+      day,
+      drills,
+      timeOfDay(profile ?? DEFAULT_PROFILE, day.day),
+      method,
+      draw,
+    );
     if (how === "match") setError(t.dayBusy(days[day.day]!));
     else setDone((s) => new Map(s).set(k, how));
   };
