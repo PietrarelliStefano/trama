@@ -640,7 +640,27 @@ try {
   await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
   // Train F9, F4, F8: quick rating in the session, player summary, two evaluations compared, print page.
   await nav.getByRole("link", { name: "Train" }).click();
-  await page.locator("button.week-card").first().click();
+  // The summary counts what has happened: vote on a session of today or before, whatever the day the test runs.
+  // This week's first one up to today; if there is none (on a Monday the template week is still ahead), a new
+  // session on Monday of the previous week, so this week's sessions used further on stay as they are.
+  await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
+  const days = page.locator(".week .week-day");
+  const todayIdx = await days.evaluateAll((els) => els.findIndex((e) => e.getAttribute("aria-current") === "date"));
+  let rated = null;
+  for (let i = 0; i <= todayIdx && !rated; i++) {
+    const card = days.nth(i).locator("button.week-card");
+    if (await card.count()) rated = card.first();
+  }
+  if (!rated) {
+    await page.getByRole("button", { name: "Settimana precedente" }).click();
+    await page.waitForFunction(() => document.querySelectorAll(".week").length === 1);
+    const monday = page.locator(".week .week-day").first();
+    await monday.locator(".week-day-head").waitFor({ timeout: 5000 });
+    if (!(await monday.locator("button.week-card").count())) await monday.locator(".add-session").click();
+    rated = monday.locator("button.week-card").first();
+    await rated.waitFor({ timeout: 5000 });
+  }
+  await rated.click();
   await page.getByRole("button", { name: "Giocatore Tre: Sopra" }).click();
   await page.waitForFunction(
     () => document.querySelector('button[aria-label="Giocatore Tre: Sopra"]')?.getAttribute("aria-pressed") === "true",
@@ -691,10 +711,7 @@ try {
   check(true, "«È rientrato» lo rimette disponibile");
   await page.locator(".facts").waitFor({ timeout: 5000 });
   const facts = await page.locator(".facts").textContent();
-  // The template week starts on Tuesday: on a Monday its first session (with the vote) is still ahead and the
-  // summary, made of what has happened, does not count it yet.
-  const votes = new Date().getDay() === 1 ? 0 : 1;
-  check(facts.includes(`su ${votes} voti rapidi`), `il riepilogo conta i voti rapidi (${facts})`);
+  check(facts.includes("su 1 voti rapidi"), `il riepilogo conta i voti rapidi (${facts})`);
   for (const score of ["3", "4"]) {
     await page.getByRole("button", { name: "+ Nuova valutazione" }).click();
     await page.getByLabel("Passaggio", { exact: true }).selectOption(score);
