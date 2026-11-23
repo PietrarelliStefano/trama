@@ -786,6 +786,19 @@ try {
   );
   // Train F2: tags in the library and suggested exercises in the session.
   await page.getByRole("tab", { name: "Libreria" }).click();
+  // As TrainMind: the base exercises beside the club's, with a filter by origin.
+  await page.getByRole("combobox", { name: "Esercizi" }).selectOption("base");
+  await page
+    .locator(".library-card", { has: page.getByRole("button", { name: "Aggiungi ai miei" }) })
+    .first()
+    .waitFor({ timeout: 5000 });
+  check(
+    (await page.getByRole("button", { name: "Aggiungi ai miei" }).count()) >= 10 &&
+      (await page.locator(".library-card").count()) ===
+        (await page.getByRole("button", { name: "Aggiungi ai miei" }).count()),
+    "in libreria gli esercizi base accanto ai propri, con il filtro «Base»",
+  );
+  await page.getByRole("combobox", { name: "Esercizi" }).selectOption("all");
   await page.getByRole("button", { name: "Copia in libreria gli esercizi base" }).click();
   const rondo = page.locator(".library-card", { hasText: "Rondo 5c2 a due tocchi" });
   await rondo.waitFor({ timeout: 10000 });
@@ -807,6 +820,50 @@ try {
   await page.getByRole("button", { name: "Salva le etichette" }).click();
   await rondo.getByText("Riaggressione").waitFor({ timeout: 5000 });
   check(true, "etichette salvate e mostrate in libreria");
+  // A new exercise and its changes straight from the library (TrainMind's «Esercizi»), with «Crea con l'assistente».
+  await page.getByRole("button", { name: "+ Nuovo esercizio" }).click();
+  await page.locator("dialog[open]").getByRole("textbox", { name: /^Nome/ }).fill("Uscita a tre di prova");
+  await page.locator("dialog[open]").getByRole("button", { name: "Salva", exact: true }).click();
+  const newCard = page.locator(".library-card", { hasText: "Uscita a tre di prova" });
+  await newCard.waitFor({ timeout: 5000 });
+  check(true, "nuovo esercizio creato dalla libreria");
+  await newCard.getByRole("button", { name: "Modifica" }).click();
+  await page.locator("dialog[open]").getByRole("textbox", { name: /^Nome/ }).fill("Uscita a tre rivista");
+  await page.locator("dialog[open]").getByRole("button", { name: "Salva", exact: true }).click();
+  await page.locator(".library-card", { hasText: "Uscita a tre rivista" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator(".library-card", { hasText: "Uscita a tre di prova" }).count()) === 0,
+    "esercizio modificato dalla libreria, senza doppioni",
+  );
+  const libraryAi = (route) =>
+    route.fulfill({
+      json: {
+        exercise: {
+          libraryId: null,
+          drawing: null,
+          name: "Esercizio singolo AI",
+          phase: "centrale",
+          minutes: 12,
+          space: "20x20",
+          players: "4c2",
+          description: "Rondo con transizione",
+          coaching: "Coaching",
+          principle: "Riaggressione",
+          constraints: "",
+          setup: "",
+          conditional: "",
+          system: "",
+          steps: [],
+        },
+      },
+    });
+  await page.route("**/api/ai", libraryAi);
+  await page.getByRole("textbox", { name: "Crea con l'assistente" }).fill("rondo 4c2 con transizione");
+  await page.locator("form.ai-tools").getByRole("button", { name: "Crea con l'assistente" }).click();
+  await page.locator("dialog[open]").getByRole("button", { name: "Salva", exact: true }).click();
+  await page.locator(".library-card", { hasText: "Esercizio singolo AI" }).waitFor({ timeout: 5000 });
+  check(true, "esercizio creato con l'assistente e salvato in libreria");
+  await page.unroute("**/api/ai", libraryAi);
   await page.getByRole("tab", { name: "Settimana" }).click();
   await page.locator("button.week-card").first().click();
   await page.getByRole("tab", { name: "Modifica" }).click();
@@ -916,7 +973,7 @@ try {
     "dalla rosa «Modifica» apre i dati del giocatore",
   );
   await page.getByRole("button", { name: "Annulla" }).click();
-  await rowTre.getByRole("link", { name: "Stato e scheda" }).waitFor({ timeout: 5000 });
+  await rowTre.getByRole("link", { name: "Giocatore Tre", exact: true }).waitFor({ timeout: 5000 });
   await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
   await page.getByRole("heading", { name: "Disponibilità" }).waitFor({ timeout: 5000 });
   await page.getByLabel("Stato").selectOption("injured");
@@ -930,11 +987,43 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-scheda.png`, fullPage: true });
   await page.getByRole("link", { name: "← Rosa" }).click();
-  await page
-    .locator("table.tu-table tr", { hasText: "Giocatore Tre" })
-    .getByText("Infortunato")
-    .waitFor({ timeout: 5000 });
-  check(true, "la rosa mostra chi è fuori oggi");
+  const treStatus = page.getByRole("combobox", { name: "Stato di oggi: Giocatore Tre" });
+  await page.waitForFunction(
+    () => document.querySelector('select[aria-label="Stato di oggi: Giocatore Tre"]')?.value === "injured",
+    null,
+    { timeout: 5000 },
+  );
+  check(
+    /disponibili su \d+ · 1 infortunato/.test(await page.locator("body").textContent()),
+    "la rosa mostra chi è fuori oggi, con il conto dei disponibili",
+  );
+  // As TrainMind: the status changes in the table; the attendance % and the filter by role are there.
+  const quattroStatus = page.getByRole("combobox", { name: "Stato di oggi: Giocatore Quattro" });
+  await quattroStatus.selectOption("doubtful");
+  await page.waitForFunction(
+    () => document.querySelector('select[aria-label="Stato di oggi: Giocatore Quattro"]')?.value === "doubtful",
+    null,
+    { timeout: 5000 },
+  );
+  await quattroStatus.selectOption("available");
+  await page.waitForFunction(
+    () => document.querySelector('select[aria-label="Stato di oggi: Giocatore Quattro"]')?.value === "available",
+    null,
+    { timeout: 5000 },
+  );
+  check(true, "stato cambiato direttamente nella tabella della rosa e rimesso disponibile");
+  check(
+    (await page.locator("table.tu-table th", { hasText: "Presenze" }).count()) === 1,
+    "colonna delle presenze in percentuale",
+  );
+  await page.getByRole("combobox", { name: "Reparto" }).selectOption("GK");
+  await page.waitForFunction(() => document.querySelectorAll("table.tu-table tbody tr").length === 1);
+  check(
+    (await page.locator("table.tu-table tbody tr").textContent()).includes("Giocatore Cinque"),
+    "filtro per reparto: solo i portieri",
+  );
+  await page.getByRole("combobox", { name: "Reparto" }).selectOption("all");
+  await treStatus.waitFor({ timeout: 5000 });
   await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
   await page.getByRole("button", { name: "È rientrato" }).click();
   await page.locator(".player-head .tu-status", { hasText: "Disponibile" }).waitFor({ timeout: 5000 });

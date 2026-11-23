@@ -4,10 +4,10 @@
  */
 import type { Availability, AvailabilityStatus, Foot, Player, PlayerInput, Team } from "@trama/core-data";
 import { playerName, statusOn } from "@trama/core-data";
-import { ALL_POSITIONS, roleOf } from "@trama/lineup";
+import { ALL_POSITIONS, attendanceRate, roleOf } from "@trama/lineup";
+import { addDays } from "@trama/method";
 import {
   Button,
-  ButtonLink,
   DataTable,
   Dialog,
   EmptyState,
@@ -29,7 +29,7 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { it } from "../it";
 import { core } from "../store";
-import { today } from "./dates";
+import { localParts, today } from "./dates";
 
 const FEET: Foot[] = ["right", "left", "both"];
 const POSITIONS = ALL_POSITIONS.map((x) => ({ value: x, label: x }));
@@ -137,7 +137,13 @@ export function PlayerDialog({
 interface Row {
   player: Player;
   status: AvailabilityStatus | null;
+  /** Attendance over the trainings with attendance taken (TrainMind's «Presenze»), or null. */
+  attendance: { pct: number; present: number; total: number } | null;
 }
+
+type RoleFilter = "all" | "GK" | "DEF" | "MID" | "FWD";
+/** Statuses set from the table (TrainMind's direct select): from today, until the coach says otherwise. */
+const QUICK: AvailabilityStatus[] = ["injured", "ill", "doubtful", "absent"];
 
 export function Roster({ team }: { team: Team }) {
   const [askConfirm, confirmDialog] = useConfirm();
@@ -146,6 +152,9 @@ export function Roster({ team }: { team: Team }) {
   const [error, setError] = useState("");
   const [availability, setAvailability] = useState<Availability[]>([]);
   const [matchDays, setMatchDays] = useState<string[]>([]);
+  const [trainingDays, setTrainingDays] = useState<string[]>([]);
+  const [sessions, setSessions] = useState<{ done: boolean; present: string[] | null }[]>([]);
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
   const reload = useCallback(
     () =>
@@ -159,6 +168,22 @@ export function Roster({ team }: { team: Team }) {
           ]);
           setAvailability(av);
           setMatchDays(events.filter((e) => e.kind === "match").map((e) => e.startsAt.slice(0, 10)));
+          // Training days: an «Assente» without end holds for its training only, as in Train (one rule for both).
+          setTrainingDays(events.filter((e) => e.kind === "training").map((e) => localParts(e.startsAt).date));
+          // Attendance % over the trainings already held whose attendance was taken (TrainMind).
+          const held = events.filter((e) => e.kind === "training" && e.startsAt <= new Date().toISOString());
+          const att = await core.listAttendanceFor(held.map((e) => e.id)).catch(() => []);
+          setSessions(
+            held.map((e) => {
+              const of = att.filter((a) => a.eventId === e.id);
+              return {
+                done: of.length > 0,
+                present: of.length
+                  ? of.filter((a) => a.status === "present" || a.status === "late").map((a) => a.playerId)
+                  : null,
+              };
+            }),
+          );
         })
         .catch((e: Error) => setError(e.message)),
     [team.id],
@@ -177,14 +202,44 @@ export function Roster({ team }: { team: Team }) {
     }
   };
 
-  const rows: Row[] = (players ?? []).map((player) => ({
+  const all: Row[] = (players ?? []).map((player) => ({
     player,
     status: statusOn(
       availability.filter((a) => a.playerId === player.id),
       today(),
       matchDays,
+      trainingDays,
     ),
+    attendance: attendanceRate(sessions, player.id),
   }));
+  const rows = all.filter((r) => roleFilter === "all" || roleOf(r.player.positions) === roleFilter);
+  const out = all.filter((r) => r.status && r.status !== "doubtful").length;
+  const injured = all.filter((r) => r.status === "injured").length;
+  /** TrainMind's status select in the table: a new status from today, or back available (the open one ends). */
+  const setStatus = async (player: Player, value: string) => {
+    setError("");
+    try {
+      const now = today();
+      if (value === "available") {
+        for (const a of availability.filter(
+          (x) =>
+            x.playerId === player.id && x.fromDate <= now && (!x.toDate || x.toDate >= now) && x.status !== "suspended",
+        ))
+          await (a.fromDate >= now ? core.deleteAvailability(a.id) : core.endAvailability(a.id, addDays(now, -1)));
+      } else
+        await core.addAvailability({
+          playerId: player.id,
+          status: value as AvailabilityStatus,
+          fromDate: now,
+          toDate: null,
+          matches: null,
+          note: null,
+        });
+      await reload();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
   const columns: Column<Row>[] = [
     {
       key: "number",
@@ -211,11 +266,35 @@ export function Roster({ team }: { team: Team }) {
     {
       key: "today",
       header: it.roster.today,
-      cell: ({ status }) =>
-        status ? (
+      cell: ({ player, status }) =>
+        status === "suspended" ? (
           <StatusDot status={dotOf(status)} label={it.team.player.statuses[status]} />
         ) : (
-          <StatusDot status="ok" label={it.team.player.available} />
+          <span className="row tight">
+            <select
+              aria-label={it.roster.statusOf(playerName(player))}
+              value={status ?? "available"}
+              onChange={(e) => void setStatus(player, e.target.value)}
+            >
+              <option value="available">{it.team.player.available}</option>
+              {QUICK.map((q) => (
+                <option key={q} value={q}>
+                  {it.team.player.statuses[q]}
+                </option>
+              ))}
+            </select>
+          </span>
+        ),
+    },
+    {
+      key: "attendance",
+      header: it.roster.attendance,
+      numeric: true,
+      cell: ({ attendance }) =>
+        attendance ? (
+          <span title={it.roster.attendanceOf(attendance.present, attendance.total)}>{attendance.pct}%</span>
+        ) : (
+          "—"
         ),
     },
     {
@@ -227,9 +306,6 @@ export function Roster({ team }: { team: Team }) {
           <Button size="sm" onClick={() => setEditing(player)}>
             {it.roster.editShort}
           </Button>
-          <ButtonLink size="sm" href={`#/squadra/giocatore/${player.id}`}>
-            {it.roster.statusShort}
-          </ButtonLink>
           <IconButton
             size="sm"
             icon={X}
@@ -244,6 +320,7 @@ export function Roster({ team }: { team: Team }) {
   return (
     <Section
       title={players ? it.roster.count(players.length) : it.loading}
+      intro={players ? it.roster.availableCount(all.length - out, all.length, injured) : undefined}
       actions={
         <Button variant="primary" onClick={() => setEditing("new")}>
           {it.roster.add}
@@ -251,6 +328,18 @@ export function Roster({ team }: { team: Team }) {
       }
     >
       {error && <Notice tone="error">{error}</Notice>}
+      {players && players.length > 0 && (
+        <Field label={it.roster.filter}>
+          <Select
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value as RoleFilter)}
+            options={[
+              { value: "all", label: it.roster.allRoles },
+              ...(["GK", "DEF", "MID", "FWD"] as const).map((r) => ({ value: r, label: it.roster.rolesPlural[r] })),
+            ]}
+          />
+        </Field>
+      )}
       {players && (
         <DataTable
           label={it.nav.squad.roster}

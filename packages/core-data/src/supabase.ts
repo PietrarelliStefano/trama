@@ -359,6 +359,17 @@ export class CoreData {
     return (rows as Rows).map(attendanceFromRow);
   }
 
+  /** The attendance of many events at once (the squad's attendance % over the season), in chunks. */
+  async listAttendanceFor(eventIds: readonly string[]): Promise<Attendance[]> {
+    const out: Attendance[] = [];
+    for (let i = 0; i < eventIds.length; i += 150) {
+      const chunk = eventIds.slice(i, i + 150);
+      const rows = must(await this.db.from("attendance").select(ATTENDANCE).in("event_id", chunk));
+      out.push(...(rows as Rows).map(attendanceFromRow));
+    }
+    return out;
+  }
+
   /** Writes the attendance of an event for the given players (others are left as they are). */
   async setAttendance(eventId: string, entries: AttendanceInput[]): Promise<Attendance[]> {
     if (!entries.length) return [];
