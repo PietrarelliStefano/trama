@@ -510,6 +510,7 @@ export const it = {
       },
       field: {
         open: "In campo",
+        sections: "Sezioni della modalità campo",
         notFound: "Seduta non trovata: forse è stata eliminata.",
         offlineFirst: "Senza rete: apri la seduta una volta online per averla anche in campo.",
         allSaved: "Tutto salvato",
@@ -802,6 +803,10 @@ export const it = {
           `${n}′ di esercizi senza un principio del modello: scrivi nel campo «Principio» dell'esercizio un nome del modello di gioco.`,
       },
       sessionEdit: {
+        /** The whole page of a session (plan 2.0, T6: `#/settimana/seduta/<id>`). */
+        openPage: "Apri a pagina intera",
+        backToWeek: "Torna alla settimana",
+        missing: "Questa seduta non c'è più: forse è stata spostata o eliminata.",
         print: "Stampa",
         printNow: "Stampa la seduta",
         notFound: "Seduta non trovata: forse è stata eliminata.",

@@ -82,6 +82,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
   Cerca e l'assistente. Le pagine stanno in un solo elenco (`src/shell/pages.ts`) che usano sia la colonna sia ⌘K; le **rotte non
   cambiano** (`#/oggi`, `#/settimana/...`, `#/partite/...`, `#/squadra/...`, `#/`). Un prodotto nuovo aggiunge le sue pagine lì, mai
   una voce sparsa.
+- **Seduta** (piano 2.0, T6): pannello nella Settimana (`#/settimana/seduta/<lunedì>/<id>`) come anteprima, pagina intera in `#/settimana/seduta/<id>` (`modules/train/session/SessionPage.tsx`); i pezzi (`ExerciseList`, `ExerciseDetail`, `TeamsPanel`, `LibraryDialog`, `DrawDialog`) stanno in `modules/train/session/` e la modalità campo usa gli stessi dove non tocca l'offline.
 - **⌘K** (`src/shell/commands.tsx`, `CommandPalette` di `@trama/ui`): ⌘K / Ctrl+K da ogni pagina o «Cerca» nella colonna; ogni pagina
   che l'organizzazione ha, i giocatori della squadra (scheda), le altre squadre, l'assistente e il tema.
 - **Guscio**: l'assistente è una colonna fissa a destra (la pagina gli fa posto, a tutto schermo sul telefono), mai un pulsante

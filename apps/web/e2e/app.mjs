@@ -413,7 +413,17 @@ try {
     (await sessionAttendance.getByText("Disponibili già segnati presenti").count()) === 1,
     "presenze già compilate con i disponibili, come in TrainMind",
   );
+  // Plan 2.0, T6: the attendance of the whole squad in seconds, whatever its size («Tutti presenti», then save).
+  const attendanceStart = Date.now();
   await sessionAttendance.getByRole("button", { name: "Tutti presenti" }).click();
+  await sessionAttendance.getByRole("button", { name: "Salva presenze" }).click();
+  await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
+  const attendanceSeconds = (Date.now() - attendanceStart) / 1000;
+  const attendanceRows = await sessionAttendance.getByLabel(/^RPE: /).count();
+  check(
+    attendanceSeconds < 30,
+    `presenze di tutta la rosa (${attendanceRows} giocatori) in ${attendanceSeconds.toFixed(1)} s, con due tocchi`,
+  );
   await sessionAttendance.getByLabel("RPE: Giocatore Tre").fill("6");
   await sessionAttendance.getByLabel("RPE di squadra").fill("5");
   await sessionAttendance.getByRole("button", { name: "Salva presenze" }).click();
@@ -492,6 +502,22 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta.png`, fullPage: true });
   if (SHOTS) await page.locator(".teams").screenshot({ path: `${SHOTS}/app-squadre-seduta.png` });
+  // Plan 2.0, T6: the session on its own page (#/settimana/seduta/<id>), and back to the week with it open.
+  const sessionTitle = (await page.locator(".session-sheet h2").first().textContent())
+    .replace(/^\s*MD[+-]?\d?\s*/, "")
+    .trim();
+  await page.getByRole("link", { name: "Apri a pagina intera" }).click();
+  await page.waitForFunction(() => /^#\/settimana\/seduta\/[\w-]+$/.test(location.hash));
+  await page.getByRole("heading", { level: 1, name: sessionTitle }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("ol.exercise-list li").count()) === before + 1 &&
+      (await page.locator(".team-box").count()) === 2,
+    "la seduta a pagina intera ha esercizi e squadre come il pannello",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta-pagina.png`, fullPage: true });
+  await page.getByRole("link", { name: "Torna alla settimana" }).click();
+  await page.locator(".session-sheet").waitFor({ timeout: 5000 });
+  check(true, "dalla pagina della seduta si torna alla settimana con la seduta aperta");
   await page.getByRole("link", { name: "Stampa" }).click();
   await page.locator(".print-exercise").first().waitFor({ timeout: 5000 });
   check(
