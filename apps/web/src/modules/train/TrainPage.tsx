@@ -593,7 +593,7 @@ export default function TrainPage() {
                       return (
                         <div
                           key={d}
-                          className={`week-day${isToday ? " today" : ""}${md === "MD" ? " matchday" : ""}${dropDay === d ? " drop" : ""}`}
+                          className={`week-day${isToday ? " today" : ""}${md === "MD" ? " matchday" : ""}${dropDay === d ? " tu-drop-target" : ""}`}
                           aria-current={isToday ? "date" : undefined}
                           // A session dragged onto another day moves there (same time; the MD label follows).
                           onDragOver={(e) => {
@@ -636,7 +636,7 @@ export default function TrainPage() {
                                   setDragging(null);
                                   setDropDay(null);
                                 }}
-                                className={`week-card ${i.session?.md ? (MD_INFO[i.session.md as keyof typeof MD_INFO]?.kind ?? "") : ""}${open === i.event.id ? " open" : ""}`}
+                                className={`week-card tu-draggable ${i.session?.md ? (MD_INFO[i.session.md as keyof typeof MD_INFO]?.kind ?? "") : ""}${open === i.event.id ? " open" : ""}`}
                                 aria-expanded={open === i.event.id}
                                 onClick={(e) => {
                                   opener.current = e.currentTarget;
