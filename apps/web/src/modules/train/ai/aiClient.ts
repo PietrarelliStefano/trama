@@ -2,6 +2,7 @@
  * Calls the AI function (`/api/ai`) with the user's access token; errors come back as Italian messages.
  * The answer of the assistant is streamed: `onText` gets the text as it arrives.
  */
+import type { BoardDraft } from "@trama/board-core";
 import type {
   AiContext,
   AiDraftExercise,
@@ -32,7 +33,7 @@ function errorOf(code: string | undefined, status: number, missing?: string[]): 
   return new Error(typeof known === "string" ? known : t.errors.generic(status));
 }
 
-async function call(kind: AiKind, teamId: string, context: AiContext, extra: Record<string, unknown>) {
+async function call(kind: AiKind, teamId: string, context: AiContext | undefined, extra: Record<string, unknown>) {
   let res: Response;
   try {
     res = await fetch(endpoint(), {
@@ -48,6 +49,11 @@ async function call(kind: AiKind, teamId: string, context: AiContext, extra: Rec
     throw errorOf(body.error, res.status, body.missing);
   }
   return res;
+}
+
+/** «Lavagna da testo» (Trama Board): the coach's description → the AI's draft of the board (the app makes it). */
+export async function boardFromText(teamId: string, request: string): Promise<BoardDraft> {
+  return (await (await call("board", teamId, undefined, { request })).json()) as BoardDraft;
 }
 
 export async function proposeWeek(teamId: string, context: AiContext, request = ""): Promise<WeekDraft> {
