@@ -3,7 +3,7 @@ import { type Player } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { type SessionTeam } from "@trama/method";
 import { it } from "../../../it";
-import { moveInTeams, sideStats, type TeamSlot } from "../exercises";
+import { moveInTeams, sideStats, teamCoverage, type TeamSlot } from "../exercises";
 
 const s = it.modules.train.sessionEdit;
 
@@ -16,11 +16,14 @@ export function TeamsPanel({
   players,
   labels,
   onChange,
+  systems = [],
 }: {
   teams: readonly SessionTeam[];
   players: readonly Player[];
   labels?: readonly string[];
   onChange?: (teams: SessionTeam[]) => void;
+  /** Systems to check each team against (TrainMind's «1-4-3-3 ✓ / manca centrale»). */
+  systems?: readonly string[];
 }) {
   const name = (id: string) => {
     const p = players.find((x) => x.id === id);
@@ -75,7 +78,13 @@ export function TeamsPanel({
     <div className="teams">
       {teams.map((tm, k) => (
         <div key={k} className="team-box">
-          <h4>{labels?.[k] ?? s.teamName(k)}</h4>
+          <h4>
+            {!labels && k < 3 && <span className={`tu-team-swatch tu-team-swatch--${k}`} aria-hidden="true" />}
+            {labels?.[k] ?? s.teamName(k)}
+          </h4>
+          {systems.length > 0 && (
+            <p className="muted small">{teamCoverage([...tm.sub.A, ...tm.sub.B], players, systems).join(" · ")}</p>
+          )}
           {side(tm.sub.A, { team: k, side: "A" }, "A")}
           {side(tm.sub.B, { team: k, side: "B" }, "B")}
           {(tm.goalkeepers.length > 0 || onChange) &&

@@ -26,6 +26,7 @@ export function ExerciseList({
   onRate,
   onMove,
   onEdit,
+  onReplace,
   onRemove,
 }: {
   items: readonly Exercise[];
@@ -41,6 +42,8 @@ export function ExerciseList({
   onRate: (key: string, o: ExerciseOutcome) => void;
   onMove: (index: number, by: -1 | 1) => void;
   onEdit: (index: number) => void;
+  /** TrainMind's «Sostituisci… dalla libreria». */
+  onReplace?: (index: number) => void;
   onRemove: (index: number) => void;
 }) {
   const [details, setDetails] = useState<ReadonlySet<number>>(new Set());
@@ -124,6 +127,11 @@ export function ExerciseList({
                   ↓
                 </button>
                 <button onClick={() => onEdit(k)}>{s.edit}</button>
+                {onReplace && (
+                  <button className="ghost" aria-label={s.replaceOf(e.name)} onClick={() => onReplace(k)}>
+                    {s.replaceFromLibrary}
+                  </button>
+                )}
                 <button className="ghost danger" aria-label={s.remove(e.name)} onClick={() => onRemove(k)}>
                   ✕
                 </button>

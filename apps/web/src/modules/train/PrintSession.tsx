@@ -6,7 +6,7 @@
  */
 import type { CalendarEvent, Player, SessionGuest, Team, TrainSession, TrainWeek } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
-import { mondayOf, readSessionDoc, type Exercise } from "@trama/method";
+import { mondayOf, readSessionDoc, type Exercise, type TrainProfile } from "@trama/method";
 import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -26,6 +26,7 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
     week: TrainWeek | null;
     match: CalendarEvent | null;
     present: number | null;
+    spaces?: TrainProfile["spaces"];
   } | null>(null);
   const [error, setError] = useState("");
   const [making, setMaking] = useState<"full" | "field" | null>(null);
@@ -36,12 +37,13 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
       if (!event) throw new Error(s.notFound);
       const day = localParts(event.startsAt).date;
       const monday = mondayOf(day);
-      const [sessions, players, guests, weeks, attendance] = await Promise.all([
+      const [sessions, players, guests, weeks, attendance, profile] = await Promise.all([
         core.listSessions([eventId]),
         core.listPlayers(team.id),
         core.listGuests([eventId]).catch(() => []),
         core.listTrainWeeks(team.id, monday, monday).catch(() => []),
         core.listAttendance(eventId).catch(() => []),
+        core.getTrainProfile(team.id).catch(() => null),
       ]);
       // The next match from the session's day (the one the week prepares).
       const match =
@@ -57,6 +59,7 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
         week: weeks[0] ?? null,
         match,
         present: here ? here + guests.length : null,
+        ...(profile ? { spaces: profile.spaces } : {}),
       });
     })().catch((e: Error) => setError(e.message));
   }, [team.id, eventId]);
@@ -109,6 +112,7 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
         })),
         notes: doc?.notes ?? "",
         present: data.present,
+        ...(data.spaces ? { spaces: data.spaces } : {}),
       };
       const blob = await sessionPdf(input, mode, (e) => drawingPng(e));
       const a = document.createElement("a");

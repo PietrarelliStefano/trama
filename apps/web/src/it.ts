@@ -865,6 +865,14 @@ export const it = {
       },
       sessionEdit: {
         tabSheet: "Scheda",
+        coverOk: (system: string) => `${system} ✓`,
+        coverSmall: (system: string, n: number, list: string) => `${system} ✓ (in ${n}: senza ${list})`,
+        coverMissing: (system: string, list: string) => `${system}: manca ${list}`,
+        spacePerPlayer: (n: number, verdict: "ok" | "narrow" | "wide") =>
+          `${n} m²/giocatore${verdict === "narrow" ? " · stretto" : verdict === "wide" ? " · largo" : ""}`,
+        spaceRange: (lo: number, hi: number) => `fascia del tipo di lavoro: ${lo}-${hi} m² per giocatore`,
+        replaceFromLibrary: "Sostituisci dalla libreria",
+        replaceOf: (name: string) => `Sostituisci ${name} dalla libreria`,
         tabEdit: "Modifica",
         tabAfter: "Dopo la seduta",
         sessionSaved: "Seduta salvata.",
@@ -943,7 +951,8 @@ export const it = {
         propose: "Proponi le squadre",
         reshuffle: "Rifai le squadre",
         clearTeams: "Togli le squadre",
-        teamName: (k: number) => `Squadra ${k + 1}`,
+        // TrainMind's team names, with their bib colours (Rossi, Blu, Gialli).
+        teamName: (k: number) => ["Rossi", "Blu", "Gialli", "Verdi"][k] ?? `Squadra ${k + 1}`,
         goalkeepers: "Portieri",
         movePlayer: (name: string) => `Sposta ${name}`,
         moveTo: "Sposta a…",

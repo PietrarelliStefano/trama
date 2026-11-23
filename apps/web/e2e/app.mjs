@@ -608,8 +608,25 @@ try {
     "l'esercizio salvato compare nella libreria della società",
   );
   await page.locator("dialog.wide").getByRole("button", { name: "Chiudi" }).click();
+  // TrainMind's «Sostituisci… dalla libreria»: another exercise in the same place, same minutes and phase.
+  const second = page.locator("li.exercise-row").nth(1);
+  const secondText = await second.textContent();
+  const secondMinutes = secondText.match(/(\d+)′/)?.[1];
+  await second.getByRole("button", { name: /dalla libreria$/ }).click();
+  await page.getByLabel("Cerca").fill("possesso");
+  await page.locator(".library-item").first().click();
+  await page.waitForFunction((old) => document.querySelectorAll("li.exercise-row")[1]?.textContent !== old, secondText);
+  check(
+    (await page.locator("li.exercise-row").count()) === before + 1 &&
+      (await page.locator("li.exercise-row").nth(1).textContent()).includes(`${secondMinutes}′`),
+    "«Sostituisci dalla libreria»: stesso posto e stessi minuti",
+  );
   await page.locator(".edit-actions").getByRole("button", { name: "Salva", exact: true }).click();
   await page.getByRole("tab", { name: "Scheda", selected: true }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator(".sheet-exercises .badge", { hasText: "m²/giocatore" }).count()) >= 1,
+    "nella scheda lo spazio per giocatore, come in TrainMind",
+  );
   check(
     (await page.locator(".sheet-exercises li").count()) === before + 1 &&
       (await page.locator(".sheet-exercises .exercise-details").count()) === before + 1,
@@ -621,7 +638,7 @@ try {
   check((await page.locator(".team-box").count()) === 2, "squadre della seduta proposte tra i giocatori disponibili");
   // As in TrainMind the teams can be changed by hand: a player moved to the other team; each side shows its roles.
   const inFirst = await page.locator(".team-box").first().locator("li").count();
-  await page.locator(".team-box").first().locator("select").first().selectOption({ label: "Squadra 2 · A" });
+  await page.locator(".team-box").first().locator("select").first().selectOption({ label: "Blu · A" });
   await page.waitForFunction(
     (n) => document.querySelectorAll(".team-box")[0]?.querySelectorAll("li").length === n - 1,
     inFirst,
