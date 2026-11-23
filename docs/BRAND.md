@@ -152,8 +152,8 @@ Verifica del 20/11/2026 sui registri (RDAP Verisign per `.com`, Google Registry 
 
 | Dominio | Stato | Uso |
 |---|---|---|
-| **tramafootball.com** | libero | **dominio principale** (sito, email) |
-| **tramafootball.app** | libero | app web (`tramafootball.app` o `app.tramafootball.com`) |
+| **tramafootball.com** | **comprato** (23/11) | **dominio principale** (sito, email); per ora rimanda all'app |
+| **tramafootball.app** | **comprato** (23/11), **attivo** | app web: `https://tramafootball.app` (Vercel, DNS su Cloudflare) |
 | tramacalcio.com, tramacalcio.app | liberi | difensivi, redirect al principale; utili per le ricerche in italiano («trama calcio») |
 | tramacoach.com, tramacoach.app | liberi | difensivi, facoltativi |
 | trama.com, trama.app, trama.dev, tramaapp.com, gettrama.com | occupati | `trama.app` è uno strumento per storie interattive, altro settore |
