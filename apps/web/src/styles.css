@@ -303,7 +303,7 @@ label.button.primary {
 }
 .card-actions button,
 .card-actions select {
-  min-height: 32px;
+  min-height: 44px;
   padding: 4px 10px;
   font-size: 0.85rem;
 }
@@ -2222,6 +2222,9 @@ table.seen tr.to-train td:first-child {
     border-bottom: 1px solid var(--line);
   }
   .suite-strip a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     white-space: nowrap;
   }
   .suite-strip-tabs {

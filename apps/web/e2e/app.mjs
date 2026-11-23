@@ -8,7 +8,7 @@
  * folder → move → play → export JSON → delete. Not in CI yet (needs a browser).
  */
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -1698,6 +1698,116 @@ try {
     await page.screenshot({ path: `${SHOTS}/phone-assistente.png` });
     await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
   }
+
+  // ── Phone, iPad and desk in the light theme (plan 2.0, T11): no sideways scroll, text contrast ≥ 4.5:1
+  // (3:1 for large text), touch targets ≥ 44 px on phone and iPad. Comparison screenshots in SHOTS/t11.
+  await page.evaluate(() => {
+    localStorage.setItem("trama.theme", "light");
+    document.documentElement.dataset.theme = "light";
+  });
+  const a11yPages = phonePages.filter(([name]) => name !== "squalifiche");
+  const lowContrast = new Set();
+  const smallTargets = new Set();
+  const scrolls = [];
+  let textsChecked = 0;
+  for (const width of [390, 820, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 860 });
+    for (const [name, hash] of a11yPages) {
+      await page.evaluate((h) => (location.hash = h), hash);
+      await page.waitForTimeout(600);
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (extra > 0) scrolls.push(`${name}@${width} (+${extra} px)`);
+      if (SHOTS) {
+        mkdirSync(`${SHOTS}/t11`, { recursive: true });
+        await page.screenshot({ path: `${SHOTS}/t11/${name}-${width}.png`, fullPage: true });
+      }
+      const report = await page.evaluate((touch) => {
+        // «rgb(r g b / a)» or, from color-mix(), «color(srgb r g b / a)» with channels from 0 to 1.
+        const rgb = (s) => {
+          const n = (s.match(/[\d.]+/g) ?? []).map(Number);
+          if (!s.startsWith("color(")) return n;
+          return [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1];
+        };
+        const lum = ([r, g, b]) => {
+          const ch = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+        };
+        const ratio = (a, b) => {
+          const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+          return (hi + 0.05) / (lo + 0.05);
+        };
+        // The colour behind an element: the first ancestor with an opaque background (gradients and images skipped).
+        const behind = (el) => {
+          for (let e = el; e; e = e.parentElement) {
+            const cs = getComputedStyle(e);
+            if (cs.backgroundImage !== "none") return null;
+            const c = rgb(cs.backgroundColor);
+            if (c.length >= 3 && (c[3] ?? 1) >= 0.95) return c;
+          }
+          return rgb(getComputedStyle(document.body).backgroundColor);
+        };
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && Number(cs.opacity) > 0.5;
+        };
+        const low = [];
+        let texts = 0;
+        for (const el of document.querySelectorAll("body *")) {
+          if (
+            el.closest("svg, canvas, trama-board-editor, trama-board-player, [aria-hidden='true'], :disabled, .pitch")
+          )
+            continue;
+          const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+          if (!own || !visible(el)) continue;
+          const cs = getComputedStyle(el);
+          const fg = rgb(cs.color);
+          if ((fg[3] ?? 1) < 0.95) continue;
+          const bg = behind(el);
+          if (!bg) continue;
+          texts++;
+          const size = parseFloat(cs.fontSize);
+          const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
+          const r = ratio(fg, bg);
+          if (r < (large ? 3 : 4.5))
+            low.push(
+              `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} «${el.textContent.trim().slice(0, 24)}» ${r.toFixed(2)}`,
+            );
+        }
+        const small = [];
+        if (touch)
+          for (const el of document.querySelectorAll(
+            "main button, main a.tu-btn, main .tu-input, main select, .tu-tab, .tu-segment, .rail a, .rail button, .suite-strip a, .suite-strip button",
+          )) {
+            if (!visible(el) || el.closest("trama-board-editor, .tu-table td.is-num, dialog:not([open])")) continue;
+            const r = el.getBoundingClientRect();
+            if (r.height < 44 && r.width < 44)
+              small.push(
+                `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} «${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 20)}» ${Math.round(r.width)}×${Math.round(r.height)}`,
+              );
+            else if (r.height < 44 && el.matches(".tu-btn, .tu-input, .tu-tab, .tu-segment, select"))
+              small.push(
+                `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} «${(el.textContent || "").trim().slice(0, 20)}» h ${Math.round(r.height)}`,
+              );
+          }
+        return { low, small, texts };
+      }, width < 1280);
+      textsChecked += report.texts;
+      for (const x of report.low) lowContrast.add(`${name}@${width}: ${x}`);
+      for (const x of report.small) smallTargets.add(`${name}@${width}: ${x}`);
+    }
+  }
+  check(scrolls.length === 0, `a 390, 820 e 1280 px, tema chiaro, nessuna pagina scorre di lato ${scrolls.join(", ")}`);
+  check(textsChecked > 1000, `contrasto misurato su ${textsChecked} testi`);
+  check(
+    lowContrast.size === 0,
+    `contrasto del testo ≥ 4,5:1 (3:1 per il testo grande) ${[...lowContrast].slice(0, 15).join(" | ")}`,
+  );
+  check(smallTargets.size === 0, `bersagli ≥ 44 px su telefono e iPad ${[...smallTargets].slice(0, 15).join(" | ")}`);
+  await page.evaluate(() => {
+    localStorage.removeItem("trama.theme");
+    document.documentElement.dataset.theme = "dark";
+  });
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
 

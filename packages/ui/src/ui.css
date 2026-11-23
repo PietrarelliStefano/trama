@@ -1229,3 +1229,23 @@
     display: none;
   }
 }
+
+/* ── Touch (plan 2.0, T11): on phone and iPad every control is at least 44 px (BRAND §11) ─────── */
+@media (pointer: coarse), (max-width: 1024px) {
+  .tu-btn,
+  .tu-btn--sm,
+  .tu-input,
+  .tu-stepper-btn,
+  .tu-stepper-input,
+  .tu-switch,
+  .tu-segment,
+  .tu-tab,
+  .tu-menu-item,
+  .tu-command-item {
+    min-height: 44px;
+  }
+  .tu-icon-btn,
+  .tu-stepper-btn {
+    min-width: 44px;
+  }
+}
