@@ -238,5 +238,9 @@ tutto (le liste, le tabelle e i campi di testo restano dritti); campo in prospet
 | Struttura | `PageHeader`, `Section`, `ListRow`, `DataTable` (blocchi sotto i 640 px), `Stat`, `Notice`, `EmptyState`, `FormGrid`, `FieldRow` |
 | Calcio | `MicrocycleProfile` (previsto come contorno, svolto pieno, partita in ambra), `PitchThumb` (dal motore della lavagna), `PlayerNumber`, `StatusDot`, `MatchSteps`, `DurationBar` |
 
+In più (T4): `CommandPalette` (⌘K) e `SaveIndicator` (lo stesso indicatore ovunque una pagina si salva da sola: pallino verde salvato, arancio in corso, rosso errore).
+
+Guscio (T4): colonna con la squadra attiva in cima (icona e segno in gesso, non ambra), «Cerca» con ⌘K, poi i prodotti; nessun pulsante flottante sopra i contenuti (l'assistente è una colonna fissa a destra); conferme brevi con i messaggi in sovrimpressione in basso al centro, sopra la barra sul telefono.
+
 Regole: stili solo dalle variabili `--trama-*` e classi con il prefisso `tu-` (test in `packages/ui`); icone `lucide-react` (tratto 2); nessuna etichetta in maiuscolo tranne marchio e giorni MD; selezioni in gesso/inchiostro, mai ambra; Esc chiude ogni livello e il fuoco torna dove era.
 

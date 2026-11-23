@@ -23,5 +23,16 @@ export const it = {
   real: "svolto",
   profileDay: (label: string, planned: number, real: number | null) =>
     `${label}: previsto ${planned}${real === null ? "" : `, svolto ${real}`}`,
+  commandTitle: "Trova e apri",
+  commandPlaceholder: "Cerca una pagina, un giocatore o un'azione…",
+  commandEmpty: (q: string) => `Niente per «${q}».`,
+  saveState: {
+    saved: "Salvato",
+    savedAt: (time: string) => `Salvato alle ${time}`,
+    saving: "Salvataggio…",
+    pending: "Modifiche da salvare",
+    error: (msg?: string) => (msg ? `Non salvato: ${msg}` : "Non salvato"),
+    readOnly: "Sola lettura",
+  },
   status: { ok: "disponibile", warn: "limitato", out: "fuori", none: "nessun dato" },
 } as const;

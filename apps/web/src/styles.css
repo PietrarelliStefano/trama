@@ -375,17 +375,6 @@ input[type="checkbox"] {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.status {
-  font-size: 0.85rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.status.saved {
-  color: var(--select);
-}
-.status.error {
-  color: var(--danger);
-}
 .modes {
   display: flex;
   gap: 4px;
@@ -2053,6 +2042,10 @@ table.seen tr.to-train td:first-child {
 .suite-product[data-product="board"] {
   --c: var(--trama-product-board);
 }
+/* The team in chalk (ink on light): amber stays for the main action (BRAND §2). */
+.suite-product[data-product="team"] {
+  --c: var(--ink);
+}
 .suite-product:hover {
   background: var(--raised);
 }
@@ -2119,8 +2112,20 @@ table.seen tr.to-train td:first-child {
   font-weight: 600;
 }
 .rail-out {
-  align-self: flex-start;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
   color: var(--muted);
+  text-align: left;
+}
+/* «Cerca» opens ⌘K; the active team's switch sits under its name. */
+.rail-out kbd,
+.rail-team-switch {
+  margin-left: auto;
+  font-size: 0.75rem;
 }
 .suite-strip {
   display: none;
@@ -2186,8 +2191,20 @@ table.seen tr.to-train td:first-child {
   .rail-sub,
   .rail-out,
   .rail .grow,
-  .rail-text small {
+  .rail-text small,
+  .rail-team-switch,
+  .rail .rail-assistant {
     display: none;
+  }
+  /* The team is the fifth item of the bar, after Oggi and the products; toasts stay above the bar. */
+  .rail-team {
+    display: contents;
+  }
+  :root {
+    --tu-toast-offset: 96px;
+  }
+  .rail-team-link {
+    order: 9;
   }
   .suite-product {
     grid-template-columns: minmax(0, 1fr);
@@ -2203,13 +2220,18 @@ table.seen tr.to-train td:first-child {
   }
   .suite-strip {
     display: flex;
-    overflow-x: auto;
+    align-items: center;
     gap: 4px;
     padding-bottom: 4px;
     border-bottom: 1px solid var(--line);
   }
   .suite-strip a {
     white-space: nowrap;
+  }
+  .suite-strip-tabs {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
   }
 }
 @media print {
@@ -2487,10 +2509,9 @@ table.seen tr.to-train td:first-child {
 }
 
 /* ── Dark first (docs/BRAND.md §5): depth from the product colour, never from new colours ─────── */
-.rail-theme {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
+.rail-out svg {
+  width: 18px;
+  height: 18px;
 }
 button,
 a.button,
@@ -2748,16 +2769,6 @@ dialog {
 .badge.warn::before {
   content: "⚠ ";
 }
-.player-link {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-.player-link:hover,
-.player-link:focus-visible {
-  color: var(--prod, var(--accent-text));
-  text-decoration: underline;
-}
 .availability-form {
   border-top: 1px solid var(--line);
   padding-top: 12px;
@@ -2773,11 +2784,6 @@ table.list td.actions > * + * {
 }
 table.list .badge {
   white-space: nowrap;
-}
-.player-link {
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 3px;
 }
 button.small,
 a.button.small,
@@ -3395,10 +3401,6 @@ th {
   }
   body:has(.assistant) .session-sheet {
     right: 0;
-  }
-  .suite-product.rail-assistant {
-    width: auto;
-    text-align: center;
   }
   .rail .suite-product {
     padding: 5px 6px;

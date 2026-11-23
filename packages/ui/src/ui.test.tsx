@@ -8,12 +8,14 @@ import {
   DataTable,
   DurationBar,
   EmptyState,
+  filterCommands,
   MatchSteps,
   MicrocycleProfile,
   NumberStepper,
   PageHeader,
   PlayerNumber,
   Section,
+  SaveIndicator,
   Segmented,
   StatusDot,
   Switch,
@@ -135,6 +137,26 @@ describe("components", () => {
       '<h1 class="tu-page-title">Rosa</h1>',
     );
     expect(html(<Section title="Staff">x</Section>)).toContain('<h2 class="tu-section-title">Staff</h2>');
+  });
+});
+
+describe("command palette and save indicator", () => {
+  const cmds = [
+    { id: "a", label: "Settimana", group: "Train", onSelect: () => undefined },
+    { id: "b", label: "Partite", group: "Squad", keywords: "convocazione distinta", onSelect: () => undefined },
+    { id: "c", label: "Libreria", group: "Train", onSelect: () => undefined },
+  ];
+  it("filters by label, group and keywords, ignoring accents and case", () => {
+    expect(filterCommands(cmds, "").map((c) => c.id)).toEqual(["a", "b", "c"]);
+    expect(filterCommands(cmds, "CONVOCAZIONE").map((c) => c.id)).toEqual(["b"]);
+    expect(filterCommands(cmds, "train").map((c) => c.id)).toEqual(["a", "c"]);
+    expect(filterCommands(cmds, "li").map((c) => c.id)[0]).toBe("c");
+  });
+  it("save indicator: one sentence per state, read aloud", () => {
+    expect(html(<SaveIndicator state={{ kind: "saving" }} />)).toContain("Salvataggio…");
+    expect(html(<SaveIndicator state={{ kind: "error", message: "rete" }} />)).toContain("Non salvato: rete");
+    expect(html(<SaveIndicator state={{ kind: "saved" }} />)).toContain('class="tu-save is-saved" role="status"');
+    expect(html(<SaveIndicator state={{ kind: "idle" }} />)).toBe("");
   });
 });
 

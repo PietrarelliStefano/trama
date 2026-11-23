@@ -3,6 +3,7 @@
  * model in the coach's words, session structure, style of the days, per phase what the coach wants and what
  * the team does today, space per player, staff, warm-up and final game, the coach's switches for the AI.
  */
+import { useToast } from "@trama/ui";
 import type { Team } from "@trama/core-data";
 import {
   AI_RULES,
@@ -52,7 +53,7 @@ function Text({
 
 export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) {
   const [p, setP] = useState<TrainProfile | null>(null);
-  const [status, setStatus] = useState("");
+  const toast = useToast();
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -70,7 +71,6 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
   const ro = !canEdit;
   const set = (patch: Partial<TrainProfile>) => {
     setP({ ...p, ...patch });
-    setStatus("");
   };
 
   return (
@@ -81,7 +81,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
         setError("");
         try {
           setP(await core.saveTrainProfile(team.id, readProfile(p)));
-          setStatus(t.saved);
+          toast(t.saved, "ok");
         } catch (err) {
           setError((err as Error).message);
         }
@@ -445,7 +445,6 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
           <button className="primary" type="submit">
             {t.save}
           </button>
-          {status && <span role="status">{status}</span>}
         </div>
       )}
     </form>

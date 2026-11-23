@@ -6,7 +6,9 @@ import { AcceptInvite } from "./team/Staff";
 import { moduleOfRoute, type ModuleEntry } from "./modules/registry";
 import { RightsProvider, useEntitlement, useRights } from "./rights";
 import { SessionProvider, useSession } from "./session";
+import { CommandHost } from "./shell/commands";
 import { SuiteNav } from "./SuiteNav";
+import { ToastProvider } from "@trama/ui";
 import { TeamPage, type TeamTab } from "./team/TeamPage";
 import { TeamProvider, useTeam } from "./team/team";
 
@@ -205,8 +207,12 @@ function Gate() {
   return (
     <TeamProvider>
       <RightsProvider>
-        <Pages />
-        <AssistantHost />
+        {/* One place for «Salvato» and the like (plan 2.0, T4), ⌘K on every page. */}
+        <ToastProvider>
+          <Pages />
+          <AssistantHost />
+          <CommandHost />
+        </ToastProvider>
       </RightsProvider>
     </TeamProvider>
   );

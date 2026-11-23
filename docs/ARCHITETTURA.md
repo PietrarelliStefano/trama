@@ -73,11 +73,20 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 - **Oggi** (PR #22 e blocco 3): barra della suite accesa dai diritti (`my_entitlements`), moduli in `src/modules/` caricati a richiesta
   (`board` con lavagne ed editor; `train` e `squad` come pagine d'attesa), Squadra del nucleo (rosa, calendario, presenze con RPE e
   minuti), spazio personale al primo accesso, `MemoryCoreData` senza account.
-- **Navigazione** (riprogettazione approvata da Stefano il 21/11 su schermate di prova): colonna fissa in `SuiteNav.tsx` con
-  «Oggi» e i prodotti attivi (Train, Squad, Board), ognuno con il suo logo (`packages/tokens/icons`) e il suo colore (`--trama-product-*`);
-  sotto il prodotto aperto le sue sezioni: Train › Settimana, Stagione, Metodo e modello, Libreria; Squad › Partite, Calendario,
-  Rosa, Classifica, Squalifiche, Staff (Calendario, Rosa e Staff sono nucleo: visibili anche senza `squad`). Su telefono la colonna è una
-  barra in basso e le sezioni una striscia in alto. Un prodotto nuovo aggiunge le sue sezioni lì, mai una voce sparsa.
+- **Navigazione** (piano 2.0, T4, 23/11; prima versione approvata da Stefano il 21/11): colonna fissa in `SuiteNav.tsx`. In cima la
+  **squadra attiva** (`team/team.tsx`: nome, stagione, scelta tra più squadre) con sotto **Rosa, Calendario e Staff** (nucleo: visibili
+  con qualsiasi modulo attivo, decisione del 23/11); poi **Cerca** (⌘K); poi «Oggi» e i prodotti attivi (Train, Squad, Board), ognuno con
+  il suo logo (`packages/tokens/icons`) e il suo colore (`--trama-product-*`) e, quando è aperto, le sue sezioni: Train › Settimana,
+  Stagione, Metodo e modello, Libreria; Squad › Partite, Classifica, Squalifiche; in fondo l'assistente, il tema e l'uscita. Su
+  telefono la colonna è una barra in basso a cinque voci (Oggi, Train, Squad, Board, la squadra) e in alto una striscia con le sezioni,
+  Cerca e l'assistente. Le pagine stanno in un solo elenco (`src/shell/pages.ts`) che usano sia la colonna sia ⌘K; le **rotte non
+  cambiano** (`#/oggi`, `#/settimana/...`, `#/partite/...`, `#/squadra/...`, `#/`). Un prodotto nuovo aggiunge le sue pagine lì, mai
+  una voce sparsa.
+- **⌘K** (`src/shell/commands.tsx`, `CommandPalette` di `@trama/ui`): ⌘K / Ctrl+K da ogni pagina o «Cerca» nella colonna; ogni pagina
+  che l'organizzazione ha, i giocatori della squadra (scheda), le altre squadre, l'assistente e il tema.
+- **Guscio**: l'assistente è una colonna fissa a destra (la pagina gli fa posto, a tutto schermo sul telefono), mai un pulsante
+  flottante; i salvataggi automatici si vedono con un solo indicatore (`SaveIndicator`, lavagna e piano gara) e le conferme
+  («Salvato», «Metodo salvato»…) con i messaggi in sovrimpressione di `ToastProvider`, montato una volta in `App.tsx`.
 - **Il giocatore** (decisione di Stefano del 22/11, dopo le sovrapposizioni tra Train e Squad): una sola scheda, aperta da
   Squad › Rosa (`#/squadra/giocatore/<id>`, nucleo). Contiene i dati (numero, ruoli, piede, anno), la **disponibilità** (infortunato,
   malato, in dubbio, assente, squalificato, dal giorno al rientro previsto, nota libera senza diagnosi) e, solo con Train, il riepilogo

@@ -121,6 +121,12 @@ try {
         (await page.evaluate(() => document.activeElement?.textContent)) === "Apri il pannello",
         "il fuoco torna al pulsante che ha aperto il pannello",
       );
+      await page.getByRole("button", { name: "Apri ⌘K" }).click();
+      const palette = page.getByRole("dialog", { name: "Trova e apri" });
+      await palette.getByRole("combobox").fill("ros");
+      check((await palette.getByRole("option").allTextContents()).join() === "Rosa", "⌘K filtra mentre si scrive");
+      await page.keyboard.press("Escape");
+      check(!(await palette.isVisible()), "Esc chiude ⌘K");
       await page.getByRole("button", { name: "Mostra un avviso" }).click();
       check(await page.getByRole("status").getByText("Convocazione salvata").isVisible(), "l'avviso compare");
       // Phone: nothing scrolls sideways, the table becomes blocks.

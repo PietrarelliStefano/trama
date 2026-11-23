@@ -3,6 +3,7 @@
  * goal, state and goal of the group, goalkeeping coach; after the match «Com'è andata?» with the coach's
  * review and the AI's analysis of what to train next week, which the next week's proposal reads.
  */
+import { useToast } from "@trama/ui";
 import type { Team, TrainWeek } from "@trama/core-data";
 import {
   addDays,
@@ -315,7 +316,7 @@ export function WeekPlanPanel({
   const [stored, setStored] = useState<TrainWeek | null>(null);
   const [last, setLast] = useState<TrainWeek | null>(null);
   const [plan, setPlan] = useState<WeekPlan>(EMPTY_WEEK_PLAN);
-  const [status, setStatus] = useState("");
+  const toast = useToast();
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
 
@@ -329,7 +330,6 @@ export function WeekPlanPanel({
         setStored(here);
         setLast(weeks.find((w) => w.weekStart === addDays(monday, -7)) ?? null);
         setPlan(here?.plan ?? EMPTY_WEEK_PLAN);
-        setStatus("");
       },
       (e: Error) => live && setError(e.message),
     );
@@ -343,7 +343,6 @@ export function WeekPlanPanel({
   const ro = !canEdit;
   const set = (patch: Partial<WeekPlan>) => {
     setPlan({ ...plan, ...patch });
-    setStatus("");
   };
   const lastAi = last?.review?.ai;
 
@@ -382,7 +381,7 @@ export function WeekPlanPanel({
             const saved = await core.saveTrainWeek(team.id, monday, { plan });
             setStored(saved);
             setPlan(saved.plan);
-            setStatus(t.saved);
+            toast(t.saved, "ok");
           } catch (err) {
             setError((err as Error).message);
           }
@@ -478,7 +477,6 @@ export function WeekPlanPanel({
         {canEdit && (
           <div className="row">
             <button type="submit">{t.save}</button>
-            {status && <span role="status">{status}</span>}
           </div>
         )}
       </form>

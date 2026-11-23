@@ -90,7 +90,7 @@ try {
   const editor = page.locator("trama-board-editor");
   await editor.focus();
   await page.keyboard.press("n");
-  await page.waitForSelector(".status.saved", { timeout: 5000 });
+  await page.waitForSelector(".tu-save.is-saved", { timeout: 5000 });
   check(true, "salvataggio automatico dopo la modifica");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-board.png` });
 
@@ -101,7 +101,7 @@ try {
 
   // Phase camera (board/3): chosen in the phase's panel, saved in the board, followed in «Riproduci» and videos.
   await page.locator("trama-board-editor").getByLabel("Telecamera (Riproduci e video)").selectOption("ball2");
-  await page.waitForSelector(".status.saved", { timeout: 5000 });
+  await page.waitForSelector(".tu-save.is-saved", { timeout: 5000 });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page
@@ -181,7 +181,7 @@ try {
   await page.getByLabel("Cartello iniziale").check();
   await page.getByLabel("Formazione: Squadra A").check();
   await page.getByLabel("Banner numerato per fase").check();
-  await page.waitForSelector(".status.saved", { timeout: 5000 });
+  await page.waitForSelector(".tu-save.is-saved", { timeout: 5000 });
   const [video] = await Promise.all([
     page.waitForEvent("download", { timeout: 120_000 }),
     page.getByRole("button", { name: "Video", exact: true }).click(),
@@ -228,9 +228,13 @@ try {
   check(true, "eliminata dopo la conferma");
 
   // ── The suite: Squadra (team, squad, calendar, attendance), in memory without an account ──
-  await page.getByRole("navigation", { name: "Prodotti della suite" }).getByRole("link", { name: "Squad" }).click();
+  // The active team is at the top of the rail (plan 2.0, T4): without one it offers to create it.
+  await page
+    .getByRole("navigation", { name: "Prodotti della suite" })
+    .getByRole("link", { name: /^Crea la squadra/ })
+    .click();
   await page.getByRole("heading", { name: "Crea la tua squadra" }).waitFor({ timeout: 5000 });
-  check(true, "dalla barra della suite si va alla squadra, che chiede di crearla");
+  check(true, "dalla colonna si va alla squadra, che chiede di crearla");
   await page.getByLabel("Nome della squadra").fill("Juniores U19");
   await page.getByRole("button", { name: "Crea la squadra" }).click();
   await page.locator(".eyebrow", { hasText: "Juniores U19" }).waitFor({ timeout: 5000 });
@@ -310,8 +314,9 @@ try {
   // ── Modules from the rights (block 3): board: free only → no Train ──
   const nav = page.getByRole("navigation", { name: "Prodotti della suite" });
   check(
-    (await nav.locator("a.suite-product b").allTextContents()).join() === "Oggi,Squad,Board",
-    "con il solo piano gratuito la colonna mostra Oggi, Squad (rosa e calendario) e Board, non Train",
+    (await nav.locator("a.suite-product:not(.rail-team-link) b").allTextContents()).join() === "Oggi,Board" &&
+      (await nav.getByRole("tab", { name: "Rosa" }).isVisible()),
+    "con il solo piano gratuito la colonna mostra la squadra (Rosa, Calendario, Staff), Oggi e Board, non Train",
   );
   await page.goto(`http://localhost:${PORT}/#/settimana`);
   await page.getByRole("heading", { name: "Sezione non attiva" }).waitFor({ timeout: 5000 });
@@ -337,8 +342,7 @@ try {
   check(true, "con il diritto su Train la sezione Settimana compare e si apre");
   // Week of Train (block 5): team, template week, a session, planned load.
   check(await page.getByText("Prima crea la squadra").isVisible(), "senza squadra la Settimana rimanda alla Squadra");
-  await nav.getByRole("link", { name: "Squad" }).click();
-  await nav.getByRole("tab", { name: "Rosa" }).click();
+  await nav.getByRole("link", { name: /^Crea la squadra/ }).click();
   await page.getByLabel("Nome della squadra").fill("U19 Prova");
   await page.getByRole("button", { name: "Crea la squadra" }).click();
   await page.locator(".eyebrow", { hasText: "U19 Prova" }).waitFor({ timeout: 5000 });
@@ -505,7 +509,7 @@ try {
   check(await page.locator(".timeline .cycle.now").isVisible(), "il ciclo di oggi è segnato");
   await page.getByLabel("Riaggressione", { exact: true }).check();
   await page.getByRole("button", { name: "Salva il ciclo" }).click();
-  await page.getByText("Ciclo salvato.").waitFor({ timeout: 5000 });
+  await page.locator(".tu-toast", { hasText: "Ciclo salvato." }).first().waitFor({ timeout: 5000 });
   const cov = page.locator("ul.coverage li.highlighted", { hasText: "Riaggressione" });
   await cov.waitFor({ timeout: 5000 });
   check(
@@ -608,7 +612,7 @@ try {
     d.setDate(d.getDate() + n);
     return iso(d);
   };
-  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("link", { name: /^Squad / }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   await page.getByRole("tab", { name: "Calendario" }).click();
   for (const day of [at(-2), at(2), at(5)]) {
@@ -680,7 +684,7 @@ try {
   );
   // One card per player, from Squad › Rosa (22/11): data, availability, and Train's summary and evaluations.
   check(!(await nav.getByRole("tab", { name: "Giocatori" }).count()), "Train non ha più un elenco di giocatori suo");
-  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("link", { name: /^Squad / }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   const rowTre = page.locator("table.tu-table tr", { hasText: "Giocatore Tre" });
   await rowTre.getByRole("button", { name: "Modifica" }).click();
@@ -801,7 +805,7 @@ try {
   await page.goBack();
   await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
   // F11: staff invitation by link, accepted, then role and function changed.
-  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("link", { name: /^Squad / }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   if (SHOTS) {
     await page.waitForTimeout(500);
@@ -979,20 +983,20 @@ try {
   await page.getByLabel("Note per l'AI").fill("Giocatore Tre para tutto, Quattro meno");
   await page.getByLabel("Spazio per giocatore in base al tipo di esercizio").uncheck();
   await page.getByRole("button", { name: "Salva il metodo" }).click();
-  await page.getByText("Metodo salvato").waitFor({ timeout: 5000 });
+  await page.locator(".tu-toast", { hasText: "Metodo salvato" }).first().waitFor({ timeout: 5000 });
   check(true, "metodo della squadra salvato");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-metodo.png` });
   await page.getByRole("tab", { name: "Settimana" }).click();
   await page.getByLabel("Sistema per la partita").selectOption("1-4-3-3");
   await page.getByLabel("Idea tattica della partita").fill("Pressione alta sul loro terzino");
   await page.locator(".week-plan").getByRole("button", { name: "Salva la partita della settimana" }).click();
-  await page.locator(".week-plan").getByText("Salvato").waitFor({ timeout: 5000 });
+  await page.locator(".tu-toast", { hasText: "Salvato" }).first().waitFor({ timeout: 5000 });
   check(true, "partita della settimana salvata (sistema e idea tattica)");
   await page.getByLabel("Settimana da proporre").selectOption("next");
   await page.getByRole("button", { name: "Proponi la settimana con l'AI" }).click();
   await page.getByRole("button", { name: /L'AI prepara la settimana… \d+ s/ }).waitFor({ timeout: 5000 });
   // Changing section does not stop it: the rail says when it is ready, the draft waits in Settimana.
-  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("link", { name: /^Squad / }).click();
   await nav.getByText("settimana AI pronta").waitFor({ timeout: 10_000 });
   await nav.getByRole("link", { name: "Train" }).click();
   await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });
@@ -1092,7 +1096,7 @@ try {
   });
   check(docked, "l'assistente si apre dalla colonna e non copre la pagina");
   // The conversation is the app's: another page and back, it is still there; it is also in «Storico».
-  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("link", { name: /^Squad / }).click();
   check(
     await page.locator(".bubble.from-assistant", { hasText: "in linea" }).isVisible(),
     "cambiando pagina l'assistente resta aperto con la conversazione",
@@ -1238,7 +1242,7 @@ try {
   check(true, "seduta spostata trascinandola su un altro giorno");
   await page.getByRole("button", { name: "Questa settimana" }).click();
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
-  await nav.getByRole("link", { name: "Squad" }).click();
+  await nav.getByRole("link", { name: /^Squad / }).click();
   await nav.getByRole("tab", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });
   check((await page.locator(".library-item").count()) === 3, "le partite del calendario in Partite");
@@ -1247,7 +1251,7 @@ try {
   await page.getByLabel("Risposta di Giocatore Tre").selectOption("yes");
   await page.getByLabel("Risposta di Giocatore Quattro").selectOption("no");
   await page.getByRole("button", { name: "Salva la convocazione" }).click();
-  await page.getByText("Salvato.").waitFor({ timeout: 5000 });
+  await page.locator(".tu-toast", { hasText: "Salvato." }).first().waitFor({ timeout: 5000 });
   check(
     (await page.locator(".panel p.muted").first().textContent()).includes("4 convocati"),
     "convocazione salvata con le risposte",
@@ -1265,7 +1269,7 @@ try {
   await page.getByRole("button", { name: "Proponi i titolari" }).click();
   check((await page.getByLabel("Portiere").inputValue()) !== "", "titolari proposti: il portiere in porta");
   await page.getByRole("button", { name: "Salva la distinta" }).click();
-  await page.getByText("Salvato.").waitFor({ timeout: 5000 });
+  await page.locator(".tu-toast", { hasText: "Salvato." }).first().waitFor({ timeout: 5000 });
   await page.getByRole("link", { name: "Stampa la distinta" }).click();
   await page.getByRole("heading", { name: "Titolari" }).waitFor({ timeout: 5000 });
   check(true, "distinta stampabile");
@@ -1281,7 +1285,7 @@ try {
   await page.locator(".plan-player").first().click();
   await page.getByLabel(/^Nome breve di/).fill("Portierino");
   await page.getByLabel("Rigorista").check();
-  await page.locator(".plan-bar .status.saved").waitFor({ timeout: 5000 });
+  await page.locator(".plan-bar .tu-save.is-saved").waitFor({ timeout: 5000 });
   check(
     (await page.locator(".plan-diagram-board svg").count()) === 1 &&
       (await page.locator(".plan-pitch").textContent()).includes("PORTIERINO") &&
@@ -1308,7 +1312,7 @@ try {
   await page.getByLabel("Gol di Giocatore Tre").fill("2");
   await page.getByLabel("Espulsione di Giocatore Sei").check();
   await page.getByRole("button", { name: "Salva il risultato" }).click();
-  await page.getByText("Salvato.").waitFor({ timeout: 5000 });
+  await page.locator(".tu-toast", { hasText: "Salvato." }).first().waitFor({ timeout: 5000 });
   await page.locator(".library-item", { hasText: "2–1" }).first().waitFor({ timeout: 5000 });
   check(true, "risultato sulla partita");
   // The match report: result, who played, goals and cards on one printable page.
@@ -1360,6 +1364,37 @@ try {
   check((await page.locator(".todo-list li").count()) >= 1, "Oggi: l'elenco delle cose da fare porta ai prodotti");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-oggi.png`, fullPage: true });
 
+  // ── The shell (plan 2.0, T4): ⌘K reaches every page, nothing floats over the content ──
+  await page.keyboard.press("Control+K");
+  const palette = page.getByRole("dialog", { name: "Trova e apri" });
+  await palette.waitFor({ timeout: 5000 });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-cerca.png` });
+  const options = await palette.getByRole("option").allTextContents();
+  const pages = ["Oggi", "Settimana", "Stagione", "Metodo e modello", "Libreria", "Partite", "Classifica"];
+  pages.push("Squalifiche", "Rosa", "Calendario", "Staff", "Lavagne");
+  const missing = pages.filter((p) => !options.some((o) => o.startsWith(p)));
+  check(missing.length === 0, `⌘K raggiunge ogni pagina della suite ${missing.join(", ")}`);
+  check(
+    options.some((o) => o.startsWith("Giocatore Tre")),
+    "⌘K trova anche i giocatori della squadra (scheda del giocatore)",
+  );
+  await palette.getByRole("combobox").fill("squalif");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => location.hash === "#/partite/squalifiche");
+  check(!(await palette.isVisible()), "Invio apre la pagina scelta e chiude ⌘K");
+  await nav.getByRole("button", { name: /^Cerca/ }).click();
+  await palette.waitFor({ timeout: 5000 });
+  await page.keyboard.press("Escape");
+  check(!(await palette.isVisible()), "«Cerca» nella colonna apre ⌘K, Esc lo chiude");
+  // Fixed elements: only the rail, the docked assistant, the side panel and the toasts (no floating buttons).
+  const floating = await page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((e) => getComputedStyle(e).position === "fixed" && e.getBoundingClientRect().width > 0)
+      .filter((e) => !e.closest(".rail, .assistant, .session-sheet, .tu-toasts, .tu-drawer, dialog"))
+      .map((e) => e.className),
+  );
+  check(floating.length === 0, `nessun elemento flottante sopra i contenuti ${floating.join(", ")}`);
+
   // ── Phone (390 px): no page scrolls sideways (T1 of the 2.0 plan), every section with data in it ──
   await page.setViewportSize({ width: 390, height: 844 });
   const phonePages = [
@@ -1386,7 +1421,7 @@ try {
   }
   check(sideways.length === 0, `a 390 px nessuna pagina scorre in orizzontale ${sideways.join(", ")}`);
   if (SHOTS) {
-    await page.locator(".rail").getByRole("button", { name: "Assistente" }).click();
+    await page.locator(".suite-strip").getByRole("button", { name: "Assistente" }).click();
     await page.locator(".assistant").waitFor({ timeout: 5000 });
     await page.screenshot({ path: `${SHOTS}/phone-assistente.png` });
     await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();

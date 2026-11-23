@@ -3,7 +3,7 @@
  * (weight 1–3), and the coverage of the principles in the cycle: minutes of exercise per principle from
  * the sessions of the calendar, highlighted principles first.
  */
-import { DateField, useConfirm } from "@trama/ui";
+import { DateField, useConfirm, useToast } from "@trama/ui";
 import type { Cycle, Season, Team } from "@trama/core-data";
 import {
   addDays,
@@ -114,7 +114,7 @@ function CycleEditor({
   const [goals, setGoals] = useState(cycle.goals ?? "");
   const [chosen, setChosen] = useState(cycle.principles);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
+  const toast = useToast();
   const toggle = (id: string, on: boolean) =>
     setChosen(on ? [...chosen, { principleId: id, weight: 2 }] : chosen.filter((c) => c.principleId !== id));
   return (
@@ -194,7 +194,6 @@ function CycleEditor({
           {error}
         </p>
       )}
-      {saved && <p className="muted">{t.saved}</p>}
       {canEdit && (
         <div className="row spread">
           <button
@@ -211,10 +210,9 @@ function CycleEditor({
             className="primary"
             onClick={async () => {
               setError("");
-              setSaved(false);
               try {
                 await core.saveCycle(cycle.seasonId, { name, startsOn, endsOn, goals, principles: chosen }, cycle.id);
-                setSaved(true);
+                toast(t.saved, "ok");
                 onChange();
               } catch (err) {
                 setError((err as Error).message);

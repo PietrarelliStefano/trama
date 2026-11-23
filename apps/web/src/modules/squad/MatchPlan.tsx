@@ -7,6 +7,7 @@
 import { createBoard, migrate, type BoardDoc } from "@trama/board-core";
 import type { CalendarEvent, LineupDoc, MatchPlan as Plan, Player, Team } from "@trama/core-data";
 import { MAX_PLAN_DIAGRAMS, readMatchPlan } from "@trama/core-data";
+import { SaveIndicator } from "@trama/ui";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -337,9 +338,7 @@ export function MatchPlanTab({
   return (
     <div className="match-plan">
       <div className="plan-bar">
-        <span className={`status ${save}`} role="status">
-          {ro ? t.readOnly : t.saveStatus[save]}
-        </span>
+        <SaveIndicator state={{ kind: save }} readOnly={ro} />
         <button className="primary" disabled={making} onClick={() => void download()}>
           {making ? t.preparing : t.pdf}
         </button>
