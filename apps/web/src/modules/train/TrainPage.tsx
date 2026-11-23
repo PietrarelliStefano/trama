@@ -40,6 +40,8 @@ import { PlayersPage } from "./PlayersPage";
 import { SeasonPage } from "./SeasonPage";
 import { loadSeasonData, seasonAt, type SeasonData } from "./season";
 import { MethodPage } from "./MethodPage";
+import { WeekCopyDialog } from "./WeekCopy";
+import { moveSession } from "./weekTools";
 import { WeekPlanPanel } from "./WeekPlan";
 import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
@@ -62,7 +64,7 @@ function TemplateDialog({
   week: WeekData;
   /** Warm-up and final game from the team's method (Train › Metodo). */
   profile: TrainProfile;
-  onCreate: (o: TemplateOptions) => Promise<void>;
+  onCreate: (o: TemplateOptions, remember: boolean) => Promise<void>;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -78,6 +80,10 @@ function TemplateDialog({
   const [time, setTime] = useState(Object.values(profile.times)[0] ?? "18:00");
   const [minutes, setMinutes] = useState(String(profile.sessionMinutes));
   const busyDays = week.items.filter((i) => i.event.kind === "training").length;
+  // The settings stay for the next time (Train › Metodo), as TrainMind kept them in the team's settings.
+  const [remember, setRemember] = useState(true);
+  // Changing the time here sets it for every chosen day; otherwise each day keeps its own (Metodo).
+  const [timeEdited, setTimeEdited] = useState(false);
   const [replace, setReplace] = useState(busyDays > 0);
   const [warmUp, setWarmUp] = useState(String(profile.rules.activation ? profile.activation : 0));
   const [finalGame, setFinalGame] = useState(String(profile.rules.finalGame ? profile.finalGame : 0));
@@ -95,15 +101,18 @@ function TemplateDialog({
           setBusy(true);
           setError("");
           try {
-            await onCreate({
-              days,
-              time,
-              times: Object.fromEntries(days.map((d) => [d, profile.times[String(d)] ?? time])),
-              replace,
-              minutes: Number(minutes) || 90,
-              warmUp: Number(warmUp) || 0,
-              finalGame: Number(finalGame) || 0,
-            });
+            await onCreate(
+              {
+                days,
+                time,
+                times: Object.fromEntries(days.map((d) => [d, timeEdited ? time : (profile.times[String(d)] ?? time)])),
+                replace,
+                minutes: Number(minutes) || 90,
+                warmUp: Number(warmUp) || 0,
+                finalGame: Number(finalGame) || 0,
+              },
+              remember,
+            );
             ref.current?.close();
           } catch (err) {
             setError((err as Error).message);
@@ -132,7 +141,14 @@ function TemplateDialog({
         <div className="row">
           <label className="field">
             <span>{t.templateTime}</span>
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+            <input
+              type="time"
+              value={time}
+              onChange={(e) => {
+                setTime(e.target.value);
+                setTimeEdited(true);
+              }}
+            />
           </label>
           <label className="field small">
             <span>{t.templateMinutes}</span>
@@ -162,6 +178,10 @@ function TemplateDialog({
           </label>
         )}
         <p className="muted">{replace ? t.templateReplaceNote : t.templateSkip}</p>
+        <label className="row tight">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          {t.templateRemember}
+        </label>
         {error && (
           <p className="error" role="alert">
             {error}
@@ -364,6 +384,10 @@ export default function TrainPage() {
     }
   }, [open]);
   const [templating, setTemplating] = useState(false);
+  const [copying, setCopying] = useState(false);
+  // Drag and drop of a session onto another day.
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [dropDay, setDropDay] = useState<number | null>(null);
   const [error, setError] = useState("");
 
   const tabNowForData = trainTabOf(location.hash);
@@ -494,6 +518,7 @@ export default function TrainPage() {
                     {t.template}
                   </button>
                 )}
+                {canEdit && week && <button onClick={() => setCopying(true)}>{t.copyOpen}</button>}
                 {canEdit && <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />}
                 {canEdit && (
                   <ShareButton
@@ -568,8 +593,23 @@ export default function TrainPage() {
                       return (
                         <div
                           key={d}
-                          className={`week-day${isToday ? " today" : ""}${md === "MD" ? " matchday" : ""}`}
+                          className={`week-day${isToday ? " today" : ""}${md === "MD" ? " matchday" : ""}${dropDay === d ? " drop" : ""}`}
                           aria-current={isToday ? "date" : undefined}
+                          // A session dragged onto another day moves there (same time; the MD label follows).
+                          onDragOver={(e) => {
+                            if (!dragging || !canEdit || items.some((i) => i.event.kind === "match")) return;
+                            e.preventDefault();
+                            setDropDay(d);
+                          }}
+                          onDragLeave={() => setDropDay((x) => (x === d ? null : x))}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            setDropDay(null);
+                            const moving = week.items.find((i) => i.event.id === dragging);
+                            setDragging(null);
+                            if (!moving || moving.day === d) return;
+                            void moveSession(moving, week, d).then(reload, (err: Error) => setError(err.message));
+                          }}
                         >
                           <div className="week-day-head">
                             <span className="wd">{t.days[d]}</span>
@@ -587,6 +627,15 @@ export default function TrainPage() {
                             ) : (
                               <button
                                 key={i.event.id}
+                                draggable={canEdit}
+                                onDragStart={(e) => {
+                                  e.dataTransfer.effectAllowed = "move";
+                                  setDragging(i.event.id);
+                                }}
+                                onDragEnd={() => {
+                                  setDragging(null);
+                                  setDropDay(null);
+                                }}
                                 className={`week-card ${i.session?.md ? (MD_INFO[i.session.md as keyof typeof MD_INFO]?.kind ?? "") : ""}${open === i.event.id ? " open" : ""}`}
                                 aria-expanded={open === i.event.id}
                                 onClick={(e) => {
@@ -766,13 +815,32 @@ export default function TrainPage() {
                 {week && <WeekPlanPanel team={team} monday={monday} week={week} canEdit={canEdit} />}
               </div>
             </div>
+            {copying && week && (
+              <WeekCopyDialog team={team} week={week} onDone={() => void reload()} onClose={() => setCopying(false)} />
+            )}
             {templating && week && (
               <TemplateDialog
                 week={week}
                 profile={profile}
                 onClose={() => setTemplating(false)}
-                onCreate={async (o) => {
+                onCreate={async (o, remember) => {
                   await createTemplateWeek(team, week, o);
+                  if (remember) {
+                    // Days, times, length, warm-up and final game become the team's (Train › Metodo).
+                    const next: TrainProfile = {
+                      ...profile,
+                      trainingDays: [...o.days],
+                      times: {
+                        ...profile.times,
+                        ...Object.fromEntries(o.days.map((d) => [String(d), o.times?.[d] ?? o.time])),
+                      },
+                      sessionMinutes: o.minutes,
+                      activation: o.warmUp || profile.activation,
+                      finalGame: o.finalGame || profile.finalGame,
+                      rules: { ...profile.rules, activation: o.warmUp > 0, finalGame: o.finalGame > 0 },
+                    };
+                    setProfile(await core.saveTrainProfile(team.id, next).catch(() => next));
+                  }
                   await reload();
                 }}
               />

@@ -1563,6 +1563,13 @@ body:not(:has(.rail)) .assistant {
   padding: 2px 4px;
   width: auto;
 }
+.week-day.drop {
+  outline: 2px dashed var(--trama-product-train);
+  outline-offset: -4px;
+}
+.week-card[draggable="true"] {
+  cursor: grab;
+}
 .card-exercises {
   margin: 4px 0 0;
   padding-left: 14px;
