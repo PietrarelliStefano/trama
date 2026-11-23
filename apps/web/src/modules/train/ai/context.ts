@@ -142,8 +142,8 @@ export async function aiContext(team: Team, monday: string, opts: { next?: boole
   const goalkeepers = fit.filter((p) => roleOf(p.positions) === "GK").length;
   const unavailable: Record<string, number> = {};
   for (const s of out.values()) unavailable[s] = (unavailable[s] ?? 0) + 1;
-  const loads = weekLoads(toWeekEvents(week.items));
-  const prev = weekLoads(toWeekEvents(previous.items));
+  const loads = weekLoads(toWeekEvents(week.items), week.matchDay);
+  const prev = weekLoads(toWeekEvents(previous.items), previous.matchDay);
   const { cycle } = seasonAt(season, monday);
   const name = (id: string) => season.principles.find((p) => p.id === id)?.name ?? "";
   const cov = cycle

@@ -56,6 +56,7 @@ export {
   PRIORITIES,
   profileFromTrainMind,
   readProfile,
+  timeOfDay,
   readReview,
   readWeekPlan,
   SPACE_TYPES,

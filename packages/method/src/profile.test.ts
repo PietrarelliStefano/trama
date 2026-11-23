@@ -6,10 +6,22 @@ import {
   readProfile,
   readReview,
   readWeekPlan,
+  timeOfDay,
   weekFromTrainMind,
 } from "./profile";
 
 describe("team method", () => {
+  it("keeps the team's usual week: days, a time per day, the length of a session", () => {
+    const p = readProfile({ trainingDays: [3, 1, 1, "x"], times: { "1": "19:30", "3": "25:00" }, sessionMinutes: 500 });
+    expect(p.trainingDays).toEqual([1, 3]);
+    expect(p.times).toEqual({ "1": "19:30" });
+    expect(timeOfDay(p, 1)).toBe("19:30");
+    expect(timeOfDay(p, 3)).toBe("18:00");
+    expect(p.sessionMinutes).toBe(240);
+    const tm = profileFromTrainMind({ giorni: [0, 2, 4], orari: { "2": "17:45" }, durata: 75 });
+    expect([tm.trainingDays, tm.times, tm.sessionMinutes]).toEqual([[0, 2, 4], { "2": "17:45" }, 75]);
+  });
+
   it("fills an empty profile with TrainMind's defaults", () => {
     const p = readProfile({});
     expect(p).toEqual(DEFAULT_PROFILE);

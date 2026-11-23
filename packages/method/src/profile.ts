@@ -71,6 +71,13 @@ export interface TrainProfile {
   /** Minutes of warm-up and of final game (0 = none). */
   activation: number;
   finalGame: number;
+  /**
+   * The team's usual week (TrainMind's `giorni`, `orari`, `durata`): training days (0 = Monday; empty = the
+   * template's), the time of each day ("HH:MM", 18:00 when missing) and the length of a session.
+   */
+  trainingDays: number[];
+  times: Partial<Record<string, string>>;
+  sessionMinutes: number;
   facilities: string;
   referenceCoach: string;
   referencePrinciples: string;
@@ -140,6 +147,20 @@ const days = (v: unknown): number[] =>
 const oneOf = <T extends string>(list: readonly T[], v: unknown, fallback: T): T =>
   list.includes(v as T) ? (v as T) : fallback;
 
+/** Times by weekday, only the valid "HH:MM" ones. */
+function timesOf(v: unknown): TrainProfile["times"] {
+  const o = obj(v);
+  const out: TrainProfile["times"] = {};
+  for (let d = 0; d < 7; d++) {
+    const t = o[String(d)];
+    if (typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t)) out[String(d)] = t;
+  }
+  return out;
+}
+
+/** The time of a training day: the team's, or 18:00. */
+export const timeOfDay = (p: Pick<TrainProfile, "times">, day: number): string => p.times[String(day)] ?? "18:00";
+
 export const DEFAULT_PROFILE: TrainProfile = {
   level: "",
   systems: [],
@@ -154,6 +175,9 @@ export const DEFAULT_PROFILE: TrainProfile = {
   coachAlone: true,
   activation: 10,
   finalGame: 15,
+  trainingDays: [],
+  times: {},
+  sessionMinutes: 90,
   facilities: "",
   referenceCoach: "",
   referencePrinciples: "",
@@ -210,6 +234,9 @@ export function readProfile(raw: unknown): TrainProfile {
     coachAlone: p.coachAlone !== false,
     activation: int(p.activation, 0, 30) ?? DEFAULT_PROFILE.activation,
     finalGame: int(p.finalGame, 0, 45) ?? DEFAULT_PROFILE.finalGame,
+    trainingDays: days(p.trainingDays),
+    times: timesOf(p.times),
+    sessionMinutes: int(p.sessionMinutes, 30, 240) ?? DEFAULT_PROFILE.sessionMinutes,
     facilities: text(p.facilities, 1000),
     referenceCoach: text(p.referenceCoach, SHORT),
     referencePrinciples: text(p.referencePrinciples, 2000),
@@ -360,6 +387,9 @@ export function profileFromTrainMind(info: Record<string, unknown>): TrainProfil
     goalkeeperDays: info.gkDays,
     activation: info.attivazione,
     finalGame: info.partitaFinale,
+    trainingDays: info.giorni,
+    times: info.orari,
+    sessionMinutes: info.durata,
     facilities: info.campo,
     referenceCoach: info.allenatoreRif,
     referencePrinciples: info.principiRif,

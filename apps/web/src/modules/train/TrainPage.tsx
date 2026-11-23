@@ -65,9 +65,18 @@ function TemplateDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const md = week.matchDay;
-  const [days, setDays] = useState<Weekday[]>(md === null ? [1, 3, 4] : daysForSlots(3, md).filter((d) => d !== md));
-  const [time, setTime] = useState("18:00");
-  const [minutes, setMinutes] = useState("90");
+  // The team's usual week (Train › Metodo) when set, as TrainMind's settings; otherwise three days around the match.
+  const [days, setDays] = useState<Weekday[]>(
+    profile.trainingDays.length
+      ? (profile.trainingDays.filter((d) => d !== md) as Weekday[])
+      : md === null
+        ? [1, 3, 4]
+        : daysForSlots(3, md).filter((d) => d !== md),
+  );
+  const [time, setTime] = useState(Object.values(profile.times)[0] ?? "18:00");
+  const [minutes, setMinutes] = useState(String(profile.sessionMinutes));
+  const busyDays = week.items.filter((i) => i.event.kind === "training").length;
+  const [replace, setReplace] = useState(busyDays > 0);
   const [warmUp, setWarmUp] = useState(String(profile.rules.activation ? profile.activation : 0));
   const [finalGame, setFinalGame] = useState(String(profile.rules.finalGame ? profile.finalGame : 0));
   const [error, setError] = useState("");
@@ -87,6 +96,8 @@ function TemplateDialog({
             await onCreate({
               days,
               time,
+              times: Object.fromEntries(days.map((d) => [d, profile.times[String(d)] ?? time])),
+              replace,
               minutes: Number(minutes) || 90,
               warmUp: Number(warmUp) || 0,
               finalGame: Number(finalGame) || 0,
@@ -142,7 +153,13 @@ function TemplateDialog({
             />
           </label>
         </div>
-        <p className="muted">{t.templateSkip}</p>
+        {busyDays > 0 && (
+          <label className="row tight">
+            <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+            {t.templateReplace}
+          </label>
+        )}
+        <p className="muted">{replace ? t.templateReplaceNote : t.templateSkip}</p>
         {error && (
           <p className="error" role="alert">
             {error}
@@ -173,7 +190,7 @@ function LoadTrend({ team, monday }: { team: Team; monday: string }) {
       setWeeks(
         list.flatMap((w, i) => {
           if (!w || !w.items.length) return [];
-          const l = weekLoads(toWeekEvents(w.items));
+          const l = weekLoads(toWeekEvents(w.items), w.matchDay);
           return [
             {
               monday: mondays[i]!,
@@ -372,8 +389,8 @@ export default function TrainPage() {
     if (team && tabNow === "week") void loadSeasonData(team).then(setSeasonData, () => setSeasonData(null));
   }, [team, tabNow]);
   const weekCycle = seasonData ? seasonAt(seasonData, monday).cycle : null;
-  const loads = week ? weekLoads(toWeekEvents(week.items)) : null;
-  const prevLoads = previous ? weekLoads(toWeekEvents(previous.items)) : null;
+  const loads = week ? weekLoads(toWeekEvents(week.items), week.matchDay) : null;
+  const prevLoads = previous ? weekLoads(toWeekEvents(previous.items), previous.matchDay) : null;
   const opened = week?.items.find((i) => i.event.id === open) ?? null;
   const matchOfWeek = week?.items.find((i) => i.event.kind === "match") ?? null;
 

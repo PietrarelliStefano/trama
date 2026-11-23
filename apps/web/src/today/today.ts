@@ -140,7 +140,7 @@ export async function loadToday(
   const doc = session?.doc as { groups?: { items?: unknown[] }[]; items?: unknown[] } | null | undefined;
   const exercises = doc?.groups?.reduce((a, g) => a + (g.items?.length ?? 0), 0) ?? doc?.items?.length ?? 0;
   const planReady = !!plan && (plan.concepts.some((c) => c.text.trim()) || plan.diagrams.length > 0);
-  const loads = week ? weekLoads(toWeekEvents(week.items)) : null;
+  const loads = week ? weekLoads(toWeekEvents(week.items), week.matchDay) : null;
   const mine = standings?.rows.findIndex((r) => r.ours) ?? -1;
 
   return {

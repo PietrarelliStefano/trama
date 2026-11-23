@@ -205,8 +205,11 @@ export function weekMdLabels(
 
 const mean = (xs: readonly number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-/** Loads of each day and of the week, planned and real, with monotony and strain. */
-export function weekLoads(events: readonly WeekEvent[]) {
+/**
+ * Loads of each day and of the week, planned and real, with monotony and strain. `teamMatchDay`: the team's
+ * usual match day, counted in the planned load when the match is not in the calendar (as TrainMind did).
+ */
+export function weekLoads(events: readonly WeekEvent[], teamMatchDay: number | null = null) {
   const trainings = events.filter((e) => e.kind === "training");
   const match = events.filter((e) => e.kind === "match").sort((a, b) => a.day - b.day)[0];
   const week = {
@@ -214,7 +217,7 @@ export function weekLoads(events: readonly WeekEvent[]) {
       const real = mean(e.rpes);
       return { day: e.day, rpe: e.plannedRpe ?? 0, minutes: e.minutes ?? 0, done: real !== null, actualRpe: real };
     }),
-    matchDay: match ? match.day : null,
+    matchDay: match ? match.day : teamMatchDay,
     matchRpe: match ? mean(match.rpes) : null,
   };
   const planned = dailyLoads(week, null, "planned");
