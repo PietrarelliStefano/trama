@@ -671,6 +671,17 @@ input[type="checkbox"] {
   font: 800 1.6rem/1 var(--trama-font-display);
   text-transform: uppercase;
 }
+.modes a {
+  padding: 6px 14px;
+  border-radius: 3px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+.modes a.on {
+  color: var(--bg);
+  background: var(--ink);
+}
 
 .panel {
   background: var(--panel);
@@ -2561,6 +2572,7 @@ dialog {
   gap: 6px;
   flex-wrap: wrap;
 }
+.modes a,
 .modes button {
   padding: 9px 18px;
   border-radius: 0;
