@@ -7,6 +7,7 @@ import { goHome } from "../../App";
 import { ClubTheme } from "./ClubTheme";
 import { EditorHost, PlayerHost } from "./hosts";
 import { Presentation } from "./Presentation";
+import { download } from "./download";
 import { ShareBoard } from "./ShareBoard";
 import { it } from "../../it";
 import { useSession } from "../../session";
@@ -17,14 +18,6 @@ type SaveState =
   { kind: "saved"; at: Date } | { kind: "pending" } | { kind: "saving" } | { kind: "error"; message: string };
 
 const SAVE_DELAY_MS = 700;
-
-function download(blob: Blob, name: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
 
 export function BoardPage({ id }: { id: string }) {
   const { store, loading } = useSession();

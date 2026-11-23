@@ -216,10 +216,36 @@ try {
   check(await page.getByText("Nessuna lavagna qui").isVisible(), "nuova cartella vuota e selezionata");
   await page.getByRole("button", { name: "Tutte le lavagne" }).click();
   await page.locator(".card").first().getByLabel("Sposta in").selectOption({ label: "Uscite" });
+  await page.locator(".card").nth(1).getByLabel("Sposta in").selectOption({ label: "Uscite" });
   await page.getByRole("button", { name: "Uscite", exact: true }).click();
-  await page.waitForFunction(() => document.querySelectorAll(".card").length === 1);
+  await page.waitForFunction(() => document.querySelectorAll(".card").length === 2);
   check(true, "spostata nella cartella");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-home.png` });
+
+  // Collection (playbook): the boards of the folder in title order, presented one after the other and in one PDF.
+  await page.getByRole("button", { name: "Presenta la raccolta" }).click();
+  const show = page.getByRole("dialog", { name: /Presenta/ });
+  await show.getByText("1 di 2 · Uscita dal basso").waitFor({ timeout: 5000 });
+  await page.keyboard.press("PageDown");
+  await show.getByText("2 di 2 · Uscita dal basso (copia)").waitFor({ timeout: 5000 });
+  check(
+    await show.getByRole("button", { name: "Lavagna successiva ›" }).isDisabled(),
+    "raccolta presentata in ordine di titolo, Pag↓ passa alla lavagna successiva",
+  );
+  await show.getByRole("button", { name: "‹ Lavagna precedente" }).click();
+  await show.getByText("1 di 2 · Uscita dal basso").waitFor({ timeout: 5000 });
+  await show.getByRole("button", { name: "Esci dalla presentazione" }).click();
+  const [playbook] = await Promise.all([
+    page.waitForEvent("download", { timeout: 30_000 }),
+    page.getByRole("button", { name: "PDF della raccolta" }).click(),
+  ]);
+  if (SHOTS) await playbook.saveAs(`${SHOTS}/raccolta.pdf`);
+  const playbookPdf = (await import("node:fs")).readFileSync(await playbook.path(), "latin1");
+  const playbookPages = (playbookPdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  check(
+    playbook.suggestedFilename() === "uscite.pdf" && playbookPages === 1 + 2 + 2,
+    `PDF della raccolta: copertina con indice e le due lavagne (${playbook.suggestedFilename()}, ${playbookPages} pagine)`,
+  );
 
   await page.getByRole("button", { name: "Tutte le lavagne" }).click();
   await page.locator(".card").first().getByRole("button", { name: "Elimina" }).click();
