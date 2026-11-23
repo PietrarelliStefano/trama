@@ -1338,6 +1338,10 @@ export const it = {
   moveTo: "Sposta in",
   newBoard: "Nuova lavagna",
   boardHome: {
+    collection: "Raccolta",
+    collectionHint: "Raccolta: le lavagne della cartella in ordine di titolo (numerale con «1.», «2.»…).",
+    presentCollection: "Presenta la raccolta",
+    collectionPdf: "PDF della raccolta",
     eyebrow: "Board · lavagne",
     count: (boards: number, folders: number) =>
       `${boards === 1 ? "1 lavagna" : `${boards} lavagne`}${folders ? ` · ${folders === 1 ? "1 cartella" : `${folders} cartelle`}` : ""}`,
@@ -1414,9 +1418,11 @@ export const it = {
   boardPdf: {
     untitled: "Lavagna",
     phases: (n: number) => (n === 1 ? "1 fase" : `${n} fasi`) + " · Trama Board",
+    phaseCount: (n: number) => (n === 1 ? "1 fase" : `${n} fasi`),
     phase: (n: number) => `FASE ${n}`,
     page: (n: number, of: number) => `${n} / ${of}`,
     watermark: "Fatto con Trama Board",
+    collection: (n: number) => (n === 1 ? "1 lavagna" : `${n} lavagne`) + " · Raccolta di Trama Board",
   },
   exporting: "Esportazione del video…",
   videoCards: "Nel video",
@@ -1445,6 +1451,10 @@ export const it = {
   present: "Presenta",
   presentHint: "→ fase successiva · ← fase precedente · Esc per uscire",
   presentExit: "Esci dalla presentazione",
+  presentHintMany: "→ ← fasi · Pag↓ Pag↑ lavagne · Esc per uscire",
+  presentPrevBoard: "Lavagna precedente",
+  presentNextBoard: "Lavagna successiva",
+  presentBoardOf: (n: number, of: number, title: string) => `${n} di ${of} · ${title}`,
   sharedMissing: "Questo link non esiste o non è più condiviso.",
   sharedBy: "Lavagna condivisa con Trama Board",
 } as const;

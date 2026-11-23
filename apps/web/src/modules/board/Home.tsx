@@ -12,6 +12,10 @@ import { localStore } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
 import { useTeam } from "../../team/team";
 import { Presentation } from "./Presentation";
+import { collectionOrder, collectionPdf } from "./boardPdf";
+import { download } from "./download";
+import { useEntitlement } from "../../rights";
+import { fileName } from "@trama/board-export";
 
 type Filter = { kind: "all" } | { kind: "none" } | { kind: "org" } | { kind: "folder"; id: string };
 
@@ -31,6 +35,11 @@ export function Home() {
   const library = store.kind === "cloud" && !!orgId && !!store.listOrgBoards;
   const [orgBoards, setOrgBoards] = useState<OrgBoard[]>([]);
   const [viewing, setViewing] = useState<BoardDoc | null>(null);
+  // Collection (playbook): the boards of the open folder, by title.
+  const [presentingAll, setPresentingAll] = useState<BoardDoc[] | null>(null);
+  const [collectionBusy, setCollectionBusy] = useState(false);
+  const [paper, setPaper] = useState(false);
+  const boardRight = useEntitlement("board");
   // Folder name dialog: a new folder, or the folder being renamed.
   const [naming, setNaming] = useState<{ kind: "new" } | { kind: "rename"; folder: Folder } | null>(null);
 
@@ -69,6 +78,21 @@ export function Home() {
           : false,
   );
   const currentFolder = filter.kind === "folder" ? folders.find((f) => f.id === filter.id) : undefined;
+  const collectionDocs = async () => {
+    const docs = await Promise.all(collectionOrder(shown).map((b) => store.getBoard(b.id)));
+    return docs.filter((d): d is BoardDoc => !!d);
+  };
+  const collection = async (fn: (docs: BoardDoc[]) => Promise<void> | void) => {
+    setError("");
+    setCollectionBusy(true);
+    try {
+      await fn(await collectionDocs());
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setCollectionBusy(false);
+    }
+  };
 
   const saveFolderName = (name: string) => {
     const current = naming;
@@ -148,6 +172,35 @@ export function Home() {
           <button className="ghost" onClick={() => setNaming({ kind: "new" })}>
             + {it.newFolder}
           </button>
+          {currentFolder && shown.length > 0 && (
+            <div className="folder-actions stack tight" aria-label={it.boardHome.collection}>
+              <span className="muted small">{it.boardHome.collectionHint}</span>
+              <button disabled={collectionBusy} onClick={() => void collection((docs) => setPresentingAll(docs))}>
+                {it.boardHome.presentCollection}
+              </button>
+              <button
+                disabled={collectionBusy}
+                onClick={() =>
+                  void collection(async (docs) =>
+                    download(
+                      await collectionPdf(currentFolder.name, docs, {
+                        layout: "page",
+                        paper,
+                        watermark: !boardRight.active || boardRight.tier === "free",
+                      }),
+                      fileName({ title: currentFolder.name }, "pdf"),
+                    ),
+                  )
+                }
+              >
+                {collectionBusy ? it.pdfPreparing : it.boardHome.collectionPdf}
+              </button>
+              <label className="row small">
+                <input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} />
+                {it.pdfPaper}
+              </label>
+            </div>
+          )}
           {currentFolder && (
             <div className="folder-actions">
               <button className="ghost" onClick={() => setNaming({ kind: "rename", folder: currentFolder })}>
@@ -306,6 +359,7 @@ export function Home() {
         onSubmit={saveFolderName}
       />
       {viewing && <Presentation doc={viewing} onClose={() => setViewing(null)} />}
+      {presentingAll && <Presentation docs={presentingAll} onClose={() => setPresentingAll(null)} />}
       <NewBoardDialog
         open={creating}
         folders={folders}
