@@ -7,30 +7,39 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 defineBoardEditor();
 defineBoardPlayer();
 
-export const EditorHost = forwardRef<BoardEditorElement | null, { doc: BoardDoc; onChange: (doc: BoardDoc) => void }>(
-  function EditorHost({ doc, onChange }, outer) {
-    const ref = useRef<BoardEditorElement>(null);
-    const last = useRef<BoardDoc | null>(null);
-    useImperativeHandle(outer, () => ref.current!);
-    useEffect(() => {
-      // Only documents from outside are loaded: the editor's own changes keep its history.
-      if (doc !== last.current) {
-        ref.current!.doc = doc;
-        last.current = doc;
-      }
-    }, [doc]);
-    useEffect(() => {
-      const el = ref.current!;
-      const on = (e: Event) => {
-        last.current = (e as CustomEvent<BoardChangeDetail>).detail.doc;
-        onChange(last.current);
-      };
-      el.addEventListener("change", on);
-      return () => el.removeEventListener("change", on);
-    }, [onChange]);
-    return <trama-board-editor ref={ref} class="editor" />;
-  },
-);
+export const EditorHost = forwardRef<
+  BoardEditorElement | null,
+  {
+    doc: BoardDoc;
+    onChange: (doc: BoardDoc) => void;
+    /** The page shows the title itself (the board page's top bar): the editor hides its own. */
+    hideTitle?: boolean;
+  }
+>(function EditorHost({ doc, onChange, hideTitle = false }, outer) {
+  const ref = useRef<BoardEditorElement>(null);
+  const last = useRef<BoardDoc | null>(null);
+  useImperativeHandle(outer, () => ref.current!);
+  useEffect(() => {
+    // Only documents from outside are loaded: the editor's own changes keep its history.
+    if (doc !== last.current) {
+      ref.current!.doc = doc;
+      last.current = doc;
+    }
+  }, [doc]);
+  useEffect(() => {
+    const el = ref.current!;
+    const on = (e: Event) => {
+      last.current = (e as CustomEvent<BoardChangeDetail>).detail.doc;
+      onChange(last.current);
+    };
+    el.addEventListener("change", on);
+    return () => el.removeEventListener("change", on);
+  }, [onChange]);
+  useEffect(() => {
+    ref.current!.toggleAttribute("hide-title", hideTitle);
+  }, [hideTitle]);
+  return <trama-board-editor ref={ref} class="editor" />;
+});
 
 export const PlayerHost = forwardRef<BoardPlayerElement | null, { doc: BoardDoc; autoplay?: boolean; fill?: boolean }>(
   function PlayerHost({ doc, autoplay = true, fill = false }, outer) {
