@@ -2375,36 +2375,7 @@ table.seen tr.to-train td:first-child {
   text-transform: uppercase;
   color: var(--trama-product-squad);
 }
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.steps .step {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  text-align: left;
-  padding: 12px 14px;
-  border-radius: 3px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
-.steps .step .state {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.steps .step.done .state::before {
-  content: "✓ ";
-  color: var(--trama-product-squad);
-  font-weight: 700;
-}
-.steps .step.on {
-  border-color: var(--trama-product-squad);
-  box-shadow: inset 0 -3px 0 var(--trama-product-squad);
-}
+
 .board-home {
   display: flex;
   flex-direction: column;
@@ -2455,9 +2426,6 @@ table.seen tr.to-train td:first-child {
   .home-cols {
     grid-template-columns: minmax(0, 1fr);
   }
-  .steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .board-home .card {
@@ -2479,7 +2447,6 @@ label.button,
 .week-card,
 .panel,
 .card,
-.step,
 .library-item {
   transition:
     border-color 0.15s ease,
@@ -2503,7 +2470,6 @@ label.button,
 }
 [data-theme="dark"] .panel,
 [data-theme="dark"] .match-hero,
-[data-theme="dark"] .steps .step,
 [data-theme="dark"] .week-card,
 [data-theme="dark"] .board-home .card {
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
@@ -2515,7 +2481,6 @@ label.button,
     var(--panel);
 }
 .week-card:hover,
-.steps .step:hover,
 .board-home .card:hover,
 .library-item:hover {
   border-color: color-mix(in srgb, var(--prod, var(--accent)) 60%, var(--line));
@@ -2544,7 +2509,6 @@ label.button,
 }
 @media (prefers-reduced-motion: reduce) {
   .week-card:hover,
-  .steps .step:hover,
   .board-home .card:hover,
   .library-item:hover {
     transform: none;
@@ -2561,7 +2525,6 @@ no rounded boxes ── */
 .panel,
 .match-hero,
 .week-card,
-.steps .step,
 .board-home .card,
 .tile-new,
 .library-item,
@@ -2592,23 +2555,6 @@ dialog {
   border-left: 4px solid var(--trama-product-squad);
   padding-right: calc(22px + var(--trama-cut-lg));
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-lg)) 100%, 0 100%);
-}
-.steps {
-  gap: 4px;
-}
-.steps .step {
-  border: 0;
-  padding: 14px calc(14px + var(--trama-cut-md)) 14px 18px;
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
-}
-.steps .step.on {
-  background: var(--trama-product-squad);
-  color: var(--bg);
-  box-shadow: none;
-}
-.steps .step.on .state,
-.steps .step.on.done .state::before {
-  color: var(--bg);
 }
 
 .rail-icon {

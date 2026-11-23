@@ -1,0 +1,253 @@
+/** Step 1: the call-up with the players' responses and the guests of this match only. */
+import { useToast } from "@trama/ui";
+import type { CalendarEvent, CallupResponse, Player } from "@trama/core-data";
+import { playerName, unavailableOn } from "@trama/core-data";
+import { ALL_POSITIONS } from "@trama/lineup";
+import { useState } from "react";
+import { it } from "../../../it";
+import { core } from "../../../store";
+import { localParts } from "../../../team/dates";
+import { type MatchData } from "./data";
+
+const t = it.modules.squad;
+
+export function Callups({
+  match,
+  data,
+  canEdit,
+  onSaved,
+}: {
+  match: CalendarEvent;
+  data: MatchData;
+  canEdit: boolean;
+  onSaved: () => void;
+}) {
+  const day = localParts(match.startsAt).date;
+  const out = unavailableOn(data.availability, day);
+  const [rows, setRows] = useState(
+    () => new Map(data.callups.map((c) => [c.playerId, { response: c.response, note: c.note ?? "" }])),
+  );
+  const toast = useToast();
+  const [error, setError] = useState("");
+  const set = (id: string, v: { response: CallupResponse; note: string } | null) => {
+    const next = new Map(rows);
+    if (v) next.set(id, v);
+    else next.delete(id);
+    setRows(next);
+  };
+  const counts = [...rows.values()].reduce(
+    (a, r) => ({ ...a, [r.response]: (a[r.response] ?? 0) + 1 }),
+    {} as Record<string, number>,
+  );
+  return (
+    <div className="stack">
+      <p className="muted">{t.callupSummary(rows.size, counts.yes ?? 0, counts.no ?? 0, counts.pending ?? 0)}</p>
+      {canEdit && (
+        <div className="row">
+          <button
+            onClick={() => {
+              const next = new Map(rows);
+              for (const p of data.players)
+                // «Acciaccato» can be called up (TrainMind: available, limited).
+                if ((out.get(p.id) ?? "doubtful") === "doubtful" && !next.has(p.id))
+                  next.set(p.id, { response: "pending", note: "" });
+              setRows(next);
+            }}
+          >
+            {t.callAvailable}
+          </button>
+        </div>
+      )}
+      <table className="list">
+        <thead>
+          <tr>
+            <th>{t.called}</th>
+            <th>{t.player}</th>
+            <th>{t.trainings}</th>
+            <th>{t.response}</th>
+            <th>{t.note}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.players.map((p) => {
+            const r = rows.get(p.id);
+            const status = out.get(p.id);
+            const [present, total] = data.trainings.get(p.id) ?? [0, 0];
+            return (
+              <tr key={p.id} className={status ? "unavailable" : ""}>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={t.callPlayer(playerName(p))}
+                    disabled={!canEdit}
+                    checked={!!r}
+                    onChange={(e) => set(p.id, e.target.checked ? { response: "pending", note: "" } : null)}
+                  />
+                </td>
+                <td>
+                  {p.number !== null && <span className="muted">{p.number} </span>}
+                  {playerName(p)}
+                  {status && <span className="warn-text small"> · {t.unavailable[status]}</span>}
+                </td>
+                <td className="muted">{total ? `${present}/${total}` : "—"}</td>
+                <td>
+                  {r && (
+                    <select
+                      aria-label={t.responseOf(playerName(p))}
+                      disabled={!canEdit}
+                      value={r.response}
+                      onChange={(e) => set(p.id, { ...r, response: e.target.value as CallupResponse })}
+                    >
+                      {(["pending", "yes", "maybe", "no"] as const).map((x) => (
+                        <option key={x} value={x}>
+                          {t.responses[x]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </td>
+                <td>
+                  {r && (
+                    <input
+                      aria-label={t.noteOf(playerName(p))}
+                      disabled={!canEdit}
+                      maxLength={200}
+                      value={r.note}
+                      onChange={(e) => set(p.id, { ...r, note: e.target.value })}
+                    />
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <MatchGuests match={match} guests={data.guests} canEdit={canEdit} onChange={onSaved} />
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {canEdit && (
+        <div className="row end">
+          <button
+            className="primary"
+            onClick={async () => {
+              setError("");
+              try {
+                await core.setCallups(
+                  match.id,
+                  [...rows].map(([playerId, r]) => ({ playerId, response: r.response, note: r.note })),
+                );
+                toast(t.saved, "ok");
+                onSaved();
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            {t.saveCallup}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Why a player is not at their best, in a few words (empty when fit). */
+function MatchGuests({
+  match,
+  guests,
+  canEdit,
+  onChange,
+}: {
+  match: CalendarEvent;
+  guests: Player[];
+  canEdit: boolean;
+  onChange: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [position, setPosition] = useState("");
+  const [error, setError] = useState("");
+  return (
+    <section className="stack tight match-guests" aria-label={t.guests}>
+      <h3>{t.guests}</h3>
+      <p className="muted small">{t.guestsHint}</p>
+      {guests.length > 0 && (
+        <ul className="plain-list">
+          {guests.map((g) => (
+            <li key={g.id}>
+              <span>
+                <b>{g.lastName}</b>
+                {g.positions.length > 0 && <span className="muted"> · {g.positions.join(", ")}</span>}
+              </span>
+              {canEdit && (
+                <button
+                  className="ghost danger small"
+                  aria-label={t.removeGuest(g.lastName)}
+                  onClick={async () => {
+                    try {
+                      await core.removeGuest(g.id);
+                      onChange();
+                    } catch (e) {
+                      setError((e as Error).message);
+                    }
+                  }}
+                >
+                  ✕
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canEdit && (
+        <form
+          className="row wrap"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setError("");
+            try {
+              await core.addGuest(match.id, { name, positions: position ? [position] : [] });
+              setName("");
+              setPosition("");
+              onChange();
+            } catch (err) {
+              setError((err as Error).message);
+            }
+          }}
+        >
+          <label className="field">
+            <span>{t.guestName}</span>
+            <input
+              value={name}
+              maxLength={80}
+              required
+              placeholder={t.guestNameHint}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>{t.guestPosition}</span>
+            <select value={position} onChange={(e) => setPosition(e.target.value)}>
+              <option value="">—</option>
+              {ALL_POSITIONS.map((x) => (
+                <option key={x} value={x}>
+                  {x}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="align-end">
+            + {t.addGuest}
+          </button>
+        </form>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}

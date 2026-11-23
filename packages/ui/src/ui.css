@@ -64,7 +64,8 @@
 .tu-menu-item:focus-visible,
 .tu-stepper-btn:focus-visible,
 .tu-row-main:focus-visible,
-.tu-step a:focus-visible {
+.tu-step a:focus-visible,
+.tu-step > button:focus-visible {
   outline: 2px solid var(--trama-focus);
   outline-offset: 2px;
 }
@@ -728,6 +729,10 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.tu-table .is-num .tu-input {
+  /* A field in a column of numbers (minutes, cards): wide enough for three digits and the arrow. */
+  width: 4.75em;
+}
 .tu-table .is-end,
 .tu-table .is-actions {
   text-align: right;
@@ -940,7 +945,8 @@
   list-style: none;
 }
 .tu-step,
-.tu-step > a {
+.tu-step > a,
+.tu-step > button {
   display: flex;
   align-items: center;
   gap: var(--trama-space-3);
@@ -953,9 +959,18 @@
   background: var(--trama-surface2);
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-sm)) 100%, 0 100%);
 }
-.tu-step > a {
+.tu-step > a,
+.tu-step > button {
   flex: 1;
   min-height: 0;
+}
+.tu-step > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .tu-step-num {
   display: grid;
