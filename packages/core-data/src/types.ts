@@ -1,5 +1,6 @@
 import type { AnalysedMatch, MatchReview, WeekPlan } from "@trama/method";
 import type { Limits, Module, Tier } from "@trama/plans";
+import { it } from "./it";
 
 /**
  * The core's records (docs/TRAINMIND_SCORPORO.md §5, migration 20261120120000_core.sql), as the
@@ -914,4 +915,47 @@ export interface MatchAnalysis extends AnalysedMatch {
   competition: string | null;
   scoreFor: number | null;
   scoreAgainst: number | null;
+}
+
+/**
+ * «Da fare» in Oggi (24/11): a task the staff wrote (`text`, optional day `due`, `doneAt` once ticked) or what the
+ * staff did with an automatic item of the list (`key`, e.g. `result:<event id>`: `snoozedUntil` = put off to that
+ * day, `doneAt` = ignored).
+ */
+export interface TeamTodo {
+  id: string;
+  teamId: string;
+  key: string | null;
+  text: string | null;
+  due: string | null;
+  snoozedUntil: string | null;
+  doneAt: string | null;
+  updatedAt: string;
+}
+
+/** A written task (`text`) or the state of an automatic item (`key`): exactly one of the two. */
+export type TeamTodoInput =
+  | { text: string; due?: string | null; snoozedUntil?: string | null; doneAt?: string | null }
+  | { key: string; snoozedUntil?: string | null; doneAt?: string | null };
+
+const TODO_KEY = /^[a-z]+:[A-Za-z0-9_-]{1,80}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The columns of a todo as stored; throws (in Italian) when the input is not a valid todo. */
+export function cleanTodo(input: TeamTodoInput): {
+  key: string | null;
+  text: string | null;
+  due: string | null;
+  snoozed_until: string | null;
+  done_at: string | null;
+} {
+  const day = (v: string | null | undefined) => (typeof v === "string" && DAY.test(v) ? v : null);
+  const doneAt = typeof input.doneAt === "string" && input.doneAt ? input.doneAt : null;
+  if ("key" in input) {
+    if (!TODO_KEY.test(input.key)) throw new Error(it.errors.todoKey);
+    return { key: input.key, text: null, due: null, snoozed_until: day(input.snoozedUntil), done_at: doneAt };
+  }
+  const text = input.text.trim().slice(0, 300);
+  if (!text) throw new Error(it.errors.todoText);
+  return { key: null, text, due: day(input.due), snoozed_until: day(input.snoozedUntil), done_at: doneAt };
 }

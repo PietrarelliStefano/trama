@@ -470,4 +470,22 @@ describe("models of a week in memory", () => {
     const free = new MemoryCoreData();
     await expect(free.saveWeekModel("t", "X", [])).rejects.toThrow("Train");
   });
+
+  it("«Da fare»: written tasks and one row per automatic item", async () => {
+    const core = new MemoryCoreData("u", () => "2026-11-24T10:00:00.000Z");
+    const task = await core.saveTodo("t", { text: "  Chiamare il magazziniere ", due: "2026-11-25" });
+    expect([task.text, task.due, task.key]).toEqual(["Chiamare il magazziniere", "2026-11-25", null]);
+    await core.saveTodo("t", { text: task.text!, due: task.due, doneAt: "2026-11-24T11:00:00.000Z" }, task.id);
+    await core.saveTodo("t", { key: "result:abc", snoozedUntil: "2026-11-25" });
+    const ignored = await core.saveTodo("t", { key: "result:abc", doneAt: "2026-11-24T12:00:00.000Z" });
+    const list = await core.listTodos("t");
+    expect(list).toHaveLength(2);
+    expect(list.find((x) => x.key)).toMatchObject({ id: ignored.id, snoozedUntil: null });
+    expect(list.find((x) => x.text)?.doneAt).toBe("2026-11-24T11:00:00.000Z");
+    await expect(core.saveTodo("t", { text: "   " })).rejects.toThrow("Scrivi");
+    await expect(core.saveTodo("t", { key: "Result: x" })).rejects.toThrow("non riconosciuta");
+    await core.deleteTodo(task.id);
+    expect(await core.listTodos("t")).toHaveLength(1);
+    expect(await core.listTodos("altra")).toEqual([]);
+  });
 });
