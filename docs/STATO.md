@@ -151,6 +151,7 @@ L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap
 | 24/11/2026 | **Ripristino del backup.** In Squadra, «Importa o ripristina» (prima «Importa da TrainMind classic») apre anche «Ripristina un backup di Trama» (`team/RestoreBackup.tsx`): letto il file (`readBackup`, formato `trama-backup/1`) mostra il riepilogo e crea una **squadra nuova** (mai sopra quella che c'è) con rosa, disponibilità, calendario, ospiti, presenze e RPE, sedute con esito, settimane, metodo, stagione con i cicli e modelli di settimana (`restoreBackup`). Tutti i riferimenti dentro i documenti seguono gli id nuovi (`remap`: giocatori e ospiti nelle squadre e nei gruppi, esercizi della libreria, principi dei cicli). Modello di gioco e libreria sono della società: si aggiungono solo i principi e gli esercizi che mancano (stesso nome = stesso). Ciò che non si può scrivere (es. senza Trama Train attivo) resta fuori e viene elencato, il resto prosegue. Le analisi di Trama Match non si ripristinano. Test: giro completo in memoria (backup → file → ripristino, id ricollegati, originale intatto), e2e del ripristino. |
 | 24/11/2026 | **Salvataggio alla chiusura della pagina** (coda del piano 2.0). `useSaveOnLeave` (`apps/web/src/saveOnLeave.ts`): ciò che si salva da sé dopo l'ultima modifica salva subito anche quando la pagina si nasconde, si chiude o si lascia, come la lavagna. Usato da Metodo e ciclo della Stagione (prima, uscendo entro 0,7 s il salvataggio in attesa veniva annullato e l'ultima modifica si perdeva) e dal piano gara (prima solo lasciando la sezione). e2e: modifica del Metodo e uscita immediata, la modifica c'è. |
 | 24/11/2026 | **«Da fare» di Oggi gestibile e con collegamenti diretti** (richiesta di Stefano: «se mi dici "manca il risultato" e clicco Apri, portami a quell'informazione»). **Una voce per cosa** (ogni partita senza risultato, ogni seduta senza presenze o senza RPE, ogni seduta vuota dei prossimi giorni) con una chiave stabile (`result:<id evento>`…) e un **indirizzo che apre proprio quella cosa** (`apps/web/src/links.ts`): `#/partite/partita/<id>/<convocazione|distinta|piano|risultato>` apre la partita sul passo; `#/settimana/seduta/<lunedì>/<id>/<modifica|dopo>` apre la seduta su «Modifica» o su «Dopo» (presenze e RPE); `#/settimana/dopo-partita/<lunedì>` apre la settimana con il dialogo «Com'è andata la partita?». Anche «Apri» della prossima partita va al primo passo ancora aperto. **Gestione**: menu «…» con «Rimanda a domani» e «Ignora»; **promemoria scritti a mano** con giorno facoltativo, da spuntare; «Rimandate e nascoste (n)» per riportarli («Riporta», «Fallo oggi»). Tutto nella tabella **`team_todos`** (migrazione `20261124120000_team_todos.sql`: staff scrive, osservatori leggono, giocatori mai; 13 controlli in `supabase/tests/zz_team_todos.sql`), `core.listTodos/saveTodo/deleteTodo`, logica pura in `todoBoard` (`today.ts`), interfaccia in `today/TodoSection.tsx`. Migrazione applicata al progetto il 24/11 (dopo `db:dump` e `db:restore-check`); era nata con la stessa versione di `availability_first_team` ed è stata rinominata (vedi Errori da non ripetere) |
+| 24/11/2026 | **Roadmap v2** (dopo la decisione del 23/11 «Trama per uso mio»): in `docs/ROADMAP.md` §0 l'ordine nuovo, A1 prova sul campo con la Cosov → A2 correzioni dall'uso → U uso personale e colleghi; pagamenti, sito, account di giocatori e genitori e piano Club passano «in attesa» (le fasi B–E della v1 restano come riferimento per la vendita). Prossimi passi riscritti di conseguenza |
 
 ## Stato
 
@@ -172,7 +173,7 @@ L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap
 
 ## Roadmap
 
-Fase in corso: **A — Fondamenta** (`docs/ROADMAP.md` §2). Stato al 20/11/2026, ricavato dal codice:
+Dal 24/11 l'ordine è quello della roadmap v2 (`docs/ROADMAP.md` §0): fase **A1 — Prova sul campo**, poi correzioni, poi uso personale e colleghi; vendita e account dei giocatori in attesa. La tabella qui sotto è lo stato della fase A al 20/11, ricavato dal codice (aggiornamenti successivi nelle Decisioni):
 
 | Voce della fase A | Stato |
 |---|---|
@@ -231,20 +232,22 @@ Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/d
 
 **Trama 2.0 (dal 23/11/2026):** T1 – Correzioni rapide, T2 – Token 2.0, T3 – `packages/ui`, T4 – Colonna e guscio, T5 – Oggi e Settimana, T6 – Seduta e modalità campo, T7 – Stagione, Metodo e modello, Libreria, T8 – Squad, T9 – Squadra, T10 – Board e T11 – Telefono, iPad, accessibilità **fatte**: il piano 2.0 è completo (vedi Decisioni; per T2 manca `pnpm sync:match` verso `trama-match`); le pagine nuove usano solo `@trama/ui` e `styles.css` può solo calare. Rimasto aperto: le tabelle larghe rimaste fuori da `DataTable` (Visti in partita, Importa da TrainMind, Condivise) scorrono ancora dentro di sé.
 
-**Dopo il piano 2.0 (dal 23/11/2026).** In ordine; chi prende un punto scrive accanto «in corso: data» e, finito, lo sposta nelle Decisioni.
+**Dopo il piano 2.0: ordine dal 24/11/2026** (`docs/ROADMAP.md` v2, §0: uso personale, vendita e account dei giocatori in attesa). In ordine; chi prende un punto scrive accanto «in corso: data» e, finito, lo sposta nelle Decisioni.
 
-1. **Prova di Stefano su telefono, iPad e computer, con i dati veri** (squadra Cosov in locale o nell'account): Partite (risultato con «Minuti ai titolari»), Calendario «Mese», scheda del giocatore, Lavagne con il trascinamento, tema chiaro in campo. Le note diventano un blocco di correzioni prima di qualsiasi funzione nuova. *Serve Stefano.*
-2. **Parità con TrainMind (in corso in un'altra sessione, PR #119, #122, #125–#127):** finire i blocchi del confronto di funzionamento, che hanno la precedenza sul resto di Train. Usano `@trama/ui` e non fanno crescere `styles.css` (il test `styles.test.ts` lo controlla).
-3. **Code del piano 2.0**, piccole e indipendenti, una PR ciascuna:
-   - ~~campo dell'ora in `@trama/ui` (`TimeField`)~~ **fatto** il 23/11 (vedi Decisioni);
-   - ~~tabelle larghe ancora fuori da `DataTable` (convocazione, presenze del calendario, classifica)~~ **fatto** il 24/11 (vedi Decisioni); restano con `table.list` le tabelle di Visti in partita, Giocatori (stampa), Condivise e Importa da TrainMind;
-   - ~~salvataggio automatico anche alla chiusura della pagina~~ **fatto** il 24/11 (vedi Decisioni);
-   - ~~`styles.css` sotto le 500 regole~~ **fatto** il 24/11: 490 regole (da 586) con la pulizia (#140), la Settimana (#141, altra sessione) e la colonna in `@trama/ui` (#142). Si può continuare a calare portando a `@trama/ui` piano gara (33 regole), Oggi (21) e home dei prodotti (19), abbassando `styles-budget.json` a ogni PR;
-   - confronto di `DateField`, icone e componenti con la tavola del design system.
-4. ~~**`pnpm sync:match` verso `trama-match`**~~ token 2.0: **fatto** il 23/11 (PR trama-match #17: `vendor/trama` aggiornato e l'app di Match legge i token da `vendor/trama/tokens.css`). Resta, in quel repo, allineare i suoi componenti (Dialog, DateField, CommandPalette, pulsanti) alla specifica di `@trama/ui` (decisione del 23/11): `sync:match` oggi copia solo contratti e token, non i componenti.
-5. **Fase A, ciò che manca** (`docs/ROADMAP.md`): importazione del backup Cosov dall'app da parte di Stefano e una settimana intera programmata sulla nuova app; rinomina visibile fuori dal repo (sito, store). *Serve Stefano.*
-6. **Fase B:** Merchant of Record (proposta Paddle in attesa) e primo abbonamento a Trama Board Pro; sito `tramafootball.com` con piani e video dell'editor; uscite in campo di F6 (seduta in modalità aereo) e F7 (carichi del gruppo recupero) con la Cosov; effetti di luce di Focus e Faro (Board v0.2). Pagamenti e sito aspettano Stefano.
-7. **Fase C, da preparare:** informativa privacy e consensi da far rivedere a un consulente prima di aprire gli account a giocatori e genitori (F3, clip nelle sedute).
+1. **A1 — Prova sul campo con la Cosov.** Stefano importa il backup reale nel suo account (Squadra › «Importa o ripristina») e programma e svolge una settimana intera solo su Trama: Settimana tipo o AI, seduta in modalità campo (anche senza rete), presenze e RPE, convocazione, distinta, piano gara, risultato con «Minuti ai titolari»; su telefono, iPad e computer, anche in tema chiaro. *Serve Stefano.*
+2. **A2 — Correzioni dalla prova:** le note di Stefano diventano un blocco di correzioni, prima di qualsiasi funzione nuova.
+3. **Cose che sblocca solo Stefano** (pochi minuti ciascuna):
+   - Supabase › Authentication › URL Configuration: aggiungere `http://127.0.0.1:8765/**` (senza, Trama Match non si collega);
+   - due account di prova (Authentication › Users › Add user) passati come `SUPABASE_TEST_USER_A/B` per `supabase.integration.test.ts`;
+   - copia dei dati da conservare sul Mac (`pnpm db:dump`, `TRAMA_BACKUP_PASSPHRASE`): quella del 20/11 era temporanea.
+4. **Lavori di fondo, senza Stefano** (una PR ciascuno, comportamento invariato, `styles-budget.json` abbassato a ogni PR):
+   - PR #97 (test e2e dei voti rapidi indipendente dal giorno, aperta dal 23/11): unire o chiudere;
+   - tabelle rimaste con `table.list` in `DataTable` (Visti in partita, Condivise, Importa da TrainMind, Giocatori in stampa);
+   - piano gara (33 regole), Oggi (21) e home dei prodotti (19) su `@trama/ui`;
+   - confronto di `DateField`, icone e componenti con la tavola del design system;
+   - in `trama-match`: Dialog, DateField, CommandPalette e pulsanti sulla specifica di `@trama/ui` (decisione del 23/11; `sync:match` copia solo contratti e token).
+5. **U — Uso personale e colleghi:** Train ai colleghi attivato a mano (`entitlements`, `source = 'manual'`); partite vere della Vis Nova e della Cosov analizzate in Match e inviate a Trama, «Visti in partita» usato per programmare.
+6. **In attesa di una decisione di Stefano** (fasi B–E della roadmap v1): Merchant of Record (proposta Paddle) e Trama Board Pro, sito `tramafootball.com`, informativa privacy e consensi rivisti da un consulente, poi account di giocatori e genitori (F3 dai giocatori, risposta alle convocazioni, clip nelle sedute), piano Club.
 
 **Coda dei blocchi (dal 20/11/2026, `docs/ARCHITETTURA.md` §6).** Prima di iniziarne uno scrivi qui sotto «in corso: blocco N, data»; a blocco chiuso spostalo nelle decisioni.
 1. ~~`gh` autenticato nelle sessioni cloud; `pnpm db:dump` per la copia dei dati prima delle migrazioni~~ **fatto** il 20/11 (vedi Decisioni). Prima di ogni `db:push`: `db:dump`, poi `db:restore-check` sulla copia.
