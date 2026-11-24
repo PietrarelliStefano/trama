@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_WEEK_PLAN } from "@trama/method";
 import { MemoryCoreData } from "./memory";
 
+/** An organisation with Board only (the free plan before 24/11): what needs Train is refused. */
+const BOARD_ONLY = [{ module: "board", tier: "free" }] as const;
+
 describe("MemoryCoreData", () => {
   it("staff seats as the database: Train Pro 4 counting open invitations, viewers free, no limit without Train", async () => {
     const pro = new MemoryCoreData("u", undefined, [{ module: "train", tier: "pro" }]);
@@ -13,7 +16,7 @@ describe("MemoryCoreData", () => {
     await expect(pro.createInvite(team.id, "staff", "analyst")).rejects.toThrow("posti dello staff finiti");
     await pro.createInvite(team.id, "viewer", null);
     expect(await pro.teamStaffSeats(team.id)).toEqual({ used: 4, seats: 4 });
-    const free = new MemoryCoreData();
+    const free = new MemoryCoreData("u", undefined, BOARD_ONLY);
     const org2 = await free.ensurePersonalOrg();
     const team2 = await free.createTeam(org2, { name: "U15", season: "2026/27" });
     expect((await free.teamStaffSeats(team2.id)).seats).toBeNull();
@@ -75,7 +78,7 @@ describe("rights in memory", () => {
 
 describe("Train sessions in memory", () => {
   it("saves a session on a training only with the train right", async () => {
-    const free = new MemoryCoreData();
+    const free = new MemoryCoreData("u", undefined, BOARD_ONLY);
     const org = await free.ensurePersonalOrg();
     const team = await free.createTeam(org, { name: "U19", season: "2026/27" });
     const t = await free.createEvent(team.id, {
@@ -321,7 +324,7 @@ describe("method and weeks in memory", () => {
     const [stored] = await core.listTrainWeeks(team.id, "2026-11-09", "2026-11-23");
     expect(stored).toMatchObject({ plan: { idea: "Uscita a 3" }, review: { goalsFor: 2, rpe: 7 } });
     await expect(core.saveTrainWeek(team.id, "2026-11-17", {})).rejects.toThrow("lunedì");
-    const noTrain = new MemoryCoreData("v");
+    const noTrain = new MemoryCoreData("v", undefined, BOARD_ONLY);
     await expect(noTrain.saveTrainProfile(team.id, profile)).rejects.toThrow("Train");
   });
 });
@@ -467,7 +470,7 @@ describe("models of a week in memory", () => {
     expect((await core.listWeekModels("t")).map((x) => x.name)).toEqual(["Settimana compressa", "Settimana tipo"]);
     await core.deleteWeekModel(m.id);
     expect((await core.listWeekModels("t")).map((x) => x.name)).toEqual(["Settimana compressa"]);
-    const free = new MemoryCoreData();
+    const free = new MemoryCoreData("u", undefined, BOARD_ONLY);
     await expect(free.saveWeekModel("t", "X", [])).rejects.toThrow("Train");
   });
 
