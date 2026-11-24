@@ -18,38 +18,16 @@ import {
 import { motion, MotionConfig } from "motion/react";
 import { useEffect, useState } from "react";
 import { it } from "../it";
+import { matchHref } from "../links";
 import { useEntitlement } from "../rights";
 import { useSession } from "../session";
 import { SuiteNav } from "../SuiteNav";
 import { dayLabel, localParts, today } from "../team/dates";
 import { useTeam } from "../team/team";
-import { loadToday, type TodayData, type TodayDay, type Todo } from "./today";
+import { loadToday, type TodayData, type TodayDay } from "./today";
+import { TodoSection } from "./TodoSection";
 
 const t = it.home;
-
-function todoText(x: Todo): { title: string; where: string } {
-  const where = x.name ? t.whereMatch(x.name) : "";
-  switch (x.kind) {
-    case "callups":
-      return { title: x.count ? t.todo.callupsPending(x.count) : t.todo.callupsNone, where };
-    case "lineup":
-      return { title: t.todo.lineup, where };
-    case "plan":
-      return { title: t.todo.plan, where };
-    case "session":
-      return { title: t.todo.session, where: t.whereToday };
-    case "rpe":
-      return { title: t.todo.rpe(x.count ?? 0), where: x.name ? t.whereSession(x.name) : "" };
-    case "review":
-      return { title: t.todo.review, where };
-    case "attendance":
-      return { title: t.todo.attendance(x.count ?? 1), where: x.name ? t.whereSession(x.name) : "" };
-    case "result":
-      return { title: t.todo.result(x.count ?? 1), where };
-    case "emptyWeek":
-      return { title: t.todo.emptyWeek(x.count ?? 1), where: "" };
-  }
-}
 
 /**
  * The coming week at a glance, from today: what each day is (MD), the session or the match.
@@ -164,34 +142,7 @@ export default function TodayPage() {
             {data && (
               <div className="today-cols">
                 <div className="stack">
-                  <Section
-                    title={t.todoTitle}
-                    label={t.todoTitle}
-                    actions={<span>{t.todoCount(data.todos.length)}</span>}
-                  >
-                    {data.todos.length === 0 ? (
-                      <EmptyState title={t.todoNone} />
-                    ) : (
-                      <ul className="todo-list">
-                        {data.todos.map((x, k) => {
-                          const text = todoText(x);
-                          return (
-                            <ListRow
-                              key={k}
-                              leading={<i data-product={x.product} aria-hidden="true" />}
-                              title={text.title}
-                              meta={`${it.nav.products[x.product]}${text.where ? ` · ${text.where}` : ""}`}
-                              trailing={
-                                <ButtonLink size="sm" href={x.href}>
-                                  {t.open}
-                                </ButtonLink>
-                              }
-                            />
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </Section>
+                  <TodoSection key={team.id} teamId={team.id} items={data.todos} rows={data.todoRows} />
                   {train.known && (
                     <Section title={t.session} label={t.session}>
                       {data.session ? (
@@ -244,7 +195,17 @@ export default function TodayPage() {
                           </span>
                         </p>
                         <div className="row">
-                          <ButtonLink href={squad.known ? "#/partite" : "#/squadra/calendario"}>{t.open}</ButtonLink>
+                          <ButtonLink
+                            href={
+                              squad.known
+                                ? // The first step still open for this match, else its plan.
+                                  (data.todos.find((x) => x.product === "squad" && x.key.endsWith(`:${match.event.id}`))
+                                    ?.href ?? matchHref(match.event.id, "piano"))
+                                : "#/squadra/calendario"
+                            }
+                          >
+                            {t.open}
+                          </ButtonLink>
                         </div>
                       </>
                     ) : (

@@ -21,6 +21,7 @@ import { PrintLineup, PrintReport } from "./match/Print";
 import { Result } from "./match/Result";
 import { Suspensions } from "./match/Suspensions";
 import { dayLabel, localParts, today } from "../../team/dates";
+import { readMatchHref } from "../../links";
 import { useTeam } from "../../team/team";
 
 const t = it.modules.squad;
@@ -45,6 +46,18 @@ export default function SquadPage() {
     return () => removeEventListener("hashchange", on);
   }, []);
   const sub = /^#\/partite\/(classifica|squalifiche)/.exec(hash)?.[1] ?? null;
+  // A link to one match on one step (`#/partite/partita/<id>/<step>`, e.g. «Apri» in «Da fare»): that match, that
+  // step; the address goes back to the page's.
+  useEffect(() => {
+    const wanted = readMatchHref(hash);
+    if (!wanted) return;
+    setOpen(wanted.eventId);
+    setClosed(false);
+    setTab(wanted.step);
+    history.replaceState(null, "", "#/partite");
+    setHash("#/partite");
+    scrollTo({ top: 0 });
+  }, [hash]);
   const reload = useCallback(async () => {
     if (!team) return;
     try {
