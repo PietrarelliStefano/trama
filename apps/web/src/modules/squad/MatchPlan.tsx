@@ -11,6 +11,7 @@ import { SaveIndicator } from "@trama/ui";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
+import { useSaveOnLeave } from "../../saveOnLeave";
 import { dayLabel, localParts } from "../../team/dates";
 import { boardSvg, drawingPng } from "../train/exercises";
 import { lineupSpots, planBoard } from "./planLayout";
@@ -148,7 +149,8 @@ export function MatchPlanTab({
       setError((e as Error).message);
     }
   }, [match.id]);
-  useEffect(() => () => void flush(), [flush]);
+  // Also when the page is hidden or closed, not only when the section is left.
+  useSaveOnLeave(flush);
 
   if (!lineup) return <p className="notice">{t.noLineup}</p>;
   if (!plan) return error ? <p className="error">{error}</p> : <p className="muted">{it.modules.loading}</p>;
