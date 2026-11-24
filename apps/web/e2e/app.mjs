@@ -1053,7 +1053,9 @@ try {
     page.waitForEvent("download", { timeout: 30_000 }),
     page.getByRole("button", { name: "Scarica un backup" }).click(),
   ]);
-  const backupJson = JSON.parse((await import("node:fs")).readFileSync(await backup.path(), "utf8"));
+  const backupPath = `${await backup.path()}.json`;
+  (await import("node:fs")).copyFileSync(await backup.path(), backupPath);
+  const backupJson = JSON.parse((await import("node:fs")).readFileSync(backupPath, "utf8"));
   check(
     /^Trama backup U19 Prova \d{2}-\d{2}-\d{4}\.json$/.test(backup.suggestedFilename()) &&
       backupJson.format === "trama-backup/1" &&
@@ -2062,6 +2064,22 @@ try {
   await page.getByRole("button", { name: "Vai alla squadra" }).click();
   await page.locator(".eyebrow", { hasText: "Juniores Prova" }).waitFor({ timeout: 5000 });
   check((await page.locator("table.tu-table tbody tr").count()) === 3, "squadra importata con la sua rosa");
+  // The backup downloaded before comes back as a new team (never over the one there).
+  await page.getByRole("button", { name: "Importa o ripristina" }).click();
+  await page.getByLabel("File del backup (.json)").setInputFiles(backupPath);
+  await page.getByText(/giocatori · \d+ eventi in calendario · \d+ sedute/).waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Ripristina come squadra nuova" }).click();
+  await page.getByText("Ripristinata: «U19 Prova (ripristino)» è la squadra attiva.").waitFor({ timeout: 30_000 });
+  check(
+    (await page.getByText("Alcune parti non sono state ripristinate:").count()) === 1,
+    "senza Trama Train attivo il ripristino dice cosa lascia fuori",
+  );
+  await page.getByRole("button", { name: "Vai alla squadra" }).click();
+  await page.locator(".eyebrow", { hasText: "U19 Prova (ripristino)" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("table.tu-table tbody tr").count()) >= 4,
+    "backup di Trama ripristinato come squadra nuova, con la sua rosa",
+  );
   // Installable app: manifest from the tokens and the service worker of the built app.
   const pwa = await page.evaluate(async () => {
     const manifest = await (await fetch("./manifest.webmanifest")).json();
