@@ -197,10 +197,16 @@ describe("ui.css (BRAND §10, plan 2.0)", () => {
 
   it("colours only from the token variables", () => {
     const colours = [...code.matchAll(/(?:color|background|fill|stroke|border[a-z-]*|box-shadow):\s*([^;]+);/g)]
-      .map((m) => m[1]!)
-      .filter((v) => !/^(none|transparent|inherit|currentColor|0|var\(--(trama-|prod)[^)]*\)?.*)$/.test(v.trim()))
+      .map((m) => m[1]!.replace(/\bin srgb\b/g, ""))
+      .filter((v) => !/^(none|transparent|inherit|currentColor|0|var\(--(trama-|prod|tu-)[^)]*\)?.*)$/.test(v.trim()))
       .filter((v) => /#|rgb|hsl|\b(white|black|red|blue|green)\b/.test(v));
     expect(colours).toEqual([]);
+  });
+
+  it("the component's own colour variables (--tu-…) are set only from the tokens", () => {
+    const own = [...code.matchAll(/(--tu-[\w-]+):\s*([^;]+);/g)].filter(([, name]) => !name!.includes("offset"));
+    expect(own.length).toBeGreaterThan(0);
+    expect(own.filter(([, , v]) => !/^var\(--trama-[\w-]+\)$/.test(v!.trim()))).toEqual([]);
   });
 
   it("no upper case except the MD days", () => {

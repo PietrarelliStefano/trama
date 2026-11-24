@@ -12,6 +12,7 @@ import squadIcon from "@trama/tokens/icons/squad-icon-mono.svg?raw";
 import trainIcon from "@trama/tokens/icons/train-icon-mono.svg?raw";
 import markIcon from "@trama/tokens/icons/trama-mark.svg?raw";
 import { LayoutDashboard, LogOut, MessagesSquare, Moon, Search, Sun, Users } from "lucide-react";
+import { PhoneStrip, Rail, RailGroup, RailItem, RailMark, RailSpacer, RailSwitch, RailTabs, RailTool } from "@trama/ui";
 import { useEffect, useState, type ReactNode } from "react";
 import { it } from "./it";
 import { openChat, useChat } from "./modules/train/ai/chatStore";
@@ -19,7 +20,7 @@ import { useWeekJob } from "./modules/train/ai/weekJob";
 import { useCoreActive, useEntitlement, useRights } from "./rights";
 import { useSession } from "./session";
 import { openCommands } from "./shell/commands";
-import { pageOf, PRODUCT_PAGES, TEAM_PAGES, type PageLink } from "./shell/pages";
+import { pageOf, PRODUCT_PAGES, TEAM_PAGES } from "./shell/pages";
 import { useTeam } from "./team/team";
 import { useTheme } from "./theme";
 
@@ -45,18 +46,6 @@ function ProductIcon({ id }: { id: Product | "team" }) {
   if (id === "today") return <LayoutDashboard className="rail-lucide" aria-hidden="true" />;
   if (id === "team") return <Users className="rail-lucide" aria-hidden="true" />;
   return <span className="rail-svg" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SVG[id] }} />;
-}
-
-function Tabs({ pages, active, label }: { pages: readonly PageLink[]; active: PageLink | undefined; label: string }) {
-  return (
-    <div className="rail-sub" role="tablist" aria-label={label}>
-      {pages.map((p) => (
-        <a key={p.id} role="tab" href={p.href} aria-selected={active === p} className={active === p ? "on" : ""}>
-          {p.label}
-        </a>
-      ))}
-    </div>
-  );
 }
 
 export function SuiteNav({ current }: { current: Section }) {
@@ -102,141 +91,105 @@ export function SuiteNav({ current }: { current: Section }) {
 
   return (
     <>
-      <nav className="rail" data-product={product} aria-label={n.label}>
-        <a className="rail-mark" href={coreActive ? "#/oggi" : "#/"} aria-label={it.suite}>
-          <span className="rail-mark-icon" dangerouslySetInnerHTML={{ __html: markIcon }} />
-          <span>{it.suite}</span>
-        </a>
+      <Rail label={n.label} product={product}>
+        <RailMark href={coreActive ? "#/oggi" : "#/"} label={it.suite} svg={markIcon} />
 
         {/* The active team and its pages: always there, whatever product is open. */}
-        <div className="rail-group rail-team" aria-label={n.activeTeam} role="group">
-          <a
+        <RailGroup label={n.activeTeam} team>
+          <RailItem
             href="#/squadra"
-            className={`suite-product rail-team-link${product === "team" ? " on" : ""}`}
-            data-product="team"
-            aria-current={product === "team" ? "page" : undefined}
-          >
-            <span className="rail-icon">
-              <ProductIcon id="team" />
-            </span>
-            <span className="rail-text">
-              <b>{team ? team.name : n.createTeam}</b>
-              <small>{team ? [team.season, team.category].filter(Boolean).join(" · ") : n.teamShort}</small>
-            </span>
-          </a>
+            color="team"
+            team
+            active={product === "team"}
+            icon={<ProductIcon id="team" />}
+            title={team ? team.name : n.createTeam}
+            hint={team ? [team.season, team.category].filter(Boolean).join(" · ") : n.teamShort}
+          />
           {teams.length > 1 && team && (
-            <select
-              className="rail-team-switch"
-              aria-label={n.activeTeam}
+            <RailSwitch
+              label={n.activeTeam}
               value={team.id}
-              onChange={(e) => choose(e.target.value)}
-            >
-              {teams.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+              options={teams.map((t) => ({ value: t.id, label: t.name }))}
+              onChange={choose}
+            />
           )}
-          {team && <Tabs pages={TEAM_PAGES} active={activeTeamTab} label={n.teamSections} />}
-        </div>
+          {team && <RailTabs pages={TEAM_PAGES} activeId={activeTeamTab?.id} label={n.teamSections} />}
+        </RailGroup>
 
-        <button type="button" className="rail-out" onClick={openCommands}>
-          <Search className="rail-lucide" aria-hidden="true" />
-          <span>{n.search}</span>
-          <kbd>{n.searchKey}</kbd>
-        </button>
+        <RailTool
+          icon={<Search className="rail-lucide" aria-hidden="true" />}
+          shortcut={n.searchKey}
+          onClick={openCommands}
+        >
+          {n.search}
+        </RailTool>
 
         {products.map((p) => (
-          <div key={p.id} className="rail-group">
-            <a
+          <RailGroup key={p.id}>
+            <RailItem
               href={p.href}
-              className={`suite-product${product === p.id ? " on" : ""}`}
-              data-product={p.id}
-              aria-current={product === p.id ? "page" : undefined}
-            >
-              <span className="rail-icon">
-                <ProductIcon id={p.id} />
-              </span>
-              <span className="rail-text">
-                <b>{p.label}</b>
-                <small className={p.id === "train" && aiWeek.status === "running" ? "rail-ai" : ""}>
-                  {p.readOnly ? n.readOnly : hint(p.id, p.hint)}
-                </small>
-              </span>
-            </a>
+              color={p.id}
+              active={product === p.id}
+              icon={<ProductIcon id={p.id} />}
+              title={p.label}
+              hint={p.readOnly ? n.readOnly : hint(p.id, p.hint)}
+              busy={p.id === "train" && aiWeek.status === "running"}
+            />
             {product === p.id && sections.length > 1 && (
-              <Tabs pages={sections} active={activeSection} label={n.tabsOf(p.label)} />
+              <RailTabs pages={sections} activeId={activeSection?.id} label={n.tabsOf(p.label)} />
             )}
-          </div>
+          </RailGroup>
         ))}
 
-        <span className="grow" />
+        <RailSpacer />
+        {assistant && (
+          <RailItem
+            color="assistant"
+            active={chat.open}
+            expanded={chat.open}
+            onClick={() => openChat(!chat.open)}
+            icon={<MessagesSquare className="rail-lucide" aria-hidden="true" />}
+            title={n.assistant}
+            hint={chat.busy ? n.assistantBusy : n.assistantHint}
+          />
+        )}
+        <RailTool
+          icon={
+            theme === "light" ? (
+              <Moon className="rail-lucide" aria-hidden="true" />
+            ) : (
+              <Sun className="rail-lucide" aria-hidden="true" />
+            )
+          }
+          pressed={theme === "light"}
+          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+        >
+          {theme === "light" ? n.themeDark : n.themeLight}
+        </RailTool>
+        {session.user && (
+          <RailTool icon={<LogOut className="rail-lucide" aria-hidden="true" />} onClick={() => void session.signOut()}>
+            {it.signOut}
+          </RailTool>
+        )}
+      </Rail>
+
+      {/* Phone: the sections of what is open, «Cerca» and the assistant, at the top of the page. */}
+      <PhoneStrip pages={strip} activeId={stripActive?.id}>
+        <button type="button" className="ghost suite-strip-btn" aria-label={n.searchOpen} onClick={openCommands}>
+          <Search className="rail-lucide" aria-hidden="true" />
+        </button>
         {assistant && (
           <button
             type="button"
-            className={`suite-product rail-assistant${chat.open ? " on" : ""}`}
+            className="ghost suite-strip-btn"
+            aria-label={n.assistant}
             aria-expanded={chat.open}
             onClick={() => openChat(!chat.open)}
           >
-            <span className="rail-icon">
-              <MessagesSquare className="rail-lucide" aria-hidden="true" />
-            </span>
-            <span className="rail-text">
-              <b>{n.assistant}</b>
-              <small>{chat.busy ? n.assistantBusy : n.assistantHint}</small>
-            </span>
+            <MessagesSquare className="rail-lucide" aria-hidden="true" />
           </button>
         )}
-        <button
-          type="button"
-          className="rail-out"
-          aria-pressed={theme === "light"}
-          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-        >
-          {theme === "light" ? (
-            <Moon className="rail-lucide" aria-hidden="true" />
-          ) : (
-            <Sun className="rail-lucide" aria-hidden="true" />
-          )}
-          {theme === "light" ? n.themeDark : n.themeLight}
-        </button>
-        {session.user && (
-          <button type="button" className="rail-out" onClick={() => void session.signOut()}>
-            <LogOut className="rail-lucide" aria-hidden="true" />
-            {it.signOut}
-          </button>
-        )}
-      </nav>
-
-      {/* Phone: the sections of what is open, «Cerca» and the assistant, at the top of the page. */}
-      <div className="suite-strip">
-        {strip.length > 1 && (
-          <div className="suite-strip-tabs modes" aria-hidden="true">
-            {strip.map((p) => (
-              <a key={p.id} href={p.href} tabIndex={-1} className={stripActive === p ? "on" : ""}>
-                {p.label}
-              </a>
-            ))}
-          </div>
-        )}
-        <span className="suite-strip-tools">
-          <button type="button" className="ghost suite-strip-btn" aria-label={n.searchOpen} onClick={openCommands}>
-            <Search className="rail-lucide" aria-hidden="true" />
-          </button>
-          {assistant && (
-            <button
-              type="button"
-              className="ghost suite-strip-btn"
-              aria-label={n.assistant}
-              aria-expanded={chat.open}
-              onClick={() => openChat(!chat.open)}
-            >
-              <MessagesSquare className="rail-lucide" aria-hidden="true" />
-            </button>
-          )}
-        </span>
-      </div>
+      </PhoneStrip>
     </>
   );
 }
