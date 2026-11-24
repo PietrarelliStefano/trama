@@ -72,7 +72,7 @@ try {
 
   // The list loads asynchronously (IndexedDB): wait for it instead of checking at once.
   const empty = await page
-    .getByRole("heading", { name: "La prima lavagna" })
+    .locator(".tu-empty-title", { hasText: "La prima lavagna" })
     .waitFor({ timeout: 5000 })
     .then(
       () => true,
