@@ -3,7 +3,7 @@
  * model in the coach's words, session structure, style of the days, per phase what the coach wants and what
  * the team does today, space per player, staff, warm-up and final game, the coach's switches for the AI.
  */
-import { Button, Drawer, EmptyState, Notice, Section, useToast } from "@trama/ui";
+import { Button, Drawer, EmptyState, Notice, Section, TimeField, useToast } from "@trama/ui";
 import type { Team } from "@trama/core-data";
 import {
   addDays,
@@ -487,13 +487,11 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
                   />
                   {d}
                   {p.trainingDays.includes(i) && (
-                    <input
-                      type="time"
-                      className="tiny"
+                    <TimeField
                       aria-label={`${t.timeOf} ${d}`}
                       value={p.times[String(i)] ?? "18:00"}
                       disabled={ro}
-                      onChange={(e) => set({ times: { ...p.times, [String(i)]: e.target.value } })}
+                      onChange={(hm) => hm && set({ times: { ...p.times, [String(i)]: hm } })}
                     />
                   )}
                 </label>

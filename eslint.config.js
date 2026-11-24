@@ -16,8 +16,8 @@ export default tseslint.config(
     },
   },
   {
-    // The app's own pieces instead of the browser's (Trama 2.0 plan, T1): DateField writes gg/mm/aaaa
-    // everywhere, ConfirmDialog and TextDialog are styled, keyboard-friendly and work in the iOS app.
+    // The app's own pieces instead of the browser's (Trama 2.0 plan, T1): DateField writes gg/mm/aaaa and
+    // TimeField hh:mm on 24 hours everywhere, ConfirmDialog and TextDialog are styled, keyboard-friendly and work in the iOS app.
     files: ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-syntax": [
@@ -25,6 +25,10 @@ export default tseslint.config(
         {
           selector: "JSXAttribute[name.name='type'][value.value='date']",
           message: 'Niente <input type="date">: usa DateField (gg/mm/aaaa) da src/ui.',
+        },
+        {
+          selector: "JSXAttribute[name.name='type'][value.value='time']",
+          message: 'Niente <input type="time">: usa TimeField (hh:mm, 24 ore) da @trama/ui.',
         },
       ],
       "no-restricted-globals": [
