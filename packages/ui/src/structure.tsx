@@ -60,6 +60,15 @@ export function Section({
   );
 }
 
+/** The list that holds ListRow: no bullets, no indent. */
+export function RowList({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <ul className="tu-rows" aria-label={label}>
+      {children}
+    </ul>
+  );
+}
+
 /** One row of a list: something in front (number, dot), title and facts, and what is at the end. */
 export function ListRow({
   leading,

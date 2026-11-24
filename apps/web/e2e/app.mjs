@@ -567,7 +567,7 @@ try {
   );
   await page.keyboard.press("Escape");
   await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
-  const ready = page.locator("li.ready", { hasText: "Giocatore Tre" });
+  const ready = page.locator("li.tu-row", { hasText: "Giocatore Tre" });
   check((await ready.textContent()).includes("Nessun consenso"), "senza consenso la prontezza è grigia e lo dice");
   await ready.getByRole("button", { name: "Registra consenso" }).click();
   await page.getByRole("button", { name: "Registra il consenso" }).click();
@@ -1833,7 +1833,7 @@ try {
   await page.locator(".tu-steps").waitFor({ timeout: 5000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-partite.png`, fullPage: true });
   await nav.getByRole("tab", { name: "Classifica e squalifiche" }).click();
-  const susp = page.locator(".readiness li", { hasText: "Giocatore Sei" });
+  const susp = page.getByRole("list", { name: "Squalifiche" }).locator("li", { hasText: "Giocatore Sei" });
   await susp.waitFor({ timeout: 5000 });
   check((await susp.textContent()).includes("espulsione"), "squalifica proposta dopo l'espulsione");
   await susp.getByRole("button", { name: "Registra la squalifica" }).click();
