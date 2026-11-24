@@ -47,6 +47,13 @@ const applied = new Set(
 const files = readdirSync(dir)
   .filter((f) => /^\d+_.+\.sql$/.test(f))
   .sort();
+// Two files with the same version: the second would be taken as applied and silently skipped (24/11).
+const versions = files.map((f) => f.split("_")[0]);
+const twins = files.filter((f, i) => versions.indexOf(versions[i]) !== i);
+if (twins.length) {
+  console.error(`Versione di migrazione ripetuta, rinomina il file non ancora applicato: ${twins.join(", ")}`);
+  process.exit(1);
+}
 const pending = files.filter((f) => !applied.has(f.split("_")[0]));
 if (!pending.length) {
   console.log("Nessuna migrazione da applicare: il database è aggiornato.");
