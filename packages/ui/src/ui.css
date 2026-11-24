@@ -681,6 +681,7 @@
 .tu-rows {
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 .tu-row {
   display: flex;
