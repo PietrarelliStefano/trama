@@ -49,6 +49,25 @@ describe("components", () => {
     expect(out).toContain('<td class="is-actions">x</td>');
   });
 
+  it("data table: a row can stand out or step back", () => {
+    const out = html(
+      <DataTable
+        label="Classifica"
+        rows={[
+          { id: "a", ours: true, out: false },
+          { id: "b", ours: false, out: true },
+          { id: "c", ours: false, out: false },
+        ]}
+        rowKey={(r) => r.id}
+        rowTone={(r) => (r.ours ? "highlight" : r.out ? "muted" : undefined)}
+        columns={[{ key: "id", header: "Squadra", cell: (r) => r.id, primary: true }]}
+      />,
+    );
+    expect(out).toContain('<tr class="is-highlight">');
+    expect(out).toContain('<tr class="is-muted">');
+    expect(out).toContain("<tr><td");
+  });
+
   it("data table shows the empty state when there are no rows", () => {
     const out = html(
       <DataTable

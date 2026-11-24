@@ -1,5 +1,5 @@
 /** Step 1: the call-up with the players' responses and the guests of this match only. */
-import { useToast } from "@trama/ui";
+import { DataTable, useToast } from "@trama/ui";
 import type { CalendarEvent, CallupResponse, Player } from "@trama/core-data";
 import { outForMatchOn, playerName, unavailableOn } from "@trama/core-data";
 import { ALL_POSITIONS } from "@trama/lineup";
@@ -58,70 +58,92 @@ export function Callups({
           </button>
         </div>
       )}
-      <table className="list">
-        <thead>
-          <tr>
-            <th>{t.called}</th>
-            <th>{t.player}</th>
-            <th>{t.trainings}</th>
-            <th>{t.response}</th>
-            <th>{t.note}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.players.map((p) => {
-            const r = rows.get(p.id);
-            const status = out.get(p.id);
-            const [present, total] = data.trainings.get(p.id) ?? [0, 0];
-            return (
-              <tr key={p.id} className={outForMatch.has(p.id) ? "unavailable" : ""}>
-                <td>
-                  <input
-                    type="checkbox"
-                    aria-label={t.callPlayer(playerName(p))}
-                    disabled={!canEdit}
-                    checked={!!r}
-                    onChange={(e) => set(p.id, e.target.checked ? { response: "pending", note: "" } : null)}
-                  />
-                </td>
-                <td>
+      <DataTable
+        label={t.callupTable}
+        rows={data.players}
+        rowKey={(p) => p.id}
+        rowTone={(p) => (outForMatch.has(p.id) ? "muted" : undefined)}
+        columns={[
+          {
+            key: "called",
+            header: t.called,
+            cell: (p) => (
+              <input
+                type="checkbox"
+                aria-label={t.callPlayer(playerName(p))}
+                disabled={!canEdit}
+                checked={rows.has(p.id)}
+                onChange={(e) => set(p.id, e.target.checked ? { response: "pending", note: "" } : null)}
+              />
+            ),
+          },
+          {
+            key: "player",
+            header: t.player,
+            primary: true,
+            cell: (p) => {
+              const status = out.get(p.id);
+              return (
+                <>
                   {p.number !== null && <span className="muted">{p.number} </span>}
                   {playerName(p)}
                   {status && <span className="warn-text small"> · {t.unavailable[status]}</span>}
-                </td>
-                <td className="muted">{total ? `${present}/${total}` : "—"}</td>
-                <td>
-                  {r && (
-                    <select
-                      aria-label={t.responseOf(playerName(p))}
-                      disabled={!canEdit}
-                      value={r.response}
-                      onChange={(e) => set(p.id, { ...r, response: e.target.value as CallupResponse })}
-                    >
-                      {(["pending", "yes", "maybe", "no"] as const).map((x) => (
-                        <option key={x} value={x}>
-                          {t.responses[x]}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </td>
-                <td>
-                  {r && (
-                    <input
-                      aria-label={t.noteOf(playerName(p))}
-                      disabled={!canEdit}
-                      maxLength={200}
-                      value={r.note}
-                      onChange={(e) => set(p.id, { ...r, note: e.target.value })}
-                    />
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                </>
+              );
+            },
+          },
+          {
+            key: "trainings",
+            header: t.trainings,
+            numeric: true,
+            cell: (p) => {
+              const [present, total] = data.trainings.get(p.id) ?? [0, 0];
+              return total ? `${present}/${total}` : "—";
+            },
+          },
+          {
+            key: "response",
+            header: t.response,
+            cell: (p) => {
+              const r = rows.get(p.id);
+              return (
+                r && (
+                  <select
+                    aria-label={t.responseOf(playerName(p))}
+                    disabled={!canEdit}
+                    value={r.response}
+                    onChange={(e) => set(p.id, { ...r, response: e.target.value as CallupResponse })}
+                  >
+                    {(["pending", "yes", "maybe", "no"] as const).map((x) => (
+                      <option key={x} value={x}>
+                        {t.responses[x]}
+                      </option>
+                    ))}
+                  </select>
+                )
+              );
+            },
+          },
+          {
+            key: "note",
+            header: t.note,
+            cell: (p) => {
+              const r = rows.get(p.id);
+              return (
+                r && (
+                  <input
+                    aria-label={t.noteOf(playerName(p))}
+                    disabled={!canEdit}
+                    maxLength={200}
+                    value={r.note}
+                    onChange={(e) => set(p.id, { ...r, note: e.target.value })}
+                  />
+                )
+              );
+            },
+          },
+        ]}
+      />
       <MatchGuests match={match} guests={data.guests} canEdit={canEdit} onChange={onSaved} />
       {error && (
         <p className="error" role="alert">

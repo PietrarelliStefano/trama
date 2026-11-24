@@ -1113,6 +1113,7 @@ export const it = {
         edit: "Aggiorna la classifica",
         updated: "Aggiornata",
         updatedHint: "Es. Dopo la 10ª giornata",
+        rank: "#",
         team: "Squadra",
         teamOf: (n: number) => `Squadra ${n}`,
         cols: {
@@ -1224,6 +1225,7 @@ export const it = {
         `${called} convocati · ${yes} sì · ${no} no · ${pending} in attesa`,
       callAvailable: "Convoca tutti i disponibili",
       called: "Conv.",
+      callupTable: "Convocazione",
       player: "Giocatore",
       trainings: "Allenamenti",
       response: "Risposta",
@@ -1511,6 +1513,8 @@ export const it = {
     attendance: "Presenze",
     attendanceOf: (title: string) => `Presenze · ${title}`,
     attendanceRpe: "Presenze e RPE",
+    number: "N.",
+    player: "Giocatore",
     icsImport: "Importa da iCal (.ics)",
     icsBad: "Il file non è un calendario iCal (.ics).",
     icsPlan: (matches: number, trainings: number, others: number, updates: number) =>
