@@ -47,7 +47,8 @@ insert into public.members (org_id, team_id, user_id, role) values
   ((select id from tests.field_ids where key = 'org'), (select id from tests.field_ids where key = 'team'), '00000000-0000-0000-0000-000000000ee2', 'viewer');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.field_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.field_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 insert into public.sessions (event_id, doc) values ((select id from tests.field_ids where key = 'ev'),
   '{"schema": "session/3", "groups": [{"id": "main", "name": "Principale", "kind": "main", "playerIds": "rest", "items": [{"id": "e1", "name": "Rondo", "minutes": 15}]}, {"id": "rec", "name": "Recupero", "kind": "recovery", "playerIds": [], "items": []}]}');

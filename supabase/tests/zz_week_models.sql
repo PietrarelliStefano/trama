@@ -40,12 +40,17 @@ with t as (insert into public.teams (org_id, name, season) values ((select id fr
 insert into public.members (org_id, team_id, user_id, role) values
   ((select id from tests.model_ids where key = 'org'), (select id from tests.model_ids where key = 'team'), '00000000-0000-0000-0000-0000000c0d02', 'viewer'),
   ((select id from tests.model_ids where key = 'org'), (select id from tests.model_ids where key = 'team'), '00000000-0000-0000-0000-0000000c0d03', 'player');
+reset role;
+-- An organisation without Train (the free plan has had it since 24/11/2026): what needs Train is refused.
+delete from public.entitlements where org_id = (select id from tests.model_ids where key = 'org') and module = 'train';
+:as_coach
 select tests.expect_error('senza Train il modello non si salva',
   $q$insert into public.week_models (team_id, name) values ((select id from tests.model_ids where key = 'team'), 'Settimana tipo')$q$,
   'row-level security');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.model_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.model_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 insert into public.week_models (team_id, name, sessions)
 values ((select id from tests.model_ids where key = 'team'), 'Settimana tipo', '[{"day": 1, "time": "18:00"}]');

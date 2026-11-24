@@ -32,7 +32,8 @@ grant select, insert on tests.out_ids to authenticated;
 insert into tests.out_ids values ('org', public.ensure_personal_org());
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.out_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.out_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 insert into public.entitlements (org_id, module, tier, status, source)
 values ((select id from tests.out_ids where key = 'org'), 'board', 'pro', 'active', 'manual')
 on conflict do nothing;

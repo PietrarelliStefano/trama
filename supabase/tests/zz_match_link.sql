@@ -48,7 +48,8 @@ insert into public.members (org_id, team_id, user_id, role, staff_function) valu
   ((select id from tests.link_ids where key = 'org'), (select id from tests.link_ids where key = 'team'), '00000000-0000-0000-0000-000000000db3', 'staff', 'analyst');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.link_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.link_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 with p as (insert into public.principles (org_id, phase, name) values ((select id from tests.link_ids where key = 'org'), 'transition_neg', 'Riaggressione') returning id)
   insert into tests.link_ids select 'p1', id from p;
@@ -56,7 +57,8 @@ with p as (insert into public.principles (org_id, phase, name) values ((select i
 insert into tests.link_ids values ('org2', public.ensure_personal_org());
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.link_ids where key = 'org2'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.link_ids where key = 'org2'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_other
 with p as (insert into public.principles (org_id, phase, name) values ((select id from tests.link_ids where key = 'org2'), 'possession', 'Di un altro') returning id)
   insert into tests.link_ids select 'p-other', id from p;
@@ -79,7 +81,8 @@ select tests.expect_error('senza Trama Match attivo non si invia',
   $q$select public.submit_match_analysis(tests.payload(6))$q$, 'non puoi inviare');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.link_ids where key = 'org'), 'match', 'pro', 'active', 'manual');
+values ((select id from tests.link_ids where key = 'org'), 'match', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 
 :as_fitness
 select tests.expect_error('il preparatore atletico non invia analisi',

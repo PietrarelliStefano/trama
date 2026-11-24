@@ -53,7 +53,8 @@ select tests.expect_error('senza Trama Squad niente convocazioni',
   'row-level security');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.squad_ids where key = 'org'), 'squad', 'pro', 'active', 'manual');
+values ((select id from tests.squad_ids where key = 'org'), 'squad', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 with c as (insert into public.callups (event_id, player_id, response) values
   ((select id from tests.squad_ids where key = 'match'), (select id from tests.squad_ids where key = 'p1'), 'yes'),

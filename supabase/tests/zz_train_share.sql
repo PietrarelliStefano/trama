@@ -44,7 +44,8 @@ with e as (insert into public.events (team_id, kind, starts_at, duration_min, lo
   insert into tests.share_ids (key, id) select 'ev', id from e;
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.share_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.share_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 insert into public.sessions (event_id, focus, planned_rpe, doc) values ((select id from tests.share_ids where key = 'ev'), 'Pressione', 7,
   jsonb_build_object('schema', 'session/3', 'notes', 'nota dello staff riservata', 'teams', jsonb_build_array(jsonb_build_object('ids', jsonb_build_array((select id from tests.share_ids where key = 'p1')))),

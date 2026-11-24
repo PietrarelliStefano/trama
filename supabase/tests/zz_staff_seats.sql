@@ -41,11 +41,16 @@ grant select, insert on tests.seat_ids to authenticated;
 insert into tests.seat_ids (key, id) values ('org', public.ensure_personal_org());
 with t as (insert into public.teams (org_id, name, season) values ((select id from tests.seat_ids where key = 'org'), 'U17 Posti', '2026/27') returning id)
   insert into tests.seat_ids (key, id) select 'team', id from t;
+select tests.ok('Train gratuito (ogni organizzazione nuova dal 24/11): 4 posti', (select seats = 4 from public.team_staff_seats((select id from tests.seat_ids where key = 'team'))));
+reset role;
+delete from public.entitlements where org_id = (select id from tests.seat_ids where key = 'org') and module = 'train';
+:as_coach
 select tests.ok('senza Train nessun limite di posti', (select seats from public.team_staff_seats((select id from tests.seat_ids where key = 'team'))) is null);
 
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.seat_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.seat_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 select tests.ok('Train Pro: 4 posti, uno già del mister', (select seats = 4 and used = 1 from public.team_staff_seats((select id from tests.seat_ids where key = 'team'))));
 insert into tests.seat_ids (key, txt) values ('i1', public.create_invite((select id from tests.seat_ids where key = 'team'), 'staff', 'assistant'));
