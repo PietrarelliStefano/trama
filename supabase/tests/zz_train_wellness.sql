@@ -51,7 +51,8 @@ insert into public.members (org_id, team_id, user_id, role, staff_function) valu
   ((select id from tests.well_ids where key = 'org'), (select id from tests.well_ids where key = 'team'), '00000000-0000-0000-0000-0000000000c4', 'staff', 'fitness');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.well_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.well_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 
 :as_coach
 select tests.expect_error('senza consenso il mister non inserisce il benessere',

@@ -123,12 +123,15 @@ export default async function handler(req: Req, res: ServerResponse) {
     })
   ).json()) as { module: string; active: boolean }[];
   const active = (m: string) => Array.isArray(rights) && rights.some((r) => r.module === m && r.active);
-  // The board from text: Trama Board Pro or Train; everything else: Train.
-  const boardPro =
-    Array.isArray(rights) &&
-    rights.some((r) => r.module === "board" && r.active && (r as { tier?: string }).tier !== "free");
-  if (kind === "board" ? !boardPro && !active("train") : !active("train"))
-    return send(res, 403, { error: kind === "board" ? "needs_board_pro" : "needs_train" });
+  // Paid tier of a module (pro or club): the free tiers never spend the AI key.
+  const paid = (m: string) =>
+    Array.isArray(rights) && rights.some((r) => r.module === m && r.active && (r as { tier?: string }).tier !== "free");
+  // The board from text: Trama Board Pro or Train with AI; everything else: Train pro or club. Train free (what every
+  // new account has since 24/11) has no AI: it is given by hand, so strangers never spend Stefano's key.
+  if (kind === "board" ? !paid("board") && !paid("train") : !paid("train"))
+    return send(res, 403, {
+      error: kind === "board" ? "needs_board_pro" : active("train") ? "needs_ai" : "needs_train",
+    });
 
   // 3. Never names towards the AI: the squad, read with the user's token, must not appear in the request.
   const players = (await (

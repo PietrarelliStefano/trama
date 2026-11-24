@@ -51,7 +51,8 @@ select tests.expect_error('senza Squad niente piano gara',
   'row-level security');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.plan_ids where key = 'org'), 'squad', 'pro', 'active', 'manual');
+values ((select id from tests.plan_ids where key = 'org'), 'squad', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 insert into public.match_plans (event_id, doc) values ((select id from tests.plan_ids where key = 'match'), '{"schema":"match-plan/1","concepts":[]}');
 select tests.ok('piano gara salvato', (select count(*) from public.match_plans) = 1);

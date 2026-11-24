@@ -56,4 +56,4 @@ with v as (
   values ((select id from tests.client_ids where key = 'player'), 'injured', current_date)
   returning id
 ) select tests.ok('disponibilità restituita dopo la scrittura', (select count(*) from v) = 1);
-select tests.ok('i diritti della squadra nuova si leggono', (select count(*) from public.my_entitlements()) = 1);
+select tests.ok('i diritti della squadra nuova si leggono', (select count(*) from public.my_entitlements()) = 2);

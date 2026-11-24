@@ -377,12 +377,23 @@ try {
     "calendario iCal importato due volte senza doppioni, partite riconosciute",
   );
 
-  // ── Modules from the rights (block 3): board: free only → no Train ──
+  // ── Modules from the rights (block 3). Free plan since 24/11: Board and Train without enabling, no Squad, no AI ──
   const nav = page.getByRole("navigation", { name: "Prodotti della suite" });
   check(
-    (await nav.locator("a.tu-rail-item:not(.tu-rail-item--team) b").allTextContents()).join() === "Oggi,Board" &&
-      (await nav.getByRole("tab", { name: "Rosa" }).isVisible()),
-    "con il solo piano gratuito la colonna mostra la squadra (Rosa, Calendario, Staff), Oggi e Board, non Train",
+    (await nav.locator("a.tu-rail-item:not(.tu-rail-item--team) b").allTextContents()).join() === "Oggi,Train,Board" &&
+      (await nav.getByRole("tab", { name: "Rosa" }).isVisible()) &&
+      (await nav.getByRole("button", { name: /^Assistente/ }).count()) === 0,
+    "il piano gratuito mostra subito Train e Board (Squad e AI no), con la squadra di base",
+  );
+  // An organisation with Board only: Train is not there.
+  await page.evaluate(() =>
+    localStorage.setItem("trama.memory.grants", JSON.stringify([{ module: "board", tier: "free" }])),
+  );
+  await page.reload();
+  await nav.getByRole("link", { name: "Board" }).waitFor({ timeout: 5000 });
+  check(
+    (await nav.locator("a.tu-rail-item:not(.tu-rail-item--team) b").allTextContents()).join() === "Oggi,Board",
+    "con la sola Board la colonna mostra la squadra, Oggi e Board, non Train",
   );
   await page.goto(`http://localhost:${PORT}/#/settimana`);
   await page.getByRole("heading", { name: "Sezione non attiva" }).waitFor({ timeout: 5000 });
@@ -2139,7 +2150,10 @@ try {
     document.documentElement.dataset.theme = "dark";
   });
   await page.setViewportSize({ width: 1280, height: 860 });
-  await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
+  // An organisation with Board only (the free plan has Train since 24/11): the restore says what it leaves out.
+  await page.evaluate(() =>
+    localStorage.setItem("trama.memory.grants", JSON.stringify([{ module: "board", tier: "free" }])),
+  );
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──
   await page.goto(`http://localhost:${PORT}/#/squadra`);

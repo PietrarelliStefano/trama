@@ -17,7 +17,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { it } from "./it";
 import { openChat, useChat } from "./modules/train/ai/chatStore";
 import { useWeekJob } from "./modules/train/ai/weekJob";
-import { useCoreActive, useEntitlement, useRights } from "./rights";
+import { useAi, useCoreActive, useEntitlement, useRights } from "./rights";
 import { useSession } from "./session";
 import { openCommands } from "./shell/commands";
 import { pageOf, PRODUCT_PAGES, TEAM_PAGES } from "./shell/pages";
@@ -78,7 +78,8 @@ export function SuiteNav({ current }: { current: Section }) {
   const sections = PRODUCT_PAGES.filter((p) => p.owner === product && p.owner !== "today");
   const activeSection = pageOf(hash, sections);
   const activeTeamTab = product === "team" ? pageOf(hash, TEAM_PAGES) : undefined;
-  const assistant = !!team && trainRight.active;
+  const ai = useAi();
+  const assistant = !!team && trainRight.active && ai.train;
   const hint = (id: Product, fallback: string): ReactNode =>
     id === "train" && aiWeek.status === "running"
       ? it.modules.train.ai.weekWorking

@@ -25,6 +25,7 @@ import { today } from "../../team/dates";
 import { reviewText } from "../../../api/_ai/method";
 import { todayFromReviews } from "./ai/aiClient";
 import { aiContext, scrubNames } from "./ai/context";
+import { useAi } from "../../rights";
 
 const t = it.modules.train.method;
 const phaseLabel = it.modules.train.model.phases;
@@ -64,6 +65,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
   const [p, setP] = useState<TrainProfile | null>(null);
   const toast = useToast();
   const [error, setError] = useState("");
+  const aiOn = useAi();
   const [editing, setEditing] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   /**
@@ -294,7 +296,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
       ),
       body: (
         <>
-          {canEdit && (
+          {canEdit && aiOn.train && (
             <div className="row">
               <button className="ai-button" disabled={reading} onClick={() => void fillToday()}>
                 {reading ? t.todayReading : t.todayFill}

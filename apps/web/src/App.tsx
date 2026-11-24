@@ -4,7 +4,7 @@ import { it } from "./it";
 import { Login } from "./Login";
 import { AcceptInvite } from "./team/Staff";
 import { moduleOfRoute, type ModuleEntry } from "./modules/registry";
-import { RightsProvider, useEntitlement, useRights } from "./rights";
+import { RightsProvider, useAi, useEntitlement, useRights } from "./rights";
 import { SessionProvider, useSession } from "./session";
 import { CommandHost } from "./shell/commands";
 import { SuiteNav } from "./SuiteNav";
@@ -124,13 +124,14 @@ function Pages() {
 function AssistantHost() {
   const { team } = useTeam();
   const train = useEntitlement("train");
+  const ai = useAi();
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
     const on = () => setHash(location.hash);
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
-  if (!team || !train.active || /^#\/settimana\/(stampa|campo)\//.test(hash)) return null;
+  if (!team || !train.active || !ai.train || /^#\/settimana\/(stampa|campo)\//.test(hash)) return null;
   return (
     <Suspense fallback={null}>
       <Assistant team={team} />

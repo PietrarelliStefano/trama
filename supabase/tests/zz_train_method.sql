@@ -43,12 +43,17 @@ insert into public.members (org_id, team_id, user_id, role) values
   ((select id from tests.method_ids where key = 'org'), (select id from tests.method_ids where key = 'team'), '00000000-0000-0000-0000-000000000d72', 'viewer'),
   ((select id from tests.method_ids where key = 'org'), (select id from tests.method_ids where key = 'team'), '00000000-0000-0000-0000-000000000d73', 'player');
 
+reset role;
+-- An organisation without Train (the free plan has had it since 24/11/2026): what needs Train is refused.
+delete from public.entitlements where org_id = (select id from tests.method_ids where key = 'org') and module = 'train';
+:as_coach
 select tests.expect_error('senza Train il metodo non si scrive',
   $q$insert into public.train_profiles (team_id, profile) values ((select id from tests.method_ids where key = 'team'), '{"level":"x"}')$q$,
   'row-level security');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.method_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.method_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 insert into public.train_profiles (team_id, profile) values ((select id from tests.method_ids where key = 'team'), '{"level":"Giovanili"}');
 insert into public.train_weeks (team_id, week_start, plan) values ((select id from tests.method_ids where key = 'team'), '2026-11-16', '{"idea":"Uscita a 3"}');

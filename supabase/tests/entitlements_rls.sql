@@ -46,23 +46,27 @@ grant select, insert on tests.billing_ids to authenticated;
 \set as_stranger 'reset role; set role authenticated; select set_config(''request.jwt.claim.sub'', ''00000000-0000-0000-0000-0000000000e3'', false);'
 \set as_anon 'reset role; set role anon; select set_config(''request.jwt.claim.sub'', '''', false);'
 
--- ── a new organisation: only board: free ────────────────────────────────
+-- ── a new organisation: board and train free (since 24/11/2026: no enabling by hand) ────────────
 :as_owner
 insert into tests.billing_ids values ('club', public.create_org('Società billing'));
 insert into tests.billing_ids values ('personal', public.ensure_personal_org());
-select tests.ok('una società nuova ha solo board: free, attivo e senza scadenza',
-  (select array_agg(module || ':' || tier || ':' || status || ':' || coalesce(valid_until::text, '-') || ':' || source)
+select tests.ok('una società nuova ha board e train free, attivi e senza scadenza',
+  (select array_agg(module || ':' || tier || ':' || status || ':' || coalesce(valid_until::text, '-') || ':' || source
+                    order by module)
    from public.entitlements where org_id = (select id from tests.billing_ids where key = 'club'))
-  = array['board:free:active:-:free']);
-select tests.ok('anche lo spazio personale nasce con board: free',
-  (select array_agg(module || ':' || tier) from public.entitlements
-   where org_id = (select id from tests.billing_ids where key = 'personal')) = array['board:free']);
+  = array['board:free:active:-:free', 'train:free:active:-:free']);
+select tests.ok('anche lo spazio personale nasce con board e train free, senza squad',
+  (select array_agg(module || ':' || tier order by module) from public.entitlements
+   where org_id = (select id from tests.billing_ids where key = 'personal')) = array['board:free', 'train:free']);
 select tests.ok('my_entitlements dà il diritto, se è attivo e i limiti del livello',
   (select active and tier = 'free' and limits ->> 'ai_monthly' = '3' and limits ->> 'boards_max' = '-1'
           and limits ->> 'video_watermark' = 'true'
-   from public.my_entitlements((select id from tests.billing_ids where key = 'club'))));
+   from public.my_entitlements((select id from tests.billing_ids where key = 'club')) where module = 'board'));
+select tests.ok('train free ha i 4 posti dello staff',
+  (select limits ->> 'staff_seats' = '4'
+   from public.my_entitlements((select id from tests.billing_ids where key = 'club')) where module = 'train'));
 select tests.ok('my_entitlements senza argomento: tutte le organizzazioni dell''utente',
-  (select count(*) from public.my_entitlements()) = 2);
+  (select count(*) from public.my_entitlements()) = 4);
 select tests.ok('il catalogo è leggibile', (select count(*) from public.plan_limits where module = 'board' and tier = 'free') = 9);
 select tests.expect_error('nessuno scrive i propri diritti',
   $q$insert into public.entitlements (org_id, module, tier, status, source) values ((select id from tests.billing_ids where key = 'club'), 'train', 'club', 'active', 'manual')$q$,
@@ -80,7 +84,8 @@ select tests.expect_error('nessuno ricalcola i diritti da sé',
   $q$select private.refresh_entitlements((select id from tests.billing_ids where key = 'club'))$q$, 'permission denied');
 select tests.ok('has_module e limit_of per le policy dei moduli',
   private.has_module((select id from tests.billing_ids where key = 'club'), 'board')
-  and not private.has_module((select id from tests.billing_ids where key = 'club'), 'train')
+  and private.has_module((select id from tests.billing_ids where key = 'club'), 'train')
+  and not private.has_module((select id from tests.billing_ids where key = 'club'), 'squad')
   and private.limit_of((select id from tests.billing_ids where key = 'club'), 'board', 'ai_monthly') = '3'::jsonb
   and private.limit_of((select id from tests.billing_ids where key = 'club'), 'train', 'ai_daily') is null
   and private.limit_of((select id from tests.billing_ids where key = 'club'), 'board', 'non_esiste') is null);
@@ -134,8 +139,11 @@ select tests.ok('pagamento non riuscito: 7 giorni di accesso pieno (grace)',
 
 update public.subscriptions set current_period_end = now() - interval '10 days' where id = 'sub_coach';
 select tests.ok('finita la tolleranza il modulo scade: resta la riga, sola lettura',
-  (select status from public.entitlements where org_id = (select id from tests.billing_ids where key = 'club') and module = 'train') = 'expired'
-  and not private.has_module((select id from tests.billing_ids where key = 'club'), 'train'));
+  (select status from public.entitlements where org_id = (select id from tests.billing_ids where key = 'club') and module = 'squad') = 'expired'
+  and not private.has_module((select id from tests.billing_ids where key = 'club'), 'squad'));
+select tests.ok('train torna al livello gratuito, che non scade',
+  (select tier || ':' || status || ':' || source from public.entitlements
+   where org_id = (select id from tests.billing_ids where key = 'club') and module = 'train') = 'free:active:free');
 select tests.ok('board torna al livello gratuito, che non scade',
   (select tier || ':' || status || ':' || source from public.entitlements
    where org_id = (select id from tests.billing_ids where key = 'club') and module = 'board') = 'free:active:free'
@@ -146,10 +154,11 @@ update public.subscriptions set status = 'canceled' where id = 'sub_coach';
 select tests.ok('un abbonamento disdetto spegne i moduli (scaduti, leggibili)',
   (select array_agg(module || ':' || status order by module) from public.entitlements
    where org_id = (select id from tests.billing_ids where key = 'club'))
-  = array['board:active', 'squad:expired', 'train:expired']);
+  = array['board:active', 'squad:expired', 'train:active']);
 
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.billing_ids where key = 'club'), 'match', 'pro', 'active', 'manual');
+values ((select id from tests.billing_ids where key = 'club'), 'match', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 select private.refresh_entitlements((select id from tests.billing_ids where key = 'club'));
 select tests.ok('un diritto concesso a mano non viene toccato dal ricalcolo',
   private.has_module((select id from tests.billing_ids where key = 'club'), 'match'));

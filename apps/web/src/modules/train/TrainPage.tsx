@@ -26,7 +26,7 @@ import { core } from "../../store";
 import { AnimatePresence, motion, MotionConfig, type Variants } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
-import { useEntitlement } from "../../rights";
+import { useAi, useEntitlement } from "../../rights";
 import { SuiteNav } from "../../SuiteNav";
 import { FieldMode } from "./field/FieldMode";
 import { PrintSession } from "./PrintSession";
@@ -388,6 +388,7 @@ function WeekGoal({
 export default function TrainPage() {
   const { team, loading: teamLoading } = useTeam();
   const right = useEntitlement("train");
+  const aiOn = useAi();
   const [monday, setMonday] = useState(mondayOf(today()));
   const [week, setWeek] = useState<WeekData | null>(null);
   const [previous, setPrevious] = useState<WeekData | null>(null);
@@ -610,7 +611,9 @@ export default function TrainPage() {
                     </Button>
                   )}
                   {canEdit && week && <Button onClick={() => setCopying(true)}>{t.copyOpen}</Button>}
-                  {canEdit && <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />}
+                  {canEdit && aiOn.train && (
+                    <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />
+                  )}
                   {canEdit && (
                     <ShareButton
                       kind="week"

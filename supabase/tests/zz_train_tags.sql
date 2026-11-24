@@ -40,7 +40,8 @@ insert into tests.tag_ids values ('org', public.ensure_personal_org());
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source) values
   ((select id from tests.tag_ids where key = 'org'), 'train', 'pro', 'active', 'manual'),
-  ((select id from tests.tag_ids where key = 'org2'), 'train', 'pro', 'active', 'manual');
+  ((select id from tests.tag_ids where key = 'org2'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_other
 with p as (insert into public.principles (org_id, phase, name) values ((select id from tests.tag_ids where key = 'org2'), 'possession', 'Altro') returning id)
   insert into tests.tag_ids select 'foreign', id from p;

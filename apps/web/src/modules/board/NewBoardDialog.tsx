@@ -8,6 +8,7 @@ import { useSession } from "../../session";
 import { boardFromDraft } from "@trama/board-core";
 import { useTeam } from "../../team/team";
 import { boardFromText } from "../train/ai/aiClient";
+import { useAi } from "../../rights";
 
 type Kind = Template["kind"];
 
@@ -29,6 +30,7 @@ export function NewBoardDialog({
   const ref = useRef<HTMLDialogElement>(null);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<Kind | "ai">("formations");
+  const ai = useAi();
   const [describe, setDescribe] = useState("");
   const [working, setWorking] = useState(false);
   const { team } = useTeam();
@@ -121,10 +123,12 @@ export function NewBoardDialog({
               {it.templates[k]}
             </label>
           ))}
-          <label className="radio">
-            <input type="radio" name="template" checked={kind === "ai"} onChange={() => setKind("ai")} />
-            {it.fromAi}
-          </label>
+          {ai.board && (
+            <label className="radio">
+              <input type="radio" name="template" checked={kind === "ai"} onChange={() => setKind("ai")} />
+              {it.fromAi}
+            </label>
+          )}
         </fieldset>
         {kind === "ai" && (
           <label className="field">

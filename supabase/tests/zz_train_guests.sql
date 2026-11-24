@@ -44,6 +44,10 @@ insert into public.members (org_id, team_id, user_id, role) values
   ((select id from tests.guest_ids where key = 'org'), (select id from tests.guest_ids where key = 'team'), '00000000-0000-0000-0000-000000000d92', 'viewer'),
   ((select id from tests.guest_ids where key = 'org'), (select id from tests.guest_ids where key = 'team'), '00000000-0000-0000-0000-000000000d93', 'player');
 
+reset role;
+-- An organisation without Train (the free plan has had it since 24/11/2026): what needs Train is refused.
+delete from public.entitlements where org_id = (select id from tests.guest_ids where key = 'org') and module = 'train';
+:as_coach
 select tests.expect_error('senza Train niente ospiti',
   $q$insert into public.session_guests (event_id, name) values ((select id from tests.guest_ids where key = 'event'), 'Ospite')$q$,
   'row-level security');
@@ -52,7 +56,8 @@ select tests.expect_error('senza Squad né Train niente classifica',
   'row-level security');
 reset role;
 insert into public.entitlements (org_id, module, tier, status, source)
-values ((select id from tests.guest_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
+values ((select id from tests.guest_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
+  on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
 :as_coach
 insert into public.session_guests (event_id, name, positions) values ((select id from tests.guest_ids where key = 'event'), 'Ospite U17', '{Terzino destro}');
 insert into public.standings (team_id, data) values ((select id from tests.guest_ids where key = 'team'), '{"rows":[]}');

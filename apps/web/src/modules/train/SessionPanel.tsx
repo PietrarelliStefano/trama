@@ -61,6 +61,7 @@ import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
 import { ShareButton } from "./ShareButton";
 import { adaptSession, drawExercise, proposeExercise, proposeSession } from "./ai/aiClient";
+import { useAi } from "../../rights";
 import { aiContext, scrubNames } from "./ai/context";
 import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
 import { ALL_POSITIONS, isMatchEve, roleOf } from "@trama/lineup";
@@ -489,6 +490,7 @@ export function SessionPanel({
       setError((err as Error).message);
     }
   };
+  const aiOn = useAi();
   // The AI on single pieces (parity with TrainMind): who is in this group today, texts without names.
   const inGroup = present.filter((p) => (members.get(group.id) ?? []).includes(p.id));
   const keepers = inGroup.filter((p) => roleOf(p.positions) === "GK").length;
@@ -975,41 +977,47 @@ export function SessionPanel({
       {canEditGroup && (
         <div className="row">
           <button onClick={() => setPicking(true)}>+ {s.add}</button>
-          <button
-            className="ai-button"
-            disabled={generating}
-            onClick={async () => {
-              setError("");
-              setGenerating(true);
-              try {
-                const day = localParts(item.event.startsAt).date;
-                const [ctx, lib] = await Promise.all([
-                  aiContext(team, mondayOf(day)),
-                  core.listDrills(team.orgId).catch(() => []),
-                ]);
-                const draft = await proposeSession(team.id, ctx, ai.sessionRequest(meta.md ?? "", meta.minutes, focus));
-                if (items.length && !(await askConfirm(ai.replaceItems, { action: it.ui.replace }))) return;
-                await save(
-                  withItems(draft.exercises.map((e) => draftExercise(e, lib))),
-                  focus ? {} : { focus: draft.focus },
-                );
-              } catch (err) {
-                setError((err as Error).message);
-              } finally {
-                setGenerating(false);
-              }
-            }}
-          >
-            {generating ? ai.thinking : ai.generateSession}
-          </button>
-          {items.length > 0 && (
+          {aiOn.train && (
+            <button
+              className="ai-button"
+              disabled={generating}
+              onClick={async () => {
+                setError("");
+                setGenerating(true);
+                try {
+                  const day = localParts(item.event.startsAt).date;
+                  const [ctx, lib] = await Promise.all([
+                    aiContext(team, mondayOf(day)),
+                    core.listDrills(team.orgId).catch(() => []),
+                  ]);
+                  const draft = await proposeSession(
+                    team.id,
+                    ctx,
+                    ai.sessionRequest(meta.md ?? "", meta.minutes, focus),
+                  );
+                  if (items.length && !(await askConfirm(ai.replaceItems, { action: it.ui.replace }))) return;
+                  await save(
+                    withItems(draft.exercises.map((e) => draftExercise(e, lib))),
+                    focus ? {} : { focus: draft.focus },
+                  );
+                } catch (err) {
+                  setError((err as Error).message);
+                } finally {
+                  setGenerating(false);
+                }
+              }}
+            >
+              {generating ? ai.thinking : ai.generateSession}
+            </button>
+          )}
+          {aiOn.train && items.length > 0 && (
             <button disabled={aiWork !== null} onClick={() => void runGroupAi("adapt")}>
               {aiWork === "adapt" ? ai.thinking : ai.adapt}
             </button>
           )}
         </div>
       )}
-      {canEditGroup && (
+      {canEditGroup && aiOn.train && (
         <form
           className="row ai-tools"
           onSubmit={(x) => {
@@ -1343,7 +1351,7 @@ export function SessionPanel({
           onLibrary={loadDrills}
           onClose={() => setEditing(null)}
           onSave={(e) => void save(withItems(items.map((x, i) => (i === editing ? e : x))))}
-          {...(canEditGroup ? { aiTools } : {})}
+          {...(canEditGroup && aiOn.train ? { aiTools } : {})}
         />
       )}
       {confirmDialog}
