@@ -1292,6 +1292,25 @@ export const it = {
   team: {
     backup: "Scarica un backup",
     backupMaking: "Preparo il backup…",
+    importOrRestore: "Importa o ripristina",
+    restore: {
+      title: "Ripristina un backup di Trama",
+      intro:
+        "Il file di «Scarica un backup» diventa una squadra nuova, con rosa, calendario, presenze, sedute, settimane, metodo e stagione. La squadra che c'è non viene toccata.",
+      file: "File del backup (.json)",
+      notBackup: "Questo file non è un backup di Trama.",
+      madeOn: (day: string) => `backup del ${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`,
+      summary: (players: number, events: number, sessions: number, weeks: number, drills: number) =>
+        `${players} giocatori · ${events} eventi in calendario · ${sessions} sedute · ${weeks} settimane con piano o valutazione · ${drills} esercizi in libreria`,
+      name: "Nome della squadra ripristinata",
+      copyName: (name: string) => `${name} (ripristino)`,
+      note: "Modello di gioco e libreria sono della società: si aggiungono solo i principi e gli esercizi che mancano (stesso nome = stesso). Le analisi arrivate da Trama Match non si ripristinano.",
+      go: "Ripristina come squadra nuova",
+      working: (pct: number) => `Ripristino… ${pct}%`,
+      done: (name: string) => `Ripristinata: «${name}» è la squadra attiva.`,
+      open: "Vai alla squadra",
+      skipped: "Alcune parti non sono state ripristinate:",
+    },
     staff: {
       title: "Staff",
       intro:
