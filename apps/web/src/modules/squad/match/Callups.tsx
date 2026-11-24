@@ -1,7 +1,7 @@
 /** Step 1: the call-up with the players' responses and the guests of this match only. */
 import { useToast } from "@trama/ui";
 import type { CalendarEvent, CallupResponse, Player } from "@trama/core-data";
-import { playerName, unavailableOn } from "@trama/core-data";
+import { outForMatchOn, playerName, unavailableOn } from "@trama/core-data";
 import { ALL_POSITIONS } from "@trama/lineup";
 import { useState } from "react";
 import { it } from "../../../it";
@@ -24,6 +24,7 @@ export function Callups({
 }) {
   const day = localParts(match.startsAt).date;
   const out = unavailableOn(data.availability, day);
+  const outForMatch = outForMatchOn(data.availability, day);
   const [rows, setRows] = useState(
     () => new Map(data.callups.map((c) => [c.playerId, { response: c.response, note: c.note ?? "" }])),
   );
@@ -48,8 +49,8 @@ export function Callups({
             onClick={() => {
               const next = new Map(rows);
               for (const p of data.players)
-                // «Acciaccato» can be called up (TrainMind: available, limited).
-                if ((out.get(p.id) ?? "doubtful") === "doubtful" && !next.has(p.id))
+                // «Acciaccato» and «in prima squadra» can be called up (they play for this team).
+                if (!outForMatch.has(p.id) && !next.has(p.id))
                   next.set(p.id, { response: "pending", note: "" });
               setRows(next);
             }}
@@ -74,7 +75,7 @@ export function Callups({
             const status = out.get(p.id);
             const [present, total] = data.trainings.get(p.id) ?? [0, 0];
             return (
-              <tr key={p.id} className={status ? "unavailable" : ""}>
+              <tr key={p.id} className={outForMatch.has(p.id) ? "unavailable" : ""}>
                 <td>
                   <input
                     type="checkbox"

@@ -34,8 +34,8 @@ import { localParts, today } from "./dates";
 const FEET: Foot[] = ["right", "left", "both"];
 const POSITIONS = ALL_POSITIONS.map((x) => ({ value: x, label: x }));
 
-/** The dot's colour for an availability status: in doubt is limited, the rest is out. */
-const dotOf = (s: AvailabilityStatus): Status => (s === "doubtful" ? "warn" : "out");
+/** The dot's colour for an availability status: in doubt or in the first team is limited, the rest is out. */
+const dotOf = (s: AvailabilityStatus): Status => (s === "doubtful" || s === "first_team" ? "warn" : "out");
 
 export function PlayerDialog({
   player,
@@ -143,7 +143,7 @@ interface Row {
 
 type RoleFilter = "all" | "GK" | "DEF" | "MID" | "FWD";
 /** Statuses set from the table (TrainMind's direct select): from today, until the coach says otherwise. */
-const QUICK: AvailabilityStatus[] = ["injured", "ill", "doubtful", "absent"];
+const QUICK: AvailabilityStatus[] = ["injured", "ill", "doubtful", "absent", "first_team"];
 
 export function Roster({ team }: { team: Team }) {
   const [askConfirm, confirmDialog] = useConfirm();

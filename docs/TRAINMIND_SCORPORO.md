@@ -126,7 +126,7 @@ create table public.attendance (
 create table public.availability (
   id uuid primary key default gen_random_uuid(),
   player_id uuid not null references public.players (id) on delete cascade,
-  status text not null check (status in ('injured','ill','absent','suspended','doubtful')),
+  status text not null check (status in ('injured','ill','absent','suspended','doubtful','first_team')),
   from_date date not null, to_date date null, matches smallint null,
   note text                           -- testo libero: nessuna diagnosi obbligatoria
 );

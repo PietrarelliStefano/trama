@@ -58,8 +58,22 @@ export function unavailableOn(
 }
 
 /**
+ * Players who cannot be called up for a match on `day`: like `unavailableOn` without «doubtful» (plays,
+ * limited) and «first_team» (trains elsewhere, still plays for this team).
+ */
+export function outForMatchOn(
+  records: readonly Availability[],
+  day: string,
+  events: readonly Pick<CalendarEvent, "kind" | "startsAt">[] = [],
+): Map<string, AvailabilityStatus> {
+  const all = unavailableOn(records, day, events);
+  for (const [id, s] of all) if (s === "doubtful" || s === "first_team") all.delete(id);
+  return all;
+}
+
+/**
  * Players who cannot train or play on `day`: like `unavailableOn` without «doubtful», who trains with a
- * limit (TrainMind's «acciaccato»: available, shown as limited).
+ * limit (TrainMind's «acciaccato»: available, shown as limited). «first_team» is out: no trainings here.
  */
 export function outOn(
   records: readonly Availability[],
