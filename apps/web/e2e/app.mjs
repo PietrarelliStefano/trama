@@ -910,10 +910,21 @@ try {
     await page.getByRole("radio", { name: "Partita" }).check();
     await page.getByLabel("Data").fill(dmy(day));
     await page.getByLabel("Avversario").fill(`Avversaria ${day}`);
+    // TimeField: hh:mm on 24 hours whatever the browser's language, short forms completed.
+    if (day === at(5)) await page.getByLabel("Ora", { exact: true }).fill("2045");
     if (SHOTS && day === at(5)) await page.locator("dialog[open]").screenshot({ path: `${SHOTS}/app-evento.png` });
     await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByText(`Avversaria ${day}`).first().waitFor({ timeout: 5000 });
   }
+  check(
+    (
+      await page
+        .locator("li", { hasText: `Avversaria ${at(5)}` })
+        .first()
+        .textContent()
+    ).includes("20:45"),
+    "l'ora scritta «2045» diventa 20:45 (24 ore, non il formato del browser)",
+  );
   await nav.getByRole("link", { name: "Train" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
@@ -1042,7 +1053,9 @@ try {
     page.waitForEvent("download", { timeout: 30_000 }),
     page.getByRole("button", { name: "Scarica un backup" }).click(),
   ]);
-  const backupJson = JSON.parse((await import("node:fs")).readFileSync(await backup.path(), "utf8"));
+  const backupPath = `${await backup.path()}.json`;
+  (await import("node:fs")).copyFileSync(await backup.path(), backupPath);
+  const backupJson = JSON.parse((await import("node:fs")).readFileSync(backupPath, "utf8"));
   check(
     /^Trama backup U19 Prova \d{2}-\d{2}-\d{4}\.json$/.test(backup.suggestedFilename()) &&
       backupJson.format === "trama-backup/1" &&
@@ -2123,6 +2136,22 @@ try {
   await page.getByRole("button", { name: "Vai alla squadra" }).click();
   await page.locator(".eyebrow", { hasText: "Juniores Prova" }).waitFor({ timeout: 5000 });
   check((await page.locator("table.tu-table tbody tr").count()) === 3, "squadra importata con la sua rosa");
+  // The backup downloaded before comes back as a new team (never over the one there).
+  await page.getByRole("button", { name: "Importa o ripristina" }).click();
+  await page.getByLabel("File del backup (.json)").setInputFiles(backupPath);
+  await page.getByText(/giocatori · \d+ eventi in calendario · \d+ sedute/).waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Ripristina come squadra nuova" }).click();
+  await page.getByText("Ripristinata: «U19 Prova (ripristino)» è la squadra attiva.").waitFor({ timeout: 30_000 });
+  check(
+    (await page.getByText("Alcune parti non sono state ripristinate:").count()) === 1,
+    "senza Trama Train attivo il ripristino dice cosa lascia fuori",
+  );
+  await page.getByRole("button", { name: "Vai alla squadra" }).click();
+  await page.locator(".eyebrow", { hasText: "U19 Prova (ripristino)" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.locator("table.tu-table tbody tr").count()) >= 4,
+    "backup di Trama ripristinato come squadra nuova, con la sua rosa",
+  );
   // Installable app: manifest from the tokens and the service worker of the built app.
   const pwa = await page.evaluate(async () => {
     const manifest = await (await fetch("./manifest.webmanifest")).json();

@@ -46,7 +46,18 @@ import { WeekCopyDialog } from "./WeekCopy";
 import { moveSession } from "./weekTools";
 import { WeekPlanPanel } from "./WeekPlan";
 import { weekProfile } from "./profile";
-import { Button, Drawer, EmptyState, Menu, MicrocycleProfile, Notice, PageHeader, Section, Stat } from "@trama/ui";
+import {
+  Button,
+  Drawer,
+  EmptyState,
+  Menu,
+  MicrocycleProfile,
+  Notice,
+  PageHeader,
+  Section,
+  Stat,
+  TimeField,
+} from "@trama/ui";
 import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
 import { readReviewHref, readSessionHref } from "../../links";
@@ -156,11 +167,11 @@ function TemplateDialog({
         <div className="row">
           <label className="field">
             <span>{t.templateTime}</span>
-            <input
-              type="time"
+            <TimeField
+              required
               value={time}
-              onChange={(e) => {
-                setTime(e.target.value);
+              onChange={(hm) => {
+                setTime(hm);
                 setTimeEdited(true);
               }}
             />
