@@ -38,14 +38,14 @@ export type Limits = Record<string, LimitValue>;
 
 /**
  * Rights every organisation has from the start, without buying anything. Since 24/11/2026 (Trama for Stefano and a
- * few colleagues, ROADMAP v2): whoever signs in with Google finds Board, Train and Squad at once, without being
- * enabled by hand. The AI of Train stays out of the free tier (it spends Stefano's key): it needs Train pro or club,
- * given by hand (`entitlements`, source manual). When Trama is sold, the free plan goes back to board: free.
+ * few colleagues, ROADMAP v2): whoever signs in with Google finds Board and Train at once, without being enabled by
+ * hand, with the team's base (squad list, calendar, staff). Squad (the match: call-ups, line-up, plan, result,
+ * standings) stays out, and so does the AI of Train (it spends Stefano's key): both are given by hand
+ * (`entitlements`, source manual; AI = train pro or club). When Trama is sold, the free plan goes back to board: free.
  */
 export const FREE_GRANTS: readonly Grant[] = [
   { module: "board", tier: "free" },
   { module: "train", tier: "free" },
-  { module: "squad", tier: "free" },
 ];
 
 /** Products sold on the MoR: none yet (phase B starts with Trama Board Pro). */
@@ -77,6 +77,6 @@ export const LIMITS: Readonly<Record<Module, Partial<Record<Tier, Limits>>>> = {
     pro: { staff_seats: 4, player_accounts_max: 35, share_links_active_max: 50, week_reviews_monthly: 4 },
     club: { staff_seats: -1, player_accounts_max: -1, share_links_active_max: -1, week_reviews_monthly: 4 },
   },
-  squad: { free: {} },
+  squad: {},
   match: {},
 };

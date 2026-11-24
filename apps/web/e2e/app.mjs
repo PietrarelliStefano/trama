@@ -377,14 +377,13 @@ try {
     "calendario iCal importato due volte senza doppioni, partite riconosciute",
   );
 
-  // ── Modules from the rights (block 3). Free plan since 24/11: Board, Train and Squad without enabling, no AI ──
+  // ── Modules from the rights (block 3). Free plan since 24/11: Board and Train without enabling, no Squad, no AI ──
   const nav = page.getByRole("navigation", { name: "Prodotti della suite" });
   check(
-    (await nav.locator("a.tu-rail-item:not(.tu-rail-item--team) b").allTextContents()).join() ===
-      "Oggi,Train,Squad,Board" &&
+    (await nav.locator("a.tu-rail-item:not(.tu-rail-item--team) b").allTextContents()).join() === "Oggi,Train,Board" &&
       (await nav.getByRole("tab", { name: "Rosa" }).isVisible()) &&
       (await nav.getByRole("button", { name: /^Assistente/ }).count()) === 0,
-    "il piano gratuito mostra subito Train, Squad e Board, senza l'assistente AI",
+    "il piano gratuito mostra subito Train e Board (Squad e AI no), con la squadra di base",
   );
   // An organisation with Board only: Train is not there.
   await page.evaluate(() =>
