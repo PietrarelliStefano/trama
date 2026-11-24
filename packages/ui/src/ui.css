@@ -16,6 +16,9 @@
   flex-direction: column;
   gap: var(--trama-space-3);
 }
+.tu-stack--loose {
+  gap: var(--trama-space-4);
+}
 .tu-actions {
   display: flex;
   flex-wrap: wrap;
@@ -101,6 +104,10 @@
   background: var(--trama-danger-fill);
   filter: none;
   opacity: 0.9;
+}
+/* A button that stays chosen (a player picked from the bench): the chalk border (BRAND §11). */
+.tu-btn[aria-pressed="true"] {
+  border-color: var(--trama-text);
 }
 .tu-btn--sm {
   min-height: 32px;
@@ -674,6 +681,7 @@
 .tu-rows {
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 .tu-row {
   display: flex;
@@ -1568,4 +1576,152 @@
   .tu-strip {
     display: none;
   }
+}
+
+/* ── Split, cards ───────────────────────────────────────────────────────────────────────────── */
+.tu-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--trama-space-4);
+  align-items: start;
+}
+.tu-split-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--trama-space-3);
+}
+@media (max-width: 760px) {
+  .tu-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.tu-card-grid {
+  display: grid;
+  gap: var(--trama-space-3);
+}
+.tu-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--trama-space-2);
+  padding: var(--trama-space-3);
+  border: 1px solid var(--trama-line);
+  border-radius: var(--trama-radius-sm);
+  background: var(--trama-bg);
+  color: var(--trama-text);
+  font: inherit;
+  text-align: left;
+}
+.tu-card.is-cornered > :first-child {
+  margin-right: 28px;
+}
+.tu-card--accent {
+  border-width: 0 0 0 4px;
+  border-color: var(--prod, var(--trama-line));
+}
+.tu-card--selected {
+  border-color: var(--trama-text);
+}
+.tu-card--add {
+  min-height: 140px;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+}
+button.tu-card--add {
+  cursor: pointer;
+}
+.tu-card-corner {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.tu-card-title {
+  align-self: flex-start;
+  margin: 0;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--prod, var(--trama-line));
+  font: var(--trama-type-section-weight) var(--trama-type-section-size) / var(--trama-type-section-line)
+    var(--trama-type-section-font);
+}
+.tu-card-media {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.tu-card-media:disabled {
+  cursor: default;
+}
+.tu-card-media svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--trama-radius-sm);
+}
+.tu-title-input {
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--trama-radius-sm);
+  background: transparent;
+  color: var(--trama-text);
+  font: var(--trama-type-section-weight) var(--trama-type-section-size) / var(--trama-type-section-line)
+    var(--trama-type-section-font);
+}
+.tu-title-input:hover,
+.tu-title-input:focus {
+  border-color: var(--trama-line);
+}
+
+/* ── Line-up on a vertical pitch (match plan) ───────────────────────────────────────────────── */
+.tu-lineup {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.tu-lineup-grass {
+  fill: var(--trama-field-grass);
+}
+.tu-lineup-stripe {
+  fill: var(--trama-field-grass-stripe);
+}
+.tu-lineup-lines * {
+  fill: none;
+  stroke: var(--trama-field-line);
+  stroke-width: 0.35;
+}
+.tu-lineup-player {
+  cursor: pointer;
+  outline: none;
+}
+.tu-lineup-disc {
+  fill: var(--trama-field-team-a);
+  stroke: var(--trama-field-team-a-border);
+  stroke-width: 0.45;
+}
+/* Selection on the pitch is green (BRAND §3). */
+.tu-lineup-player.is-on .tu-lineup-disc,
+.tu-lineup-player:focus-visible .tu-lineup-disc {
+  stroke: var(--trama-select);
+  stroke-width: 1;
+}
+.tu-lineup-num {
+  fill: var(--trama-field-paper);
+  font-family: var(--trama-font-display);
+  font-weight: 800;
+  font-size: 3.6px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.tu-lineup-pill {
+  fill: var(--trama-field-paper);
+}
+.tu-lineup-name {
+  fill: var(--trama-field-paper-line);
+  font-family: var(--trama-font-text);
+  font-weight: 700;
+  font-size: 2.1px;
+  text-anchor: middle;
+  dominant-baseline: central;
 }

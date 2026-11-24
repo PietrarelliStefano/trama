@@ -175,3 +175,78 @@ export function DurationBar({ segments }: { segments: readonly DurationSegment[]
     </div>
   );
 }
+
+export interface PitchPlayer {
+  id: string;
+  /** Across the pitch, 0 = left touchline, 1 = right. */
+  x: number;
+  /** From the own goal line (0) to the opponents' (1). */
+  y: number;
+  /** In the disc: the shirt number, or an initial. */
+  mark: string;
+  /** In the pill under the disc. */
+  name: string;
+  /** Accessible name of the player's button. */
+  label: string;
+}
+
+/**
+ * Our starters on a vertical pitch in metres (68 × 105, own goal at the bottom), as in the match plan's PDF:
+ * disc with the number, name in a white pill. A player is a button; the chosen one has the green ring.
+ */
+export function LineupPitch({
+  players,
+  selected,
+  onSelect,
+  label,
+}: {
+  players: readonly PitchPlayer[];
+  selected: string | null;
+  onSelect: (id: string) => void;
+  label: string;
+}) {
+  return (
+    <svg className="tu-lineup" viewBox="-3 -3 74 111" role="group" aria-label={label}>
+      <rect x={-3} y={-3} width={74} height={111} rx={2} className="tu-lineup-grass" />
+      {Array.from({ length: 7 }, (_, i) => (
+        <rect key={i} x={0} y={i * 15} width={68} height={7.5} className="tu-lineup-stripe" />
+      ))}
+      <g className="tu-lineup-lines">
+        <rect x={0} y={0} width={68} height={105} />
+        <line x1={0} y1={52.5} x2={68} y2={52.5} />
+        <circle cx={34} cy={52.5} r={9.15} />
+        <rect x={13.84} y={0} width={40.32} height={16.5} />
+        <rect x={24.84} y={0} width={18.32} height={5.5} />
+        <rect x={13.84} y={88.5} width={40.32} height={16.5} />
+        <rect x={24.84} y={99.5} width={18.32} height={5.5} />
+      </g>
+      {players.map((p) => {
+        const cx = p.x * 68;
+        const cy = 105 - (p.y * 0.94 * 105 + 2);
+        const w = Math.max(10, p.name.length * 1.55 + 3);
+        const on = selected === p.id;
+        return (
+          <g
+            key={p.id}
+            className={on ? "tu-lineup-player is-on" : "tu-lineup-player"}
+            role="button"
+            tabIndex={0}
+            aria-label={p.label}
+            aria-pressed={on}
+            onClick={() => onSelect(p.id)}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect(p.id))}
+          >
+            <circle cx={cx} cy={cy} r={3.6} className="tu-lineup-disc" />
+            <text x={cx} y={cy + 0.1} className="tu-lineup-num">
+              {p.mark}
+            </text>
+            <rect x={cx - w / 2} y={cy + 4.3} width={w} height={3.6} rx={0.9} className="tu-lineup-pill" />
+            <text x={cx} y={cy + 6.2} className="tu-lineup-name">
+              {p.name}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

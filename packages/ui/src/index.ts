@@ -27,6 +27,10 @@ export { TextDialog } from "./TextDialog";
 export { Dialog, Drawer, Menu, Tabs, ToastProvider, useToast } from "./overlay";
 export type { MenuItem, TabItem } from "./overlay";
 export {
+  AddCard,
+  Card,
+  CardGrid,
+  CardMedia,
   DataTable,
   EmptyState,
   FieldRow,
@@ -36,11 +40,22 @@ export {
   PageHeader,
   RowList,
   Section,
+  Split,
+  Stack,
   Stat,
+  TitleInput,
 } from "./structure";
 export type { Column } from "./structure";
-export { DurationBar, MatchSteps, MicrocycleProfile, PitchThumb, PlayerNumber, StatusDot } from "./football";
-export type { DurationSegment, MatchStep, ProfileDay, Status } from "./football";
+export {
+  DurationBar,
+  LineupPitch,
+  MatchSteps,
+  MicrocycleProfile,
+  PitchThumb,
+  PlayerNumber,
+  StatusDot,
+} from "./football";
+export type { DurationSegment, MatchStep, PitchPlayer, ProfileDay, Status } from "./football";
 export { CommandPalette, filterCommands, SaveIndicator } from "./command";
 export type { Command, SaveState } from "./command";
 export { MonthGrid, monthDays, shiftMonth } from "./MonthGrid";

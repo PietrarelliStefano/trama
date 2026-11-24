@@ -7,7 +7,25 @@
 import { createBoard, migrate, type BoardDoc } from "@trama/board-core";
 import type { CalendarEvent, LineupDoc, MatchPlan as Plan, Player, Team } from "@trama/core-data";
 import { MAX_PLAN_DIAGRAMS, readMatchPlan } from "@trama/core-data";
-import { SaveIndicator } from "@trama/ui";
+import {
+  AddCard,
+  Button,
+  Card,
+  CardGrid,
+  CardMedia,
+  Field,
+  Input,
+  LineupPitch,
+  ListRow,
+  PlayerNumber,
+  RowList,
+  SaveIndicator,
+  Section,
+  Split,
+  Stack,
+  TextArea,
+  TitleInput,
+} from "@trama/ui";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -30,73 +48,6 @@ const thumb = (board: unknown, title: string) => {
 };
 
 type Save = "saved" | "pending" | "saving" | "error";
-
-/** The pitch of the plan, vertical (own goal at the bottom), in metres: 68 × 105. */
-function PlanPitch({
-  lineup,
-  numberOf,
-  labelOf,
-  captain,
-  vice,
-  selected,
-  onSelect,
-}: {
-  lineup: LineupDoc;
-  numberOf: (id: string) => number | null;
-  labelOf: (id: string) => string;
-  captain: string | null;
-  vice: string | null;
-  selected: string | null;
-  onSelect: (id: string) => void;
-}) {
-  const spots = lineupSpots(lineup.system, lineup.slots);
-  return (
-    <svg className="plan-pitch" viewBox="-3 -3 74 111" role="group" aria-label={t.pitch}>
-      <rect x={-3} y={-3} width={74} height={111} rx={2} className="grass" />
-      {Array.from({ length: 7 }, (_, i) => (
-        <rect key={i} x={0} y={i * 15} width={68} height={7.5} className="stripe" />
-      ))}
-      <g className="lines">
-        <rect x={0} y={0} width={68} height={105} />
-        <line x1={0} y1={52.5} x2={68} y2={52.5} />
-        <circle cx={34} cy={52.5} r={9.15} />
-        <rect x={13.84} y={0} width={40.32} height={16.5} />
-        <rect x={24.84} y={0} width={18.32} height={5.5} />
-        <rect x={13.84} y={88.5} width={40.32} height={16.5} />
-        <rect x={24.84} y={99.5} width={18.32} height={5.5} />
-      </g>
-      {spots.map((s) => {
-        const cx = s.x * 68;
-        const cy = 105 - (s.y * 0.94 * 105 + 2);
-        const n = numberOf(s.playerId);
-        const mark = s.playerId === captain ? " (C)" : s.playerId === vice ? " (VC)" : "";
-        const name = `${labelOf(s.playerId)}${mark}`.toUpperCase();
-        const w = Math.max(10, name.length * 1.55 + 3);
-        return (
-          <g
-            key={s.playerId}
-            className={`plan-player${selected === s.playerId ? " on" : ""}`}
-            role="button"
-            tabIndex={0}
-            aria-label={t.selectPlayer(labelOf(s.playerId))}
-            aria-pressed={selected === s.playerId}
-            onClick={() => onSelect(s.playerId)}
-            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect(s.playerId))}
-          >
-            <circle cx={cx} cy={cy} r={3.6} className="disc" />
-            <text x={cx} y={cy + 0.1} className="num">
-              {n ?? labelOf(s.playerId).slice(0, 1).toUpperCase()}
-            </text>
-            <rect x={cx - w / 2} y={cy + 4.3} width={w} height={3.6} rx={0.9} className="pill" />
-            <text x={cx} y={cy + 6.2} className="name">
-              {name}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
 
 export function MatchPlanTab({
   team,
@@ -272,27 +223,25 @@ export function MatchPlanTab({
   const diagramSection = (section: "play" | "setPieces") => {
     const list = plan.diagrams.filter((d) => d.section === section);
     const full = plan.diagrams.length >= MAX_PLAN_DIAGRAMS;
+    const title = section === "play" ? t.sectionPlay : t.sectionSetPieces;
     return (
-      <section className="plan-block" aria-label={section === "play" ? t.sectionPlay : t.sectionSetPieces}>
-        <h3 className="plan-title">{section === "play" ? t.sectionPlay : t.sectionSetPieces}</h3>
-        <div className="plan-diagrams">
+      <Section title={title} label={title}>
+        <CardGrid min={320}>
           {list.map((d) => (
-            <article key={d.id} className="plan-diagram">
-              <input
-                className="plan-diagram-title"
+            <Card key={d.id} label={d.title}>
+              <TitleInput
                 aria-label={t.diagramTitle}
                 value={d.title}
                 disabled={ro}
                 onChange={(e) => putDiagram(d.id, { title: e.target.value })}
               />
-              <button
-                className="plan-diagram-board"
+              <CardMedia
                 aria-label={t.editDiagram(d.title)}
                 disabled={ro}
                 onClick={() => setDrawing(d.id)}
-                dangerouslySetInnerHTML={{ __html: thumb(d.board, d.title) }}
+                svg={thumb(d.board, d.title)}
               />
-              <textarea
+              <TextArea
                 rows={2}
                 aria-label={t.diagramNote}
                 placeholder={t.diagramNoteHint}
@@ -302,48 +251,62 @@ export function MatchPlanTab({
               />
               {canEdit && (
                 <div className="row tight">
-                  <button className="ghost small" onClick={() => setDrawing(d.id)}>
+                  <Button variant="quiet" size="sm" onClick={() => setDrawing(d.id)}>
                     {t.edit}
-                  </button>
-                  <button
-                    className="ghost small"
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    size="sm"
                     onClick={() => putDiagram(d.id, { section: section === "play" ? "setPieces" : "play" })}
                   >
                     {section === "play" ? t.toSetPieces : t.toPlay}
-                  </button>
-                  <button
-                    className="ghost danger small"
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    size="sm"
                     aria-label={t.removeDiagram(d.title)}
                     onClick={() => change({ diagrams: plan.diagrams.filter((x) => x.id !== d.id) })}
                   >
                     {t.remove}
-                  </button>
+                  </Button>
                 </div>
               )}
-            </article>
+            </Card>
           ))}
           {canEdit && !full && (
-            <div className="plan-diagram plan-add">
+            <AddCard>
               <span className="muted small">{section === "play" ? t.addPlay : t.addSetPiece}</span>
-              <button onClick={() => addDiagram(section, "lineup")}>+ {t.fromLineup}</button>
-              <button className="ghost" onClick={() => addDiagram(section, "blank")}>
+              <Button onClick={() => addDiagram(section, "lineup")}>+ {t.fromLineup}</Button>
+              <Button variant="quiet" onClick={() => addDiagram(section, "blank")}>
                 + {t.blank}
-              </button>
-            </div>
+              </Button>
+            </AddCard>
           )}
-        </div>
+        </CardGrid>
         {canEdit && full && <p className="muted small">{t.maxDiagrams(MAX_PLAN_DIAGRAMS)}</p>}
-      </section>
+      </Section>
     );
   };
 
+  const pitchPlayers = lineupSpots(lineup.system, lineup.slots).map((s) => {
+    const mark = s.playerId === captain ? " (C)" : s.playerId === vice ? " (VC)" : "";
+    return {
+      id: s.playerId,
+      x: s.x,
+      y: s.y,
+      mark: String(numberOf(s.playerId) ?? labelOf(s.playerId).slice(0, 1).toUpperCase()),
+      name: `${labelOf(s.playerId)}${mark}`.toUpperCase(),
+      label: t.selectPlayer(labelOf(s.playerId)),
+    };
+  });
+
   return (
-    <div className="match-plan">
-      <div className="plan-bar">
+    <Stack className="match-plan">
+      <div className="row between">
         <SaveIndicator state={{ kind: save }} readOnly={ro} />
-        <button className="primary" disabled={making} onClick={() => void download()}>
+        <Button variant="primary" disabled={making} onClick={() => void download()}>
           {making ? t.preparing : t.pdf}
-        </button>
+        </Button>
       </div>
       {error && (
         <p className="error" role="alert">
@@ -351,132 +314,143 @@ export function MatchPlanTab({
         </p>
       )}
 
-      <div className="plan-top">
-        <PlanPitch
-          lineup={lineup}
-          numberOf={numberOf}
-          labelOf={labelOf}
-          captain={captain}
-          vice={vice}
+      <Split
+        aside={
+          <>
+            {sel ? (
+              <Card tone="selected" label={t.selected}>
+                <div className="row between">
+                  <b>
+                    {numberOf(sel) !== null ? `${numberOf(sel)} · ` : ""}
+                    {fullName(sel)}
+                  </b>
+                  <Button variant="quiet" size="sm" onClick={() => setSelected(null)}>
+                    {t.done}
+                  </Button>
+                </div>
+                <Field label={t.shortName}>
+                  <Input
+                    aria-label={t.nameOf(fullName(sel))}
+                    value={plan.labels[sel] ?? ""}
+                    placeholder={byId.get(sel)?.lastName ?? ""}
+                    maxLength={24}
+                    disabled={ro}
+                    onChange={(e) => change({ labels: { ...plan.labels, [sel]: e.target.value } })}
+                  />
+                </Field>
+                {sel === captain ? (
+                  <p className="muted small">{t.isCaptain}</p>
+                ) : (
+                  starters.includes(sel) && (
+                    <label className="row tight">
+                      <input
+                        type="checkbox"
+                        checked={vice === sel}
+                        disabled={ro}
+                        onChange={(e) => setVice(e.target.checked ? sel : null)}
+                      />
+                      {t.viceCaptain}
+                    </label>
+                  )
+                )}
+                <label className="row tight">
+                  <input
+                    type="checkbox"
+                    checked={plan.penalties.includes(sel)}
+                    disabled={ro}
+                    onChange={() => togglePenalty(sel)}
+                  />
+                  {t.penaltyTaker}
+                </label>
+              </Card>
+            ) : (
+              <p className="muted small">{t.tapHint}</p>
+            )}
+            <Card title={t.bench} label={t.bench}>
+              {lineup.bench.length ? (
+                <RowList>
+                  {lineup.bench.map((id) => (
+                    <li key={id}>
+                      <Button aria-pressed={sel === id} onClick={() => setSelected(sel === id ? null : id)}>
+                        <PlayerNumber number={numberOf(id)} />
+                        {labelOf(id).toUpperCase()}
+                      </Button>
+                    </li>
+                  ))}
+                </RowList>
+              ) : (
+                <p className="muted small">{t.noBench}</p>
+              )}
+            </Card>
+            <Card title={t.penalties} label={t.penalties}>
+              {plan.penalties.length ? (
+                <RowList>
+                  {plan.penalties.map((id, i) => (
+                    <ListRow
+                      key={id}
+                      leading={<PlayerNumber number={numberOf(id)} />}
+                      title={labelOf(id).toUpperCase()}
+                      trailing={
+                        canEdit && (
+                          <>
+                            <Button
+                              variant="quiet"
+                              size="sm"
+                              aria-label={t.up(labelOf(id))}
+                              disabled={i === 0}
+                              onClick={() => movePenalty(i, -1)}
+                            >
+                              ↑
+                            </Button>
+                            <Button
+                              variant="quiet"
+                              size="sm"
+                              aria-label={t.removePenalty(labelOf(id))}
+                              onClick={() => togglePenalty(id)}
+                            >
+                              ✕
+                            </Button>
+                          </>
+                        )
+                      }
+                    />
+                  ))}
+                </RowList>
+              ) : (
+                <p className="muted small">{t.noPenalties}</p>
+              )}
+            </Card>
+          </>
+        }
+      >
+        <LineupPitch
+          players={pitchPlayers}
+          label={t.pitch}
           selected={sel}
           onSelect={(id) => setSelected(sel === id ? null : id)}
         />
-        <aside className="plan-side">
-          {sel ? (
-            <section className="plan-card plan-selected" aria-label={t.selected}>
-              <div className="row between">
-                <b>
-                  {numberOf(sel) !== null ? `${numberOf(sel)} · ` : ""}
-                  {fullName(sel)}
-                </b>
-                <button className="ghost small" onClick={() => setSelected(null)}>
-                  {t.done}
-                </button>
-              </div>
-              <label className="field">
-                <span>{t.shortName}</span>
-                <input
-                  aria-label={t.nameOf(fullName(sel))}
-                  value={plan.labels[sel] ?? ""}
-                  placeholder={byId.get(sel)?.lastName ?? ""}
-                  maxLength={24}
-                  disabled={ro}
-                  onChange={(e) => change({ labels: { ...plan.labels, [sel]: e.target.value } })}
-                />
-              </label>
-              {sel === captain ? (
-                <p className="muted small">{t.isCaptain}</p>
-              ) : (
-                starters.includes(sel) && (
-                  <label className="row tight">
-                    <input
-                      type="checkbox"
-                      checked={vice === sel}
-                      disabled={ro}
-                      onChange={(e) => setVice(e.target.checked ? sel : null)}
-                    />
-                    {t.viceCaptain}
-                  </label>
-                )
-              )}
-              <label className="row tight">
-                <input
-                  type="checkbox"
-                  checked={plan.penalties.includes(sel)}
-                  disabled={ro}
-                  onChange={() => togglePenalty(sel)}
-                />
-                {t.penaltyTaker}
-              </label>
-            </section>
-          ) : (
-            <p className="muted small plan-hint">{t.tapHint}</p>
-          )}
-          <section className="plan-card" aria-label={t.bench}>
-            <h3 className="plan-title">{t.bench}</h3>
-            {lineup.bench.length ? (
-              <ul className="plan-bench">
-                {lineup.bench.map((id) => (
-                  <li key={id}>
-                    <button
-                      className={sel === id ? "on" : ""}
-                      aria-pressed={sel === id}
-                      onClick={() => setSelected(sel === id ? null : id)}
-                    >
-                      <span className="plan-num">{numberOf(id) ?? ""}</span>
-                      {labelOf(id).toUpperCase()}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted small">{t.noBench}</p>
-            )}
-          </section>
-          <section className="plan-card" aria-label={t.penalties}>
-            <h3 className="plan-title">{t.penalties}</h3>
-            {plan.penalties.length ? (
-              <ol className="plan-penalties">
-                {plan.penalties.map((id, i) => (
-                  <li key={id} className="row tight">
-                    <span className="plan-num">{numberOf(id) ?? ""}</span>
-                    <span className="grow">{labelOf(id).toUpperCase()}</span>
-                    {canEdit && (
-                      <>
-                        <button
-                          className="ghost small"
-                          aria-label={t.up(labelOf(id))}
-                          disabled={i === 0}
-                          onClick={() => movePenalty(i, -1)}
-                        >
-                          ↑
-                        </button>
-                        <button
-                          className="ghost danger small"
-                          aria-label={t.removePenalty(labelOf(id))}
-                          onClick={() => togglePenalty(id)}
-                        >
-                          ✕
-                        </button>
-                      </>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="muted small">{t.noPenalties}</p>
-            )}
-          </section>
-        </aside>
-      </div>
+      </Split>
 
-      <section className="plan-block" aria-label={t.concepts}>
-        <h3 className="plan-title">{t.concepts}</h3>
-        <div className="plan-concepts">
+      <Section title={t.concepts} label={t.concepts}>
+        <CardGrid>
           {plan.concepts.map((c, i) => (
-            <article key={i} className="plan-concept">
-              <input
-                className="plan-concept-title"
+            <Card
+              key={i}
+              tone="accent"
+              corner={
+                canEdit && (
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    aria-label={t.removeConcept(i + 1)}
+                    onClick={() => change({ concepts: plan.concepts.filter((_, k) => k !== i) })}
+                  >
+                    ✕
+                  </Button>
+                )
+              }
+            >
+              <TitleInput
                 aria-label={t.conceptTitle(i + 1)}
                 value={c.title}
                 disabled={ro}
@@ -484,7 +458,7 @@ export function MatchPlanTab({
                   change({ concepts: plan.concepts.map((x, k) => (k === i ? { ...x, title: e.target.value } : x)) })
                 }
               />
-              <textarea
+              <TextArea
                 rows={3}
                 aria-label={t.conceptText(i + 1)}
                 placeholder={t.conceptHint}
@@ -494,41 +468,28 @@ export function MatchPlanTab({
                   change({ concepts: plan.concepts.map((x, k) => (k === i ? { ...x, text: e.target.value } : x)) })
                 }
               />
-              {canEdit && (
-                <button
-                  className="ghost danger small plan-concept-remove"
-                  aria-label={t.removeConcept(i + 1)}
-                  onClick={() => change({ concepts: plan.concepts.filter((_, k) => k !== i) })}
-                >
-                  ✕
-                </button>
-              )}
-            </article>
+            </Card>
           ))}
           {canEdit && (
-            <button
-              className="plan-concept plan-add"
-              onClick={() => change({ concepts: [...plan.concepts, { title: "", text: "" }] })}
-            >
+            <AddCard onClick={() => change({ concepts: [...plan.concepts, { title: "", text: "" }] })}>
               + {t.addConcept}
-            </button>
+            </AddCard>
           )}
-        </div>
-      </section>
+        </CardGrid>
+      </Section>
 
       {diagramSection("play")}
       {diagramSection("setPieces")}
 
-      <section className="plan-block">
-        <h3 className="plan-title">{t.notes}</h3>
-        <textarea
+      <Section title={t.notes}>
+        <TextArea
           rows={3}
           aria-label={t.notes}
           value={plan.notes}
           disabled={ro}
           onChange={(e) => change({ notes: e.target.value })}
         />
-      </section>
+      </Section>
 
       {editing && (
         <Suspense fallback={null}>
@@ -545,6 +506,6 @@ export function MatchPlanTab({
           />
         </Suspense>
       )}
-    </div>
+    </Stack>
   );
 }

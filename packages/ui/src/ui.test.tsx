@@ -4,6 +4,9 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  AddCard,
+  Card,
+  LineupPitch,
   ListRow,
   RowList,
   Button,
@@ -26,6 +29,42 @@ import {
 const html = (node: ReactElement) => renderToStaticMarkup(node);
 
 describe("components", () => {
+  it("card: tone, title and corner; the add card is a button only with an action", () => {
+    const out = html(
+      <Card title="Panchina" tone="accent" label="Panchina" corner={<button>x</button>}>
+        <p>testo</p>
+      </Card>,
+    );
+    expect(out).toContain('class="tu-card tu-card--accent is-cornered"');
+    expect(out).toContain('<h3 class="tu-card-title">Panchina</h3>');
+    expect(out).toContain('<span class="tu-card-corner">');
+    expect(html(<Card>x</Card>)).toContain('<section class="tu-card">');
+    expect(html(<AddCard onClick={() => undefined}>+</AddCard>)).toMatch(
+      /^<button type="button" class="tu-card tu-card--add"/,
+    );
+    expect(html(<AddCard>+</AddCard>)).toMatch(/^<div class="tu-card tu-card--add"/);
+  });
+
+  it("line-up pitch: every player a button, own goal at the bottom, the chosen one pressed", () => {
+    const out = html(
+      <LineupPitch
+        label="Campo"
+        selected="b"
+        onSelect={() => undefined}
+        players={[
+          { id: "a", x: 0.5, y: 0, mark: "1", name: "UNO", label: "Scegli Uno" },
+          { id: "b", x: 0.5, y: 1, mark: "9", name: "NOVE", label: "Scegli Nove" },
+        ]}
+      />,
+    );
+    expect(out).toContain('aria-label="Campo"');
+    expect(out.match(/role="button"/g)).toHaveLength(2);
+    expect(out).toContain('aria-label="Scegli Nove" aria-pressed="true"');
+    // y = 0 (goalkeeper) near the bottom line (105), y = 1 near the top.
+    expect(out).toContain('cy="103"');
+    expect(out).toMatch(/cy="4\.3\d*"/);
+  });
+
   it("buttons say their variant; the primary is the amber one", () => {
     expect(html(<Button variant="primary">Salva</Button>)).toContain('class="tu-btn tu-btn--primary"');
     expect(html(<Button>Annulla</Button>)).toContain("tu-btn--secondary");
