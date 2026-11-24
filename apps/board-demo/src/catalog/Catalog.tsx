@@ -9,7 +9,13 @@ import {
   CardGrid,
   LineupPitch,
   MatchHero,
+  MediaCard,
+  MediaGrid,
   MediaLink,
+  NavFooter,
+  NavItem,
+  NavList,
+  SideLayout,
   ProductDot,
   Split,
   StatGrid,
@@ -382,6 +388,38 @@ export function Catalog() {
           <div className="cat-pitch">
             <MediaLink href="#catalog" svg={boardSvgMarkup} title={c.pitchLabel} />
           </div>
+        </Block>
+
+        <Block name="SideLayout · NavList · MediaGrid · MediaCard">
+          <SideLayout
+            side={
+              <NavList label={c.gallery.folders}>
+                <NavItem active>{c.gallery.all}</NavItem>
+                <NavItem>{c.gallery.folder}</NavItem>
+                <NavFooter>
+                  <Button variant="quiet" size="sm">
+                    {c.gallery.rename}
+                  </Button>
+                </NavFooter>
+              </NavList>
+            }
+          >
+            <MediaGrid>
+              <li>
+                <AddCard onClick={() => undefined}>{c.gallery.add}</AddCard>
+              </li>
+              <MediaCard
+                svg={boardSvgMarkup}
+                openLabel={c.pitchLabel}
+                onOpen={() => undefined}
+                title={c.pitchLabel}
+                meta={c.gallery.meta}
+                actions={
+                  <Menu label={c.gallery.more} items={c.menu.map((m) => ({ ...m, onSelect: () => undefined }))} />
+                }
+              />
+            </MediaGrid>
+          </SideLayout>
         </Block>
 
         <h2 className="cat-group">{c.groups.football}</h2>

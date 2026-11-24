@@ -7,7 +7,12 @@ import {
   AddCard,
   Card,
   MatchHero,
+  MediaCard,
+  MediaGrid,
   MediaLink,
+  NavItem,
+  NavList,
+  SideLayout,
   ProductDot,
   Split,
   StatGrid,
@@ -35,6 +40,46 @@ import {
 const html = (node: ReactElement) => renderToStaticMarkup(node);
 
 describe("components", () => {
+  it("side layout: the list of places marks the chosen one and the one being dragged over", () => {
+    const out = html(
+      <SideLayout
+        side={
+          <NavList label="Cartelle">
+            <NavItem active>Tutte</NavItem>
+            <NavItem dropping>Uscite</NavItem>
+          </NavList>
+        }
+      >
+        x
+      </SideLayout>,
+    );
+    expect(out).toContain('<nav class="tu-nav-list" aria-label="Cartelle">');
+    expect(out).toContain('aria-current="true" class="tu-nav-item is-on"');
+    expect(out).toContain('class="tu-nav-item is-drop"');
+    expect(out).toContain('<div class="tu-side-layout-main">x</div>');
+  });
+
+  it("media card: the picture opens, title, facts and actions; extra attributes on the list item", () => {
+    const out = html(
+      <MediaGrid>
+        <MediaCard
+          draggable
+          svg="<svg></svg>"
+          openLabel="Apri: Uscita"
+          onOpen={() => undefined}
+          title="Uscita"
+          meta="2 fasi"
+          actions={<button>…</button>}
+        />
+      </MediaGrid>,
+    );
+    expect(out).toContain('<ul class="tu-media-grid"><li draggable="true" class="tu-media-card">');
+    expect(out).toContain('aria-label="Apri: Uscita"');
+    expect(out).toContain('<h2 class="tu-media-card-title">Uscita</h2>');
+    expect(out).toContain('<p class="tu-media-card-meta">2 fasi</p>');
+    expect(out).toContain('<div class="tu-media-card-actions"><button>…</button></div>');
+  });
+
   it("match hero: us, where, them, facts and the countdown with its action", () => {
     const out = html(
       <MatchHero us="U19 Prova" where="in casa" them="Avversaria" meta="sab 5 dic · 18:00" countdown="Tra 3 giorni" />,

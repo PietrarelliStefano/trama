@@ -217,34 +217,6 @@ label.button.primary {
   color: var(--muted);
   font-size: 0.85rem;
 }
-.layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 20px;
-}
-.folders {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: stretch;
-}
-.folders button {
-  text-align: left;
-  border-color: transparent;
-  background: none;
-}
-.folders button.on {
-  background: var(--raised);
-  color: var(--ink);
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-.folder-actions {
-  display: flex;
-  gap: 4px;
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
-  margin-top: 6px;
-}
 .grid {
   list-style: none;
   margin: 0;
@@ -265,47 +237,10 @@ label.button.primary {
   width: 100%;
   height: auto;
 }
-.card-body {
-  padding: 10px 12px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.card-body h2 {
-  font: 800 1.1rem/1.1 var(--trama-font-display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
 .card:hover,
 .card:focus-within {
   border-color: var(--line);
   box-shadow: inset 0 -4px 0 var(--prod, var(--accent));
-}
-.card-body p {
-  margin: 0;
-  font-size: 0.85rem;
-}
-.card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.card-actions button,
-.card-actions select {
-  min-height: 44px;
-  padding: 4px 10px;
-  font-size: 0.85rem;
-}
-/* The folder on its own row, full width; under it the actions, «Elimina» quiet at the end */
-.card-actions select {
-  flex: 1 1 100%;
-  order: -1;
-  min-width: 0;
-}
-.card-actions .danger {
-  margin-left: auto;
-  border-color: transparent;
-  background: none;
 }
 dialog {
   border: 1px solid var(--line);
@@ -432,18 +367,6 @@ input[type="checkbox"] {
   --mbp-accent: var(--accent);
   --mbp-accent-ink: var(--accent-ink);
   --mbp-focus: var(--focus);
-}
-@media (max-width: 720px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .folders {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-  .folders button {
-    white-space: nowrap;
-  }
 }
 .export fieldset {
   display: flex;
@@ -1620,27 +1543,6 @@ body:not(:has(.tu-rail)) .assistant {
   border-top: 0;
 }
 
-.board-home .folders button.on,
-.board-home .folders button.drop {
-  background: var(--raised);
-  color: var(--ink);
-  box-shadow: inset 3px 0 0 var(--trama-product-board);
-}
-
-.board-home .card {
-  border-radius: 3px;
-  position: relative;
-}
-/* A card with its «…» menu open stays above the next ones (their hover lift makes stacking contexts). */
-.board-home .card:has(.tu-menu-list) {
-  z-index: 5;
-  overflow: visible;
-}
-.board-home .card .thumb {
-  width: 100%;
-  border-radius: 0;
-}
-
 /* ── Dark first (docs/BRAND.md §5): depth from the product colour, never from new colours ─────── */
 button,
 a.button,
@@ -1667,13 +1569,11 @@ label.button,
   z-index: -1;
 }
 [data-theme="dark"] .panel,
-[data-theme="dark"] .week-card,
-[data-theme="dark"] .board-home .card {
+[data-theme="dark"] .week-card {
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
   box-shadow: var(--trama-shadow-panel);
 }
 .week-card:hover,
-.board-home .card:hover,
 .library-item:hover {
   border-color: color-mix(in srgb, var(--prod, var(--accent)) 60%, var(--line));
   transform: translateY(-1px);
@@ -1699,7 +1599,6 @@ label.button,
 }
 @media (prefers-reduced-motion: reduce) {
   .week-card:hover,
-  .board-home .card:hover,
   .library-item:hover {
     transform: none;
   }
@@ -1714,7 +1613,6 @@ label.button,
 no rounded boxes ── */
 .panel,
 .week-card,
-.board-home .card,
 .library-item,
 .week-day.today,
 dialog {

@@ -1820,3 +1820,153 @@ button.tu-card--add {
   color: var(--trama-product-squad);
   font: 800 1.6rem / 1 var(--trama-font-display);
 }
+
+/* ── Side layout with a navigation list, media grid (Board's gallery) ───────────────────────── */
+.tu-side-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.tu-side-layout-main {
+  min-width: 0;
+}
+.tu-nav-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.tu-nav-item {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--trama-text-muted);
+  font: 500 var(--trama-type-text-size) / 1.2 var(--trama-font-text);
+  text-align: left;
+  cursor: pointer;
+}
+.tu-nav-item:hover {
+  color: var(--trama-text);
+}
+.tu-nav-item:focus-visible {
+  outline: 2px solid var(--trama-focus);
+  outline-offset: -2px;
+}
+.tu-nav-item.is-on,
+.tu-nav-item.is-drop {
+  background: var(--trama-panel-raised);
+  color: var(--trama-text);
+  box-shadow: inset 3px 0 0 var(--prod, var(--trama-accent));
+}
+.tu-nav-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--trama-line);
+}
+@media (max-width: 720px) {
+  .tu-side-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tu-nav-list {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .tu-nav-item {
+    white-space: nowrap;
+  }
+  .tu-nav-foot {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0 0 0 8px;
+    border-top: 0;
+    border-left: 1px solid var(--trama-line);
+  }
+}
+.tu-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tu-media-grid > li {
+  display: flex;
+  flex-direction: column;
+}
+.tu-media-grid > li > .tu-card--add {
+  flex: 1;
+}
+.tu-media-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--trama-line);
+  background: var(--trama-panel);
+  box-shadow: var(--trama-shadow-panel);
+  transition:
+    border-color var(--trama-motion-tick) var(--trama-motion-ease),
+    transform var(--trama-motion-tick) var(--trama-motion-ease);
+}
+.tu-media-card:hover,
+.tu-media-card:focus-within {
+  border-color: color-mix(in srgb, var(--prod, var(--trama-accent)) 60%, var(--trama-line));
+  box-shadow:
+    inset 0 -4px 0 var(--prod, var(--trama-accent)),
+    var(--trama-shadow-panel);
+}
+/* A card with its «…» menu open stays above the next ones. */
+.tu-media-card:has(.tu-menu-list) {
+  z-index: 5;
+  overflow: visible;
+}
+.tu-media-card-art {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.tu-media-card-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tu-media-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+}
+.tu-media-card-title {
+  margin: 0;
+  font: 800 1.1rem / 1.1 var(--trama-font-display);
+  letter-spacing: 0.03em;
+}
+.tu-media-card-meta {
+  margin: 0;
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+}
+.tu-media-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+/* The folder on its own row, full width; under it the other actions. */
+.tu-media-card-actions > .tu-select {
+  flex: 1 1 100%;
+  order: -1;
+  min-width: 0;
+}
