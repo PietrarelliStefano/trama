@@ -1380,6 +1380,16 @@ try {
     "metodo della squadra salvato da solo e mostrato come documento",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-metodo.png` });
+  // Plan 2.0: a change saved also when the section is left at once, before the automatic save.
+  await page.getByRole("button", { name: "Modifica: Squadra" }).click();
+  await page.getByLabel("Campi e strutture").fill("Campo in erba sintetica 100x60");
+  await page.getByRole("tab", { name: "Settimana" }).click();
+  await page.getByRole("tab", { name: "Metodo e modello" }).click();
+  await page
+    .getByRole("region", { name: "Squadra", exact: true })
+    .getByText("Campo in erba sintetica 100x60")
+    .waitFor({ timeout: 5000 });
+  check(true, "uscendo subito dal Metodo l'ultima modifica è salvata comunque");
   await page.getByRole("tab", { name: "Settimana" }).click();
   // «Partita della settimana» lives in a side panel (plan 2.0, T5).
   await page.getByRole("button", { name: "Partita della settimana" }).click();
