@@ -1865,7 +1865,10 @@ try {
       (await page.getByRole("region", { name: "Lavagne recenti" }).locator("svg").count()) >= 1,
     "Oggi: prossima partita, chi c'è e lavagne recenti in una pagina",
   );
-  check((await page.locator(".todo-list li").count()) >= 1, "Oggi: l'elenco delle cose da fare porta ai prodotti");
+  check(
+    (await page.locator("ul[aria-label='Cose da fare aperte'] li").count()) >= 1,
+    "Oggi: l'elenco delle cose da fare porta ai prodotti",
+  );
   // «Da fare» you can manage (24/11): written tasks, put off to tomorrow, ignored; «Apri» opens the thing itself.
   const todo = page.getByRole("region", { name: "Da fare" });
   await todo.getByLabel("Nuova cosa da fare").fill("Chiamare il magazziniere");
@@ -1875,7 +1878,7 @@ try {
   await page.getByRole("menuitem", { name: "Rimanda a domani" }).click();
   await todo.getByRole("button", { name: /^Rimandate e nascoste/ }).waitFor({ timeout: 5000 });
   check(
-    !(await todo.locator(".todo-list").first().textContent()).includes("Chiamare il magazziniere"),
+    !(await todo.locator("ul[aria-label='Cose da fare aperte']").textContent()).includes("Chiamare il magazziniere"),
     "Oggi: un promemoria rimandato a domani esce dall'elenco",
   );
   await todo.getByRole("button", { name: /^Rimandate e nascoste/ }).click();
@@ -1886,7 +1889,7 @@ try {
     !(await todo.textContent()).includes("Chiamare il magazziniere"),
     "Oggi: un promemoria riportato a oggi e spuntato sparisce",
   );
-  const autoRows = todo.locator(".todo-list:not(.todo-later) li:has(a)");
+  const autoRows = todo.locator("ul[aria-label='Cose da fare aperte'] li:has(a)");
   const autoBefore = await autoRows.count();
   if (autoBefore) {
     const name = await autoRows.first().locator(".tu-row-title").textContent();
@@ -1896,7 +1899,8 @@ try {
       .click();
     await page.getByRole("menuitem", { name: "Ignora" }).click();
     await page.waitForFunction(
-      (n) => document.querySelectorAll('[aria-label="Da fare"] .todo-list:not(.todo-later) li:has(a)').length < n,
+      (n) =>
+        document.querySelectorAll('[aria-label="Da fare"] ul[aria-label="Cose da fare aperte"] li:has(a)').length < n,
       autoBefore,
     );
     check(true, "Oggi: una voce ignorata esce dall'elenco");
@@ -1904,7 +1908,8 @@ try {
     if (await showLater.count()) await showLater.click();
     await todo.getByRole("button", { name: "Riporta" }).first().click();
     await page.waitForFunction(
-      (n) => document.querySelectorAll('[aria-label="Da fare"] .todo-list:not(.todo-later) li:has(a)').length >= n,
+      (n) =>
+        document.querySelectorAll('[aria-label="Da fare"] ul[aria-label="Cose da fare aperte"] li:has(a)').length >= n,
       autoBefore,
     );
     check(true, "Oggi: una voce ignorata si riporta tra le cose da fare");

@@ -243,10 +243,13 @@ export function Stack({ children, className }: { children: ReactNode; className?
   return <div className={cx("tu-stack", "tu-stack--loose", className)}>{children}</div>;
 }
 
-/** Main content and a narrower column beside it; one under the other under 760 px. */
-export function Split({ children, aside }: { children: ReactNode; aside: ReactNode }) {
+/**
+ * Main content and a narrower column beside it; one under the other under 760 px. `wide`: the main content
+ * takes about two thirds (Oggi), one under the other under 900 px.
+ */
+export function Split({ children, aside, wide }: { children: ReactNode; aside: ReactNode; wide?: boolean }) {
   return (
-    <div className="tu-split">
+    <div className={cx("tu-split", wide && "tu-split--wide")}>
       <div className="tu-split-main">{children}</div>
       <aside className="tu-split-aside">{aside}</aside>
     </div>
@@ -317,4 +320,36 @@ export function AddCard({ onClick, children }: { onClick?: () => void; children:
 /** A drawing that fills the card and opens it (a board of Trama Board, given as SVG markup). */
 export function CardMedia({ svg, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { svg: string }) {
   return <button type="button" {...rest} className="tu-card-media" dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+
+/** A line in bold and the facts under it (today's session: title, then time · minutes · MD · RPE). */
+export function Summary({ title, meta }: { title: ReactNode; meta?: ReactNode }) {
+  return (
+    <p className="tu-summary">
+      <b className="tu-summary-title">{title}</b>
+      {meta && <span>{meta}</span>}
+    </p>
+  );
+}
+
+/** Stat side by side, as many as fit. */
+export function StatGrid({ children }: { children: ReactNode }) {
+  return <div className="tu-stat-grid">{children}</div>;
+}
+
+export type Product = "train" | "squad" | "board";
+
+/** The product's colour as a dot in front of a row (what is open in Oggi, and in which product). */
+export function ProductDot({ product }: { product: Product }) {
+  return <i className={cx("tu-product-dot", `tu-product-dot--${product}`)} aria-hidden="true" />;
+}
+
+/** A board's preview with its title under it, as a link to open it. */
+export function MediaLink({ href, svg, title }: { href: string; svg: string; title: ReactNode }) {
+  return (
+    <a className="tu-media-link" href={href}>
+      <span className="tu-media-link-art" dangerouslySetInnerHTML={{ __html: svg }} />
+      <b>{title}</b>
+    </a>
+  );
 }

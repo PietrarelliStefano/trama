@@ -6,6 +6,11 @@ import { describe, expect, it } from "vitest";
 import {
   AddCard,
   Card,
+  MediaLink,
+  ProductDot,
+  Split,
+  StatGrid,
+  Summary,
   LineupPitch,
   ListRow,
   RowList,
@@ -29,6 +34,26 @@ import {
 const html = (node: ReactElement) => renderToStaticMarkup(node);
 
 describe("components", () => {
+  it("summary, stat grid, product dot, media link, wide split", () => {
+    expect(html(<Summary title="Seduta" meta="18:00 · 90′" />)).toBe(
+      '<p class="tu-summary"><b class="tu-summary-title">Seduta</b><span>18:00 · 90′</span></p>',
+    );
+    expect(html(<StatGrid>x</StatGrid>)).toBe('<div class="tu-stat-grid">x</div>');
+    expect(html(<ProductDot product="squad" />)).toBe(
+      '<i class="tu-product-dot tu-product-dot--squad" aria-hidden="true"></i>',
+    );
+    const link = html(<MediaLink href="#/b/1" svg="<svg></svg>" title="Uscita" />);
+    expect(link).toContain('<a class="tu-media-link" href="#/b/1">');
+    expect(link).toContain("<b>Uscita</b>");
+    expect(
+      html(
+        <Split wide aside="a">
+          m
+        </Split>,
+      ),
+    ).toContain('class="tu-split tu-split--wide"');
+  });
+
   it("card: tone, title and corner; the add card is a button only with an action", () => {
     const out = html(
       <Card title="Panchina" tone="accent" label="Panchina" corner={<button>x</button>}>

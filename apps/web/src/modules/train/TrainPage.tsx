@@ -57,6 +57,7 @@ import {
   PageHeader,
   Section,
   Stat,
+  StatGrid,
   TimeField,
 } from "@trama/ui";
 import { trainTabOf } from "./TrainTabs";
@@ -909,7 +910,7 @@ export default function TrainPage() {
                     <MicrocycleProfile
                       days={weekProfile(week.md, loads.planned, loads.real, week.monday, today(), t.days)}
                     />
-                    <div className="today-stats">
+                    <StatGrid>
                       {/* On the planned load (TrainMind): it helps while planning, not only once the week is done. */}
                       <Stat
                         tone={changeWarn ? "warn" : "neutral"}
@@ -927,7 +928,7 @@ export default function TrainPage() {
                         value={loads.plannedWeek.strain ? Math.round(loads.plannedWeek.strain) : "—"}
                         label={t.strain}
                       />
-                    </div>
+                    </StatGrid>
                   </Section>
                 )}
                 <LoadTrend team={team} monday={monday} />

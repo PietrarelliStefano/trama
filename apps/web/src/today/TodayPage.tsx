@@ -6,13 +6,19 @@
 import { playerName } from "@trama/core-data";
 import {
   ButtonLink,
+  CardGrid,
   EmptyState,
   ListRow,
+  MediaLink,
   MicrocycleProfile,
   Notice,
   PageHeader,
+  RowList,
   Section,
+  Split,
   Stat,
+  StatGrid,
+  Summary,
   TextLink,
 } from "@trama/ui";
 import { motion, MotionConfig } from "motion/react";
@@ -140,27 +146,89 @@ export default function TodayPage() {
             {!data && !error && <Notice>{it.modules.loading}</Notice>}
             {data?.days && <WeekStrip days={data.days} />}
             {data && (
-              <div className="today-cols">
+              <Split
+                wide
+                aside={
+                  <>
+                    <Section title={t.who} label={t.who} actions={<span>{t.inSquad(data.squad.total)}</span>}>
+                      <StatGrid>
+                        <Stat tone="ok" value={data.squad.available - data.squad.limited} label={t.available} />
+                        <Stat
+                          tone={data.squad.limited ? "warn" : "neutral"}
+                          value={data.squad.limited}
+                          label={t.limited}
+                        />
+                        <Stat
+                          tone={data.squad.out.length ? "out" : "neutral"}
+                          value={data.squad.out.length}
+                          label={t.out}
+                        />
+                      </StatGrid>
+                      {data.squad.out.length > 0 && (
+                        <RowList>
+                          {data.squad.out.map((o) => (
+                            <ListRow key={o.player.id} title={playerName(o.player)} trailing={t.status[o.status]} />
+                          ))}
+                        </RowList>
+                      )}
+                    </Section>
+                    {(data.profile || data.position) && (
+                      <Section title={t.numbers} label={t.numbers} intro={data.profile ? t.numbersIntro : undefined}>
+                        {data.profile && <MicrocycleProfile days={data.profile} />}
+                        <StatGrid>
+                          {data.week && (
+                            <>
+                              <Stat value={data.week.real} unit="UA" label={t.loadOf(data.week.planned)} />
+                              <Stat
+                                value={data.week.monotony ? data.week.monotony.toFixed(1).replace(".", ",") : "—"}
+                                label={t.monotony}
+                              />
+                            </>
+                          )}
+                          {data.position && (
+                            <Stat value={`${data.position.pos}ª`} label={t.points(data.position.points)} />
+                          )}
+                        </StatGrid>
+                      </Section>
+                    )}
+                    {data.toTrain.length > 0 && (
+                      <Section
+                        title={t.toTrain}
+                        label={t.toTrain}
+                        actions={<TextLink href="#/settimana/stagione">{t.details}</TextLink>}
+                      >
+                        <RowList>
+                          {data.toTrain.map((s) => (
+                            <ListRow
+                              key={s.principleId}
+                              title={data.principleNames.get(s.principleId) ?? "—"}
+                              trailing={t.neg90(s.neg90)}
+                            />
+                          ))}
+                        </RowList>
+                      </Section>
+                    )}
+                  </>
+                }
+              >
                 <div className="stack">
                   <TodoSection key={team.id} teamId={team.id} items={data.todos} rows={data.todoRows} />
                   {train.known && (
                     <Section title={t.session} label={t.session}>
                       {data.session ? (
                         <>
-                          <p className="today-line">
-                            <b>{data.session.event.title ?? it.modules.train.session}</b>
-                            <span>
-                              {[
-                                localParts(data.session.event.startsAt).time,
-                                data.session.event.durationMin ? `${data.session.event.durationMin}′` : "",
-                                data.session.session?.md ?? "",
-                                data.session.session?.plannedRpe ? `RPE ${data.session.session.plannedRpe}` : "",
-                                t.exercises(data.session.exercises),
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </span>
-                          </p>
+                          <Summary
+                            title={data.session.event.title ?? it.modules.train.session}
+                            meta={[
+                              localParts(data.session.event.startsAt).time,
+                              data.session.event.durationMin ? `${data.session.event.durationMin}′` : "",
+                              data.session.session?.md ?? "",
+                              data.session.session?.plannedRpe ? `RPE ${data.session.session.plannedRpe}` : "",
+                              t.exercises(data.session.exercises),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          />
                           <div className="row">
                             {/* One click from Oggi to the session (plan 2.0, T5): the one amber action of the page. */}
                             <ButtonLink variant="primary" href={data.session.href}>
@@ -182,18 +250,14 @@ export default function TodayPage() {
                   <Section title={t.nextMatch} label={t.nextMatch}>
                     {match ? (
                       <>
-                        <p className="today-line">
-                          <b>
-                            {match.event.match?.opponent
+                        <Summary
+                          title={
+                            match.event.match?.opponent
                               ? it.modules.squad.vs(match.event.match.opponent, match.event.match.home !== false)
-                              : it.modules.squad.match}
-                          </b>
-                          <span>
-                            {dayLabel(match.event.startsAt)} · {localParts(match.event.startsAt).time} ·{" "}
-                            {t.inDays(match.days)}
-                            {squad.known ? ` · ${t.matchState(match.hasLineup, match.planReady)}` : ""}
-                          </span>
-                        </p>
+                              : it.modules.squad.match
+                          }
+                          meta={`${dayLabel(match.event.startsAt)} · ${localParts(match.event.startsAt).time} · ${t.inDays(match.days)}${squad.known ? ` · ${t.matchState(match.hasLineup, match.planReady)}` : ""}`}
+                        />
                         <div className="row">
                           <ButtonLink
                             href={
@@ -218,81 +282,23 @@ export default function TodayPage() {
                   {board.known && (
                     <Section title={t.boards} label={t.boards} actions={<TextLink href="#/">{t.allBoards}</TextLink>}>
                       {data.boards.length ? (
-                        <div className="today-boards">
+                        <CardGrid min={150}>
                           {data.boards.map((b) => (
-                            <a key={b.id} href={`#/b/${encodeURIComponent(b.id)}`} className="today-board">
-                              <span dangerouslySetInnerHTML={{ __html: b.thumbnail }} />
-                              <b>{b.title}</b>
-                            </a>
+                            <MediaLink
+                              key={b.id}
+                              href={`#/b/${encodeURIComponent(b.id)}`}
+                              svg={b.thumbnail}
+                              title={b.title}
+                            />
                           ))}
-                        </div>
+                        </CardGrid>
                       ) : (
                         <EmptyState title={t.noBoards} />
                       )}
                     </Section>
                   )}
                 </div>
-                <div className="stack">
-                  <Section title={t.who} label={t.who} actions={<span>{t.inSquad(data.squad.total)}</span>}>
-                    <div className="today-stats">
-                      <Stat tone="ok" value={data.squad.available - data.squad.limited} label={t.available} />
-                      <Stat
-                        tone={data.squad.limited ? "warn" : "neutral"}
-                        value={data.squad.limited}
-                        label={t.limited}
-                      />
-                      <Stat
-                        tone={data.squad.out.length ? "out" : "neutral"}
-                        value={data.squad.out.length}
-                        label={t.out}
-                      />
-                    </div>
-                    {data.squad.out.length > 0 && (
-                      <ul className="today-list">
-                        {data.squad.out.map((o) => (
-                          <ListRow key={o.player.id} title={playerName(o.player)} trailing={t.status[o.status]} />
-                        ))}
-                      </ul>
-                    )}
-                  </Section>
-                  {(data.profile || data.position) && (
-                    <Section title={t.numbers} label={t.numbers} intro={data.profile ? t.numbersIntro : undefined}>
-                      {data.profile && <MicrocycleProfile days={data.profile} />}
-                      <div className="today-stats">
-                        {data.week && (
-                          <>
-                            <Stat value={data.week.real} unit="UA" label={t.loadOf(data.week.planned)} />
-                            <Stat
-                              value={data.week.monotony ? data.week.monotony.toFixed(1).replace(".", ",") : "—"}
-                              label={t.monotony}
-                            />
-                          </>
-                        )}
-                        {data.position && (
-                          <Stat value={`${data.position.pos}ª`} label={t.points(data.position.points)} />
-                        )}
-                      </div>
-                    </Section>
-                  )}
-                  {data.toTrain.length > 0 && (
-                    <Section
-                      title={t.toTrain}
-                      label={t.toTrain}
-                      actions={<TextLink href="#/settimana/stagione">{t.details}</TextLink>}
-                    >
-                      <ul className="today-list">
-                        {data.toTrain.map((s) => (
-                          <ListRow
-                            key={s.principleId}
-                            title={data.principleNames.get(s.principleId) ?? "—"}
-                            trailing={t.neg90(s.neg90)}
-                          />
-                        ))}
-                      </ul>
-                    </Section>
-                  )}
-                </div>
-              </div>
+              </Split>
             )}
           </div>
         )}

@@ -165,6 +165,12 @@ export const it = {
       remove: "Togli il concetto",
       add: "+ Aggiungi un concetto",
     },
+    summary: {
+      title: "Possesso e transizioni",
+      meta: "18:00 · 90′ · MD-3 · RPE 7 · 6 esercizi",
+      todoTrain: "Seduta di martedì senza presenze",
+      todoSquad: "Manca il risultato contro Avversaria Uno",
+    },
     lineupLabel: "Titolari sul campo",
     lineupPlayers: [
       { id: "g", x: 0.5, y: 0, mark: "1", name: "UNO" },

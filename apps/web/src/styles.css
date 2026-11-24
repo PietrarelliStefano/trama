@@ -1599,50 +1599,9 @@ body:not(:has(.tu-rail)) .assistant {
   }
 }
 
-/* «Oggi», the page shared by the products */
-.today-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-/* Oggi with @trama/ui (plan 2.0, T5): lists of rows, a line of facts, stats side by side. */
-.todo-list,
-.today-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.todo-list i[data-product="train"] {
-  --c: var(--trama-product-train);
-}
-.todo-list i[data-product="squad"] {
-  --c: var(--trama-product-squad);
-}
-.todo-list i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--c, var(--accent));
-}
-.today-line {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  color: var(--muted);
-}
-.today-line b {
-  color: var(--ink);
-}
 /* The week's profile is Train's: its green for the load done, not the amber of the page. */
 .today .tu-profile {
   --prod: var(--trama-product-train);
-}
-.today-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 6px;
 }
 
 .plain-list {
@@ -1659,30 +1618,6 @@ body:not(:has(.tu-rail)) .assistant {
 }
 .plain-list li:first-child {
   border-top: 0;
-}
-.today-boards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.today-board {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  text-decoration: none;
-  color: var(--ink);
-  font-size: 0.85rem;
-}
-.today-board svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 3px;
-}
-@media (max-width: 900px) {
-  .today-cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* Product homes (docs/ARCHITETTURA.md §4.1): two columns, the match hero and its four steps, the board gallery */
