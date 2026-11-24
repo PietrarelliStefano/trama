@@ -1,5 +1,5 @@
 /** Page structure: header, sections, rows, tables that become lists on a phone, stats and empty states. */
-import type { ButtonHTMLAttributes, FormHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, FormHTMLAttributes, InputHTMLAttributes, LiHTMLAttributes, ReactNode } from "react";
 import { cx } from "./base";
 
 /** Line above (product · context), title, facts under it and the actions of the page on the right. */
@@ -351,5 +351,93 @@ export function MediaLink({ href, svg, title }: { href: string; svg: string; tit
       <span className="tu-media-link-art" dangerouslySetInnerHTML={{ __html: svg }} />
       <b>{title}</b>
     </a>
+  );
+}
+
+/** A column of navigation beside the content (the folders of Board); above it as a scrolling row under 720 px. */
+export function SideLayout({ side, children }: { side: ReactNode; children: ReactNode }) {
+  return (
+    <div className="tu-side-layout">
+      {side}
+      <div className="tu-side-layout-main">{children}</div>
+    </div>
+  );
+}
+
+/** The list of places in the side column: buttons one under the other, the chosen one marked. */
+export function NavList({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <nav className="tu-nav-list" aria-label={label}>
+      {children}
+    </nav>
+  );
+}
+
+/**
+ * One place of the list. `active`: the one shown (product's bar on the left); `dropping`: something is being
+ * dragged over it and would land here.
+ */
+export function NavItem({
+  active,
+  dropping,
+  className,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; dropping?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-current={active ? "true" : undefined}
+      {...rest}
+      className={cx("tu-nav-item", active && "is-on", dropping && "is-drop", className)}
+    />
+  );
+}
+
+/** Under the list: what applies to the place chosen (rename, present the collection…). */
+export function NavFooter({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <div className="tu-nav-foot" role={label ? "group" : undefined} aria-label={label}>
+      {children}
+    </div>
+  );
+}
+
+/** Cards with a picture on top (boards), as many per row as fit. */
+export function MediaGrid({ children }: { children: ReactNode }) {
+  return <ul className="tu-media-grid">{children}</ul>;
+}
+
+/**
+ * A board in the gallery: the picture opens it, title and facts under it, the actions at the bottom. Extra
+ * attributes go to the list item (drag and drop).
+ */
+export function MediaCard({
+  svg,
+  openLabel,
+  onOpen,
+  title,
+  meta,
+  actions,
+  className,
+  ...rest
+}: LiHTMLAttributes<HTMLLIElement> & {
+  svg: string;
+  openLabel: string;
+  onOpen: () => void;
+  title: ReactNode;
+  meta?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <li {...rest} className={cx("tu-media-card", className)}>
+      <button type="button" className="tu-media-card-art" aria-label={openLabel} onClick={onOpen}>
+        <span dangerouslySetInnerHTML={{ __html: svg }} />
+      </button>
+      <div className="tu-media-card-body">
+        <h2 className="tu-media-card-title">{title}</h2>
+        {meta && <p className="tu-media-card-meta">{meta}</p>}
+        {actions && <div className="tu-media-card-actions">{actions}</div>}
+      </div>
+    </li>
   );
 }

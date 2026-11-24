@@ -179,6 +179,15 @@ export const it = {
       countdown: "Tra 11 giorni",
       close: "Chiudi",
     },
+    gallery: {
+      folders: "Cartelle",
+      all: "Tutte le lavagne",
+      folder: "Uscite",
+      rename: "Rinomina",
+      add: "+ Crea una lavagna",
+      meta: "2 fasi · modificata oggi",
+      more: "Altre azioni",
+    },
     lineupLabel: "Titolari sul campo",
     lineupPlayers: [
       { id: "g", x: 0.5, y: 0, mark: "1", name: "UNO" },

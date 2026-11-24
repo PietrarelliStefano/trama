@@ -197,37 +197,40 @@ try {
   if (SHOTS) await video.saveAs(`${SHOTS}/${video.suggestedFilename()}`);
 
   await page.getByRole("button", { name: "← Lavagne" }).click();
-  await page.waitForSelector(".card");
-  check((await page.locator(".card h2").allTextContents()).join() === "Uscita dal basso", "la lavagna è nell'elenco");
+  await page.waitForSelector(".tu-media-card");
+  check(
+    (await page.locator(".tu-media-card h2").allTextContents()).join() === "Uscita dal basso",
+    "la lavagna è nell'elenco",
+  );
   check(await page.getByText("2 fasi").isVisible(), "con le 2 fasi salvate");
 
   await page.reload();
-  await page.waitForSelector(".card");
+  await page.waitForSelector(".tu-media-card");
   check(
-    (await page.locator(".card").count()) === 1,
+    (await page.locator(".tu-media-card").count()) === 1,
     "dopo aver ricaricato la pagina la lavagna c'è ancora (IndexedDB)",
   );
 
   await page.getByRole("button", { name: "Altre azioni: Uscita dal basso" }).click();
   await page.getByRole("menuitem", { name: "Duplica" }).click();
-  await page.waitForFunction(() => document.querySelectorAll(".card").length === 2);
-  check((await page.locator(".card h2").allTextContents()).includes("Uscita dal basso (copia)"), "duplicata");
+  await page.waitForFunction(() => document.querySelectorAll(".tu-media-card").length === 2);
+  check((await page.locator(".tu-media-card h2").allTextContents()).includes("Uscita dal basso (copia)"), "duplicata");
 
   await page.getByRole("button", { name: "+ Nuova cartella" }).click();
   await page.getByLabel("Nome della cartella").fill("Uscite");
   if (SHOTS) await page.locator("dialog[open]").screenshot({ path: `${SHOTS}/app-cartella.png` });
   await page.getByRole("button", { name: "Crea", exact: true }).click();
-  await page.waitForSelector(".folders button:has-text('Uscite')");
+  await page.waitForSelector(".tu-nav-list button:has-text('Uscite')");
   check(await page.getByText("Nessuna lavagna qui").isVisible(), "nuova cartella vuota e selezionata");
   await page.getByRole("button", { name: "Tutte le lavagne" }).click();
-  await page.locator(".card").first().getByLabel("Sposta in").selectOption({ label: "Uscite" });
+  await page.locator(".tu-media-card").first().getByLabel("Sposta in").selectOption({ label: "Uscite" });
   // Plan 2.0, T10: the folders in a column, a board dragged onto one moves there.
   await page
-    .locator(".card")
+    .locator(".tu-media-card")
     .nth(1)
-    .dragTo(page.locator(".folders").getByRole("button", { name: "Uscite", exact: true }));
+    .dragTo(page.locator(".tu-nav-list").getByRole("button", { name: "Uscite", exact: true }));
   await page.getByRole("button", { name: "Uscite", exact: true }).click();
-  await page.waitForFunction(() => document.querySelectorAll(".card").length === 2);
+  await page.waitForFunction(() => document.querySelectorAll(".tu-media-card").length === 2);
   check(true, "spostata nella cartella");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-home.png` });
 
@@ -258,13 +261,13 @@ try {
 
   await page.getByRole("button", { name: "Tutte le lavagne" }).click();
   await page
-    .locator(".card")
+    .locator(".tu-media-card")
     .first()
     .getByRole("button", { name: /^Altre azioni/ })
     .click();
   await page.getByRole("menuitem", { name: "Elimina" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Elimina" }).click();
-  await page.waitForFunction(() => document.querySelectorAll(".card").length === 1);
+  await page.waitForFunction(() => document.querySelectorAll(".tu-media-card").length === 1);
   check(true, "eliminata dopo la conferma");
 
   // ── The suite: Squadra (team, squad, calendar, attendance), in memory without an account ──

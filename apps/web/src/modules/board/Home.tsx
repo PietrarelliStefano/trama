@@ -1,4 +1,19 @@
-import { AddCard, Button, EmptyState, Menu, TextDialog, useConfirm } from "@trama/ui";
+import {
+  AddCard,
+  Button,
+  EmptyState,
+  MediaCard,
+  MediaGrid,
+  Menu,
+  NavFooter,
+  NavItem,
+  NavList,
+  PageHeader,
+  Select,
+  SideLayout,
+  TextDialog,
+  useConfirm,
+} from "@trama/ui";
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardSummary, Folder, OrgBoard } from "@trama/board-store";
 import { useCallback, useEffect, useState, type DragEvent } from "react";
@@ -125,18 +140,16 @@ export function Home() {
   return (
     <div className="home">
       <SuiteNav current="board" />
-      <header className="top">
-        <div className="stack tight">
-          <div className="eyebrow">{it.boardHome.eyebrow}</div>
-          <h1 className="team-name">{it.boards}</h1>
-          {boards && <span className="muted">{it.boardHome.count(boards.length, folders.length)}</span>}
-        </div>
-        <div className="row">
-          <button className="primary" onClick={() => setCreating(true)}>
+      <PageHeader
+        eyebrow={it.boardHome.eyebrow}
+        title={it.boards}
+        meta={boards ? it.boardHome.count(boards.length, folders.length) : undefined}
+        actions={
+          <Button variant="primary" onClick={() => setCreating(true)}>
             {it.newBoard}
-          </button>
-        </div>
-      </header>
+          </Button>
+        }
+      />
       <p className="notice">{session.user ? it.cloudNotice(session.user.email ?? "") : it.localNotice}</p>
       {localCount > 0 && (
         <p className="notice row">
@@ -165,219 +178,215 @@ export function Home() {
           {error}
         </p>
       )}
-      <div className="board-home layout">
-        <nav className="folders" aria-label={it.folders}>
-          <button className={filter.kind === "all" ? "on" : ""} onClick={() => setFilter({ kind: "all" })}>
-            {it.allBoards}
-          </button>
-          <button
-            {...drop(null)}
-            className={`${filter.kind === "none" ? "on" : ""}${dropOn === "" ? " drop" : ""}`}
-            onClick={() => setFilter({ kind: "none" })}
-          >
-            {it.noFolder}
-          </button>
-          {library && (
-            <button className={filter.kind === "org" ? "on" : ""} onClick={() => setFilter({ kind: "org" })}>
-              {it.boardHome.org} {orgBoards.length > 0 && <span className="badge">{orgBoards.length}</span>}
-            </button>
-          )}
-          {folders.map((f) => (
-            <button
-              key={f.id}
-              {...drop(f.id)}
-              className={`${filter.kind === "folder" && filter.id === f.id ? "on" : ""}${dropOn === f.id ? " drop" : ""}`}
-              onClick={() => setFilter({ kind: "folder", id: f.id })}
+      <SideLayout
+        side={
+          <NavList label={it.folders}>
+            <NavItem active={filter.kind === "all"} onClick={() => setFilter({ kind: "all" })}>
+              {it.allBoards}
+            </NavItem>
+            <NavItem
+              {...drop(null)}
+              active={filter.kind === "none"}
+              dropping={dropOn === ""}
+              onClick={() => setFilter({ kind: "none" })}
             >
-              {f.name}
-            </button>
-          ))}
-          <button className="ghost" onClick={() => setNaming({ kind: "new" })}>
-            + {it.newFolder}
-          </button>
-          {folders.length > 0 && <span className="muted small">{it.boardHome.dragHint}</span>}
-          {currentFolder && shown.length > 0 && (
-            <div className="folder-actions stack tight" aria-label={it.boardHome.collection}>
-              <span className="muted small">{it.boardHome.collectionHint}</span>
-              <button disabled={collectionBusy} onClick={() => void collection((docs) => setPresentingAll(docs))}>
-                {it.boardHome.presentCollection}
-              </button>
-              <button
-                disabled={collectionBusy}
-                onClick={() =>
-                  void collection(async (docs) =>
-                    download(
-                      await collectionPdf(currentFolder.name, docs, {
-                        layout: "page",
-                        paper,
-                        watermark: !boardRight.active || boardRight.tier === "free",
-                      }),
-                      fileName({ title: currentFolder.name }, "pdf"),
-                    ),
-                  )
-                }
+              {it.noFolder}
+            </NavItem>
+            {library && (
+              <NavItem active={filter.kind === "org"} onClick={() => setFilter({ kind: "org" })}>
+                {it.boardHome.org} {orgBoards.length > 0 && <span className="badge">{orgBoards.length}</span>}
+              </NavItem>
+            )}
+            {folders.map((f) => (
+              <NavItem
+                key={f.id}
+                {...drop(f.id)}
+                active={filter.kind === "folder" && filter.id === f.id}
+                dropping={dropOn === f.id}
+                onClick={() => setFilter({ kind: "folder", id: f.id })}
               >
-                {collectionBusy ? it.pdfPreparing : it.boardHome.collectionPdf}
-              </button>
-              <label className="row small">
-                <input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} />
-                {it.pdfPaper}
-              </label>
-            </div>
-          )}
-          {currentFolder && (
-            <div className="folder-actions">
-              <button className="ghost" onClick={() => setNaming({ kind: "rename", folder: currentFolder })}>
-                {it.rename}
-              </button>
-              <button
-                className="ghost danger"
-                onClick={act(async () => {
-                  await store.deleteFolder(currentFolder.id);
-                  setFilter({ kind: "all" });
-                })}
-              >
-                {it.delete}
-              </button>
-            </div>
-          )}
-        </nav>
-
-        <main>
-          {filter.kind === "org" ? (
-            orgBoards.length === 0 ? (
-              <EmptyState title={it.boardHome.orgEmptyTitle} text={it.boardHome.orgEmpty} />
-            ) : (
-              <ul className="grid">
-                {orgBoards.map((b) => (
-                  <li key={b.id} className="card">
-                    <button
-                      className="thumb"
-                      aria-label={`${it.boardHome.view}: ${b.title}`}
-                      onClick={() =>
-                        b.mine ? openBoard(b.id) : act(async () => setViewing(await store.getOrgBoard!(b.id)))()
-                      }
-                    >
-                      <span dangerouslySetInnerHTML={{ __html: b.thumbnail }} />
-                    </button>
-                    <div className="card-body">
-                      <h2>{b.title}</h2>
-                      <p className="muted">
-                        {it.phases(b.phases)} · {b.mine ? it.boardHome.byMe : it.boardHome.by(b.author)} ·{" "}
-                        {it.edited(formatWhen(b.updatedAt))}
-                      </p>
-                      <div className="card-actions">
-                        {b.mine ? (
-                          <button onClick={act(() => store.setBoardOrg!(b.id, null))}>{it.boardHome.unshareOrg}</button>
-                        ) : (
-                          <>
-                            <button onClick={act(async () => setViewing(await store.getOrgBoard!(b.id)))}>
-                              {it.boardHome.view}
-                            </button>
-                            <button
-                              onClick={act(async () => {
-                                const doc = await store.getOrgBoard!(b.id);
-                                if (!doc) return;
-                                await store.createBoard({
-                                  ...doc,
-                                  id: globalThis.crypto.randomUUID(),
-                                  title: it.boardHome.copyTitle(doc.title),
-                                });
-                                setInfo(it.boardHome.copied(doc.title));
-                              })}
-                            >
-                              {it.boardHome.copy}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )
-          ) : boards === null ? (
-            <p className="muted">{it.loading}</p>
-          ) : shown.length === 0 ? (
-            <EmptyState
-              title={boards.length ? it.boardHome.emptyFolder : it.boardHome.emptyTitle}
-              text={boards.length ? it.empty : it.boardHome.emptyHint}
-              action={<Button onClick={() => setCreating(true)}>{it.boardHome.newTile}</Button>}
-            />
-          ) : (
-            <ul className="grid">
-              <li>
-                <AddCard onClick={() => setCreating(true)}>{it.boardHome.newTile}</AddCard>
-              </li>
-              {shown.map((b) => (
-                <li
-                  key={b.id}
-                  className="card"
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData(DRAG_TYPE, b.id);
-                    e.dataTransfer.effectAllowed = "move";
-                  }}
+                {f.name}
+              </NavItem>
+            ))}
+            <Button variant="quiet" size="sm" onClick={() => setNaming({ kind: "new" })}>
+              + {it.newFolder}
+            </Button>
+            {folders.length > 0 && <span className="muted small">{it.boardHome.dragHint}</span>}
+            {currentFolder && shown.length > 0 && (
+              <NavFooter label={it.boardHome.collection}>
+                <span className="muted small">{it.boardHome.collectionHint}</span>
+                <Button
+                  size="sm"
+                  disabled={collectionBusy}
+                  onClick={() => void collection((docs) => setPresentingAll(docs))}
                 >
-                  <button className="thumb" onClick={() => openBoard(b.id)} aria-label={`${it.open}: ${b.title}`}>
-                    <span dangerouslySetInnerHTML={{ __html: b.thumbnail }} />
-                  </button>
-                  <div className="card-body">
-                    <h2>{b.title}</h2>
-                    <p className="muted">
-                      {it.phases(b.phases)} · {it.edited(formatWhen(b.updatedAt))}
-                    </p>
-                    <div className="card-actions">
-                      {folders.length > 0 && (
-                        <select
-                          aria-label={it.moveTo}
-                          value={b.folderId ?? ""}
-                          onChange={(e) => act(() => store.moveBoard(b.id, e.target.value || null))()}
+                  {it.boardHome.presentCollection}
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={collectionBusy}
+                  onClick={() =>
+                    void collection(async (docs) =>
+                      download(
+                        await collectionPdf(currentFolder.name, docs, {
+                          layout: "page",
+                          paper,
+                          watermark: !boardRight.active || boardRight.tier === "free",
+                        }),
+                        fileName({ title: currentFolder.name }, "pdf"),
+                      ),
+                    )
+                  }
+                >
+                  {collectionBusy ? it.pdfPreparing : it.boardHome.collectionPdf}
+                </Button>
+                <label className="small">
+                  <input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} />
+                  {it.pdfPaper}
+                </label>
+              </NavFooter>
+            )}
+            {currentFolder && (
+              <NavFooter>
+                <Button variant="quiet" size="sm" onClick={() => setNaming({ kind: "rename", folder: currentFolder })}>
+                  {it.rename}
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  onClick={act(async () => {
+                    await store.deleteFolder(currentFolder.id);
+                    setFilter({ kind: "all" });
+                  })}
+                >
+                  {it.delete}
+                </Button>
+              </NavFooter>
+            )}
+          </NavList>
+        }
+      >
+        {filter.kind === "org" ? (
+          orgBoards.length === 0 ? (
+            <EmptyState title={it.boardHome.orgEmptyTitle} text={it.boardHome.orgEmpty} />
+          ) : (
+            <MediaGrid>
+              {orgBoards.map((b) => (
+                <MediaCard
+                  key={b.id}
+                  svg={b.thumbnail}
+                  openLabel={`${it.boardHome.view}: ${b.title}`}
+                  onOpen={() =>
+                    b.mine ? openBoard(b.id) : act(async () => setViewing(await store.getOrgBoard!(b.id)))()
+                  }
+                  title={b.title}
+                  meta={`${it.phases(b.phases)} · ${b.mine ? it.boardHome.byMe : it.boardHome.by(b.author)} · ${it.edited(formatWhen(b.updatedAt))}`}
+                  actions={
+                    b.mine ? (
+                      <Button size="sm" onClick={act(() => store.setBoardOrg!(b.id, null))}>
+                        {it.boardHome.unshareOrg}
+                      </Button>
+                    ) : (
+                      <>
+                        <Button size="sm" onClick={act(async () => setViewing(await store.getOrgBoard!(b.id)))}>
+                          {it.boardHome.view}
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={act(async () => {
+                            const doc = await store.getOrgBoard!(b.id);
+                            if (!doc) return;
+                            await store.createBoard({
+                              ...doc,
+                              id: globalThis.crypto.randomUUID(),
+                              title: it.boardHome.copyTitle(doc.title),
+                            });
+                            setInfo(it.boardHome.copied(doc.title));
+                          })}
                         >
-                          <option value="">{it.noFolder}</option>
-                          {folders.map((f) => (
-                            <option key={f.id} value={f.id}>
-                              {f.name}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                      <Menu
-                        label={it.boardHome.more(b.title)}
-                        items={[
-                          { label: it.duplicate, onSelect: act(() => store.duplicateBoard(b.id)) },
-                          ...(library
-                            ? [
-                                {
-                                  label: b.orgId ? it.boardHome.unshareOrg : it.boardHome.shareOrg,
-                                  onSelect: act(() => store.setBoardOrg!(b.id, b.orgId ? null : orgId)),
-                                },
-                              ]
-                            : []),
-                          {
-                            label: it.delete,
-                            danger: true,
-                            onSelect: act(async () => {
-                              if (
-                                await askConfirm(it.boardHome.confirmDelete(b.title), {
-                                  action: it.delete,
-                                  danger: true,
-                                })
-                              )
-                                await store.deleteBoard(b.id);
-                            }),
-                          },
+                          {it.boardHome.copy}
+                        </Button>
+                      </>
+                    )
+                  }
+                />
+              ))}
+            </MediaGrid>
+          )
+        ) : boards === null ? (
+          <p className="muted">{it.loading}</p>
+        ) : shown.length === 0 ? (
+          <EmptyState
+            title={boards.length ? it.boardHome.emptyFolder : it.boardHome.emptyTitle}
+            text={boards.length ? it.empty : it.boardHome.emptyHint}
+            action={<Button onClick={() => setCreating(true)}>{it.boardHome.newTile}</Button>}
+          />
+        ) : (
+          <MediaGrid>
+            <li>
+              <AddCard onClick={() => setCreating(true)}>{it.boardHome.newTile}</AddCard>
+            </li>
+            {shown.map((b) => (
+              <MediaCard
+                key={b.id}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData(DRAG_TYPE, b.id);
+                  e.dataTransfer.effectAllowed = "move";
+                }}
+                svg={b.thumbnail}
+                openLabel={`${it.open}: ${b.title}`}
+                onOpen={() => openBoard(b.id)}
+                title={b.title}
+                meta={`${it.phases(b.phases)} · ${it.edited(formatWhen(b.updatedAt))}`}
+                actions={
+                  <>
+                    {folders.length > 0 && (
+                      <Select
+                        aria-label={it.moveTo}
+                        value={b.folderId ?? ""}
+                        onChange={(e) => act(() => store.moveBoard(b.id, e.target.value || null))()}
+                        options={[
+                          { value: "", label: it.noFolder },
+                          ...folders.map((f) => ({ value: f.id, label: f.name })),
                         ]}
                       />
-                      {library && b.orgId && <span className="badge">{it.boardHome.inOrg}</span>}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </main>
-      </div>
+                    )}
+                    <Menu
+                      label={it.boardHome.more(b.title)}
+                      items={[
+                        { label: it.duplicate, onSelect: act(() => store.duplicateBoard(b.id)) },
+                        ...(library
+                          ? [
+                              {
+                                label: b.orgId ? it.boardHome.unshareOrg : it.boardHome.shareOrg,
+                                onSelect: act(() => store.setBoardOrg!(b.id, b.orgId ? null : orgId)),
+                              },
+                            ]
+                          : []),
+                        {
+                          label: it.delete,
+                          danger: true,
+                          onSelect: act(async () => {
+                            if (
+                              await askConfirm(it.boardHome.confirmDelete(b.title), {
+                                action: it.delete,
+                                danger: true,
+                              })
+                            )
+                              await store.deleteBoard(b.id);
+                          }),
+                        },
+                      ]}
+                    />
+                    {library && b.orgId && <span className="badge">{it.boardHome.inOrg}</span>}
+                  </>
+                }
+              />
+            ))}
+          </MediaGrid>
+        )}
+      </SideLayout>
       {confirmDialog}
       <TextDialog
         open={!!naming}
