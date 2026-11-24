@@ -21,7 +21,7 @@ Perché Trama: le «trame di gioco» sono il linguaggio di chi allena, e la tram
 | **Trama** (suite) | lo staff | «La settimana, la lavagna, la partita. Una trama sola.» | ambra `#E6AD46` | Mind XI |
 | **Trama Match** | la partita, il video | «Novanta minuti di partita. Dieci per analizzarla.» ⚠️ | ambra `#E6AD46` | MatchMind / Mind Match |
 | **Trama Train** | la settimana | «Il tuo metodo, non una stagione preconfezionata.» | verde campo `#4DB582` | TrainMind / Mind Train |
-| **Trama Board** | la lavagna | «Dalla lavagna al video per la squadra in un minuto.» ⚠️ | gesso `#E5E8EC` | BoardMind / Mind Board |
+| **Trama Board** | la lavagna | «Dalla lavagna al video per la squadra in un minuto.» ⚠️ | azzurro `#3FB8E6` | BoardMind / Mind Board |
 | **Trama Squad** | la squadra | «Sai chi c'è prima di venerdì.» | lilla `#C98BD9` | ClubMind / Mind Squad |
 
 ⚠️ I payoff con un tempo (dieci minuti, un minuto) si pubblicano **solo dopo averlo misurato** sul prodotto vero; fino ad
@@ -126,10 +126,10 @@ caricati prima di disegnare.
 
 Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - riquadro `#161A1F`, griglia 64, raggio 14, linee 3,5;
-- (logo di Trama Squad: `packages/tokens/icons/squad-icon-mono.svg`, disegnato il 21/11 dalla descrizione qui sotto)
-- (23/11, T2: il colore di Board è l'azzurro `#3FB8E6`, deciso il 20/11, in `app.board` e nella colonna dei prodotti; scelta di Stefano lo stesso giorno: le icone restano i disegni della suite, il ridisegno di Board e Squad fatto in T1 è annullato)
+- (24/11, scelta di Stefano, sostituisce la nota del 23/11: nuove icone di Board e Squad, il marchio TRAMA resta com'è; Board nell'azzurro `#3FB8E6`, Squad nel lilla `#C98BD9`, ambra solo come accento; file `board-icon.svg`, `squad-icon.svg` e versioni `-mono` usate dalla colonna)
 - dentro una forma presa dal campo: Trama Match il campo intero, Trama Train il cerchio di centrocampo come settimana a 7 spicchi
-  (lunedì in alto), Trama Board la lavagnetta con la freccia curva, Trama Squad tre pallini collegati a triangolo (il gruppo),
+  (lunedì in alto), Trama Board la lavagnetta con un giocatore e la sua scia (pinza in alto, scia tratteggiata che porta all'anello ambra),
+  Trama Squad la distinta (intestazione lilla, due righe di giocatori, l'ultima con il segno ambra),
   Trama Scout una lente;
 - nome `TRAMA [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app;
 - versione a un colore con `currentColor`.
