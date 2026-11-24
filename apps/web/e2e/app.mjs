@@ -1944,7 +1944,7 @@ try {
     await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
   }
   // One click from Oggi to a session (plan 2.0, T5): the day of the strip opens it.
-  const stripSession = page.locator('a.tu-strip-day[href^="#/settimana/seduta/"]').first();
+  const stripSession = page.locator('a.tu-days-day[href^="#/settimana/seduta/"]').first();
   check((await stripSession.count()) === 1, "Oggi: i giorni con una seduta portano alla seduta");
   if (await stripSession.count()) {
     await stripSession.click();
@@ -1953,7 +1953,7 @@ try {
     await page.keyboard.press("Escape");
     // The address of a session on «Dopo» (24/11, from «Da fare»): the panel opens on attendance and RPE.
     await nav.getByRole("link", { name: "Oggi" }).click();
-    const stripHref = await page.locator('a.tu-strip-day[href^="#/settimana/seduta/"]').first().getAttribute("href");
+    const stripHref = await page.locator('a.tu-days-day[href^="#/settimana/seduta/"]').first().getAttribute("href");
     await page.evaluate((h) => (location.hash = h), `${stripHref}/dopo`);
     await page.locator(".session-sheet").getByText("Presenze e RPE").first().waitFor({ timeout: 5000 });
     check(true, "un collegamento a una seduta apre direttamente presenze e RPE");

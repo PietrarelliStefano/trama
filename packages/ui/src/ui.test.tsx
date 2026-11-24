@@ -82,10 +82,10 @@ describe("components", () => {
         </StripDay>
       </DayStrip>,
     );
-    expect(out).toContain('<nav class="tu-strip" aria-label="Prossimi giorni">');
-    expect(out).toContain('<a aria-current="date" href="#/s/1" class="tu-strip-day is-today">');
-    expect(out).toContain('class="tu-strip-what tu-kind--vel"');
-    expect(out).toContain('class="tu-strip-what is-rest"><small>Riposo</small>');
+    expect(out).toContain('<nav class="tu-days" aria-label="Prossimi giorni">');
+    expect(out).toContain('<a aria-current="date" href="#/s/1" class="tu-days-day is-today">');
+    expect(out).toContain('class="tu-days-what tu-kind--vel"');
+    expect(out).toContain('class="tu-days-what is-rest"><small>Riposo</small>');
   });
 
   it("side layout: the list of places marks the chosen one and the one being dragged over", () => {

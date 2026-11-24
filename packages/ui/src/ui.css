@@ -1995,7 +1995,7 @@ button.tu-card--add {
 /* The colour of a training day, from its MD label (the left edge of cards and chips, the RPE meter). */
 .tu-chip,
 .tu-day-card,
-.tu-strip-what {
+.tu-days-what {
   --tu-k: var(--trama-line);
 }
 .tu-kind--dur {
@@ -2285,14 +2285,14 @@ button.tu-day-card:hover {
 }
 
 /* The strip of the coming days (Oggi): the match is the amber moment of the week (BRAND §2). */
-.tu-strip {
+.tu-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 1px;
   border: 1px solid var(--trama-line);
   background: var(--trama-line);
 }
-.tu-strip-day {
+.tu-days-day {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2302,32 +2302,32 @@ button.tu-day-card:hover {
   color: var(--trama-text);
   text-decoration: none;
   transition: background-color var(--trama-motion-tick) var(--trama-motion-ease);
-  animation: tu-strip-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tu-days-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes tu-strip-in {
+@keyframes tu-days-in {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tu-strip-day {
+  .tu-days-day {
     animation: none;
   }
 }
-.tu-strip-day:hover {
+.tu-days-day:hover {
   background: var(--trama-panel-raised);
 }
-.tu-strip-day:focus-visible {
+.tu-days-day:focus-visible {
   outline-offset: -2px;
 }
-.tu-strip-head {
+.tu-days-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
-.tu-strip-what {
+.tu-days-what {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2336,7 +2336,7 @@ button.tu-day-card:hover {
   padding-left: 8px;
   box-shadow: inset 2px 0 0 var(--tu-k);
 }
-.tu-strip-what b {
+.tu-days-what b {
   display: -webkit-box;
   overflow: hidden;
   font-size: 0.85rem;
@@ -2345,39 +2345,39 @@ button.tu-day-card:hover {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.tu-strip-what small {
+.tu-days-what small {
   overflow: hidden;
   color: var(--trama-text-muted);
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tu-strip-what.is-rest {
+.tu-days-what.is-rest {
   padding-left: 0;
   box-shadow: none;
 }
-.tu-strip-day.is-match {
+.tu-days-day.is-match {
   background: color-mix(in srgb, var(--trama-accent) 10%, var(--trama-panel));
   box-shadow: inset 0 3px 0 var(--trama-accent);
 }
-.tu-strip-day.is-today {
+.tu-days-day.is-today {
   background: var(--trama-panel-raised);
   box-shadow: inset 0 3px 0 var(--trama-text);
 }
-.tu-strip-day.is-past {
+.tu-days-day.is-past {
   color: var(--trama-text-muted);
 }
-.tu-strip-day.is-past .tu-strip-what {
+.tu-days-day.is-past .tu-days-what {
   opacity: 0.6;
 }
 @media (max-width: 900px) {
-  .tu-strip {
+  .tu-days {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .tu-strip-day {
+  .tu-days-day {
     flex: 0 0 104px;
     min-height: 116px;
     scroll-snap-align: start;

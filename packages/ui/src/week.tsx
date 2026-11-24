@@ -175,7 +175,7 @@ export function DayAdd(props: ButtonHTMLAttributes<HTMLButtonElement>) {
 /** The coming days at a glance (Oggi): each day a link; scrolls sideways under 900 px. */
 export function DayStrip({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <nav className="tu-strip" aria-label={label}>
+    <nav className="tu-days" aria-label={label}>
       {children}
     </nav>
   );
@@ -198,9 +198,9 @@ export const StripDay = forwardRef<
       ref={ref}
       aria-current={today ? "date" : undefined}
       {...rest}
-      className={cx("tu-strip-day", today && "is-today", past && "is-past", match && "is-match", className)}
+      className={cx("tu-days-day", today && "is-today", past && "is-past", match && "is-match", className)}
     >
-      <span className="tu-strip-head">
+      <span className="tu-days-head">
         <span className="tu-week-day-wd">{weekday}</span>
         {chip}
       </span>
@@ -223,7 +223,7 @@ export function StripWhat({
   meta?: ReactNode;
 }) {
   return (
-    <span className={cx("tu-strip-what", kindClass(kind), rest && "is-rest")}>
+    <span className={cx("tu-days-what", kindClass(kind), rest && "is-rest")}>
       {title && <b>{title}</b>}
       {meta && <small>{meta}</small>}
     </span>
