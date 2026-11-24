@@ -49,7 +49,7 @@ export function Callups({
             onClick={() => {
               const next = new Map(rows);
               for (const p of data.players)
-                // «Acciaccato» and «in prima squadra» can be called up (they play for this team).
+                // «Acciaccato» and «aggregato» can be called up (they play for this team).
                 if (!outForMatch.has(p.id) && !next.has(p.id)) next.set(p.id, { response: "pending", note: "" });
               setRows(next);
             }}
