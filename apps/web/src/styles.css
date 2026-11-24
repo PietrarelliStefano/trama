@@ -777,10 +777,6 @@ table.list input.tiny:not([type="radio"]):not([type="file"]) {
 .event-title {
   font-weight: 600;
 }
-table.list tr.diff td {
-  color: var(--danger);
-  font-weight: 600;
-}
 
 /* ── Trama Train: the week (block 5) ── */
 .days-pick {
@@ -1173,14 +1169,6 @@ ul.ratings button.on {
   background: var(--muted);
   min-height: 1px;
 }
-table.compare td.up {
-  color: var(--select);
-  font-weight: 700;
-}
-table.compare td.down {
-  color: var(--danger);
-  font-weight: 700;
-}
 ul.evaluations {
   margin: 0;
   padding-left: 18px;
@@ -1521,23 +1509,6 @@ body:not(:has(.tu-rail)) .assistant {
   flex: 1;
   min-width: 0;
 }
-.table-wrap {
-  overflow-x: auto;
-}
-table.standings {
-  border-collapse: collapse;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-}
-table.standings th,
-table.standings td {
-  padding: 4px 6px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-}
-table.standings .num {
-  text-align: right;
-}
 
 /* Trama Squad: match plan, laid out like its PDF */
 .match-plan {
@@ -1762,9 +1733,6 @@ table.standings .num {
 }
 .bar-positive {
   fill: var(--select);
-}
-table.seen tr.to-train td:first-child {
-  box-shadow: inset 3px 0 0 var(--danger);
 }
 .badge.warn {
   background: var(--danger);

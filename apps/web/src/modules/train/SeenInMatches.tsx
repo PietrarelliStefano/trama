@@ -4,7 +4,7 @@
  * match by match and the minutes trained on the principle in the cycle. No cause and effect is claimed. Until
  * Match is linked the summary of a match can be loaded from a file (`match-analysis/1`).
  */
-import { useConfirm } from "@trama/ui";
+import { DataTable, useConfirm } from "@trama/ui";
 import type { MatchAnalysis, Principle, Team } from "@trama/core-data";
 import { principleTrend, seenInMatches } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
@@ -119,40 +119,43 @@ export function SeenInMatches({
       </div>
       <p className="muted">{analyses.length ? t.intro : t.empty}</p>
       {seen.length > 0 && (
-        <div className="table-wrap">
-          <table className="standings seen">
-            <thead>
-              <tr>
-                <th>{t.principle}</th>
-                <th className="num">{t.negative}</th>
-                <th className="num">{t.positive}</th>
-                <th className="num">{t.per90}</th>
-                <th className="num">{t.trained}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {seen.map((r) => (
-                <tr key={r.principleId} className={r.toTrain ? "to-train" : ""}>
-                  <td>
-                    <button
-                      className="link"
-                      aria-expanded={open === r.principleId}
-                      onClick={() => setOpen(open === r.principleId ? null : r.principleId)}
-                    >
-                      {name(r.principleId)}
-                    </button>
-                  </td>
-                  <td className="num">{r.negative}</td>
-                  <td className="num">{r.positive}</td>
-                  <td className="num">{t.perValues(r.neg90, r.pos90)}</td>
-                  <td className="num">{t.minutes(Math.round(trained.get(r.principleId) ?? 0))}</td>
-                  <td>{r.toTrain && <span className="badge warn">{t.toTrain}</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          label={t.title}
+          rows={seen}
+          rowKey={(r) => r.principleId}
+          rowTone={(r) => (r.toTrain ? "warn" : undefined)}
+          columns={[
+            {
+              key: "principle",
+              header: t.principle,
+              primary: true,
+              cell: (r) => (
+                <button
+                  className="link"
+                  aria-expanded={open === r.principleId}
+                  onClick={() => setOpen(open === r.principleId ? null : r.principleId)}
+                >
+                  {name(r.principleId)}
+                </button>
+              ),
+            },
+            { key: "negative", header: t.negative, numeric: true, cell: (r) => r.negative },
+            { key: "positive", header: t.positive, numeric: true, cell: (r) => r.positive },
+            { key: "per90", header: t.per90, align: "end", cell: (r) => t.perValues(r.neg90, r.pos90) },
+            {
+              key: "trained",
+              header: t.trained,
+              align: "end",
+              cell: (r) => t.minutes(Math.round(trained.get(r.principleId) ?? 0)),
+            },
+            {
+              key: "toTrain",
+              header: "",
+              actions: true,
+              cell: (r) => r.toTrain && <span className="badge warn">{t.toTrain}</span>,
+            },
+          ]}
+        />
       )}
       {open && (
         <div className="stack tight">

@@ -623,6 +623,8 @@ export const it = {
           attitude: ["Impegno", "Ascolto", "Spirito di squadra"],
         },
         compare: "Confronto",
+        criterion: "Criterio",
+        difference: "Differenza",
         before: "Prima",
         after: "Dopo",
         lastEvaluation: (day: string) => `Ultima valutazione (${day})`,

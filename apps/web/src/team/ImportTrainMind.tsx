@@ -2,6 +2,7 @@
  * Import of a TrainMind classic backup into a new team (block 4 of docs/ARCHITETTURA.md §6): summary
  * before writing, then the comparison with TrainMind's own numbers read back from the core.
  */
+import { DataTable } from "@trama/ui";
 import { FilePick } from "../FilePick";
 import {
   applyContent,
@@ -166,50 +167,46 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
           <p className={result.cmp.same ? "notice" : "error"} role="status">
             {result.cmp.same ? it.importTm.compareSame : it.importTm.compareDiff}
           </p>
-          <table className="list">
-            <thead>
-              <tr>
-                <th>{it.importTm.player}</th>
-                <th>
-                  {it.importTm.attendanceCol} · {it.importTm.classic}
-                </th>
-                <th>
-                  {it.importTm.attendanceCol} · {it.importTm.imported}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.cmp.players.map((p) => (
-                <tr key={p.key} className={p.same ? "" : "diff"}>
-                  <td>{p.name}</td>
-                  <td>{p.classic}</td>
-                  <td>{p.imported}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <table className="list">
-            <thead>
-              <tr>
-                <th>{it.importTm.week}</th>
-                <th className="num">
-                  {it.importTm.loadCol} · {it.importTm.classic}
-                </th>
-                <th className="num">
-                  {it.importTm.loadCol} · {it.importTm.imported}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.cmp.weeks.map((w) => (
-                <tr key={w.week} className={w.same ? "" : "diff"}>
-                  <td>{w.week}</td>
-                  <td className="num">{w.classic}</td>
-                  <td className="num">{w.imported}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            label={it.importTm.attendanceCol}
+            rows={result.cmp.players}
+            rowKey={(p) => p.key}
+            rowTone={(p) => (p.same ? undefined : "warn")}
+            columns={[
+              { key: "name", header: it.importTm.player, primary: true, cell: (p) => p.name },
+              {
+                key: "classic",
+                header: `${it.importTm.attendanceCol} · ${it.importTm.classic}`,
+                cell: (p) => p.classic,
+              },
+              {
+                key: "imported",
+                header: `${it.importTm.attendanceCol} · ${it.importTm.imported}`,
+                cell: (p) => p.imported,
+              },
+            ]}
+          />
+          <DataTable
+            label={it.importTm.loadCol}
+            rows={result.cmp.weeks}
+            rowKey={(w) => w.week}
+            rowTone={(w) => (w.same ? undefined : "warn")}
+            columns={[
+              { key: "week", header: it.importTm.week, primary: true, cell: (w) => w.week },
+              {
+                key: "classic",
+                header: `${it.importTm.loadCol} · ${it.importTm.classic}`,
+                align: "end",
+                cell: (w) => w.classic,
+              },
+              {
+                key: "imported",
+                header: `${it.importTm.loadCol} · ${it.importTm.imported}`,
+                align: "end",
+                cell: (w) => w.imported,
+              },
+            ]}
+          />
           <div className="row end">
             <button
               className="primary"

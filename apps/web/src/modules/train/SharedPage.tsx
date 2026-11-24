@@ -4,6 +4,7 @@
  * attendance as counts, team RPE and load). Never staff notes, names or wellness.
  */
 import type { SharedSession, SharedWeek } from "@trama/core-data";
+import { DataTable } from "@trama/ui";
 import type { Exercise } from "@trama/method";
 import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
@@ -86,44 +87,45 @@ function WeekView({ w }: { w: SharedWeek }) {
           <p>{t.weekOf(dayLabel(`${w.monday}T12:00:00`))}</p>
         </div>
       </header>
-      <table className="list">
-        <thead>
-          <tr>
-            <th>{t.day}</th>
-            <th>{t.what}</th>
-            <th>{t.attendance}</th>
-            <th>{t.rpe}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {w.events.map((e, k) => (
-            <tr key={k}>
-              <td>
-                {dayLabel(e.startsAt)} {localParts(e.startsAt).time}
-              </td>
-              <td>
-                {e.kind === "match" ? (
-                  <b>
-                    {t.match}
-                    {e.opponent ? ` · ${e.opponent}` : ""}
-                    {e.goalsFor !== null && e.goalsAgainst !== null ? ` · ${e.goalsFor}–${e.goalsAgainst}` : ""}
-                  </b>
-                ) : (
-                  <>
-                    <b>{e.title ?? t.session}</b>
-                    {e.md && <span className="md-chip">{e.md}</span>}
-                    {e.exercises.length > 0 && (
-                      <span className="muted small"> · {e.exercises.map((x) => x.name).join(", ")}</span>
-                    )}
-                  </>
-                )}
-              </td>
-              <td>{e.taken ? t.present(e.present, e.taken) : "—"}</td>
-              <td>{mean(e.rpes)?.toFixed(1) ?? "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DataTable
+        label={t.weekTitle(w.team)}
+        rows={w.events.map((e, k) => ({ e, k }))}
+        rowKey={({ k }) => String(k)}
+        columns={[
+          {
+            key: "day",
+            header: t.day,
+            cell: ({ e }) => `${dayLabel(e.startsAt)} ${localParts(e.startsAt).time}`,
+          },
+          {
+            key: "what",
+            header: t.what,
+            primary: true,
+            cell: ({ e }) =>
+              e.kind === "match" ? (
+                <b>
+                  {t.match}
+                  {e.opponent ? ` · ${e.opponent}` : ""}
+                  {e.goalsFor !== null && e.goalsAgainst !== null ? ` · ${e.goalsFor}–${e.goalsAgainst}` : ""}
+                </b>
+              ) : (
+                <>
+                  <b>{e.title ?? t.session}</b>
+                  {e.md && <span className="md-chip">{e.md}</span>}
+                  {e.exercises.length > 0 && (
+                    <span className="muted small"> · {e.exercises.map((x) => x.name).join(", ")}</span>
+                  )}
+                </>
+              ),
+          },
+          {
+            key: "attendance",
+            header: t.attendance,
+            cell: ({ e }) => (e.taken ? t.present(e.present, e.taken) : "—"),
+          },
+          { key: "rpe", header: t.rpe, numeric: true, cell: ({ e }) => mean(e.rpes)?.toFixed(1) ?? "—" },
+        ]}
+      />
       <p>
         <b>{t.load}:</b> {t.loads(Math.round(planned), Math.round(real))}
       </p>

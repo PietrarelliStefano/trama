@@ -139,8 +139,11 @@ export function DataTable<T>({
   rowKey: (row: T) => string;
   label: string;
   empty?: ReactNode;
-  /** A row that stands out (our team in the table) or steps back (a player who is out). */
-  rowTone?: (row: T) => "highlight" | "muted" | undefined;
+  /**
+   * A row that stands out (our team in the table), steps back (a player who is out) or needs attention (a
+   * principle to train, a number that does not match).
+   */
+  rowTone?: (row: T) => "highlight" | "muted" | "warn" | undefined;
 }) {
   if (!rows.length && empty) return <>{empty}</>;
   return (
