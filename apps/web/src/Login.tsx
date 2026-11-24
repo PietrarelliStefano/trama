@@ -51,17 +51,11 @@ export function Login() {
           <p className="payoff">{it.payoff}</p>
           <p className="muted">{it.loginIntro}</p>
           {reason && <Notice tone="error">{it.signInError(reason)}</Notice>}
-          {/* Only Google's own mark, unaltered, on its white disc (docs/BRAND.md §6; Stefano, 23/11: no amber button).
-              The name stays for screen readers and as the tooltip. */}
-          <button
-            type="button"
-            className="google-only"
-            onClick={google}
-            disabled={busy}
-            aria-label={it.signInGoogle}
-            title={it.signInGoogle}
-          >
-            <img className="google-g" src={googleG} alt="" width={56} height={56} />
+          {/* The standard Google button, as on every site with Google sign-in (Stefano, 24/11): white, grey border,
+              the G in its colours and «Continua con Google» (Google's branding guidelines; docs/BRAND.md §6). */}
+          <button type="button" className="google-button" onClick={google} disabled={busy}>
+            <img className="google-g" src={googleG} alt="" width={24} height={24} />
+            <span>{it.signInGoogle}</span>
           </button>
         </motion.div>
       </main>

@@ -209,6 +209,16 @@ export const app = {
   scout: "#5B97FF",
 } as const;
 
+/**
+ * The «Continua con Google» button as Google's branding guidelines ask (light version): white surface, grey
+ * border, dark text, the G in its own colours. Third-party colours, used only there (BRAND §6).
+ */
+export const googleButton = {
+  surface: "#FFFFFF",
+  border: "#747775",
+  text: "#1F1F1F",
+} as const;
+
 /** Fonts (BRAND §4): bundled from @fontsource (`fonts.css`), never from a CDN. */
 export const font = {
   /** Titles, app names, video cards, panel headers (700, 800; upper case for names and headers). */

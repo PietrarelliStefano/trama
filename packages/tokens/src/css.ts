@@ -1,5 +1,5 @@
 /** `tokens.css` generated from the constants, so CSS and canvas never disagree. */
-import { cut, field, font, motion, radius, shadow, space, type, ui, type UiRole } from "./tokens";
+import { cut, field, font, googleButton, motion, radius, shadow, space, type, ui, type UiRole } from "./tokens";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -18,6 +18,7 @@ const roles = (theme: "dark" | "light") =>
 export function tokensCss(): string {
   const constants = {
     ...Object.fromEntries(Object.entries(field).map(([k, v]) => [`--trama-field-${kebab(k)}`, v])),
+    ...Object.fromEntries(Object.entries(googleButton).map(([k, v]) => [`--trama-google-${kebab(k)}`, v])),
     "--trama-font-display": font.display,
     "--trama-font-text": font.text,
     "--trama-font-mono": font.mono,

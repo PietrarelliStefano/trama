@@ -18,6 +18,9 @@
   --trama-field-tag-pill: #F2C230;
   --trama-field-yellow-card: #F5C518;
   --trama-field-red-card: #E5484D;
+  --trama-google-surface: #FFFFFF;
+  --trama-google-border: #747775;
+  --trama-google-text: #1F1F1F;
   --trama-font-display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
   --trama-font-text: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --trama-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
