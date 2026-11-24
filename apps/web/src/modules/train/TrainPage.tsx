@@ -23,6 +23,7 @@ import {
 } from "@trama/method";
 import type { Team } from "@trama/core-data";
 import { core } from "../../store";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig, type Variants } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
@@ -303,11 +304,8 @@ const weekSlide: Variants = {
   exit: (dir: number) => ({ opacity: 0, x: dir * -28, transition: { duration: 0.12 } }),
 };
 
-const Chevron = ({ left }: { left?: boolean }) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="icon">
-    <path d={left ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
-  </svg>
-);
+const Chevron = ({ left }: { left?: boolean }) =>
+  left ? <ChevronLeft size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />;
 
 /**
  * The tactical goal of the week, in view on the week as in TrainMind, saved by itself (when the field is left
@@ -632,9 +630,9 @@ export default function TrainPage() {
                   <Chevron />
                 </button>
               </div>
-              <button className="ghost this-week" onClick={() => goWeek(mondayOf(today()))}>
+              <Button variant="quiet" size="sm" onClick={() => goWeek(mondayOf(today()))}>
                 {t.thisWeek}
-              </button>
+              </Button>
               {weekCycle && (
                 <p className="cycle-line">
                   <span className="badge">{t.cycleChip(weekCycle.name)}</span>{" "}

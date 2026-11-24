@@ -1,4 +1,5 @@
 /** Suspensions due from the cards, registered as availability. */
+import { Button, ListRow, RowList, StatusDot } from "@trama/ui";
 import type { Player, Team } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { suspensionsDue } from "@trama/lineup";
@@ -94,33 +95,35 @@ export function Suspensions({
         </p>
       )}
       {due && !due.length && <p className="muted">{t.noSuspensions}</p>}
-      <ul className="readiness">
+      <RowList label={t.suspensions}>
         {due?.map(({ player, s }) => (
-          <li key={player.id + s.afterMatch} className="ready red">
-            <span className="light" aria-hidden="true" />
-            <span className="grow">
-              <b>{playerName(player)}</b> · {s.reason === "red" ? t.dueRed(s.matches) : t.dueYellows(s.yellows)} ·{" "}
-              <span className="muted">{t.after(dayLabel(`${s.afterMatch}T12:00:00`))}</span>
-            </span>
-            {canEdit && (
-              <button
-                onClick={async () => {
-                  await core.addAvailability({
-                    playerId: player.id,
-                    status: "suspended",
-                    fromDate: addDays(s.afterMatch, 1),
-                    matches: s.matches,
-                    note: s.reason === "red" ? t.noteRed : t.noteYellows(s.yellows),
-                  });
-                  await reload();
-                }}
-              >
-                {t.register}
-              </button>
-            )}
-          </li>
+          <ListRow
+            key={player.id + s.afterMatch}
+            leading={<StatusDot status="out" label="" />}
+            title={playerName(player)}
+            meta={`${s.reason === "red" ? t.dueRed(s.matches) : t.dueYellows(s.yellows)} · ${t.after(dayLabel(`${s.afterMatch}T12:00:00`))}`}
+            trailing={
+              canEdit && (
+                <Button
+                  size="sm"
+                  onClick={async () => {
+                    await core.addAvailability({
+                      playerId: player.id,
+                      status: "suspended",
+                      fromDate: addDays(s.afterMatch, 1),
+                      matches: s.matches,
+                      note: s.reason === "red" ? t.noteRed : t.noteYellows(s.yellows),
+                    });
+                    await reload();
+                  }}
+                >
+                  {t.register}
+                </Button>
+              )
+            }
+          />
         ))}
-      </ul>
+      </RowList>
     </section>
   );
 }

@@ -4,6 +4,8 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  ListRow,
+  RowList,
   Button,
   DataTable,
   DurationBar,
@@ -66,6 +68,16 @@ describe("components", () => {
     expect(out).toContain('<tr class="is-highlight">');
     expect(out).toContain('<tr class="is-muted">');
     expect(out).toContain("<tr><td");
+  });
+
+  it("row list: a plain list of rows, named for screen readers", () => {
+    const out = html(
+      <RowList label="Prontezza">
+        <ListRow title="Giocatore Uno" meta="Verde" />
+      </RowList>,
+    );
+    expect(out).toMatch(/^<ul class="tu-rows" aria-label="Prontezza"><li class="tu-row">/);
+    expect(out).toContain('<span class="tu-row-title">Giocatore Uno</span>');
   });
 
   it("data table shows the empty state when there are no rows", () => {
