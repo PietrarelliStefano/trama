@@ -9,6 +9,7 @@ import { Calendar } from "./Calendar";
 import { seasonOf } from "./dates";
 import { ImportTrainMind } from "./ImportTrainMind";
 import { backupFileName, teamBackup } from "./backup";
+import { RestoreBackup } from "./RestoreBackup";
 import { Roster } from "./Roster";
 import { TeamSettings } from "./TeamSettings";
 import { Staff } from "./Staff";
@@ -104,6 +105,7 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
         <div className="stack narrow">
           {!team && <CreateTeam />}
           <ImportTrainMind onStart={() => setImporting(true)} onClose={() => setImporting(false)} />
+          <RestoreBackup onStart={() => setImporting(true)} onDone={() => setImporting(false)} />
         </div>
       ) : (
         <>
@@ -140,7 +142,7 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
                 {backingUp ? it.team.backupMaking : it.team.backup}
               </button>
               <button className="ghost" onClick={() => setImporting(true)}>
-                {it.importTm.open}
+                {it.team.importOrRestore}
               </button>
             </div>
           </header>
