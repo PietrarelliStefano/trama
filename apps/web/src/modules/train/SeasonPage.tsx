@@ -19,6 +19,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
+import { useSaveOnLeave } from "../../saveOnLeave";
 import { today } from "../../team/dates";
 import { coverageBetween, loadSeasonData, seasonAt, type SeasonData } from "./season";
 import { SeenInMatches } from "./SeenInMatches";
@@ -128,19 +129,25 @@ function CycleEditor({
   // Plan 2.0, T7: the cycle saves by itself a moment after the last change (no «Salva il ciclo»).
   const changed = useRef(onChange);
   changed.current = onChange;
+  // Also at once when the page is hidden, closed or left: the last change is never lost.
+  const values = useRef({ name, startsOn, endsOn, goals, principles: chosen });
+  values.current = { name, startsOn, endsOn, goals, principles: chosen };
+  const flush = () => {
+    if (!dirty.current) return;
+    dirty.current = false;
+    setError("");
+    core.saveCycle(cycle.seasonId, values.current, cycle.id).then(
+      () => {
+        toast(t.saved, "ok");
+        changed.current();
+      },
+      (err: Error) => setError(err.message),
+    );
+  };
+  useSaveOnLeave(flush);
   useEffect(() => {
     if (!dirty.current) return;
-    const timer = setTimeout(() => {
-      dirty.current = false;
-      setError("");
-      core.saveCycle(cycle.seasonId, { name, startsOn, endsOn, goals, principles: chosen }, cycle.id).then(
-        () => {
-          toast(t.saved, "ok");
-          changed.current();
-        },
-        (err: Error) => setError(err.message),
-      );
-    }, 700);
+    const timer = setTimeout(flush, 700);
     return () => clearTimeout(timer);
   }, [name, startsOn, endsOn, goals, chosen, cycle.seasonId, cycle.id, toast]);
   const nameOf = (id: string) => data.principles.find((p) => p.id === id)?.name ?? "—";

@@ -20,6 +20,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
 import { useTeam } from "../../team/team";
+import { useSaveOnLeave } from "../../saveOnLeave";
 import { today } from "../../team/dates";
 import { reviewText } from "../../../api/_ai/method";
 import { todayFromReviews } from "./ai/aiClient";
@@ -108,16 +109,21 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
     }
   };
   const dirty = useRef(false);
-  // Saves by itself a moment after the last change, and when the panel closes.
+  const latest = useRef(p);
+  latest.current = p;
+  // Saves by itself a moment after the last change, and at once when the page is hidden, closed or left.
+  const flush = () => {
+    if (!dirty.current || !latest.current) return;
+    dirty.current = false;
+    core.saveTrainProfile(team.id, readProfile(latest.current)).then(
+      () => toast(t.saved, "ok"),
+      (e: Error) => setError(e.message),
+    );
+  };
+  useSaveOnLeave(flush);
   useEffect(() => {
     if (!p || !dirty.current) return;
-    const timer = setTimeout(() => {
-      dirty.current = false;
-      core.saveTrainProfile(team.id, readProfile(p)).then(
-        () => toast(t.saved, "ok"),
-        (e: Error) => setError(e.message),
-      );
-    }, 700);
+    const timer = setTimeout(flush, 700);
     return () => clearTimeout(timer);
   }, [p, team.id, toast]);
 
