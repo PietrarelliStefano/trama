@@ -240,7 +240,7 @@ export function Home() {
                 >
                   {collectionBusy ? it.pdfPreparing : it.boardHome.collectionPdf}
                 </Button>
-                <label className="row small">
+                <label className="small">
                   <input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} />
                   {it.pdfPaper}
                 </label>

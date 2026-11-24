@@ -1861,6 +1861,10 @@ button.tu-card--add {
   color: var(--trama-text);
   box-shadow: inset 3px 0 0 var(--prod, var(--trama-accent));
 }
+/* Buttons in the list («+ Nuova cartella») keep their own width, on the left. */
+.tu-nav-list > .tu-btn {
+  align-self: flex-start;
+}
 .tu-nav-foot {
   display: flex;
   flex-direction: column;
@@ -1870,16 +1874,32 @@ button.tu-card--add {
   padding-top: 8px;
   border-top: 1px solid var(--trama-line);
 }
+/* A checkbox with its text on one line (the text wraps beside the box, never under it). */
+.tu-nav-foot > label {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+}
 @media (max-width: 720px) {
   .tu-side-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .tu-nav-list {
     flex-direction: row;
+    align-items: center;
     overflow-x: auto;
   }
   .tu-nav-item {
     white-space: nowrap;
+  }
+  .tu-nav-list > .tu-btn {
+    align-self: center;
+    flex: none;
+  }
+  /* Hints beside the list (drag a board onto a folder) do not apply to touch. */
+  .tu-nav-list > span {
+    display: none;
   }
   .tu-nav-foot {
     flex-direction: row;
