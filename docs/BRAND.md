@@ -134,7 +134,7 @@ Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - nome `TRAMA [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app;
 - versione a un colore con `currentColor`.
 
-Marchi di terzi: l'unico è la «G» di Google nel pulsante «Continua con Google» (`packages/tokens/icons/google-g.svg`), con i suoi colori originali su un cerchio bianco come chiedono le linee guida di Google; non si ricolora e non si usa altrove.
+Marchi di terzi: l'unico è il pulsante «Continua con Google» nella versione standard delle linee guida di Google (dal 24/11): fondo bianco, bordo grigio, testo scuro (`googleButton` in `tokens.ts`, variabili `--trama-google-*`) e la «G» con i suoi colori originali (`packages/tokens/icons/google-g.svg`); non si ricolora e non si usa altrove.
 
 Marchio della suite (deciso il 20/11/2026 con il linguaggio «Regia», §10): `TRAMA` in Barlow Condensed **800 corsivo**
 maiuscolo, testo `#1D1503` su un **blocco ambra** con il lato destro tagliato in diagonale (`cut-lg`); sotto, `FOOTBALL` in

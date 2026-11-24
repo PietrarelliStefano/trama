@@ -458,7 +458,7 @@ input[type="checkbox"] {
 .login-card .error {
   margin-top: 16px;
 }
-.login-card .google-only {
+.login-card .google-button {
   margin-top: 32px;
 }
 .wordmark {
@@ -501,26 +501,31 @@ input[type="checkbox"] {
   letter-spacing: 0.01em;
   color: var(--ink);
 }
-/* Sign-in: Google's mark alone on its white disc, no amber button (23/11). */
-.login .google-only {
+/* Sign-in: the standard Google button (Google's branding guidelines, light version; 24/11). */
+.login .google-button {
   align-self: flex-start;
-  width: 56px;
-  height: 56px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--trama-google-border);
+  border-radius: 4px;
+  background: var(--trama-google-surface);
+  color: var(--trama-google-text);
+  font: 500 15px/1 var(--trama-font-text);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  clip-path: none;
+  transition: box-shadow var(--trama-motion-tick) var(--trama-motion-ease);
+}
+.login .google-button:hover:not(:disabled) {
   box-shadow: var(--trama-shadow-panel);
-  transition: transform var(--trama-motion-tick) var(--trama-motion-ease);
 }
-.login .google-only:hover:not(:disabled) {
-  transform: scale(1.06);
-}
-.login .google-only:focus-visible {
+.login .google-button:focus-visible {
   outline-offset: 4px;
 }
-.login .google-only:disabled {
+.login .google-button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
