@@ -1865,6 +1865,71 @@ try {
     "Oggi: prossima partita, chi c'è e lavagne recenti in una pagina",
   );
   check((await page.locator(".todo-list li").count()) >= 1, "Oggi: l'elenco delle cose da fare porta ai prodotti");
+  // «Da fare» you can manage (24/11): written tasks, put off to tomorrow, ignored; «Apri» opens the thing itself.
+  const todo = page.getByRole("region", { name: "Da fare" });
+  await todo.getByLabel("Nuova cosa da fare").fill("Chiamare il magazziniere");
+  await todo.getByRole("button", { name: "Aggiungi" }).click();
+  await todo.getByText("Chiamare il magazziniere").waitFor({ timeout: 5000 });
+  await todo.getByRole("button", { name: "Altre azioni: Chiamare il magazziniere" }).click();
+  await page.getByRole("menuitem", { name: "Rimanda a domani" }).click();
+  await todo.getByRole("button", { name: /^Rimandate e nascoste/ }).waitFor({ timeout: 5000 });
+  check(
+    !(await todo.locator(".todo-list").first().textContent()).includes("Chiamare il magazziniere"),
+    "Oggi: un promemoria rimandato a domani esce dall'elenco",
+  );
+  await todo.getByRole("button", { name: /^Rimandate e nascoste/ }).click();
+  await todo.getByRole("button", { name: "Fallo oggi" }).click();
+  await todo.getByRole("checkbox", { name: "Segna come fatto: Chiamare il magazziniere" }).click();
+  await page.waitForTimeout(300);
+  check(
+    !(await todo.textContent()).includes("Chiamare il magazziniere"),
+    "Oggi: un promemoria riportato a oggi e spuntato sparisce",
+  );
+  const autoRows = todo.locator(".todo-list:not(.todo-later) li:has(a)");
+  const autoBefore = await autoRows.count();
+  if (autoBefore) {
+    const name = await autoRows.first().locator(".tu-row-title").textContent();
+    await autoRows
+      .first()
+      .getByRole("button", { name: `Altre azioni: ${name}` })
+      .click();
+    await page.getByRole("menuitem", { name: "Ignora" }).click();
+    await page.waitForFunction(
+      (n) => document.querySelectorAll('[aria-label="Da fare"] .todo-list:not(.todo-later) li:has(a)').length < n,
+      autoBefore,
+    );
+    check(true, "Oggi: una voce ignorata esce dall'elenco");
+    const showLater = todo.getByRole("button", { name: /^Rimandate e nascoste/ });
+    if (await showLater.count()) await showLater.click();
+    await todo.getByRole("button", { name: "Riporta" }).first().click();
+    await page.waitForFunction(
+      (n) => document.querySelectorAll('[aria-label="Da fare"] .todo-list:not(.todo-later) li:has(a)').length >= n,
+      autoBefore,
+    );
+    check(true, "Oggi: una voce ignorata si riporta tra le cose da fare");
+    const href = await autoRows.first().getByRole("link", { name: "Apri" }).getAttribute("href");
+    await autoRows.first().getByRole("link", { name: "Apri" }).click();
+    if (/^#\/partite\/partita\//.test(href)) {
+      await page.locator(".match-hero").waitFor({ timeout: 5000 });
+      const step = { convocazione: "Convocazione", distinta: "Distinta", piano: "Piano gara", risultato: "Risultato" }[
+        href.split("/").at(-1)
+      ];
+      check(
+        (await page.locator('[aria-current="step"]').textContent()).includes(step),
+        `Oggi: «Apri» porta alla partita e al suo passo (${href})`,
+      );
+    } else if (/^#\/settimana\/seduta\//.test(href)) {
+      await page.locator(".session-sheet").waitFor({ timeout: 5000 });
+      check(true, `Oggi: «Apri» porta alla seduta (${href})`);
+      await page.keyboard.press("Escape");
+    } else if (/^#\/settimana\/dopo-partita\//.test(href)) {
+      await page.getByRole("dialog", { name: /partita/i }).waitFor({ timeout: 5000 });
+      check(true, "Oggi: «Apri» apre il dopo-partita");
+      await page.keyboard.press("Escape");
+    }
+    await nav.getByRole("link", { name: "Oggi" }).click();
+    await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
+  }
   // One click from Oggi to a session (plan 2.0, T5): the day of the strip opens it.
   const stripSession = page.locator('a.strip-day[href^="#/settimana/seduta/"]').first();
   check((await stripSession.count()) === 1, "Oggi: i giorni con una seduta portano alla seduta");
@@ -1872,6 +1937,13 @@ try {
     await stripSession.click();
     await page.locator(".session-sheet").waitFor({ timeout: 5000 });
     check(true, "da Oggi la seduta si apre con un clic");
+    await page.keyboard.press("Escape");
+    // The address of a session on «Dopo» (24/11, from «Da fare»): the panel opens on attendance and RPE.
+    await nav.getByRole("link", { name: "Oggi" }).click();
+    const stripHref = await page.locator('a.strip-day[href^="#/settimana/seduta/"]').first().getAttribute("href");
+    await page.evaluate((h) => (location.hash = h), `${stripHref}/dopo`);
+    await page.locator(".session-sheet").getByText("Presenze e RPE").first().waitFor({ timeout: 5000 });
+    check(true, "un collegamento a una seduta apre direttamente presenze e RPE");
     await page.keyboard.press("Escape");
     await nav.getByRole("link", { name: "Oggi" }).click();
     await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });

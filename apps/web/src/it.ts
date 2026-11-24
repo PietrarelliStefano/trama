@@ -46,15 +46,34 @@ export const it = {
       session: "La seduta di oggi non ha ancora esercizi",
       rpe: (n: number) => (n === 1 ? "Manca 1 RPE" : `Mancano ${n} RPE`),
       review: "Com'è andata l'ultima partita?",
-      attendance: (n: number) =>
-        n === 1
-          ? "1 seduta senza presenze: il carico di quel giorno manca"
-          : `${n} sedute senza presenze: il carico di quei giorni manca`,
-      result: (n: number) => (n === 1 ? "Manca il risultato di una partita" : `Manca il risultato di ${n} partite`),
-      emptyWeek: (n: number) =>
-        n === 1
-          ? "1 seduta dei prossimi giorni non ha ancora esercizi"
-          : `${n} sedute dei prossimi giorni non hanno ancora esercizi`,
+      attendance: "Seduta senza presenze: il carico di quel giorno manca",
+      result: "Manca il risultato",
+      emptyWeek: "Seduta ancora senza esercizi",
+    },
+    /** Managing «Da fare» (24/11): put off, ignore, written tasks. */
+    manage: {
+      actions: (title: string) => `Altre azioni: ${title}`,
+      snooze: "Rimanda a domani",
+      ignore: "Ignora",
+      remove: "Elimina",
+      done: (title: string) => `Segna come fatto: ${title}`,
+      add: "Aggiungi",
+      addLabel: "Nuova cosa da fare",
+      addPlaceholder: "Aggiungi una cosa da fare…",
+      dueLabel: "Per il giorno (facoltativo)",
+      later: (n: number) => `Rimandate e nascoste (${n})`,
+      hideLater: "Nascondi le rimandate",
+      restore: "Riporta",
+      restoreToday: "Fallo oggi",
+      reminder: "Promemoria",
+      snoozedTo: (day: string) => `rimandata a ${day}`,
+      ignored: "ignorata",
+      dueOn: (day: string) => `per ${day}`,
+      overdue: (day: string) => `in ritardo, era per ${day}`,
+      toastSnoozed: "Rimandata a domani.",
+      toastIgnored: "Ignorata: la ritrovi in «Rimandate e nascoste».",
+      toastDone: "Fatto.",
+      toastRestored: "Di nuovo tra le cose da fare.",
     },
     whereMatch: (opponent: string) => `partita contro ${opponent}`,
     whereSession: (title: string) => title,
