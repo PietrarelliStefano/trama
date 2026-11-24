@@ -1,5 +1,5 @@
 /** Page structure: header, sections, rows, tables that become lists on a phone, stats and empty states. */
-import type { FormHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, FormHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { cx } from "./base";
 
 /** Line above (product · context), title, facts under it and the actions of the page on the right. */
@@ -236,4 +236,85 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "
       {children}
     </p>
   );
+}
+
+/** Blocks one under the other with the suite's spacing (a page without sections of its own). */
+export function Stack({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx("tu-stack", "tu-stack--loose", className)}>{children}</div>;
+}
+
+/** Main content and a narrower column beside it; one under the other under 760 px. */
+export function Split({ children, aside }: { children: ReactNode; aside: ReactNode }) {
+  return (
+    <div className="tu-split">
+      <div className="tu-split-main">{children}</div>
+      <aside className="tu-split-aside">{aside}</aside>
+    </div>
+  );
+}
+
+/** Cards side by side, as many as fit with at least `min` pixels each. */
+export function CardGrid({ min = 260, children }: { min?: number; children: ReactNode }) {
+  return (
+    <div
+      className="tu-card-grid"
+      style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${min}px, 100%), 1fr))` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A framed block: the bench, a key concept, a board with its note. `accent` has the product's bar on the left,
+ * `selected` the chalk border of what is being edited, `add` the dashed frame of «+ add one».
+ */
+export function Card({
+  title,
+  label,
+  tone,
+  corner,
+  children,
+  className,
+}: {
+  title?: ReactNode;
+  /** Accessible name (the card becomes a named region). */
+  label?: string;
+  tone?: "accent" | "selected" | "add";
+  /** A small control in the top right corner (remove). */
+  corner?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={cx("tu-card", tone && `tu-card--${tone}`, corner ? "is-cornered" : undefined, className)}
+      aria-label={label}
+    >
+      {title && <h3 className="tu-card-title">{title}</h3>}
+      {children}
+      {corner && <span className="tu-card-corner">{corner}</span>}
+    </section>
+  );
+}
+
+/** The title of a card written in place: drawn as a title, a field only on hover and focus. */
+export function TitleInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...rest} className={cx("tu-title-input", className)} />;
+}
+
+/** The dashed card at the end of a grid: a button itself, or a frame holding the ways to add one. */
+export function AddCard({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
+  return onClick ? (
+    <button type="button" className="tu-card tu-card--add" onClick={onClick}>
+      {children}
+    </button>
+  ) : (
+    <div className="tu-card tu-card--add">{children}</div>
+  );
+}
+
+/** A drawing that fills the card and opens it (a board of Trama Board, given as SVG markup). */
+export function CardMedia({ svg, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { svg: string }) {
+  return <button type="button" {...rest} className="tu-card-media" dangerouslySetInnerHTML={{ __html: svg }} />;
 }

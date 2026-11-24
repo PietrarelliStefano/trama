@@ -1773,14 +1773,14 @@ try {
   await page.locator("dialog.full trama-board-editor").waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: "Usa questo disegno" }).click();
   await page.getByLabel("Titolo dello schema").fill("Non possesso su rinvio dal fondo");
-  await page.locator(".plan-player").first().click();
+  await page.locator(".tu-lineup-player").first().click();
   await page.getByLabel(/^Nome breve di/).fill("Portierino");
   await page.getByLabel("Rigorista").check();
-  await page.locator(".plan-bar .tu-save.is-saved").waitFor({ timeout: 5000 });
+  await page.locator(".match-plan .tu-save.is-saved").waitFor({ timeout: 5000 });
   check(
-    (await page.locator(".plan-diagram-board svg").count()) === 1 &&
-      (await page.locator(".plan-pitch").textContent()).includes("PORTIERINO") &&
-      (await page.locator(".plan-penalties li").count()) === 1,
+    (await page.locator(".tu-card-media svg").count()) === 1 &&
+      (await page.locator(".tu-lineup").textContent()).includes("PORTIERINO") &&
+      (await page.locator("section[aria-label='Rigoristi'] li").count()) === 1,
     "piano gara salvato da solo: schema di Trama Board, nome breve sul campo, rigorista",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-piano-gara.png`, fullPage: true });

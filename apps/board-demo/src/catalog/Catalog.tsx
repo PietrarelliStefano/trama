@@ -3,7 +3,13 @@
  * Each block is a `section[data-component]`: e2e/catalog.mjs takes a control screenshot of each.
  */
 import {
+  AddCard,
   Button,
+  Card,
+  CardGrid,
+  LineupPitch,
+  Split,
+  TitleInput,
   CommandPalette,
   SaveIndicator,
   ButtonLink,
@@ -136,6 +142,7 @@ export function Catalog() {
   const [tab, setTab] = useState<string>("plan");
   const [month, setMonth] = useState("2026-11");
   const [picked, setPicked] = useState<string | null>("2026-11-24");
+  const [pickedPlayer, setPickedPlayer] = useState<string | null>("m3");
   const board = useMemo(() => demoBoard(), []);
   const columns: Column<Player>[] = [
     { key: "n", header: c.columns.number, numeric: true, cell: (p) => <PlayerNumber number={p.number} /> },
@@ -319,6 +326,41 @@ export function Catalog() {
           />
         </Block>
 
+        <Block name="Split · Card · CardGrid · AddCard · TitleInput">
+          <Split
+            aside={
+              <>
+                <Card tone="selected" label={c.cards.selected}>
+                  <b>{c.cards.selected}</b>
+                  <span>{c.cards.selectedText}</span>
+                </Card>
+                <Card title={c.cards.bench}>
+                  <RowList>
+                    {c.cards.benchPlayers.map((n, i) => (
+                      <ListRow key={n} leading={<PlayerNumber number={12 + i * 2} />} title={n} />
+                    ))}
+                  </RowList>
+                </Card>
+              </>
+            }
+          >
+            <CardGrid>
+              <Card
+                tone="accent"
+                corner={
+                  <Button variant="quiet" size="sm" aria-label={c.cards.remove}>
+                    ✕
+                  </Button>
+                }
+              >
+                <TitleInput aria-label={c.cards.concept} defaultValue={c.cards.concept} />
+                <TextArea aria-label={c.cards.conceptText} rows={3} defaultValue={c.cards.conceptText} />
+              </Card>
+              <AddCard onClick={() => undefined}>{c.cards.add}</AddCard>
+            </CardGrid>
+          </Split>
+        </Block>
+
         <h2 className="cat-group">{c.groups.football}</h2>
         <Block name="MicrocycleProfile">
           <MicrocycleProfile days={c.profileDays} />
@@ -326,6 +368,16 @@ export function Catalog() {
         <Block name="PitchThumb">
           <div className="cat-pitch">
             <PitchThumb doc={board} label={c.pitchLabel} />
+          </div>
+        </Block>
+        <Block name="LineupPitch">
+          <div className="cat-pitch">
+            <LineupPitch
+              label={c.lineupLabel}
+              players={c.lineupPlayers.map((p) => ({ ...p, label: p.name }))}
+              selected={pickedPlayer}
+              onSelect={(id) => setPickedPlayer(pickedPlayer === id ? null : id)}
+            />
           </div>
         </Block>
         <Block name="PlayerNumber · StatusDot">
