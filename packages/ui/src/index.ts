@@ -33,4 +33,6 @@ export type { DurationSegment, MatchStep, ProfileDay, Status } from "./football"
 export { CommandPalette, filterCommands, SaveIndicator } from "./command";
 export type { Command, SaveState } from "./command";
 export { MonthGrid, monthDays, shiftMonth } from "./MonthGrid";
+export { PhoneStrip, Rail, RailGroup, RailItem, RailMark, RailSpacer, RailSwitch, RailTabs, RailTool } from "./rail";
+export type { RailColor, RailPage } from "./rail";
 export type { MonthEntry } from "./MonthGrid";

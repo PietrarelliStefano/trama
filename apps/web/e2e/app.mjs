@@ -377,7 +377,7 @@ try {
   // ── Modules from the rights (block 3): board: free only → no Train ──
   const nav = page.getByRole("navigation", { name: "Prodotti della suite" });
   check(
-    (await nav.locator("a.suite-product:not(.rail-team-link) b").allTextContents()).join() === "Oggi,Board" &&
+    (await nav.locator("a.tu-rail-item:not(.tu-rail-item--team) b").allTextContents()).join() === "Oggi,Board" &&
       (await nav.getByRole("tab", { name: "Rosa" }).isVisible()),
     "con il solo piano gratuito la colonna mostra la squadra (Rosa, Calendario, Staff), Oggi e Board, non Train",
   );
@@ -1980,7 +1980,7 @@ try {
   const floating = await page.evaluate(() =>
     [...document.querySelectorAll("body *")]
       .filter((e) => getComputedStyle(e).position === "fixed" && e.getBoundingClientRect().width > 0)
-      .filter((e) => !e.closest(".rail, .assistant, .session-sheet, .tu-toasts, .tu-drawer, dialog"))
+      .filter((e) => !e.closest(".tu-rail, .assistant, .session-sheet, .tu-toasts, .tu-drawer, dialog"))
       .map((e) => e.className),
   );
   check(floating.length === 0, `nessun elemento flottante sopra i contenuti ${floating.join(", ")}`);
@@ -2011,7 +2011,7 @@ try {
   }
   check(sideways.length === 0, `a 390 px nessuna pagina scorre in orizzontale ${sideways.join(", ")}`);
   if (SHOTS) {
-    await page.locator(".suite-strip").getByRole("button", { name: "Assistente" }).click();
+    await page.locator(".tu-strip").getByRole("button", { name: "Assistente" }).click();
     await page.locator(".assistant").waitFor({ timeout: 5000 });
     await page.screenshot({ path: `${SHOTS}/phone-assistente.png` });
     await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
@@ -2095,7 +2095,7 @@ try {
         const small = [];
         if (touch)
           for (const el of document.querySelectorAll(
-            "main button, main a.tu-btn, main .tu-input, main select, .tu-tab, .tu-segment, .rail a, .rail button, .suite-strip a, .suite-strip button",
+            "main button, main a.tu-btn, main .tu-input, main select, .tu-tab, .tu-segment, .tu-rail a, .tu-rail button, .tu-strip a, .tu-strip button",
           )) {
             if (!visible(el) || el.closest("trama-board-editor, .tu-table td.is-num, dialog:not([open])")) continue;
             const r = el.getBoundingClientRect();

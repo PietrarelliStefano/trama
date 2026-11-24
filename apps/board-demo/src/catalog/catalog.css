@@ -45,3 +45,10 @@ body {
 .cat-pitch {
   max-width: 360px;
 }
+.cat-rail {
+  position: relative;
+  height: 470px;
+  overflow: hidden;
+  transform: translateZ(0);
+  border: 1px solid var(--trama-line);
+}

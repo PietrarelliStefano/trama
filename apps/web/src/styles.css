@@ -1466,21 +1466,12 @@ ul.field-rpe {
   border-radius: 0;
   overflow: hidden;
 }
-body:has(.assistant) .home:has(> .rail) {
+body:has(.assistant) .home:has(> .tu-rail) {
   margin-right: var(--assistant-w);
 }
 /* Pages without the rail (board editor, print) have no room for it. */
-body:not(:has(.rail)) .assistant {
+body:not(:has(.tu-rail)) .assistant {
   display: none;
-}
-.suite-product.rail-assistant {
-  --c: var(--focus);
-  width: 100%;
-  min-height: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  color: var(--ink);
 }
 .report-score {
   display: flex;
@@ -1916,172 +1907,28 @@ table.seen tr.to-train td:first-child {
 }
 
 /* ── The suite's shell: rail with the products, product colour, sections ───────────────────────── */
-.home:has(> .rail) {
+.home:has(> .tu-rail) {
   --prod: var(--accent);
   margin: 0 0 0 232px;
   max-width: 1220px;
   padding-top: 22px;
   gap: 18px;
 }
-.home:has(> .rail[data-product="train"]) {
+.home:has(> .tu-rail[data-product="train"]) {
   --prod: var(--trama-product-train);
 }
-.home:has(> .rail[data-product="squad"]) {
+.home:has(> .tu-rail[data-product="squad"]) {
   --prod: var(--trama-product-squad);
 }
-.home:has(> .rail[data-product="board"]) {
+.home:has(> .tu-rail[data-product="board"]) {
   --prod: var(--trama-product-board);
 }
-.rail {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 232px;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px 12px 12px max(12px, env(safe-area-inset-left));
-  background: var(--panel);
-  border-right: 1px solid var(--line);
-  overflow-y: auto;
-}
-.rail a {
-  text-decoration: none;
-  color: var(--ink);
-}
-.rail-mark {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 2px 8px 14px;
-  font: 800 1.4rem/1 var(--trama-font-display);
-  letter-spacing: 0.06em;
+/* The suite's mark and the product names in capitals (BRAND §10); the rail itself is @trama/ui. */
+.tu-rail-mark,
+.tu-rail-text b {
   text-transform: uppercase;
 }
-.rail-mark-icon svg {
-  width: 30px;
-  height: 30px;
-  display: block;
-}
-.rail-group {
-  display: flex;
-  flex-direction: column;
-}
-.suite-product {
-  --c: var(--accent);
-  position: relative;
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  padding: 8px;
-  border-radius: 3px;
-}
-.suite-product[data-product="train"] {
-  --c: var(--trama-product-train);
-}
-.suite-product[data-product="squad"] {
-  --c: var(--trama-product-squad);
-}
-.suite-product[data-product="board"] {
-  --c: var(--trama-product-board);
-}
-/* The team in chalk (ink on light): amber stays for the main action (BRAND §2). */
-.suite-product[data-product="team"] {
-  --c: var(--ink);
-}
-.suite-product:hover {
-  background: var(--raised);
-}
-.rail-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 3px;
-  display: grid;
-  place-items: center;
-  background: var(--raised);
-  color: var(--c);
-  border-radius: 2px;
-}
-.rail-icon svg {
-  width: 24px;
-  height: 24px;
-  display: block;
-}
-.rail-text b {
-  display: block;
-  font: 800 1.1rem/1 var(--trama-font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-.rail-text small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-.suite-product.on {
-  background: color-mix(in srgb, var(--c) 14%, transparent);
-}
-.suite-product.on .rail-icon {
-  background: var(--c);
-  color: var(--bg);
-}
-.suite-product.on::before {
-  content: "";
-  position: absolute;
-  left: -12px;
-  top: 9px;
-  bottom: 9px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--c);
-}
-.rail-sub {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin: 2px 0 8px 54px;
-  gap: 2px;
-  margin: 6px 0 14px 26px;
-  border-left: 1px solid var(--line);
-}
-.rail-sub a {
-  color: var(--muted);
-  padding: 5px 8px;
-  border-radius: 3px;
-  font-weight: 500;
-  font-size: 0.85rem;
-  padding: 9px 14px;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-.rail-sub a:hover {
-  color: var(--ink);
-}
-.rail-sub a.on {
-  color: var(--ink);
-  background: var(--raised);
-  font-weight: 600;
-}
-.rail-out {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  text-align: left;
-}
-/* «Cerca» opens ⌘K; the active team's switch sits under its name. */
-.rail-out kbd,
-.rail-team-switch {
-  margin-left: auto;
-  font-size: 0.75rem;
-}
-.suite-strip {
-  display: none;
-}
-.home:has(> .rail) .top {
+.home:has(> .tu-rail) .top {
   align-items: flex-end;
   flex-wrap: wrap;
 }
@@ -2093,9 +1940,9 @@ table.seen tr.to-train td:first-child {
   color: color-mix(in srgb, var(--prod, var(--accent)) 62%, var(--ink));
   margin-bottom: 6px;
 }
-.home:has(> .rail) .panel > h2,
-.home:has(> .rail) .panel > .row > h2,
-.home:has(> .rail) .panel > header h2 {
+.home:has(> .tu-rail) .panel > h2,
+.home:has(> .tu-rail) .panel > .row > h2,
+.home:has(> .tu-rail) .panel > header h2 {
   font: 800 1.1rem/1.1 var(--trama-font-display);
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -2119,78 +1966,13 @@ table.seen tr.to-train td:first-child {
   }
 }
 @media (max-width: 900px) {
-  .home:has(> .rail) {
+  .home:has(> .tu-rail) {
     margin-left: 0;
     padding-bottom: 92px;
   }
-  .rail {
-    inset: auto 0 0 0;
-    width: auto;
-    flex-direction: row;
-    justify-content: space-around;
-    gap: 0;
-    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
-      max(8px, env(safe-area-inset-left));
-    border-right: 0;
-    border-top: 1px solid var(--line);
-    overflow: visible;
-  }
-  .rail-mark,
-  .rail-sub,
-  .rail-out,
-  .rail .grow,
-  .rail-text small,
-  .rail-team-switch,
-  .rail .rail-assistant {
-    display: none;
-  }
-  /* The team is the fifth item of the bar, after Oggi and the products; toasts stay above the bar. */
-  .rail-team {
-    display: contents;
-  }
-  :root {
-    --tu-toast-offset: 96px;
-  }
-  .rail-team-link {
-    order: 9;
-  }
-  .suite-product {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 3px;
-    padding: 5px 12px;
-  }
-  .suite-product.on::before {
-    display: none;
-  }
-  .rail-text b {
-    font-size: 0.85rem;
-  }
-  .suite-strip {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--line);
-  }
-  .suite-strip a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    white-space: nowrap;
-  }
-  .suite-strip-tabs {
-    flex: 1;
-    min-width: 0;
-    overflow-x: auto;
-  }
 }
 @media print {
-  .rail,
-  .suite-strip {
-    display: none;
-  }
-  .home:has(> .rail) {
+  .home:has(> .tu-rail) {
     margin-left: 0;
   }
 }
@@ -2381,10 +2163,6 @@ table.seen tr.to-train td:first-child {
 }
 
 /* ── Dark first (docs/BRAND.md §5): depth from the product colour, never from new colours ─────── */
-.rail-out svg {
-  width: 18px;
-  height: 18px;
-}
 button,
 a.button,
 label.button,
@@ -2398,7 +2176,7 @@ label.button,
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
-[data-theme="dark"] .home:has(> .rail)::before {
+[data-theme="dark"] .home:has(> .tu-rail)::before {
   content: "";
   position: fixed;
   inset: 0 0 auto 232px;
@@ -2408,9 +2186,6 @@ label.button,
     radial-gradient(60% 100% at 78% 0%, color-mix(in srgb, var(--prod) 16%, transparent), transparent 72%),
     radial-gradient(40% 80% at 8% 0%, color-mix(in srgb, var(--prod) 7%, transparent), transparent 70%);
   z-index: -1;
-}
-[data-theme="dark"] .home:has(> .rail) > .rail {
-  background: color-mix(in srgb, var(--panel) 70%, var(--bg));
 }
 [data-theme="dark"] .panel,
 [data-theme="dark"] .match-hero,
@@ -2439,17 +2214,13 @@ label.button,
   color: var(--accent-text);
   color: var(--prod, var(--accent-text));
 }
-.home:has(> .rail) .team-name {
+.home:has(> .tu-rail) .team-name {
   font-size: 2rem;
   font-size: clamp(2rem, 3.6vw, 2.7rem);
   letter-spacing: 0.01em;
 }
-
-.rail-sub a.on {
-  box-shadow: inset 2px 0 0 var(--c, var(--prod, var(--accent)));
-}
 @media (max-width: 900px) {
-  [data-theme="dark"] .home:has(> .rail)::before {
+  [data-theme="dark"] .home:has(> .tu-rail)::before {
     inset: 0 0 auto 0;
   }
 }
@@ -2461,7 +2232,7 @@ label.button,
   }
 }
 @media print {
-  .home:has(> .rail)::before {
+  .home:has(> .tu-rail)::before {
     display: none;
   }
 }
@@ -2475,19 +2246,17 @@ no rounded boxes ── */
 .tile-new,
 .library-item,
 .week-day.today,
-.suite-product,
-.rail-sub a,
 dialog {
   border-radius: 0;
 }
-.home:has(> .rail) .panel {
+.home:has(> .tu-rail) .panel {
   border: 0;
   border-top: 2px solid var(--line);
   padding: 18px 20px 20px;
 }
-.home:has(> .rail) .panel > h2::before,
-.home:has(> .rail) .panel > .row > h2::before,
-.home:has(> .rail) .panel > header h2::before {
+.home:has(> .tu-rail) .panel > h2::before,
+.home:has(> .tu-rail) .panel > .row > h2::before,
+.home:has(> .tu-rail) .panel > header h2::before {
   content: "";
   display: inline-block;
   width: 14px;
@@ -2504,15 +2273,6 @@ dialog {
   color: var(--ink);
   border-left: 3px solid var(--line);
   border-radius: 0;
-}
-/* Sections of a product: room to read and to tap */
-.rail-sub a.on {
-  background: none;
-  margin-left: -1px;
-  box-shadow: inset 2px 0 0 var(--prod, var(--accent));
-}
-.rail-group + .rail-group {
-  margin-top: 4px;
 }
 .modes {
   display: flex;
@@ -3008,11 +2768,6 @@ body:has(.assistant) .tu-drawer {
   /* Sheet header on a phone: title and ✕ on one line; the actions below wrap (22/11: ✕ was scrolled away) */
 }
 
-.rail-text small.rail-ai {
-  color: var(--trama-product-train);
-  font-weight: 600;
-}
-
 /* ── Oggi (22/11/2026): the week strip at the top, status colours for who is there ── */
 .today-strip {
   display: grid;
@@ -3156,16 +2911,12 @@ th {
     border-left: 0;
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
-  body:has(.assistant) .home:has(> .rail) {
+  body:has(.assistant) .home:has(> .tu-rail) {
     margin-right: 0;
   }
   body:has(.assistant) .session-sheet,
   body:has(.assistant) .tu-drawer {
     right: 0;
-  }
-  .rail .suite-product {
-    padding: 5px 6px;
-    min-width: 0;
   }
 }
 /* ── Phone (390 px): no page scrolls sideways (T1 of the 2.0 plan) ─────────────────────────────── */

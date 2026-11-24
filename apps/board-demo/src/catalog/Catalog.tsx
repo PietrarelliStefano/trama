@@ -10,6 +10,12 @@ import {
   DataTable,
   DateField,
   TimeField,
+  Rail,
+  RailGroup,
+  RailItem,
+  RailSpacer,
+  RailTabs,
+  RailTool,
   Dialog,
   Drawer,
   DurationBar,
@@ -44,7 +50,7 @@ import {
   type Column,
   type Status,
 } from "@trama/ui";
-import { Plus, Search, X } from "lucide-react";
+import { CalendarDays, LayoutDashboard, MessagesSquare, Plus, Search, Users, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { demoBoard } from "../demoBoard";
 import { it } from "../it";
@@ -343,6 +349,56 @@ export function Catalog() {
             onSelect={setPicked}
             onMonth={setMonth}
           />
+        </Block>
+        <Block name="Rail · RailItem · RailTabs · RailTool">
+          {/* The rail is fixed to the window: the frame (a transform) keeps it inside the block. */}
+          <div className="cat-rail">
+            <Rail label={c.rail.label} product="train">
+              <RailGroup label={c.rail.team} team>
+                <RailItem
+                  href="#rail"
+                  color="team"
+                  team
+                  icon={<Users aria-hidden="true" />}
+                  title={c.rail.teamName}
+                  hint={c.rail.teamHint}
+                />
+              </RailGroup>
+              <RailTool icon={<Search aria-hidden="true" />} shortcut="⌘K" onClick={() => undefined}>
+                {c.rail.search}
+              </RailTool>
+              <RailGroup>
+                <RailItem
+                  href="#rail"
+                  color="today"
+                  icon={<LayoutDashboard aria-hidden="true" />}
+                  title={c.rail.today}
+                  hint={c.rail.todayHint}
+                />
+              </RailGroup>
+              <RailGroup>
+                <RailItem
+                  href="#rail"
+                  color="train"
+                  active
+                  icon={<CalendarDays aria-hidden="true" />}
+                  title={c.rail.train}
+                  hint={c.rail.trainHint}
+                  busy
+                />
+                <RailTabs pages={c.rail.sections} activeId={c.rail.sections[0]!.id} label={c.rail.train} />
+              </RailGroup>
+              <RailSpacer />
+              <RailItem
+                color="assistant"
+                expanded={false}
+                onClick={() => undefined}
+                icon={<MessagesSquare aria-hidden="true" />}
+                title={c.rail.assistant}
+                hint={c.rail.assistantHint}
+              />
+            </Rail>
+          </div>
         </Block>
         <Block name="DurationBar">
           <DurationBar segments={c.segments} />
