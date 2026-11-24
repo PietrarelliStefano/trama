@@ -5,7 +5,7 @@
  * the state («Svolta»), attendance and RPE, how each exercise went, «Salva in libreria», notes, quick ratings
  * and guests. Saving a session as held puts its exercises in the library (TrainMind's `saveToLibrary`).
  */
-import { Tabs, useConfirm } from "@trama/ui";
+import { Chip, Tabs, useConfirm, type DayKind } from "@trama/ui";
 import { AttendancePanel } from "../../team/Calendar";
 import {
   outOn,
@@ -591,9 +591,9 @@ export function SessionPanel({
         <div className="row between">
           <h2>
             {savedMeta.md && (
-              <span className={`md-chip ${MD_INFO[savedMeta.md as keyof typeof MD_INFO]?.kind ?? ""}`}>
+              <Chip kind={(MD_INFO[savedMeta.md as keyof typeof MD_INFO]?.kind as DayKind | undefined) ?? null}>
                 {savedMeta.md}
-              </span>
+              </Chip>
             )}{" "}
             {savedMeta.title || t.session}
             {outcome.status === "done" && <span className="badge">{s.held}</span>}

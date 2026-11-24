@@ -4,6 +4,15 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  Chip,
+  DayCard,
+  DayStrip,
+  RpeMeter,
+  StripDay,
+  StripWhat,
+  WeekDay,
+  WeekSwitch,
+  WeekSwitchLabel,
   AddCard,
   Card,
   MatchHero,
@@ -40,6 +49,45 @@ import {
 const html = (node: ReactElement) => renderToStaticMarkup(node);
 
 describe("components", () => {
+  it("week: chip and card take the colour of the day, the day says today and match day", () => {
+    expect(html(<Chip kind="ten">MD-3</Chip>)).toBe('<span class="tu-chip tu-kind--ten">MD-3</span>');
+    expect(html(<RpeMeter value={7} />)).toContain('<i style="width:70%"></i>');
+    const day = html(
+      <WeekDay weekday="Mar" day={24} today matchday todayLabel="Oggi" chip={<Chip>MD</Chip>}>
+        <DayCard kind="dur" open>
+          x
+        </DayCard>
+      </WeekDay>,
+    );
+    expect(day).toContain('aria-current="date" class="tu-week-day is-today is-matchday"');
+    expect(day).toContain('<span class="tu-week-day-today">Oggi</span>');
+    expect(day).toContain('class="tu-day-card tu-kind--dur is-open"');
+    const sw = html(
+      <WeekSwitch label="Settimane" prevLabel="Prima" nextLabel="Dopo" onPrev={() => {}} onNext={() => {}}>
+        <WeekSwitchLabel week="Settimana 48" range="23 nov – 29 nov" />
+      </WeekSwitch>,
+    );
+    expect(sw).toContain('role="group" aria-label="Settimane"');
+    expect(sw).toContain("<b>Settimana 48</b><span>23 nov – 29 nov</span>");
+  });
+
+  it("strip: each day a link, the session with its colour, rest without edge", () => {
+    const out = html(
+      <DayStrip label="Prossimi giorni">
+        <StripDay href="#/s/1" weekday="Oggi" day={24} today>
+          <StripWhat kind="vel" title="Velocità" />
+        </StripDay>
+        <StripDay href="#/settimana" weekday="Mer" day={25} past>
+          <StripWhat rest meta="Riposo" />
+        </StripDay>
+      </DayStrip>,
+    );
+    expect(out).toContain('<nav class="tu-strip" aria-label="Prossimi giorni">');
+    expect(out).toContain('<a aria-current="date" href="#/s/1" class="tu-strip-day is-today">');
+    expect(out).toContain('class="tu-strip-what tu-kind--vel"');
+    expect(out).toContain('class="tu-strip-what is-rest"><small>Riposo</small>');
+  });
+
   it("side layout: the list of places marks the chosen one and the one being dragged over", () => {
     const out = html(
       <SideLayout

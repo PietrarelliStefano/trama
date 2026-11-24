@@ -3,6 +3,19 @@
  * Each block is a `section[data-component]`: e2e/catalog.mjs takes a control screenshot of each.
  */
 import {
+  Chip,
+  DayAdd,
+  DayCard,
+  DayCardMeta,
+  DayMatch,
+  DayStrip,
+  RpeMeter,
+  StripDay,
+  StripWhat,
+  WeekDay,
+  WeekGrid,
+  WeekSwitch,
+  WeekSwitchLabel,
   AddCard,
   Button,
   Card,
@@ -464,6 +477,69 @@ export function Catalog() {
               </Button>
             }
           />
+        </Block>
+        <Block name="WeekSwitch · WeekGrid · WeekDay · DayCard · Chip · RpeMeter">
+          <WeekSwitch
+            label={c.week.nav}
+            prevLabel={c.week.prev}
+            nextLabel={c.week.next}
+            onPrev={() => undefined}
+            onNext={() => undefined}
+          >
+            <WeekSwitchLabel week={c.week.number} range={c.week.range} />
+          </WeekSwitch>
+          <WeekGrid>
+            {c.week.days.map((d, i) => (
+              <WeekDay
+                key={d.weekday}
+                weekday={d.weekday}
+                day={23 + i}
+                today={i === 1}
+                matchday={d.md === "MD"}
+                todayLabel={c.week.today}
+                chip={<Chip kind={d.kind}>{d.md}</Chip>}
+              >
+                {d.md === "MD" ? (
+                  <DayMatch>
+                    <b>{c.week.match}</b>
+                    <DayCardMeta>15:00</DayCardMeta>
+                  </DayMatch>
+                ) : d.title ? (
+                  <DayCard kind={d.kind} open={i === 1}>
+                    <b>{d.title}</b>
+                    <DayCardMeta>18:00 · 90′</DayCardMeta>
+                    <RpeMeter value={d.rpe} />
+                  </DayCard>
+                ) : (
+                  <DayAdd>{c.week.add}</DayAdd>
+                )}
+              </WeekDay>
+            ))}
+          </WeekGrid>
+        </Block>
+        <Block name="DayStrip · StripDay · StripWhat">
+          <DayStrip label={c.week.strip}>
+            {c.week.days.map((d, i) => (
+              <StripDay
+                key={d.weekday}
+                href="#catalog"
+                weekday={d.weekday}
+                day={23 + i}
+                today={i === 1}
+                past={i === 0}
+                match={d.md === "MD"}
+                chip={<Chip kind={d.kind}>{d.md}</Chip>}
+              >
+                {d.md === "MD" ? (
+                  <StripWhat kind="match" title={c.week.match} />
+                ) : d.title ? (
+                  <StripWhat kind={d.kind} title={d.title} meta={<RpeMeter value={d.rpe} />} />
+                ) : (
+                  <StripWhat rest meta={c.week.rest} />
+                )}
+              </StripDay>
+            ))}
+          </DayStrip>
         </Block>
         <Block name="MatchSteps">
           <MatchSteps steps={c.steps} />

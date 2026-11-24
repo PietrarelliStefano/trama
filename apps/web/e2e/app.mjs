@@ -431,13 +431,13 @@ try {
   await page.getByRole("button", { name: "Altre azioni" }).click();
   await page.getByRole("menuitem", { name: "Settimana tipo" }).click();
   await page.getByRole("button", { name: "Crea le sedute" }).click();
-  await page.locator(".week-card").first().waitFor({ timeout: 5000 });
-  const cards = await page.locator("button.week-card").count();
+  await page.locator(".tu-day-card").first().waitFor({ timeout: 5000 });
+  const cards = await page.locator("button.tu-day-card").count();
   check(cards === 3, `settimana tipo con 3 sedute (${cards})`);
-  check((await page.locator(".md-chip").count()) >= 7, "ogni giorno ha il suo giorno MD");
+  check((await page.locator(".tu-chip").count()) >= 7, "ogni giorno ha il suo giorno MD");
   // The week as TrainMind (23/11): goal in view saved by itself, match day of the week with «sosta», sessions
   // relabelled when the match moves, «+ Seduta» with only the activation, opened to be built.
-  const chipOf = (n) => page.locator(".week-day").nth(n).locator(".md-chip").textContent();
+  const chipOf = (n) => page.locator(".tu-week-day").nth(n).locator(".tu-chip").textContent();
   await page.getByLabel("Obiettivo tattico della settimana").fill("Uscita contro il pressing a 2 punte");
   await page.getByLabel("Obiettivo tattico della settimana").blur();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
@@ -451,37 +451,37 @@ try {
   await page.getByRole("button", { name: "Partita della settimana" }).click();
   await page.getByLabel("Giorno della partita").selectOption({ label: "sabato" });
   await page.waitForFunction(
-    () => document.querySelectorAll(".week-day")[5]?.querySelector(".md-chip")?.textContent === "MD",
+    () => document.querySelectorAll(".tu-week-day")[5]?.querySelector(".tu-chip")?.textContent === "MD",
     null,
     { timeout: 5000 },
   );
   check(
     (await chipOf(4)) === "MD-1" &&
       (await page.getByText(/ancora la MD di prima/).count()) === 0 &&
-      (await page.locator(".week-day").nth(5).getByText("Non ancora in calendario").count()) === 1,
+      (await page.locator(".tu-week-day").nth(5).getByText("Non ancora in calendario").count()) === 1,
     "partita spostata a sabato in questa settimana: giorni e sedute rietichettati, scheda della partita",
   );
   await page.getByLabel("Giorno della partita").selectOption({ label: "Nessuna (sosta)" });
   await page.waitForFunction(
-    () => ![...document.querySelectorAll(".week-day .md-chip")].some((c) => c.textContent === "MD"),
+    () => ![...document.querySelectorAll(".tu-week-day .tu-chip")].some((c) => c.textContent === "MD"),
     null,
     { timeout: 5000 },
   );
   check(true, "settimana di sosta: nessun giorno partita");
   await page.getByLabel("Giorno della partita").selectOption({ index: 0 });
   await page.waitForFunction(
-    () => document.querySelectorAll(".week-day")[6]?.querySelector(".md-chip")?.textContent === "MD",
+    () => document.querySelectorAll(".tu-week-day")[6]?.querySelector(".tu-chip")?.textContent === "MD",
     null,
     { timeout: 5000 },
   );
   await page.keyboard.press("Escape");
-  const freeDay = page.locator(".week-day", { has: page.getByRole("button", { name: /Aggiungi seduta/ }) }).first();
+  const freeDay = page.locator(".tu-week-day", { has: page.getByRole("button", { name: /Aggiungi seduta/ }) }).first();
   await freeDay.getByRole("button", { name: /Aggiungi seduta/ }).click();
   await page.locator("ol.exercise-list li").first().waitFor({ timeout: 5000 });
   check(
     (await page.locator("ol.exercise-list li").count()) === 1 &&
       /Attivazione/.test(await page.locator("ol.exercise-list li").first().textContent()) &&
-      (await page.locator("button.week-card").count()) === 4,
+      (await page.locator("button.tu-day-card").count()) === 4,
     "«+ Seduta» crea la seduta con la sola attivazione e la apre",
   );
   check(
@@ -490,12 +490,12 @@ try {
   );
   // Never saved: «Annulla» takes it away (TrainMind keeps a draft until «Salva»).
   await page.getByRole("button", { name: "Annulla", exact: true }).click();
-  await page.waitForFunction(() => document.querySelectorAll("button.week-card").length === 3, null, {
+  await page.waitForFunction(() => document.querySelectorAll("button.tu-day-card").length === 3, null, {
     timeout: 5000,
   });
   check(true, "«Annulla» su una seduta nuova mai salvata la toglie");
   await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
-  await page.locator("button.week-card").first().click();
+  await page.locator("button.tu-day-card").first().click();
   check(
     (await page.locator("ol.exercise-list li").count()) >= 3,
     "la seduta ha i suoi esercizi (attivazione, centrali, partita finale)",
@@ -544,7 +544,7 @@ try {
   await sheet.getByRole("combobox", { name: /^Stato/ }).selectOption({ label: "Svolta" });
   await sheet.getByRole("button", { name: "Salva", exact: true }).click();
   await sheet.getByText(/Seduta salvata, \d+ esercizi in libreria\./).waitFor({ timeout: 5000 });
-  await page.locator("button.week-card .badge", { hasText: "Svolta" }).first().waitFor({ timeout: 5000 });
+  await page.locator("button.tu-day-card .badge", { hasText: "Svolta" }).first().waitFor({ timeout: 5000 });
   check(true, "seduta salvata come «Svolta»: esercizi in libreria e «Svolta» nella settimana");
   // «Modifica» works on a copy: «Annulla» drops the changes.
   await sheet.getByRole("tab", { name: "Modifica" }).click();
@@ -587,7 +587,7 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-settimana.png`, fullPage: true });
   // Session (block 6): exercise from the library, drawing, saved in the org library, teams, print page.
-  await page.locator("button.week-card").first().click();
+  await page.locator("button.tu-day-card").first().click();
   // «Modifica» works on a copy: the changes are stored with «Salva» (TrainMind).
   await page.getByRole("tab", { name: "Modifica" }).click();
   const before = await page.locator("li.exercise-row").count();
@@ -883,7 +883,7 @@ try {
   check(true, "esercizio creato con l'assistente e salvato in libreria");
   await page.unroute("**/api/ai", libraryAi);
   await page.getByRole("tab", { name: "Settimana" }).click();
-  await page.locator("button.week-card").first().click();
+  await page.locator("button.tu-day-card").first().click();
   await page.getByRole("tab", { name: "Modifica" }).click();
   await page.getByRole("button", { name: "+ Aggiungi esercizio" }).click();
   const sug = page.locator(".suggested li", { hasText: "Rondo 5c2 a due tocchi" });
@@ -933,21 +933,21 @@ try {
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByText("Settimana compressa").waitFor({ timeout: 5000 });
   // Changing week slides the days: wait for the outgoing week to leave before reading the new one.
-  await page.waitForFunction(() => document.querySelectorAll(".week").length === 1);
-  const chips = await page.locator(".week-day-head .md-chip").allTextContents();
+  await page.waitForFunction(() => document.querySelectorAll(".tu-week").length === 1);
+  const chips = await page.locator(".tu-week-day-head .tu-chip").allTextContents();
   check(chips.join(" ") === "MD+2 MD-1 MD MD+1 MD-1 MD MD+1", `settimana compressa rietichettata (${chips.join(" ")})`);
   await page.getByRole("button", { name: "Altre azioni" }).click();
   await page.getByRole("menuitem", { name: "Settimana tipo" }).click();
   await page.getByRole("button", { name: "Crea le sedute" }).click();
-  await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
-  const titles = await page.locator("button.week-card b").allTextContents();
+  await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
+  const titles = await page.locator("button.tu-day-card b").allTextContents();
   check(
     titles.length > 0 && titles.every((x) => !/Durata|Tensione/.test(x)),
     `modello compresso senza giorni di carico alto (${titles.join(", ")})`,
   );
   await page.getByRole("button", { name: "Questa settimana" }).click();
   // Train F7: a recovery group with its own player and exercise; the main group keeps the others.
-  await page.locator("button.week-card").first().click();
+  await page.locator("button.tu-day-card").first().click();
   await page.getByRole("tab", { name: "Modifica" }).click();
   await page.getByLabel("Gruppo", { exact: true }).selectOption("recovery");
   await page.getByRole("tab", { name: /^Recupero/ }).waitFor({ timeout: 5000 });
@@ -972,7 +972,7 @@ try {
   await page.getByRole("heading", { name: "Settimana", exact: true }).waitFor({ timeout: 5000 });
   // Train F9, F4, F8: quick rating in the session, player summary, two evaluations compared, print page.
   await nav.getByRole("link", { name: "Train" }).click();
-  await page.locator("button.week-card").first().click();
+  await page.locator("button.tu-day-card").first().click();
   await page.getByRole("tab", { name: "Dopo la seduta" }).click();
   await page.getByRole("button", { name: "Giocatore Tre: Sopra" }).click();
   await page.waitForFunction(
@@ -1108,7 +1108,7 @@ try {
   await page.goBack();
   // Train F6: field mode, also offline; the queue is sent once when the network is back.
   await nav.getByRole("link", { name: "Train" }).click();
-  await page.locator("button.week-card").first().click();
+  await page.locator("button.tu-day-card").first().click();
   await page.getByRole("link", { name: "In campo" }).click();
   await page.locator(".tile").first().waitFor({ timeout: 5000 });
   check(
@@ -1136,8 +1136,8 @@ try {
   check(/^0:0[1-9]/.test(await page.locator(".field-clock").first().textContent()), "timer dell'esercizio");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-campo.png` });
   await page.locator(".field-head a").click();
-  await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
-  await page.locator("button.week-card").first().click();
+  await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
+  await page.locator("button.tu-day-card").first().click();
   const info = await page.locator(".panel .muted", { hasText: "RPE reale" }).first().textContent();
   check(
     info.includes("RPE reale: 7") && info.includes("3 presenti"),
@@ -1148,7 +1148,7 @@ try {
     "la durata misurata in campo compare nella seduta",
   );
   // Train F5: link of the session for the recovery group and of the week, readable without an account.
-  await page.locator("button.week-card").first().click();
+  await page.locator("button.tu-day-card").first().click();
   await page.getByRole("button", { name: "Condividi", exact: true }).click();
   await page.locator(".share-box select").selectOption({ label: "Recupero" });
   await page.getByRole("button", { name: "Crea il link" }).click();
@@ -1170,7 +1170,7 @@ try {
   await page.getByText("Link non disponibile").waitFor({ timeout: 5000 });
   check(true, "il link revocato non mostra più nulla");
   await page.goBack();
-  await page.locator("button.week-card").first().waitFor({ timeout: 5000 });
+  await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
   // F11: staff invitation by link, accepted, then role and function changed.
   await nav.getByRole("link", { name: /^Squad / }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
@@ -1465,12 +1465,12 @@ try {
   await page.getByRole("button", { name: "Sostituita" }).nth(1).waitFor({ timeout: 5000 });
   check(true, "una nuova proposta sostituisce le sedute già create");
   await page.getByRole("button", { name: "Settimana successiva" }).click();
-  await page.locator("button.week-card", { hasText: "Ripresa AI" }).waitFor({ timeout: 5000 });
+  await page.locator("button.tu-day-card", { hasText: "Ripresa AI" }).waitFor({ timeout: 5000 });
   check(
-    (await page.locator("button.week-card", { hasText: "Durata AI" }).count()) === 1,
+    (await page.locator("button.tu-day-card", { hasText: "Durata AI" }).count()) === 1,
     "settimana proposta dall'AI creata come sedute, senza doppioni",
   );
-  await page.locator("button.week-card", { hasText: "Ripresa AI" }).click();
+  await page.locator("button.tu-day-card", { hasText: "Ripresa AI" }).click();
   check(
     (await page.locator("li.exercise-row", { hasText: "Rondo AI" }).count()) === 1,
     "gli esercizi della proposta sono nella seduta",
@@ -1592,7 +1592,7 @@ try {
   await card.getByText("✓ 3 modifiche applicate").waitFor({ timeout: 5000 });
   await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
-  await page.locator("button.week-card", { hasText: "Ripresa staff" }).click();
+  await page.locator("button.tu-day-card", { hasText: "Ripresa staff" }).click();
   check(
     (await page.locator("li.exercise-row").first().textContent()).includes("Attivazione staff"),
     "le modifiche dell'assistente sono nella seduta (titolo ed esercizio aggiunto in testa)",
@@ -1675,7 +1675,7 @@ try {
   // Faster weeks: copy the previous week, save it as a model, move a session (menu and drag), duplicate one.
   await nav.getByRole("link", { name: "Train" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
-  await page.locator("button.week-card", { hasText: "Ripresa staff" }).waitFor({ timeout: 5000 });
+  await page.locator("button.tu-day-card", { hasText: "Ripresa staff" }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByRole("button", { name: "Copia e modelli" }).click();
   await page.getByRole("button", { name: "Riempi la settimana" }).click();
@@ -1690,9 +1690,10 @@ try {
   );
   check(true, "settimana copiata dalla precedente e salvata come modello");
   await page.getByRole("button", { name: "Chiudi", exact: true }).last().click();
-  const copied = page.locator("button.week-card", { hasText: "Ripresa staff" });
+  const copied = page.locator("button.tu-day-card", { hasText: "Ripresa staff" });
   await copied.waitFor({ timeout: 5000 });
-  const dayOf = async (card) => card.evaluate((el) => el.closest(".week-day")?.querySelector(".wd")?.textContent ?? "");
+  const dayOf = async (card) =>
+    card.evaluate((el) => el.closest(".tu-week-day")?.querySelector(".tu-week-day-wd")?.textContent ?? "");
   const copiedDay = await dayOf(copied);
   await copied.click();
   // As TrainMind: the day changes in «Modifica», with «Salva».
@@ -1706,30 +1707,33 @@ try {
   await page.locator(".edit-actions").getByRole("button", { name: "Salva", exact: true }).click();
   await page.waitForFunction(
     (d) =>
-      [...document.querySelectorAll("button.week-card")].some(
+      [...document.querySelectorAll("button.tu-day-card")].some(
         (b) =>
-          b.textContent.includes("Ripresa staff") && b.closest(".week-day")?.querySelector(".wd")?.textContent !== d,
+          b.textContent.includes("Ripresa staff") &&
+          b.closest(".tu-week-day")?.querySelector(".tu-week-day-wd")?.textContent !== d,
       ),
     copiedDay,
   );
-  const cardsBefore = await page.locator("button.week-card").count();
+  const cardsBefore = await page.locator("button.tu-day-card").count();
   await page.getByLabel("Duplica su…").selectOption({ index: 1 });
   await page.getByText(/Seduta duplicata su/).waitFor({ timeout: 5000 });
-  await page.waitForFunction((n) => document.querySelectorAll("button.week-card").length === n + 1, cardsBefore);
+  await page.waitForFunction((n) => document.querySelectorAll("button.tu-day-card").length === n + 1, cardsBefore);
   check(true, "seduta spostata su un altro giorno e duplicata dalla seduta aperta");
   await page.keyboard.press("Escape");
   await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
-  const durata = page.locator("button.week-card", { hasText: "Durata AI" });
+  const durata = page.locator("button.tu-day-card", { hasText: "Durata AI" });
   const fromDay = await dayOf(durata);
   const emptyDay = page
-    .locator(".week-day:not(.matchday)")
-    .filter({ hasNot: page.locator("button.week-card") })
+    .locator(".tu-week-day:not(.is-matchday)")
+    .filter({ hasNot: page.locator("button.tu-day-card") })
     .first();
   await durata.dragTo(emptyDay);
   await page.waitForFunction(
     (d) =>
-      [...document.querySelectorAll("button.week-card")].some(
-        (b) => b.textContent.includes("Durata AI") && b.closest(".week-day")?.querySelector(".wd")?.textContent !== d,
+      [...document.querySelectorAll("button.tu-day-card")].some(
+        (b) =>
+          b.textContent.includes("Durata AI") &&
+          b.closest(".tu-week-day")?.querySelector(".tu-week-day-wd")?.textContent !== d,
       ),
     fromDay,
   );
@@ -1940,7 +1944,7 @@ try {
     await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
   }
   // One click from Oggi to a session (plan 2.0, T5): the day of the strip opens it.
-  const stripSession = page.locator('a.strip-day[href^="#/settimana/seduta/"]').first();
+  const stripSession = page.locator('a.tu-strip-day[href^="#/settimana/seduta/"]').first();
   check((await stripSession.count()) === 1, "Oggi: i giorni con una seduta portano alla seduta");
   if (await stripSession.count()) {
     await stripSession.click();
@@ -1949,7 +1953,7 @@ try {
     await page.keyboard.press("Escape");
     // The address of a session on «Dopo» (24/11, from «Da fare»): the panel opens on attendance and RPE.
     await nav.getByRole("link", { name: "Oggi" }).click();
-    const stripHref = await page.locator('a.strip-day[href^="#/settimana/seduta/"]').first().getAttribute("href");
+    const stripHref = await page.locator('a.tu-strip-day[href^="#/settimana/seduta/"]').first().getAttribute("href");
     await page.evaluate((h) => (location.hash = h), `${stripHref}/dopo`);
     await page.locator(".session-sheet").getByText("Presenze e RPE").first().waitFor({ timeout: 5000 });
     check(true, "un collegamento a una seduta apre direttamente presenze e RPE");

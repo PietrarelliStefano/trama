@@ -4,7 +4,7 @@
  * attendance as counts, team RPE and load). Never staff notes, names or wellness.
  */
 import type { SharedSession, SharedWeek } from "@trama/core-data";
-import { DataTable } from "@trama/ui";
+import { Chip, DataTable } from "@trama/ui";
 import type { Exercise } from "@trama/method";
 import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
@@ -36,7 +36,7 @@ function SessionView({ s }: { s: SharedSession }) {
             {s.location ? ` · ${s.location}` : ""}
           </p>
         </div>
-        {s.md && <span className="md-chip">{s.md}</span>}
+        {s.md && <Chip>{s.md}</Chip>}
       </header>
       {s.focus && (
         <p>
@@ -111,7 +111,7 @@ function WeekView({ w }: { w: SharedWeek }) {
               ) : (
                 <>
                   <b>{e.title ?? t.session}</b>
-                  {e.md && <span className="md-chip">{e.md}</span>}
+                  {e.md && <Chip>{e.md}</Chip>}
                   {e.exercises.length > 0 && (
                     <span className="muted small"> · {e.exercises.map((x) => x.name).join(", ")}</span>
                   )}

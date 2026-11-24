@@ -4,9 +4,12 @@
  * train and the recent boards. Details stay inside each product.
  */
 import { playerName } from "@trama/core-data";
+import { MD_INFO, type MdLabel } from "@trama/method";
 import {
   ButtonLink,
   CardGrid,
+  Chip,
+  DayStrip,
   EmptyState,
   ListRow,
   MediaLink,
@@ -14,12 +17,16 @@ import {
   Notice,
   PageHeader,
   RowList,
+  RpeMeter,
   Section,
   Split,
   Stat,
   StatGrid,
+  StripDay,
+  StripWhat,
   Summary,
   TextLink,
+  type DayKind,
 } from "@trama/ui";
 import { motion, MotionConfig } from "motion/react";
 import { useEffect, useState } from "react";
@@ -44,55 +51,47 @@ const weekdayOf = (date: string) => {
   return (new Date(y, m - 1, d).getDay() + 6) % 7;
 };
 
+const MotionStripDay = motion.create(StripDay);
+const kindOf = (md: string | null | undefined): DayKind | null =>
+  md ? ((MD_INFO[md as MdLabel]?.kind as DayKind | undefined) ?? null) : null;
+
 function WeekStrip({ days }: { days: TodayDay[] }) {
   const now = today();
   return (
-    <nav className="today-strip" aria-label={t.strip}>
+    <DayStrip label={t.strip}>
       {days.map((d, k) => {
         const past = d.date < now;
         const isToday = d.date === now;
         return (
-          <motion.a
+          <MotionStripDay
             key={d.date}
             href={d.session?.href ?? "#/settimana"}
-            className={`strip-day${isToday ? " today" : ""}${past ? " past" : ""}${d.match !== null ? " match" : ""}`}
-            aria-current={isToday ? "date" : undefined}
+            weekday={isToday ? t.title : (it.modules.train.days[weekdayOf(d.date)] ?? "")}
+            day={Number(d.date.slice(8))}
+            chip={d.md && <Chip kind={kindOf(d.md)}>{d.md}</Chip>}
+            today={isToday}
+            past={past}
+            match={d.match !== null}
             title={d.session ? t.stripOpenSession(d.session.title ?? it.modules.train.session) : t.stripToWeek}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: 0.04 * k, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="strip-head">
-              <span className="wd">{isToday ? t.title : it.modules.train.days[weekdayOf(d.date)]}</span>
-              {d.md && <span className="md-chip">{d.md}</span>}
-            </span>
-            <span className="dnum">{Number(d.date.slice(8))}</span>
             {d.match !== null ? (
-              <span className="strip-what">
-                <b>{t.stripMatch}</b>
-                {d.match && <small>{d.match}</small>}
-              </span>
+              <StripWhat kind="match" title={t.stripMatch} meta={d.match || undefined} />
             ) : d.session ? (
-              <span className={`strip-what ${d.session.kind ?? ""}`}>
-                <b>{d.session.title ?? it.modules.train.session}</b>
-                {d.session.rpe ? (
-                  <small className="rpe">
-                    <span className="rpe-meter" aria-hidden="true">
-                      <i style={{ width: `${d.session.rpe * 10}%` }} />
-                    </span>
-                    RPE {d.session.rpe}
-                  </small>
-                ) : null}
-              </span>
+              <StripWhat
+                kind={(d.session.kind as DayKind | null) ?? null}
+                title={d.session.title ?? it.modules.train.session}
+                meta={d.session.rpe ? <RpeMeter value={d.session.rpe} /> : undefined}
+              />
             ) : (
-              <span className="strip-what rest">
-                <small>{t.stripRest}</small>
-              </span>
+              <StripWhat rest meta={t.stripRest} />
             )}
-          </motion.a>
+          </MotionStripDay>
         );
       })}
-    </nav>
+    </DayStrip>
   );
 }
 
