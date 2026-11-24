@@ -647,6 +647,11 @@ try {
     /D \d+ · C \d+ · A \d+/.test(await page.locator(".teams").textContent()),
     "un giocatore spostato a mano nell'altra squadra, con ruoli contati per lato",
   );
+  // As TrainMind: each exercise says how the teams of the day play it (session/3).
+  check(
+    (await page.locator(".sheet-teams", { hasText: /Rossi contro Blu|Campo 1: Rossi A – Blu A/ }).count()) >= 1,
+    "negli esercizi la divisione delle squadre del giorno («Rossi contro Blu», «Campo 1: Rossi A – Blu A»)",
+  );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta.png`, fullPage: true });
   if (SHOTS) await page.locator(".teams").screenshot({ path: `${SHOTS}/app-squadre-seduta.png` });
   // Plan 2.0, T6: the session on its own page (#/settimana/seduta/<id>), and back to the week with it open.
@@ -823,6 +828,16 @@ try {
   // A new exercise and its changes straight from the library (TrainMind's «Esercizi»), with «Crea con l'assistente».
   await page.getByRole("button", { name: "+ Nuovo esercizio" }).click();
   await page.locator("dialog[open]").getByRole("textbox", { name: /^Nome/ }).fill("Uscita a tre di prova");
+  // Each progression step has its own drawing, as in TrainMind.
+  await page.locator("dialog[open]").getByRole("button", { name: "+ Aggiungi uno step" }).click();
+  await page.locator("dialog[open]").getByRole("button", { name: "Disegna il passo 1" }).click();
+  await page.locator("dialog.full trama-board-editor").waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: "Usa questo disegno" }).click();
+  await page
+    .locator("dialog[open]")
+    .getByRole("button", { name: "Modifica il disegno del passo 1" })
+    .waitFor({ timeout: 5000 });
+  check(true, "disegno del passo di progressione fatto con la lavagna");
   await page.locator("dialog[open]").getByRole("button", { name: "Salva", exact: true }).click();
   const newCard = page.locator(".library-card", { hasText: "Uscita a tre di prova" });
   await newCard.waitFor({ timeout: 5000 });
@@ -902,7 +917,12 @@ try {
     await page.getByText(`Avversaria ${day}`).first().waitFor({ timeout: 5000 });
   }
   check(
-    (await page.locator("li", { hasText: `Avversaria ${at(5)}` }).first().textContent()).includes("20:45"),
+    (
+      await page
+        .locator("li", { hasText: `Avversaria ${at(5)}` })
+        .first()
+        .textContent()
+    ).includes("20:45"),
     "l'ora scritta «2045» diventa 20:45 (24 ore, non il formato del browser)",
   );
   await nav.getByRole("link", { name: "Train" }).click();
@@ -1027,6 +1047,20 @@ try {
   check(
     (await page.locator("table.tu-table tbody tr").textContent()).includes("Giocatore Cinque"),
     "filtro per reparto: solo i portieri",
+  );
+  // TrainMind's «Scarica un backup»: one JSON file with the team's data, without wellness values.
+  const [backup] = await Promise.all([
+    page.waitForEvent("download", { timeout: 30_000 }),
+    page.getByRole("button", { name: "Scarica un backup" }).click(),
+  ]);
+  const backupJson = JSON.parse((await import("node:fs")).readFileSync(await backup.path(), "utf8"));
+  check(
+    /^Trama backup U19 Prova \d{2}-\d{2}-\d{4}\.json$/.test(backup.suggestedFilename()) &&
+      backupJson.format === "trama-backup/1" &&
+      backupJson.players.length >= 4 &&
+      Array.isArray(backupJson.sessions) &&
+      !("wellness" in backupJson),
+    `backup della squadra scaricato (${backup.suggestedFilename()})`,
   );
   await page.getByRole("combobox", { name: "Reparto" }).selectOption("all");
   await treStatus.waitFor({ timeout: 5000 });
@@ -1233,6 +1267,18 @@ try {
         },
       });
     if (body.kind === "drawing") return route.fulfill({ json: { drawing } });
+    if (body.kind === "today")
+      return route.fulfill({
+        json: {
+          phases: {
+            possession: "",
+            non_possession: "",
+            transition_pos: "",
+            transition_neg: "Dopo la perdita la squadra si allunga e prende gol in ripartenza.",
+            set_pieces: "",
+          },
+        },
+      });
     if (body.kind === "board")
       return route.fulfill({
         json: {
@@ -1574,6 +1620,18 @@ try {
     await page.getByRole("button", { name: "Partita valutata · 1-3" }).isVisible(),
     "partita valutata nella settimana",
   );
+  // TrainMind's «Compila "oggi" dalle analisi delle partite» (Train › Metodo, «Per fase»).
+  await page.getByRole("tab", { name: "Metodo e modello" }).click();
+  await page.getByRole("button", { name: /^Modifica: Per fase/ }).click();
+  await page.getByRole("button", { name: "Compila «oggi» dalle analisi delle partite" }).click();
+  await page.locator(".tu-toast", { hasText: "Compilato «oggi» di 1 fase" }).first().waitFor({ timeout: 10_000 });
+  const todayBody = aiBodies.find((b) => b.kind === "today");
+  check(
+    !!todayBody && todayBody.request.includes("risultato 1-3") && !/Giocatore (Tre|Quattro)/.test(todayBody.request),
+    "«oggi la squadra» compilato dalle analisi delle partite, senza nomi",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Settimana" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByText("Dall'ultima partita").waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Usa come obiettivo" }).click();

@@ -50,7 +50,7 @@ insert into public.entitlements (org_id, module, tier, status, source)
 values ((select id from tests.field_ids where key = 'org'), 'train', 'pro', 'active', 'manual');
 :as_coach
 insert into public.sessions (event_id, doc) values ((select id from tests.field_ids where key = 'ev'),
-  '{"schema": "session/2", "groups": [{"id": "main", "name": "Principale", "kind": "main", "playerIds": "rest", "items": [{"id": "e1", "name": "Rondo", "minutes": 15}]}, {"id": "rec", "name": "Recupero", "kind": "recovery", "playerIds": [], "items": []}]}');
+  '{"schema": "session/3", "groups": [{"id": "main", "name": "Principale", "kind": "main", "playerIds": "rest", "items": [{"id": "e1", "name": "Rondo", "minutes": 15}]}, {"id": "rec", "name": "Recupero", "kind": "recovery", "playerIds": [], "items": []}]}');
 
 create temp table r as select public.apply_field_ops(jsonb_build_array(
   jsonb_build_object('opId', '10000000-0000-4000-8000-000000000001', 'deviceId', 'tel', 'clientAt', '2025-11-24T18:05:00+01', 'kind', 'attendance',

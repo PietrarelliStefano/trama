@@ -665,6 +665,21 @@ export const it = {
         team: "Squadra",
         matchDay: "Giorno abituale della partita",
         matchDayNone: "Nessun giorno fisso",
+        todayFill: "Compila «oggi» dalle analisi delle partite",
+        aiDrawings: "Disegni fatti dall'AI nella proposta della settimana",
+        aiDrawingsHint:
+          "Spento: i disegni degli esercizi nuovi si ricavano dal testo, senza costi. Acceso: l'AI disegna ogni esercizio nuovo, con una richiesta in più ciascuno (pagata a consumo sul conto dell'API e contata nel limite giornaliero).",
+        on: "acceso",
+        off: "spento",
+        todayReading: "Sto leggendo le analisi…",
+        todayNoReviews:
+          "Scrivi prima «Com'è andata?» di almeno una partita (Settimana › Partita della settimana): l'AI parte da lì.",
+        todayFilled: (n: number) =>
+          n === 0
+            ? "Le analisi non dicono abbastanza su nessuna fase: niente da compilare."
+            : n === 1
+              ? "Compilato «oggi» di 1 fase dalle analisi."
+              : `Compilato «oggi» di ${n} fasi dalle analisi.`,
         level: "Livello",
         levelHint: "Es. settore giovanile agonistico, prima categoria",
         facilities: "Campi e strutture",
@@ -878,6 +893,13 @@ export const it = {
       },
       sessionEdit: {
         tabSheet: "Scheda",
+        drawStep: (n: number) => `Disegna il passo ${n}`,
+        editStepDrawing: (n: number) => `Modifica il disegno del passo ${n}`,
+        against: " contro ",
+        fields: (a: string, b: string) => `Campo 1: ${a} A – ${b} A · Campo 2: ${a} B – ${b} B`,
+        teamsMode: "Squadre",
+        teamsModes: { auto: "Come viene", teams: "Squadre", sub: "Sottogruppi A/B", none: "Nessuna divisione" },
+        teamsNeeded: "Componi le squadre della seduta nella «Scheda»",
         coverOk: (system: string) => `${system} ✓`,
         coverSmall: (system: string, n: number, list: string) => `${system} ✓ (in ${n}: senza ${list})`,
         coverMissing: (system: string, list: string) => `${system}: manca ${list}`,
@@ -1266,6 +1288,8 @@ export const it = {
     backHome: "Torna alle lavagne",
   },
   team: {
+    backup: "Scarica un backup",
+    backupMaking: "Preparo il backup…",
     staff: {
       title: "Staff",
       intro:

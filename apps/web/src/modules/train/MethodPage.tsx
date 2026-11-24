@@ -6,8 +6,10 @@
 import { Button, Drawer, EmptyState, Notice, Section, TimeField, useToast } from "@trama/ui";
 import type { Team } from "@trama/core-data";
 import {
+  addDays,
   AI_RULES,
   GAME_PHASES,
+  mondayOf,
   PRIORITIES,
   readProfile,
   SPACE_TYPES,
@@ -18,6 +20,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
 import { useTeam } from "../../team/team";
+import { today } from "../../team/dates";
+import { reviewText } from "../../../api/_ai/method";
+import { todayFromReviews } from "./ai/aiClient";
+import { aiContext, scrubNames } from "./ai/context";
 
 const t = it.modules.train.method;
 const phaseLabel = it.modules.train.model.phases;
@@ -58,6 +64,49 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
   const toast = useToast();
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  /**
+   * TrainMind's «Compila "oggi" dalle analisi delle partite»: the AI reads the coach's match reviews of the last ten
+   * weeks (and the video counts) and writes «oggi la squadra» for each phase it can say something about.
+   */
+  const fillToday = async () => {
+    if (!p) return;
+    setError("");
+    setReading(true);
+    try {
+      const monday = mondayOf(today());
+      const [weeks, players] = await Promise.all([
+        core.listTrainWeeks(team.id, addDays(monday, -70), addDays(monday, 21)),
+        core.listPlayers(team.id).catch(() => []),
+      ]);
+      const reviews = weeks
+        .filter((w) => w.review)
+        .map((w) => `${w.weekStart}: ${reviewText({ ...w.review!, minutes: null }, w.plan.idea)}`);
+      if (!reviews.length) {
+        setError(t.todayNoReviews);
+        return;
+      }
+      const draft = await todayFromReviews(
+        team.id,
+        await aiContext(team, monday),
+        scrubNames(reviews.join("\n\n"), players),
+      );
+      const phases = { ...p.phases };
+      let n = 0;
+      for (const ph of GAME_PHASES) {
+        const text = draft.phases[ph];
+        if (!text) continue;
+        phases[ph] = { ...(phases[ph] ?? { want: "", today: "", priority: "medium" }), today: text };
+        n++;
+      }
+      set({ phases });
+      toast(t.todayFilled(n), "ok");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setReading(false);
+    }
+  };
   const dirty = useRef(false);
   // Saves by itself a moment after the last change, and when the panel closes.
   useEffect(() => {
@@ -239,6 +288,13 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
       ),
       body: (
         <>
+          {canEdit && (
+            <div className="row">
+              <button className="ai-button" disabled={reading} onClick={() => void fillToday()}>
+                {reading ? t.todayReading : t.todayFill}
+              </button>
+            </div>
+          )}
           {GAME_PHASES.map((ph) => {
             const x = p.phases[ph] ?? { want: "", today: "", priority: "medium" as const };
             const put = (patch: Partial<typeof x>) => set({ phases: { ...p.phases, [ph]: { ...x, ...patch } } });
@@ -498,7 +554,10 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
     {
       id: "rules",
       title: t.rules,
-      rows: [[t.rules, t.rulesOn(AI_RULES.filter((r) => p.rules[r]).length, AI_RULES.length)]],
+      rows: [
+        [t.rules, t.rulesOn(AI_RULES.filter((r) => p.rules[r]).length, AI_RULES.length)],
+        [t.aiDrawings, p.aiDrawings ? t.on : t.off],
+      ],
       body: (
         <>
           <p className="muted small">{t.rulesHint}</p>
@@ -513,6 +572,16 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
               {t.ruleLabels[r]}
             </label>
           ))}
+          <label className="row tight">
+            <input
+              type="checkbox"
+              checked={p.aiDrawings}
+              disabled={ro}
+              onChange={(e) => set({ aiDrawings: e.target.checked })}
+            />
+            {t.aiDrawings}
+          </label>
+          <p className="muted small">{t.aiDrawingsHint}</p>
         </>
       ),
     },

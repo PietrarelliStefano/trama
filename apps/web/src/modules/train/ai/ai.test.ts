@@ -497,3 +497,72 @@ describe("the week designed as TrainMind's «Progetta il microciclo»", () => {
     );
   });
 });
+
+describe("«Compila oggi dalle analisi» and the AI drawings switch", () => {
+  it("reads «oggi la squadra» per phase, empty where the reviews say nothing", async () => {
+    const { readTodayDraft } = await import("../../../../api/_ai/contract");
+    expect(readTodayDraft({ phases: { possession: " Costruisce corto ", set_pieces: 3 } })).toEqual({
+      phases: {
+        possession: "Costruisce corto",
+        non_possession: "",
+        transition_pos: "",
+        transition_neg: "",
+        set_pieces: "",
+      },
+    });
+    expect(readTodayDraft({})).toBeNull();
+  });
+
+  it("the AI drawings are off unless the coach turns them on (they cost one request each)", async () => {
+    const { readProfile } = await import("@trama/method");
+    expect(readProfile({}).aiDrawings).toBe(false);
+    expect(readProfile({ aiDrawings: true }).aiDrawings).toBe(true);
+  });
+});
+
+describe("AI drawings on the proposed week (switch in Train › Metodo)", () => {
+  it("draws the new exercises without a drawing; library ones and failures stay as they are", async () => {
+    const { applyDraftDay } = await import("./drafts");
+    const { loadWeek } = await import("../week");
+    const { readSessionDoc, mainOf } = await import("@trama/method");
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U17 Disegni", season: "2026/27", matchWeekday: 7 });
+    const week = await loadWeek(team, "2026-11-23");
+    const ex = (name: string) => ({
+      libraryId: null,
+      drawing: null,
+      name,
+      phase: "centrale" as const,
+      minutes: 20,
+      space: "30x20",
+      players: "6c6",
+      description: "",
+      coaching: "",
+      principle: "",
+      constraints: "",
+      setup: "",
+      conditional: "",
+      system: "",
+      steps: [],
+    });
+    const day = {
+      day: 1,
+      md: "MD+2",
+      title: "Prova",
+      focus: "",
+      plannedRpe: 6,
+      minutes: 40,
+      exercises: [ex("Uno"), ex("Due")],
+    };
+    const draw = vi.fn(async (e: { name: string }) => {
+      if (e.name === "Due") throw new Error("limite");
+      return { ...e, board: { schema: "board/3" } } as never;
+    });
+    await applyDraftDay(team, week, day, [], "18:00", null, draw);
+    const after = await loadWeek(team, "2026-11-23");
+    const items = mainOf(readSessionDoc(after.items.find((i) => i.day === 1)!.session!.doc)!).items;
+    expect(draw).toHaveBeenCalledTimes(2);
+    expect(items.find((e) => e.name === "Uno")!.board).toEqual({ schema: "board/3" });
+    expect(items.find((e) => e.name === "Due")!.board).toBeUndefined();
+  });
+});

@@ -374,6 +374,13 @@ interface SessionDocV2 {
 }
 ```
 
+**Versione `session/3` (23/11/2026, confronto con TrainMind):** come la 2, e ogni esercizio può avere
+`teams?: "teams" | "sub" | "none"`: come le squadre del giorno giocano quell'esercizio («Squadre», «Sottogruppi A/B» su due
+campi, «Nessuna divisione»), come `modoSquadre` di TrainMind; senza scelta l'app lo deduce dall'esercizio (`teamsMode`). La
+2 si legge come 3 (`migrateSessionDocV2`: stessi gruppi, esercizi e id); l'app scrive solo la 3. Le funzioni del database che
+leggono il documento (`apply_field_op`, `get_shared`, `session_rest`, `drill_usage`) accettano 2 e 3 (migrazione
+`20261124090000_session_v3`).
+
 **RLS (oltre alle regole del nucleo):**
 
 | Tabella | Lettura | Scrittura |

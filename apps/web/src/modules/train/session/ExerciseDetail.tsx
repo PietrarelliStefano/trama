@@ -6,11 +6,13 @@ import { it } from "../../../it";
 import { core } from "../../../store";
 import {
   blankBoard,
+  boardSvg,
   exerciseBoard,
   exerciseText,
   fromDrill,
   newerInLibrary,
   sameNameDrill,
+  stepBoard,
   stepsOf,
   toDrillInput,
   type ExerciseStep,
@@ -61,6 +63,8 @@ export function ExerciseDialog({
     }
   };
   const [drawing, setDrawing] = useState(false);
+  // The step whose drawing is open (TrainMind: each progression step has its own drawing).
+  const [drawingStep, setDrawingStep] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const newer = newerInLibrary(e, drills);
@@ -145,6 +149,25 @@ export function ExerciseDialog({
             <div className="row">
               {text("space", s.space)}
               {text("players", s.players)}
+              {/* TrainMind's «Squadre / Sottogruppi A/B / Nessuna divisione» for this exercise (session/3). */}
+              <label className="field small">
+                <span>{s.teamsMode}</span>
+                <select
+                  value={e.teams ?? "auto"}
+                  onChange={(x) => {
+                    const { teams: _t, ...rest } = e;
+                    setE(
+                      x.target.value === "auto" ? rest : { ...rest, teams: x.target.value as "teams" | "sub" | "none" },
+                    );
+                  }}
+                >
+                  {(["auto", "teams", "sub", "none"] as const).map((m) => (
+                    <option key={m} value={m}>
+                      {s.teamsModes[m]}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
             {text("principle", s.principle)}
             <label className="field">
@@ -206,6 +229,20 @@ export function ExerciseDialog({
                       value={st.description}
                       onChange={(x) => put({ description: x.target.value })}
                     />
+                    <div className="row tight">
+                      {(() => {
+                        const b = stepBoard(st, st.title || e.name);
+                        return b ? (
+                          <div
+                            className="thumb"
+                            dangerouslySetInnerHTML={{ __html: boardSvg(b, st.title || e.name) }}
+                          />
+                        ) : null;
+                      })()}
+                      <button type="button" className="ghost" onClick={() => setDrawingStep(i)}>
+                        {stepBoard(st, e.name) ? s.editStepDrawing(i + 1) : s.drawStep(i + 1)}
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -282,6 +319,26 @@ export function ExerciseDialog({
           </div>
         </div>
       </form>
+      {drawingStep !== null && stepsOf(e)[drawingStep] && (
+        <DrawDialog
+          board={
+            stepBoard(stepsOf(e)[drawingStep]!, e.name) ??
+            exerciseBoard(e) ??
+            blankBoard(stepsOf(e)[drawingStep]!.title || e.name)
+          }
+          onSave={(b) =>
+            setE({
+              ...e,
+              steps: stepsOf(e).map((x, k) => {
+                if (k !== drawingStep) return x;
+                const { schema: _s, ...rest } = x;
+                return { ...rest, board: b };
+              }),
+            })
+          }
+          onClose={() => setDrawingStep(null)}
+        />
+      )}
       {drawing && (
         <DrawDialog
           board={exerciseBoard(e) ?? blankBoard(e.name)}

@@ -13,10 +13,11 @@ import {
   needsOf,
   proposeSessionTeams,
   proposeStarters,
+  parseTeams,
   roleOf,
   sessionSystems,
 } from "@trama/lineup";
-import { BASE_DRILLS, drillCopy, type Exercise, type SessionTeam } from "@trama/method";
+import { BASE_DRILLS, drillCopy, teamsModeOf, type Exercise, type SessionTeam, type TeamsMode } from "@trama/method";
 import baseDrawings from "@trama/board-core/fixtures/trainmind-base-drills.json";
 import { it } from "../../it";
 
@@ -157,6 +158,35 @@ export function sessionTeams(
   return proposeSessionTeams(present, k, teamsSystems(exercises, systems), mulberry32(seed));
 }
 
+/** An exercise played by teams (TrainMind's `isTeamGame`): not warm-up or conditioning, with numbers or a game. */
+export const isTeamGame = (e: Pick<Exercise, "phase" | "name" | "players" | "description">) =>
+  e.phase !== "attivazione" &&
+  e.phase !== "condizionale" &&
+  (parseTeams(e).sizes.length > 0 || /partita|squadre|torneo|rondo|possesso/i.test(`${e.name} ${e.players ?? ""}`));
+
+/**
+ * How the teams of the day play an exercise (TrainMind's `exMode`): the coach's choice, otherwise sub-groups on two
+ * fields (two games, «2 campi», tournament, rondo), whole teams for a game, nothing for the rest.
+ */
+export function teamsMode(e: Exercise): TeamsMode {
+  const chosen = teamsModeOf(e);
+  if (chosen) return chosen;
+  if (!isTeamGame(e)) return "none";
+  const g = `${e.players ?? ""} ${e.name}`.toLowerCase();
+  return parseTeams(e).sizes.length >= 4 || /(2|due)\s*(campi|griglie|quadrati)|torneo|parallelo|rondo/.test(g)
+    ? "sub"
+    : "teams";
+}
+
+/** The teams of the day in an exercise as text («Rossi contro Blu», «Campo 1: Rossi A – Blu A · …»), or "". */
+export function teamsLine(mode: TeamsMode, teamCount: number): string {
+  const t = it.modules.train.sessionEdit;
+  const names = Array.from({ length: teamCount }, (_, k) => t.teamName(k));
+  if (!teamCount || mode === "none") return "";
+  if (mode === "teams") return names.join(t.against);
+  return teamCount === 2 ? t.fields(names[0]!, names[1]!) : names.map((n) => `${n} A / ${n} B`).join(" · ");
+}
+
 /** The systems the teams of the day are balanced on (TrainMind: match of the week, exercises, team). */
 export const teamsSystems = (
   exercises: readonly Exercise[],
@@ -258,6 +288,20 @@ export interface ExerciseStep {
   title: string;
   players: string;
   description: string;
+  /** Drawing of the step (Trama Board `board/n`), or TrainMind's `schema`: each step has its own, as in TrainMind. */
+  board?: unknown;
+  schema?: unknown;
+}
+
+/** The drawing of a progression step, or null (no drawing guessed from the text: only the coach's). */
+export function stepBoard(st: ExerciseStep, title: string): BoardDoc | null {
+  try {
+    if (st.board) return migrate(st.board);
+    if (st.schema) return fromTrainMind(st.schema as Parameters<typeof fromTrainMind>[0], { title });
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 /** Progression steps, from TrainMind (`titolo`, `giocatori`, `descrizione`) or the AI (English keys). */
@@ -268,6 +312,8 @@ export function stepsOf(e: { steps?: unknown[] }): ExerciseStep[] {
       title: exerciseText(o.title ?? o.titolo),
       players: exerciseText(o.players ?? o.giocatori),
       description: exerciseText(o.description ?? o.descrizione ?? (typeof x === "string" ? x : "")),
+      ...(o.board ? { board: o.board } : {}),
+      ...(o.schema ? { schema: o.schema } : {}),
     };
   });
 }

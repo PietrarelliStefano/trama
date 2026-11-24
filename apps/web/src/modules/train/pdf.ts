@@ -9,7 +9,7 @@
 import { ui } from "@trama/tokens";
 import { jsPDF } from "jspdf";
 import type { Exercise, TrainProfile } from "@trama/method";
-import { exerciseText, stepsOf } from "./exercises";
+import { exerciseText, isTeamGame, stepBoard, stepsOf, teamsLine, teamsMode } from "./exercises";
 import { spaceCheck } from "./space";
 import { it } from "../../it";
 import { addSuiteFonts, type PdfFonts } from "./pdfFonts";
@@ -46,6 +46,12 @@ export interface PdfSession {
 }
 
 export type Drawing = { url: string; ratio: number } | null;
+
+/** The teams of the day in this exercise («Campo 1: Rossi A – Blu A …»), or "" (TrainMind's field PDF). */
+export function teamsText(e: Exercise, teamCount: number): string {
+  if (!teamCount || !(e.teams || isTeamGame(e))) return "";
+  return teamsLine(teamsMode(e), teamCount);
+}
 
 /** «21 m²/giocatore» with «stretto» / «largo» outside the range of the kind of work, or "". */
 export function spaceText(e: Exercise, md: string, spaces?: TrainProfile["spaces"]): string {
@@ -220,7 +226,9 @@ export async function sessionPdf(
         y += 6;
         y += write(e.name, 11, "bold", tx, tw);
         y += write(
-          [e.space, e.players, spaceText(e, data.md, data.spaces)].filter(Boolean).join(" · "),
+          [e.space, e.players, spaceText(e, data.md, data.spaces), teamsText(e, data.teams.length)]
+            .filter(Boolean)
+            .join(" · "),
           8.5,
           "normal",
           tx,
@@ -229,12 +237,43 @@ export async function sessionPdf(
         );
         for (const [x, size] of parts) y += write(x, size, "normal", tx, tw);
         y = Math.max(y, y0 + ih) + 4;
+        // The steps' own drawings in a row under the exercise (TrainMind's full PDF).
+        const drawn = steps.map((st, k) => ({ st, k })).filter(({ st }) => stepBoard(st, e.name));
+        if (drawn.length) {
+          const sw = Math.min(44, (full - (drawn.length - 1) * 4) / drawn.length);
+          const pics = await Promise.all(
+            drawn.map(({ st }) =>
+              drawingOf({ ...e, name: st.title || e.name, board: st.board, schema: st.schema }).catch(() => null),
+            ),
+          );
+          const sh = Math.max(...pics.map((p) => (p ? sw * p.ratio : 0)));
+          if (sh > 0) {
+            need(sh + 8);
+            drawn.forEach(({ k }, n) => {
+              const p = pics[n];
+              const x = M + n * (sw + 4);
+              doc.setFont(F.text, "bold");
+              doc.setFontSize(7);
+              doc.setTextColor(ui.light.textMuted);
+              doc.text(T(`${s.step} ${k + 1}`), x, y + 2);
+              if (p) doc.addImage(p.url, "PNG", x, y + 3, sw, sw * p.ratio, undefined, "FAST");
+            });
+            y += sh + 7;
+          }
+        }
       } else {
         const iw = 38;
         const ih = img ? Math.min(28, iw * img.ratio) : 0;
         const tx = M + 20 + iw + 4;
         const tw = W - M - tx;
-        const meta = [String(e.phase), `${e.minutes}'`, e.space, e.players, spaceText(e, data.md, data.spaces)]
+        const meta = [
+          String(e.phase),
+          `${e.minutes}'`,
+          e.space,
+          e.players,
+          spaceText(e, data.md, data.spaces),
+          teamsText(e, data.teams.length),
+        ]
           .filter(Boolean)
           .join(" · ");
         const stepLine = steps.length

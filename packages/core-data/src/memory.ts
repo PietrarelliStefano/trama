@@ -434,7 +434,7 @@ export class MemoryCoreData implements CoreApi {
         schema?: string;
         groups?: { id: string; items: { id?: string; drillId?: string }[] }[];
       } | null;
-      const groups = d?.schema === "session/2" ? (d.groups ?? []) : [];
+      const groups = d?.schema === "session/2" || d?.schema === "session/3" ? (d.groups ?? []) : [];
       const day = e.startsAt.slice(0, 10);
       for (const g of groups)
         for (const i of g.items) {
@@ -1027,7 +1027,7 @@ export class MemoryCoreData implements CoreApi {
           notes?: string;
           groups?: { id: string; playerIds: string[] | "rest" }[];
         } | null;
-        if (!s || !doc || doc.schema !== "session/2") return "seduta non trovata";
+        if (!s || !doc || (doc.schema !== "session/2" && doc.schema !== "session/3")) return "seduta non trovata";
         if (op.kind === "note") doc.notes = String(p.text ?? "").slice(0, 500);
         else {
           if (!doc.groups?.some((g) => g.id === p.groupId)) return "gruppo non più nella seduta";
@@ -1084,7 +1084,7 @@ export class MemoryCoreData implements CoreApi {
         items?: unknown[];
         groups?: { id: string; name: string; items: unknown[] }[];
       } | null;
-      if (d?.schema === "session/2") return d.groups ?? [];
+      if (d?.schema === "session/2" || d?.schema === "session/3") return d.groups ?? [];
       if (d?.schema === "session/1") return [{ id: "main", name: "Principale", items: d.items ?? [] }];
       return [];
     };
