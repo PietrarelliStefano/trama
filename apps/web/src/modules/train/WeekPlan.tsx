@@ -310,7 +310,12 @@ export function WeekPlanPanel({
   inPanel = false,
   onGoal,
   onMatchDay,
+  startReviewing = false,
+  onReviewClosed,
 }: {
+  /** Opened from a link to the review (`#/settimana/dopo-partita/<monday>`): the dialog opens once the week is read. */
+  startReviewing?: boolean;
+  onReviewClosed?: () => void;
   /** Inside the side panel of the week (plan 2.0, T5): the panel already carries the title. */
   inPanel?: boolean;
   /** The goal of the week changed here («Usa come obiettivo»): the week page reads it again. */
@@ -329,6 +334,7 @@ export function WeekPlanPanel({
   const toast = useToast();
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
+  const [readFor, setReadFor] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -340,6 +346,7 @@ export function WeekPlanPanel({
         setStored(here);
         setLast(weeks.find((w) => w.weekStart === addDays(monday, -7)) ?? null);
         setPlan(here?.plan ?? EMPTY_WEEK_PLAN);
+        setReadFor(monday);
       },
       (e: Error) => live && setError(e.message),
     );
@@ -349,6 +356,9 @@ export function WeekPlanPanel({
   }, [team.id, monday]);
 
   const match = week.items.find((i) => i.event.kind === "match");
+  useEffect(() => {
+    if (startReviewing && readFor === monday && week.monday === monday) setReviewing(true);
+  }, [startReviewing, readFor, monday, week.monday]);
   const trainingDays = [...new Set(week.items.filter((i) => i.event.kind === "training").map((i) => i.day))].sort();
   const ro = !canEdit;
   const set = (patch: Partial<WeekPlan>) => {
@@ -546,7 +556,10 @@ export function WeekPlanPanel({
           initial={stored?.review ?? null}
           canEdit={canEdit}
           onSaved={(review) => setStored({ teamId: team.id, weekStart: monday, plan, review })}
-          onClose={() => setReviewing(false)}
+          onClose={() => {
+            setReviewing(false);
+            onReviewClosed?.();
+          }}
         />
       )}
     </section>

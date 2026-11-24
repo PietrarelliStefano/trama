@@ -45,6 +45,9 @@ import {
   type TrainWeek,
   type ChatMessage,
   type WeekModel,
+  type TeamTodo,
+  type TeamTodoInput,
+  cleanTodo,
   type WeekModelSession,
   readModelSessions,
   type DrillUsage,
@@ -814,6 +817,35 @@ export class CoreData {
     if (error) throw coreError(error);
   }
 
+  /** «Da fare» of the team: written tasks and what the staff did with the automatic items. */
+  async listTodos(teamId: string): Promise<TeamTodo[]> {
+    const rows = must(
+      await this.db.from("team_todos").select(TODO_COLUMNS).eq("team_id", teamId).order("updated_at"),
+    ) as TodoRow[];
+    return rows.map(todoFromRow);
+  }
+
+  /**
+   * Saves a todo: by `id` (a written task), else by `key` (an automatic item: one row per key, upserted),
+   * else a new written task.
+   */
+  async saveTodo(teamId: string, input: TeamTodoInput, id?: string): Promise<TeamTodo> {
+    const c = cleanTodo(input);
+    const q = id
+      ? this.db.from("team_todos").update(c).eq("id", id)
+      : c.key
+        ? this.db.from("team_todos").upsert({ team_id: teamId, ...c }, { onConflict: "team_id,key" })
+        : this.db.from("team_todos").insert({ team_id: teamId, ...c });
+    const r = (must(await q.select(TODO_COLUMNS)) as TodoRow[])[0];
+    if (!r) throw new Error(it.errors.notFound);
+    return todoFromRow(r);
+  }
+
+  async deleteTodo(id: string): Promise<void> {
+    const { error } = await this.db.from("team_todos").delete().eq("id", id);
+    if (error) throw coreError(error);
+  }
+
   /** The person's saved conversations with the assistant for this team, newest first. */
   async listChatThreads(teamId: string): Promise<ChatThreadSummary[]> {
     const rows = must(
@@ -1276,3 +1308,25 @@ export class CoreData {
     if (error) throw coreError(error);
   }
 }
+
+const TODO_COLUMNS = "id, team_id, key, text, due, snoozed_until, done_at, updated_at";
+interface TodoRow {
+  id: string;
+  team_id: string;
+  key: string | null;
+  text: string | null;
+  due: string | null;
+  snoozed_until: string | null;
+  done_at: string | null;
+  updated_at: string;
+}
+const todoFromRow = (r: TodoRow): TeamTodo => ({
+  id: r.id,
+  teamId: r.team_id,
+  key: r.key,
+  text: r.text,
+  due: r.due,
+  snoozedUntil: r.snoozed_until,
+  doneAt: r.done_at,
+  updatedAt: r.updated_at,
+});

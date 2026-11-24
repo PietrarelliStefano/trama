@@ -31,7 +31,7 @@ import { SuiteNav } from "../../SuiteNav";
 import { FieldMode } from "./field/FieldMode";
 import { PrintSession } from "./PrintSession";
 import { ReadinessPanel } from "./Readiness";
-import { SessionPanel } from "./SessionPanel";
+import { SessionPanel, type SessionTab } from "./SessionPanel";
 import { SessionPage } from "./session/SessionPage";
 import { ShareButton } from "./ShareButton";
 import { setChatWeek, WEEK_CHANGED_EVENT } from "./ai/chatStore";
@@ -60,6 +60,7 @@ import {
 } from "@trama/ui";
 import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
+import { readReviewHref, readSessionHref } from "../../links";
 import { useTeam } from "../../team/team";
 import {
   addBlankSession,
@@ -380,15 +381,28 @@ export default function TrainPage() {
     setDir(to > monday ? 1 : to < monday ? -1 : 0);
     setMonday(to);
   };
-  // A link to one session (`#/settimana/seduta/<monday>/<id>`, e.g. from «Da fare» in Oggi): its week, then the
-  // session open; the address goes back to the week's.
+  // A link to one session (`#/settimana/seduta/<monday>/<id>[/modifica|/dopo]`, e.g. «Apri» in «Da fare» in Oggi):
+  // its week, then the session open on that tab; `#/settimana/dopo-partita/<monday>`: that week with the match
+  // review open. The address goes back to the week's.
   const wanted = useRef<string | null>(null);
+  const [openTab, setOpenTab] = useState<{ id: string; tab: SessionTab } | null>(null);
+  const [reviewAsked, setReviewAsked] = useState(false);
   useEffect(() => {
     const go = () => {
-      const m = /^#\/settimana\/seduta\/(\d{4}-\d{2}-\d{2})\/([\w-]+)/.exec(location.hash);
+      const review = readReviewHref(location.hash);
+      if (review) {
+        setMonday(review);
+        setOpen(null);
+        setPlanOpen(true);
+        setReviewAsked(true);
+        history.replaceState(null, "", "#/settimana");
+        return;
+      }
+      const m = readSessionHref(location.hash);
       if (!m) return;
-      wanted.current = m[2]!;
-      setMonday(m[1]!);
+      wanted.current = m.eventId;
+      setOpenTab(m.tab ? { id: m.eventId, tab: m.tab } : null);
+      setMonday(m.monday);
       history.replaceState(null, "", "#/settimana");
     };
     go();
@@ -845,7 +859,11 @@ export default function TrainPage() {
                       <SessionPanel
                         key={opened.event.id}
                         item={opened}
-                        {...(freshId === opened.event.id ? { startTab: "edit" as const, fresh: true } : {})}
+                        {...(freshId === opened.event.id
+                          ? { startTab: "edit" as const, fresh: true }
+                          : openTab?.id === opened.event.id
+                            ? { startTab: openTab.tab }
+                            : {})}
                         team={team}
                         canEdit={canEdit}
                         onChange={reload}
@@ -920,7 +938,14 @@ export default function TrainPage() {
                 <ReadinessPanel team={team} canEdit={canEdit} />
               </div>
             </div>
-            <Drawer open={planOpen && !!week} title={it.modules.train.plan.title} onClose={() => setPlanOpen(false)}>
+            <Drawer
+              open={planOpen && !!week}
+              title={it.modules.train.plan.title}
+              onClose={() => {
+                setPlanOpen(false);
+                setReviewAsked(false);
+              }}
+            >
               {week && (
                 <WeekPlanPanel
                   team={team}
@@ -928,6 +953,8 @@ export default function TrainPage() {
                   week={week}
                   canEdit={canEdit}
                   inPanel
+                  startReviewing={reviewAsked}
+                  onReviewClosed={() => setReviewAsked(false)}
                   onGoal={() => setGoalVersion((v) => v + 1)}
                   onMatchDay={async () => {
                     // As TrainMind: the sessions take the MD label of their day for the new match day.

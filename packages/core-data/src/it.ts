@@ -100,6 +100,8 @@ export const it = {
     notInTeam: "il giocatore non è della squadra della partita",
     inviteGone: "invito scaduto, già usato o revocato",
     noConsent: "Serve il consenso del giocatore (o del genitore) per il benessere.",
+    todoText: "Scrivi cosa c'è da fare.",
+    todoKey: "Voce di «Da fare» non riconosciuta.",
     future: "il benessere non si inserisce per un giorno futuro",
     database: (msg: string) => `Operazione non riuscita: ${msg}`,
   },

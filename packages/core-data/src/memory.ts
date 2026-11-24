@@ -21,6 +21,8 @@ import type {
   MatchPlan,
   ChatMessage,
   WeekModel,
+  TeamTodo,
+  TeamTodoInput,
   WeekModelSession,
   DrillUsage,
   ExerciseRating,
@@ -67,6 +69,7 @@ import {
   MAX_CHAT_THREADS,
   readMatchPlan,
   readModelSessions,
+  cleanTodo,
   hasOutcome,
   readOutcome,
   readStandings,
@@ -134,6 +137,7 @@ export class MemoryCoreData implements CoreApi {
   private chats = new Map<string, ChatMessage[]>();
   private threads: (ChatThread & { teamId: string })[] = [];
   private weekModels: WeekModel[] = [];
+  private todos: TeamTodo[] = [];
   private guests: SessionGuest[] = [];
   private analyses: (MatchAnalysis & { clientId: string })[] = [];
   private plans = new Map<string, MatchPlan>();
@@ -652,6 +656,36 @@ export class MemoryCoreData implements CoreApi {
 
   async deleteWeekModel(id: string): Promise<void> {
     this.weekModels = this.weekModels.filter((m) => m.id !== id);
+  }
+
+  async listTodos(teamId: string): Promise<TeamTodo[]> {
+    return structuredClone(this.todos.filter((x) => x.teamId === teamId));
+  }
+
+  async saveTodo(teamId: string, input: TeamTodoInput, id?: string): Promise<TeamTodo> {
+    const c = cleanTodo(input);
+    const old = id
+      ? this.todos.find((x) => x.id === id)
+      : c.key
+        ? this.todos.find((x) => x.teamId === teamId && x.key === c.key)
+        : undefined;
+    if (id && !old) throw notFound();
+    const row: TeamTodo = {
+      id: old?.id ?? this.id(),
+      teamId,
+      key: c.key,
+      text: c.text,
+      due: c.due,
+      snoozedUntil: c.snoozed_until,
+      doneAt: c.done_at,
+      updatedAt: this.now(),
+    };
+    this.todos = [...this.todos.filter((x) => x.id !== row.id), row];
+    return structuredClone(row);
+  }
+
+  async deleteTodo(id: string): Promise<void> {
+    this.todos = this.todos.filter((x) => x.id !== id);
   }
 
   async listChatThreads(teamId: string): Promise<ChatThreadSummary[]> {
