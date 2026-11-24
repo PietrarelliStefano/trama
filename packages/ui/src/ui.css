@@ -170,6 +170,10 @@
   max-width: 11rem;
   font-variant-numeric: tabular-nums;
 }
+.tu-time {
+  max-width: 6.5rem;
+  font-variant-numeric: tabular-nums;
+}
 
 .tu-form-grid {
   display: grid;

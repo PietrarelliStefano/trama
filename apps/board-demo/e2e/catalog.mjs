@@ -2,7 +2,7 @@
  * Control screenshots of the @trama/ui catalogue (plan 2.0, T3), with Playwright's Chromium:
  *   pnpm --filter board-demo build && pnpm --filter board-demo catalog
  * For each `section[data-component]` of catalog.html, in the dark and light themes, compares a screenshot
- * with the one in e2e/catalog/<theme>/ (share of clearly different pixels ≤ 0.5 %). A missing control
+ * with the one in e2e/catalog/<theme>/ (share of clearly different pixels ≤ 0.5 %, one pixel of size allowed). A missing control
  * image is written; UPDATE=1 rewrites them all after a wanted change (look at them before committing).
  * Also: no page errors, no sideways scroll at 390 px, dialog, confirm and drawer open and close with Esc.
  */
@@ -44,25 +44,39 @@ async function diffShare(page, a, b) {
           img.src = `data:image/png;base64,${src}`;
         });
       const [ia, ib] = await Promise.all([load(x), load(y)]);
-      if (ia.width !== ib.width || ia.height !== ib.height) return 1;
-      const read = (img) => {
+      // A section that starts at a fractional pixel (a block added above it) can come out one pixel taller or
+      // shorter: compare the common area, aligned at either edge, and keep the closer one; a bigger difference
+      // in size is a real change.
+      const dw = ia.width - ib.width;
+      const dh = ia.height - ib.height;
+      if (Math.abs(dw) > 1 || Math.abs(dh) > 1) return 1;
+      const w = Math.min(ia.width, ib.width);
+      const h = Math.min(ia.height, ib.height);
+      const read = (img, x0, y0) => {
         const c = document.createElement("canvas");
-        c.width = img.width;
-        c.height = img.height;
+        c.width = w;
+        c.height = h;
         const ctx = c.getContext("2d");
-        ctx.drawImage(img, 0, 0);
-        return ctx.getImageData(0, 0, c.width, c.height).data;
+        ctx.drawImage(img, -x0, -y0);
+        return ctx.getImageData(0, 0, w, h).data;
       };
-      const [da, db] = [read(ia), read(ib)];
-      let diff = 0;
-      for (let i = 0; i < da.length; i += 4)
-        if (
-          Math.abs(da[i] - db[i]) > 48 ||
-          Math.abs(da[i + 1] - db[i + 1]) > 48 ||
-          Math.abs(da[i + 2] - db[i + 2]) > 48
-        )
-          diff++;
-      return diff / (da.length / 4);
+      const share = (ax, ay, bx, by) => {
+        const [da, db] = [read(ia, ax, ay), read(ib, bx, by)];
+        let diff = 0;
+        for (let i = 0; i < da.length; i += 4)
+          if (
+            Math.abs(da[i] - db[i]) > 48 ||
+            Math.abs(da[i + 1] - db[i + 1]) > 48 ||
+            Math.abs(da[i + 2] - db[i + 2]) > 48
+          )
+            diff++;
+        return diff / (da.length / 4);
+      };
+      let best = 1;
+      for (const sx of dw ? [0, 1] : [0])
+        for (const sy of dh ? [0, 1] : [0])
+          best = Math.min(best, share(dw > 0 ? sx : 0, dh > 0 ? sy : 0, dw < 0 ? sx : 0, dh < 0 ? sy : 0));
+      return best;
     },
     [a, b],
   );

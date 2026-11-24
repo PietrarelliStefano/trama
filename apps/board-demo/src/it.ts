@@ -66,6 +66,7 @@ export const it = {
       { value: "mid", label: "Centrocampista" },
     ],
     day: "Giorno",
+    time: "Ora",
     goals: "Gol",
     minutes: "Minuti",
     showPast: "Mostra anche gli eventi passati",

@@ -910,10 +910,21 @@ try {
     await page.getByRole("radio", { name: "Partita" }).check();
     await page.getByLabel("Data").fill(dmy(day));
     await page.getByLabel("Avversario").fill(`Avversaria ${day}`);
+    // TimeField: hh:mm on 24 hours whatever the browser's language, short forms completed.
+    if (day === at(5)) await page.getByLabel("Ora", { exact: true }).fill("2045");
     if (SHOTS && day === at(5)) await page.locator("dialog[open]").screenshot({ path: `${SHOTS}/app-evento.png` });
     await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByText(`Avversaria ${day}`).first().waitFor({ timeout: 5000 });
   }
+  check(
+    (
+      await page
+        .locator("li", { hasText: `Avversaria ${at(5)}` })
+        .first()
+        .textContent()
+    ).includes("20:45"),
+    "l'ora scritta «2045» diventa 20:45 (24 ore, non il formato del browser)",
+  );
   await nav.getByRole("link", { name: "Train" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
