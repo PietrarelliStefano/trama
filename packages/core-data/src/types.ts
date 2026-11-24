@@ -28,7 +28,7 @@ export type OrgKind = "personal" | "club";
 export type Foot = "left" | "right" | "both";
 export type EventKind = "match" | "training" | "other";
 export type AttendanceStatus = "present" | "absent" | "excused" | "injured" | "late";
-export type AvailabilityStatus = "injured" | "ill" | "absent" | "suspended" | "doubtful";
+export type AvailabilityStatus = "injured" | "ill" | "absent" | "suspended" | "doubtful" | "first_team";
 
 export interface Org {
   id: string;

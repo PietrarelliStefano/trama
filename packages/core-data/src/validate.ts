@@ -115,7 +115,7 @@ export const attendanceInput = z.object({
 export const availabilityInput = z
   .object({
     playerId: z.uuid(),
-    status: z.enum(["injured", "ill", "absent", "suspended", "doubtful"]),
+    status: z.enum(["injured", "ill", "absent", "suspended", "doubtful", "first_team"]),
     fromDate: date(f.fromDate),
     toDate: date(f.toDate)
       .nullish()

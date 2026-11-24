@@ -16,7 +16,7 @@ import { today } from "./dates";
 import { PlayerDialog } from "./Roster";
 
 const t = it.team.player;
-const STATUSES: AvailabilityStatus[] = ["injured", "ill", "doubtful", "absent", "suspended"];
+const STATUSES: AvailabilityStatus[] = ["injured", "ill", "doubtful", "absent", "first_team", "suspended"];
 const short = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
 /** Text of one availability record: «infortunato · dal 10/11 · rientro 28/11». */
@@ -160,7 +160,10 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
               .join(" · ") || t.noData}
           </span>
         </div>
-        <StatusDot status={status ? "out" : "ok"} label={status ? t.statuses[status] : t.available} />
+        <StatusDot
+          status={!status ? "ok" : status === "doubtful" || status === "first_team" ? "warn" : "out"}
+          label={status ? t.statuses[status] : t.available}
+        />
         <div className="row">
           {canEdit && <Button onClick={() => setEditing(true)}>{it.roster.edit}</Button>}
           <TextLink href="#/squadra">{t.toRoster}</TextLink>

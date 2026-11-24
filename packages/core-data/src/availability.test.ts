@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outOn, recentlyBack, statusOn, unavailableOn } from "./availability";
+import { outForMatchOn, outOn, recentlyBack, statusOn, unavailableOn } from "./availability";
 import type { Availability } from "./types";
 
 const rec = (r: Partial<Availability>): Availability => ({
@@ -32,6 +32,17 @@ describe("availability as in TrainMind", () => {
     const list = [rec({ playerId: "a", status: "doubtful" }), rec({ playerId: "b", status: "injured" })];
     expect([...unavailableOn(list, "2026-11-16").keys()].sort()).toEqual(["a", "b"]);
     expect([...outOn(list, "2026-11-16").keys()]).toEqual(["b"]);
+  });
+
+  it("a player in the first team is out of the trainings, until the coach says otherwise, but plays", () => {
+    const list = [
+      rec({ playerId: "a", status: "first_team" }),
+      rec({ playerId: "b", status: "doubtful" }),
+      rec({ playerId: "c", status: "suspended" }),
+    ];
+    expect(statusOn([list[0]!], "2027-03-01")).toBe("first_team");
+    expect([...outOn(list, "2026-11-20").keys()].sort()).toEqual(["a", "c"]);
+    expect([...outForMatchOn(list, "2026-11-20").keys()]).toEqual(["c"]);
   });
 
   it("back from an injury in the last 14 days, unless out again", () => {
