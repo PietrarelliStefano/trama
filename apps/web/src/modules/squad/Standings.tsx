@@ -1,5 +1,6 @@
 /** The league table (parity with TrainMind's «Classifica»): copied by the coach, read by the AI. */
 import type { StandingRow, Standings as Table, Team } from "@trama/core-data";
+import { DataTable } from "@trama/ui";
 import { useEffect, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -59,62 +60,68 @@ export function Standings({ team, canEdit }: { team: Team; canEdit: boolean }) {
             />
           </label>
         </div>
-        <div className="table-wrap">
-          <table className="standings edit">
-            <thead>
-              <tr>
-                <th>{t.team}</th>
-                {NUMBERS.map((k) => (
-                  <th key={k}>{t.cols[k]}</th>
-                ))}
-                <th>{t.ours}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {draft.rows.map((r, i) => (
-                <tr key={i}>
-                  <td>
-                    <input
-                      aria-label={t.teamOf(i + 1)}
-                      value={r.team}
-                      onChange={(e) => put(i, { team: e.target.value })}
-                    />
-                  </td>
-                  {NUMBERS.map((k) => (
-                    <td key={k}>
-                      <input
-                        type="number"
-                        min={0}
-                        aria-label={`${t.cols[k]} · ${r.team || t.teamOf(i + 1)}`}
-                        value={r[k]}
-                        onChange={(e) => put(i, { [k]: Number(e.target.value) })}
-                      />
-                    </td>
-                  ))}
-                  <td>
-                    <input
-                      type="radio"
-                      name="ours"
-                      aria-label={t.oursOf(r.team || t.teamOf(i + 1))}
-                      checked={r.ours}
-                      onChange={() => put(i, { ours: true })}
-                    />
-                  </td>
-                  <td>
-                    <button
-                      className="ghost danger"
-                      aria-label={t.removeRow(r.team || t.teamOf(i + 1))}
-                      onClick={() => setDraft({ ...draft, rows: draft.rows.filter((_, k) => k !== i) })}
-                    >
-                      ✕
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          label={t.title}
+          rows={draft.rows.map((r, i) => ({ r, i }))}
+          rowKey={({ i }) => String(i)}
+          columns={[
+            {
+              key: "team",
+              header: t.team,
+              primary: true,
+              cell: ({ r, i }) => (
+                <input
+                  className="tu-input"
+                  aria-label={t.teamOf(i + 1)}
+                  value={r.team}
+                  onChange={(e) => put(i, { team: e.target.value })}
+                />
+              ),
+            },
+            ...NUMBERS.map((k) => ({
+              key: k,
+              header: t.cols[k],
+              numeric: true,
+              cell: ({ r, i }: { r: StandingRow; i: number }) => (
+                <input
+                  className="tu-input"
+                  type="number"
+                  min={0}
+                  aria-label={`${t.cols[k]} · ${r.team || t.teamOf(i + 1)}`}
+                  value={r[k]}
+                  onChange={(e) => put(i, { [k]: Number(e.target.value) })}
+                />
+              ),
+            })),
+            {
+              key: "ours",
+              header: t.ours,
+              cell: ({ r, i }) => (
+                <input
+                  type="radio"
+                  name="ours"
+                  aria-label={t.oursOf(r.team || t.teamOf(i + 1))}
+                  checked={r.ours}
+                  onChange={() => put(i, { ours: true })}
+                />
+              ),
+            },
+            {
+              key: "remove",
+              header: "",
+              actions: true,
+              cell: ({ r, i }) => (
+                <button
+                  className="ghost danger"
+                  aria-label={t.removeRow(r.team || t.teamOf(i + 1))}
+                  onClick={() => setDraft({ ...draft, rows: draft.rows.filter((_, k) => k !== i) })}
+                >
+                  ✕
+                </button>
+              ),
+            },
+          ]}
+        />
         <div>
           <button onClick={() => setDraft({ ...draft, rows: [...draft.rows, { ...EMPTY_ROW }] })}>+ {t.addRow}</button>
         </div>
@@ -159,37 +166,28 @@ export function Standings({ team, canEdit }: { team: Team; canEdit: boolean }) {
       {!table?.rows.length ? (
         <p className="muted">{t.empty}</p>
       ) : (
-        <div className="table-wrap">
-          <table className="standings">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>{t.team}</th>
-                {NUMBERS.map((k) => (
-                  <th key={k}>{t.cols[k]}</th>
-                ))}
-                <th>{t.cols.diff}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {table.rows.map((r, i) => (
-                <tr key={i} className={r.ours ? "ours" : ""}>
-                  <td className="num">{i + 1}</td>
-                  <td>{r.team}</td>
-                  {NUMBERS.map((k) => (
-                    <td key={k} className="num">
-                      {k === "points" ? <b>{r[k]}</b> : r[k]}
-                    </td>
-                  ))}
-                  <td className="num">
-                    {r.goalsFor - r.goalsAgainst > 0 ? "+" : ""}
-                    {r.goalsFor - r.goalsAgainst}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          label={t.title}
+          rows={table.rows.map((r, i) => ({ r, i }))}
+          rowKey={({ i }) => String(i)}
+          rowTone={({ r }) => (r.ours ? "highlight" : undefined)}
+          columns={[
+            { key: "position", header: t.rank, numeric: true, cell: ({ i }) => i + 1 },
+            { key: "team", header: t.team, primary: true, cell: ({ r }) => r.team },
+            ...NUMBERS.map((k) => ({
+              key: k,
+              header: t.cols[k],
+              numeric: true,
+              cell: ({ r }: { r: StandingRow }) => (k === "points" ? <b>{r[k]}</b> : r[k]),
+            })),
+            {
+              key: "diff",
+              header: t.cols.diff,
+              numeric: true,
+              cell: ({ r }) => `${r.goalsFor - r.goalsAgainst > 0 ? "+" : ""}${r.goalsFor - r.goalsAgainst}`,
+            },
+          ]}
+        />
       )}
       {table?.note && <p className="muted small">{table.note}</p>}
       {canEdit && (

@@ -2,7 +2,16 @@
  * Calendario: trainings and matches of the team, and the attendance of each one (status, RPE,
  * minutes for matches). From today on by default; past events on request.
  */
-import { DateField, MonthGrid, TimeField, monthDays, Segmented, useConfirm, type MonthEntry } from "@trama/ui";
+import {
+  DataTable,
+  DateField,
+  MonthGrid,
+  TimeField,
+  monthDays,
+  Segmented,
+  useConfirm,
+  type MonthEntry,
+} from "@trama/ui";
 import type {
   Attendance,
   AttendanceStatus,
@@ -249,55 +258,65 @@ export function AttendancePanel({
             </div>
           </div>
           {prefilled && <p className="muted small">{it.calendar.prefilled}</p>}
-          <table className="list">
-            <tbody>
-              {players.map((p) => {
-                const r = rows[p.id] ?? { status: "", rpe: "", minutes: "" };
-                return (
-                  <tr key={p.id}>
-                    <td className="num">{p.number ?? ""}</td>
-                    <td>{playerName(p)}</td>
-                    <td>
-                      <select
-                        aria-label={`${it.calendar.attendance}: ${playerName(p)}`}
-                        value={r.status}
-                        onChange={(e) => set(p.id, { status: e.target.value as AttendanceStatus | "" })}
-                      >
-                        <option value="">—</option>
-                        {STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {it.calendar.statuses[s]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <input
-                        className="tiny"
-                        inputMode="numeric"
-                        aria-label={`${it.calendar.rpe}: ${playerName(p)}`}
-                        placeholder={it.calendar.rpe}
-                        value={r.rpe}
-                        onChange={(e) => set(p.id, { rpe: e.target.value.replace(/\D/g, "").slice(0, 2) })}
-                      />
-                    </td>
-                    {match && (
-                      <td>
+          <DataTable
+            label={it.calendar.attendance}
+            rows={players}
+            rowKey={(p) => p.id}
+            columns={[
+              { key: "number", header: it.calendar.number, numeric: true, cell: (p) => p.number ?? "" },
+              { key: "player", header: it.calendar.player, primary: true, cell: (p) => playerName(p) },
+              {
+                key: "status",
+                header: it.calendar.attendance,
+                cell: (p) => (
+                  <select
+                    aria-label={`${it.calendar.attendance}: ${playerName(p)}`}
+                    value={rows[p.id]?.status ?? ""}
+                    onChange={(e) => set(p.id, { status: e.target.value as AttendanceStatus | "" })}
+                  >
+                    <option value="">—</option>
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {it.calendar.statuses[s]}
+                      </option>
+                    ))}
+                  </select>
+                ),
+              },
+              {
+                key: "rpe",
+                header: it.calendar.rpe,
+                cell: (p) => (
+                  <input
+                    className="tiny"
+                    inputMode="numeric"
+                    aria-label={`${it.calendar.rpe}: ${playerName(p)}`}
+                    placeholder={it.calendar.rpe}
+                    value={rows[p.id]?.rpe ?? ""}
+                    onChange={(e) => set(p.id, { rpe: e.target.value.replace(/\D/g, "").slice(0, 2) })}
+                  />
+                ),
+              },
+              ...(match
+                ? [
+                    {
+                      key: "minutes",
+                      header: it.calendar.minutes,
+                      cell: (p: Player) => (
                         <input
                           className="tiny"
                           inputMode="numeric"
                           aria-label={`${it.calendar.minutes}: ${playerName(p)}`}
                           placeholder={it.calendar.minutes}
-                          value={r.minutes}
+                          value={rows[p.id]?.minutes ?? ""}
                           onChange={(e) => set(p.id, { minutes: e.target.value.replace(/\D/g, "").slice(0, 3) })}
                         />
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
           {error && (
             <p className="error" role="alert">
               {error}

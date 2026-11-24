@@ -750,6 +750,13 @@
 .tu-table td.is-primary {
   font-weight: 600;
 }
+.tu-table tr.is-highlight {
+  background: var(--trama-panel);
+  font-weight: 700;
+}
+.tu-table tr.is-muted > td {
+  opacity: 0.7;
+}
 @media (max-width: 640px) {
   .tu-table,
   .tu-table tbody {

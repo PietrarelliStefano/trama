@@ -1277,9 +1277,6 @@ ul.coverage li.highlighted .cov-bar i {
 input.tiny {
   width: 5ch;
 }
-tr.unavailable td {
-  opacity: 0.7;
-}
 .library-item.on {
   background: var(--raised);
   border-color: var(--line);
@@ -1719,13 +1716,6 @@ table.standings td {
 }
 table.standings .num {
   text-align: right;
-}
-table.standings tr.ours {
-  background: var(--panel);
-  font-weight: 700;
-}
-table.standings.edit input[type="number"] {
-  width: 4.2em;
 }
 
 /* Trama Squad: match plan, laid out like its PDF */

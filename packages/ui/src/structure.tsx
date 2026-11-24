@@ -123,12 +123,15 @@ export function DataTable<T>({
   rowKey,
   label,
   empty,
+  rowTone,
 }: {
   columns: readonly Column<T>[];
   rows: readonly T[];
   rowKey: (row: T) => string;
   label: string;
   empty?: ReactNode;
+  /** A row that stands out (our team in the table) or steps back (a player who is out). */
+  rowTone?: (row: T) => "highlight" | "muted" | undefined;
 }) {
   if (!rows.length && empty) return <>{empty}</>;
   return (
@@ -144,7 +147,7 @@ export function DataTable<T>({
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={rowKey(row)}>
+          <tr key={rowKey(row)} className={rowTone?.(row) ? `is-${rowTone(row)}` : undefined}>
             {columns.map((c) => (
               <td
                 key={c.key}
