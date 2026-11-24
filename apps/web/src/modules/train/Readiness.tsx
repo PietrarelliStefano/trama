@@ -2,10 +2,10 @@
  * Today's readiness of the squad (F3): traffic light with reasons, wellness and consent entered by the
  * coach. Health data: shown only to who the database lets see it, never in links, PDFs or AI requests.
  */
-import { DateField, useConfirm } from "@trama/ui";
+import { Button, DateField, ListRow, RowList, StatusDot, useConfirm } from "@trama/ui";
 import type { Player, Team, Wellness } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
-import { hooper, type ReadinessReason } from "@trama/method";
+import { hooper, type ReadinessColor, type ReadinessReason } from "@trama/method";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -13,6 +13,13 @@ import { today as todayIso } from "../../team/dates";
 import { loadReadiness, WELLNESS_POLICY, type PlayerReadiness } from "./readiness";
 
 const t = it.modules.train.readiness;
+/** The readiness light as the suite's status dot (the colour's name is written beside it). */
+const DOT: Record<ReadinessColor, "ok" | "warn" | "out" | "none"> = {
+  green: "ok",
+  yellow: "warn",
+  red: "out",
+  grey: "none",
+};
 const ITEMS = ["sleep", "stress", "fatigue", "soreness"] as const;
 
 export const reasonText = (r: ReadinessReason): string => {
@@ -192,32 +199,39 @@ export function ReadinessPanel({ team, canEdit }: { team: Team; canEdit: boolean
       )}
       {rows && !rows.length && <p className="muted">{t.noPlayers}</p>}
       {rows && rows.length > 0 && (
-        <ul className="readiness">
+        <RowList label={t.title}>
           {rows.map((r) => (
-            <li key={r.player.id} className={`ready ${r.readiness.color}`}>
-              <span className="light" aria-hidden="true" />
-              <div className="stack tight grow">
-                <span>
-                  <b>{playerName(r.player)}</b> · {t.colors[r.readiness.color]}
+            <ListRow
+              key={r.player.id}
+              leading={<StatusDot status={DOT[r.readiness.color]} label="" />}
+              title={
+                <>
+                  {playerName(r.player)} · {t.colors[r.readiness.color]}
                   {r.today && <span className="muted"> · {t.entered(hooper(r.today))}</span>}
+                </>
+              }
+              meta={
+                <span className="stack tight">
+                  {r.readiness.reasons.length > 0 && <span>{r.readiness.reasons.map(reasonText).join(" · ")}</span>}
+                  {r.today?.note && <i>{r.today.note}</i>}
+                  <span>{t.load7(r.load7, r.reference)}</span>
                 </span>
-                {r.readiness.reasons.length > 0 && (
-                  <span className="muted">{r.readiness.reasons.map(reasonText).join(" · ")}</span>
-                )}
-                {r.today?.note && <span className="note">{r.today.note}</span>}
-                <span className="muted small">{t.load7(r.load7, r.reference)}</span>
-              </div>
-              {canEdit &&
+              }
+              trailing={
+                canEdit &&
                 (r.consent ? (
-                  <button onClick={() => setWellnessFor(r)}>{t.enter}</button>
+                  <Button size="sm" onClick={() => setWellnessFor(r)}>
+                    {t.enter}
+                  </Button>
                 ) : (
-                  <button className="ghost" onClick={() => setConsentFor(r.player)}>
+                  <Button size="sm" variant="quiet" onClick={() => setConsentFor(r.player)}>
                     {t.consent}
-                  </button>
-                ))}
-            </li>
+                  </Button>
+                ))
+              }
+            />
           ))}
-        </ul>
+        </RowList>
       )}
       {consentFor && <ConsentDialog player={consentFor} onDone={reload} onClose={() => setConsentFor(null)} />}
       {wellnessFor && <WellnessDialog row={wellnessFor} onDone={reload} onClose={() => setWellnessFor(null)} />}

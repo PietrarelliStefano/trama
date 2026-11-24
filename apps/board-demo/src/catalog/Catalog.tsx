@@ -26,6 +26,7 @@ import {
   IconButton,
   Input,
   ListRow,
+  RowList,
   MatchSteps,
   MonthGrid,
   Menu,
@@ -279,14 +280,14 @@ export function Catalog() {
         </Block>
         <Block name="Section">
           <Section title={c.sectionTitle} intro={c.sectionIntro} actions={<Button size="sm">{c.rowOpen}</Button>}>
-            <ul className="cat-list">
+            <RowList>
               <ListRow
                 leading={<StatusDot status="ok" label="" />}
                 title={c.rowTitle}
                 meta={c.rowMeta}
                 trailing={<Button size="sm">{c.rowOpen}</Button>}
               />
-            </ul>
+            </RowList>
           </Section>
         </Block>
         <Block name="DataTable">

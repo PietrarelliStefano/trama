@@ -26,7 +26,18 @@ export type { ConfirmOptions } from "./ConfirmDialog";
 export { TextDialog } from "./TextDialog";
 export { Dialog, Drawer, Menu, Tabs, ToastProvider, useToast } from "./overlay";
 export type { MenuItem, TabItem } from "./overlay";
-export { DataTable, EmptyState, FieldRow, FormGrid, ListRow, Notice, PageHeader, Section, Stat } from "./structure";
+export {
+  DataTable,
+  EmptyState,
+  FieldRow,
+  FormGrid,
+  ListRow,
+  Notice,
+  PageHeader,
+  RowList,
+  Section,
+  Stat,
+} from "./structure";
 export type { Column } from "./structure";
 export { DurationBar, MatchSteps, MicrocycleProfile, PitchThumb, PlayerNumber, StatusDot } from "./football";
 export type { DurationSegment, MatchStep, ProfileDay, Status } from "./football";
