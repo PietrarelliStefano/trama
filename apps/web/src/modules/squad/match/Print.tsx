@@ -9,6 +9,7 @@ import { core } from "../../../store";
 import { matchReport } from "../report";
 import { dayLabel, localParts } from "../../../team/dates";
 import { loadMatch, type MatchData } from "./data";
+import { Chip } from "@trama/ui";
 
 const t = it.modules.squad;
 
@@ -44,7 +45,7 @@ export function PrintLineup({ team, eventId }: { team: Team; eventId: string }) 
             {localParts(match.startsAt).time}
           </p>
         </div>
-        {doc && <span className="md-chip">{doc.system}</span>}
+        {doc && <Chip>{doc.system}</Chip>}
       </header>
       {doc ? (
         <>
@@ -122,7 +123,7 @@ export function PrintReport({ team, eventId }: { team: Team; eventId: string }) 
             {match.location ? ` · ${match.location}` : ""}
           </p>
         </div>
-        {data.lineup && <span className="md-chip">{data.lineup.system}</span>}
+        {data.lineup && <Chip>{data.lineup.system}</Chip>}
       </header>
       <p className="report-score">
         <span>{home}</span> <b>{score}</b> <span>{away}</span>

@@ -1295,18 +1295,7 @@ body:not(:has(.tu-rail)) .assistant {
   justify-content: space-between;
   gap: 6px;
 }
-.card-exercises {
-  margin: 4px 0 0;
-  padding-left: 14px;
-  font-size: 0.75rem;
-  line-height: 1.3;
-  text-align: left;
-}
-.card-exercises li {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
 .staff-card {
   margin-top: 10px;
   padding: 10px 12px;
@@ -1547,7 +1536,6 @@ body:not(:has(.tu-rail)) .assistant {
 button,
 a.button,
 label.button,
-.week-card,
 .panel,
 .card,
 .library-item {
@@ -1568,25 +1556,16 @@ label.button,
     radial-gradient(40% 80% at 8% 0%, color-mix(in srgb, var(--prod) 7%, transparent), transparent 70%);
   z-index: -1;
 }
-[data-theme="dark"] .panel,
-[data-theme="dark"] .week-card {
+[data-theme="dark"] .panel {
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
   box-shadow: var(--trama-shadow-panel);
 }
-.week-card:hover,
+
 .library-item:hover {
   border-color: color-mix(in srgb, var(--prod, var(--accent)) 60%, var(--line));
   transform: translateY(-1px);
 }
-.week-day.today {
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--prod, var(--accent)) 9%, transparent);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--prod, var(--accent)) 9%, transparent);
-}
-.week-day.today .week-day-head b {
-  color: var(--accent-text);
-  color: var(--prod, var(--accent-text));
-}
+
 .home:has(> .tu-rail) .team-name {
   font-size: 2rem;
   font-size: clamp(2rem, 3.6vw, 2.7rem);
@@ -1598,7 +1577,6 @@ label.button,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .week-card:hover,
   .library-item:hover {
     transform: none;
   }
@@ -1612,9 +1590,7 @@ label.button,
 /* ── Shapes of the «Regia» language (docs/BRAND.md §10): straight edges and the diagonal cut,
 no rounded boxes ── */
 .panel,
-.week-card,
 .library-item,
-.week-day.today,
 dialog {
   border-radius: 0;
 }
@@ -1634,16 +1610,7 @@ dialog {
   background: var(--prod, var(--accent));
   clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
 }
-.md-chip {
-  font: 600 0.75rem/1 var(--trama-font-mono, monospace);
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: var(--raised);
-  color: var(--ink);
-  /* The MD colour (--k) is set with the week cards' (Settimana). */
-  border-left: 3px solid var(--k, var(--line));
-  border-radius: 0;
-}
+
 .modes {
   display: flex;
   gap: 4px;
@@ -1737,10 +1704,6 @@ label.button.small {
   /* Width of the session sheet: also read by the assistant, which the shell mounts outside the week page. */
   --sheet-w: clamp(520px, 46vw, 720px);
 }
-.week-page {
-  /* Product colour readable as text in both themes (mixed with the text colour). */
-  --prod-text: color-mix(in srgb, var(--prod) 62%, var(--ink));
-}
 
 .week-bar {
   display: flex;
@@ -1748,226 +1711,10 @@ label.button.small {
   gap: 12px;
   flex-wrap: wrap;
 }
-.week-switch {
-  display: inline-flex;
-  align-items: stretch;
-  height: 44px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.week-switch > button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-}
-.week-switch > button:hover {
-  color: var(--ink);
-  background: var(--raised);
-}
-.week-switch-label {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  align-self: center;
-  gap: 8px;
-  min-width: 220px;
-  padding: 0 12px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.week-switch-label b {
-  font: 800 1.1rem/1 var(--trama-font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-.week-switch-label span {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
+
 .week-bar .cycle-line {
   margin: 0;
 }
-/* The board: seven equal columns divided by hairlines, like a wall planner */
-.week-page .week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-}
-.week-page .week-day {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 210px;
-  gap: 8px;
-  padding: 12px 10px 14px;
-  background: var(--panel);
-  border-radius: 0;
-  box-shadow: none;
-}
-.week-page .week-day-head {
-  flex-wrap: wrap;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: baseline;
-  gap: 4px 6px;
-  margin-bottom: 4px;
-}
-.week-page .wd {
-  grid-column: 1 / 3;
-  font: 700 0.75rem/1 var(--trama-font-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.week-page .dnum {
-  grid-row: 2;
-  grid-column: 1;
-  font: 800 1.6rem/1 var(--trama-font-display);
-  font-variant-numeric: tabular-nums;
-}
-.week-page .today-tag {
-  grid-row: 2;
-  grid-column: 2;
-  align-self: center;
-  font: 700 0.75rem/1 var(--trama-font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--prod-text);
-}
-.week-page .week-day-head .md-chip {
-  grid-row: 1 / 3;
-  grid-column: 3;
-  align-self: start;
-}
-.week-page .week-day.today {
-  background: color-mix(in srgb, var(--prod) 7%, var(--panel));
-  box-shadow: inset 0 3px 0 var(--prod);
-}
-.week-page .week-day.today .dnum {
-  color: var(--prod-text);
-}
-.week-page .week-day.matchday {
-  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
-}
-
-/* Cards: the MD colour as a left edge and in the RPE meter */
-.week-page .week-card {
-  --k: var(--line);
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  text-align: left;
-  color: var(--ink);
-  position: relative;
-  gap: 4px;
-  padding: 10px 10px 10px 13px;
-  border: 0;
-  border-radius: 0;
-  clip-path: none;
-  background: var(--raised);
-  box-shadow: inset 3px 0 0 var(--k);
-  transition:
-    transform 0.18s ease,
-    background-color 0.18s ease,
-    box-shadow 0.18s ease;
-}
-.md-chip.dur,
-.week-page .week-card.dur {
-  --k: var(--select);
-}
-.md-chip.ten,
-.md-chip.match,
-.week-page .week-card.ten {
-  --k: var(--danger);
-}
-.md-chip.rec,
-.week-page .week-card.rec {
-  --k: var(--focus);
-}
-.md-chip.vel,
-.md-chip.att,
-.week-page .week-card.vel,
-.week-page .week-card.att,
-.week-page .week-card.match {
-  --k: var(--accent);
-}
-.week-page button.week-card:hover {
-  cursor: pointer;
-  transform: translateY(-2px);
-  box-shadow:
-    inset 3px 0 0 var(--k),
-    var(--trama-shadow-panel);
-}
-.week-page .week-card.open {
-  background: color-mix(in srgb, var(--ink) 9%, var(--raised));
-}
-.week-page .week-card b {
-  font-weight: 600;
-  line-height: 1.25;
-}
-.week-page .card-meta {
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-.open-mark {
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--ink);
-  pointer-events: none;
-}
-.rpe {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-.rpe-meter {
-  position: relative;
-  flex: 1;
-  max-width: 64px;
-  height: 4px;
-  background: var(--line);
-}
-.rpe-meter i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--k);
-}
-.week-page .add-session {
-  min-height: 0;
-  padding: 8px 6px;
-  border: 1px dashed transparent;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-align: left;
-  opacity: 0.6;
-  transition:
-    opacity 0.15s ease,
-    border-color 0.15s ease;
-}
-.week-page .week-day:hover .add-session,
-.week-page .add-session:focus-visible {
-  opacity: 1;
-  border-color: var(--line);
-}
-.week-page .add-session:hover {
-  color: var(--ink);
-  border-color: var(--field-border);
-}
-
 /* The session opens in a sheet on the right; the week stays visible and clickable beside it */
 .session-sheet {
   position: fixed;
@@ -2047,45 +1794,6 @@ body:has(.assistant) .tu-drawer {
 }
 
 @media (max-width: 900px) {
-  .week-page .week {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    background: none;
-    border: 0;
-  }
-  .week-page .week-day {
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    gap: 8px 12px;
-    min-height: 0;
-    padding: 10px 12px;
-  }
-  .week-page .week-day > :not(.week-day-head) {
-    grid-column: 2;
-  }
-  .week-page .week-day-head {
-    grid-row: 1 / span 4;
-    grid-column: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    margin: 0;
-  }
-  .week-page .week-day-head .md-chip {
-    order: 3;
-  }
-  .week-page .add-session {
-    opacity: 1;
-    border-color: var(--line);
-  }
-  .week-switch-label {
-    min-width: 0;
-    flex: 1;
-  }
-  .week-switch {
-    flex: 1;
-  }
   /* The sheet covers the screen: the assistant waits until it is closed. */
   body:has(.week-page.sheet-open) .assistant {
     display: none;
@@ -2102,10 +1810,7 @@ body:has(.assistant) .tu-drawer {
     padding: 12px 16px;
   }
 }
-.week-stage {
-  overflow: hidden;
-  position: relative;
-}
+
 @media (max-width: 600px) {
   .exercise-row {
     flex-wrap: wrap;
@@ -2117,137 +1822,10 @@ body:has(.assistant) .tu-drawer {
     width: 100%;
     justify-content: flex-end;
   }
-  .week-switch {
-    height: 52px;
-  }
-  .week-switch-label {
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 0 4px;
-  }
+
   /* Sheet header on a phone: title and ✕ on one line; the actions below wrap (22/11: ✕ was scrolled away) */
 }
 
-/* ── Oggi (22/11/2026): the week strip at the top, status colours for who is there ── */
-.today-strip {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-}
-.today-strip a.strip-day {
-  --k: var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 124px;
-  padding: 12px;
-  background: var(--panel);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background-color 0.15s ease;
-}
-.today-strip a.strip-day:hover {
-  background: var(--raised);
-}
-.strip-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.strip-day .wd {
-  font: 700 0.75rem/1 var(--trama-font-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.strip-day .dnum {
-  font: 800 1.6rem/1 var(--trama-font-display);
-  font-variant-numeric: tabular-nums;
-}
-.strip-what {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  margin-top: auto;
-  padding-left: 8px;
-  box-shadow: inset 2px 0 0 var(--k);
-}
-.strip-what b {
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.25;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.strip-what small {
-  color: var(--muted);
-  font-size: 0.75rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.strip-what.rest {
-  box-shadow: none;
-  padding-left: 0;
-}
-.strip-what.dur {
-  --k: var(--select);
-}
-.strip-what.ten {
-  --k: var(--danger);
-}
-.strip-what.rec {
-  --k: var(--focus);
-}
-.strip-what.vel,
-.strip-what.att {
-  --k: var(--accent);
-}
-/* The match is the amber moment of the week (docs/BRAND.md §2) */
-.today-strip a.strip-day.match {
-  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
-  box-shadow: inset 0 3px 0 var(--accent);
-}
-.strip-day.match .strip-what {
-  --k: var(--accent);
-}
-.today-strip a.strip-day.today {
-  background: var(--raised);
-  box-shadow: inset 0 3px 0 var(--ink);
-}
-.today-strip a.strip-day.today .dnum {
-  color: var(--ink);
-}
-.today-strip a.strip-day.past {
-  color: var(--muted);
-}
-.today-strip a.strip-day.past .strip-what {
-  opacity: 0.6;
-}
-.today-strip a.strip-day:focus-visible {
-  outline-offset: -2px;
-}
-
-@media (max-width: 900px) {
-  .today-strip {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .today-strip a.strip-day {
-    flex: 0 0 104px;
-    min-height: 116px;
-    scroll-snap-align: start;
-  }
-}
 /* On the light theme amber is a light colour: more ink in the mix keeps the eyebrow at ≥ 4.5:1 */
 [data-theme="light"] .eyebrow {
   color: color-mix(in srgb, var(--prod, var(--accent)) 45%, var(--ink));

@@ -23,7 +23,6 @@ import {
 } from "@trama/method";
 import type { Team } from "@trama/core-data";
 import { core } from "../../store";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig, type Variants } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../../it";
@@ -49,17 +48,30 @@ import { WeekPlanPanel } from "./WeekPlan";
 import { weekProfile } from "./profile";
 import {
   Button,
+  Chip,
+  DayAdd,
+  DayCard,
+  DayCardMark,
+  DayCardMeta,
+  DayMatch,
   Drawer,
   EmptyState,
   Menu,
   MicrocycleProfile,
   Notice,
   PageHeader,
+  RpeMeter,
   Section,
   Split,
   Stat,
   StatGrid,
   TimeField,
+  WeekDay,
+  WeekGrid,
+  WeekStage,
+  WeekSwitch,
+  WeekSwitchLabel,
+  type DayKind,
 } from "@trama/ui";
 import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
@@ -306,8 +318,12 @@ const weekSlide: Variants = {
   exit: (dir: number) => ({ opacity: 0, x: dir * -28, transition: { duration: 0.12 } }),
 };
 
-const Chevron = ({ left }: { left?: boolean }) =>
-  left ? <ChevronLeft size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />;
+const MotionWeekLabel = motion.create(WeekSwitchLabel);
+const MotionWeek = motion.create(WeekGrid);
+const MotionCardMark = motion.create(DayCardMark);
+/** The colour of a training day from its MD label (the method's data name it «c»). */
+const kindOf = (md: string | null | undefined): DayKind | null =>
+  md ? ((MD_INFO[md as MdLabel]?.kind as DayKind | undefined) ?? null) : null;
 
 /**
  * The tactical goal of the week, in view on the week as in TrainMind, saved by itself (when the field is left
@@ -609,29 +625,27 @@ export default function TrainPage() {
               }
             />
             <div className="week-bar">
-              <div className="week-switch" role="group" aria-label={t.weekNav}>
-                <button aria-label={t.prev} onClick={() => goWeek(addDays(monday, -7))}>
-                  <Chevron left />
-                </button>
+              <WeekSwitch
+                label={t.weekNav}
+                prevLabel={t.prev}
+                nextLabel={t.next}
+                onPrev={() => goWeek(addDays(monday, -7))}
+                onNext={() => goWeek(addDays(monday, 7))}
+              >
                 <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-                  <motion.span
+                  <MotionWeekLabel
                     key={monday}
-                    className="week-switch-label"
                     custom={dir}
                     variants={weekSlide}
                     initial="enter"
                     animate="center"
                     exit="exit"
                     aria-live="polite"
-                  >
-                    <b>{t.weekNo(isoWeek(monday))}</b>
-                    <span>{t.range(shortDate(monday), shortDate(addDays(monday, 6)))}</span>
-                  </motion.span>
+                    week={t.weekNo(isoWeek(monday))}
+                    range={t.range(shortDate(monday), shortDate(addDays(monday, 6)))}
+                  />
                 </AnimatePresence>
-                <button aria-label={t.next} onClick={() => goWeek(addDays(monday, 7))}>
-                  <Chevron />
-                </button>
-              </div>
+              </WeekSwitch>
               <Button variant="quiet" size="sm" onClick={() => goWeek(mondayOf(today()))}>
                 {t.thisWeek}
               </Button>
@@ -674,12 +688,11 @@ export default function TrainPage() {
                 onError={setError}
               />
             )}
-            <div className="week-stage">
+            <WeekStage>
               <AnimatePresence mode="popLayout" initial={false} custom={dir}>
                 {week && (
-                  <motion.div
+                  <MotionWeek
                     key={week.monday}
-                    className="week"
                     custom={dir}
                     variants={weekSlide}
                     initial="enter"
@@ -692,10 +705,15 @@ export default function TrainPage() {
                       const items = week.items.filter((i) => i.day === d);
                       const isToday = date === today();
                       return (
-                        <div
+                        <WeekDay
                           key={d}
-                          className={`week-day${isToday ? " today" : ""}${md === "MD" ? " matchday" : ""}${dropDay === d ? " tu-drop-target" : ""}`}
-                          aria-current={isToday ? "date" : undefined}
+                          weekday={t.days[d] ?? ""}
+                          day={Number(date.slice(8))}
+                          todayLabel={t.todayTag}
+                          today={isToday}
+                          matchday={md === "MD"}
+                          dropping={dropDay === d}
+                          chip={md && <Chip kind={kindOf(md)}>{md}</Chip>}
                           // A session dragged onto another day moves there (same time; the MD label follows).
                           onDragOver={(e) => {
                             if (!dragging || !canEdit || items.some((i) => i.event.kind === "match")) return;
@@ -712,15 +730,9 @@ export default function TrainPage() {
                             void moveSession(moving, week, d).then(reload, (err: Error) => setError(err.message));
                           }}
                         >
-                          <div className="week-day-head">
-                            <span className="wd">{t.days[d]}</span>
-                            <span className="dnum">{Number(date.slice(8))}</span>
-                            {isToday && <span className="today-tag">{t.todayTag}</span>}
-                            {md && <span className={`md-chip ${MD_INFO[md].kind}`}>{md}</span>}
-                          </div>
                           {md === "MD" && !items.some((i) => i.event.kind === "match") && (
                             // The match of the week when the calendar does not have it yet (TrainMind's card).
-                            <div className="week-card match">
+                            <DayMatch>
                               <b>{t.match}</b>
                               <button
                                 className="ghost small"
@@ -731,18 +743,20 @@ export default function TrainPage() {
                               >
                                 {t.matchNotInCalendar}
                               </button>
-                            </div>
+                            </DayMatch>
                           )}
                           {items.map((i) =>
                             i.event.kind === "match" ? (
-                              <div key={i.event.id} className="week-card match">
+                              <DayMatch key={i.event.id}>
                                 <b>{t.match}</b>
                                 {i.event.match?.opponent && <span>{t.vs(i.event.match.opponent)}</span>}
-                                <span className="muted">{localParts(i.event.startsAt).time}</span>
-                              </div>
+                                <DayCardMeta>{localParts(i.event.startsAt).time}</DayCardMeta>
+                              </DayMatch>
                             ) : (
-                              <button
+                              <DayCard
                                 key={i.event.id}
+                                kind={kindOf(i.session?.md)}
+                                open={open === i.event.id}
                                 draggable={canEdit}
                                 onDragStart={(e) => {
                                   e.dataTransfer.effectAllowed = "move";
@@ -752,7 +766,7 @@ export default function TrainPage() {
                                   setDragging(null);
                                   setDropDay(null);
                                 }}
-                                className={`week-card tu-draggable ${i.session?.md ? (MD_INFO[i.session.md as keyof typeof MD_INFO]?.kind ?? "") : ""}${open === i.event.id ? " open" : ""}`}
+                                className="tu-draggable"
                                 aria-expanded={open === i.event.id}
                                 onClick={(e) => {
                                   opener.current = e.currentTarget;
@@ -760,9 +774,8 @@ export default function TrainPage() {
                                 }}
                               >
                                 {open === i.event.id && (
-                                  <motion.span
+                                  <MotionCardMark
                                     layoutId="week-open"
-                                    className="open-mark"
                                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                                   />
                                 )}
@@ -773,28 +786,21 @@ export default function TrainPage() {
                                     i.session?.plannedRpe ?? null,
                                     i.event.durationMin,
                                   ) && <span className="warn-text small">⚠ {t.overCap}</span>}
-                                <span className="muted card-meta">
+                                <DayCardMeta>
                                   {localParts(i.event.startsAt).time}
                                   {i.event.durationMin ? ` · ${t.minutes(i.event.durationMin)}` : ""}
-                                </span>
-                                {i.session?.plannedRpe ? (
-                                  <span className="rpe">
-                                    <span className="rpe-meter" aria-hidden="true">
-                                      <i style={{ width: `${i.session.plannedRpe * 10}%` }} />
-                                    </span>
-                                    RPE {i.session.plannedRpe}
-                                  </span>
-                                ) : null}
+                                </DayCardMeta>
+                                {i.session?.plannedRpe ? <RpeMeter value={i.session.plannedRpe} /> : null}
                                 {i.session?.outcome?.status === "done" && (
                                   <span className="badge">{it.modules.train.sessionEdit.held}</span>
                                 )}
-                                {i.present > 0 && <span className="muted card-meta">{t.present(i.present)}</span>}
+                                {i.present > 0 && <DayCardMeta>{t.present(i.present)}</DayCardMeta>}
                                 {(() => {
                                   // The first exercises on the card, as TrainMind's week (the session at a glance).
                                   const doc = readSessionDoc(i.session?.doc);
                                   const items = doc ? mainOf(doc).items : [];
                                   return items.length ? (
-                                    <ul className="card-exercises">
+                                    <ul>
                                       {items.slice(0, 4).map((e, k) => (
                                         <li key={e.id ?? k}>{e.name}</li>
                                       ))}
@@ -804,12 +810,11 @@ export default function TrainPage() {
                                     </ul>
                                   ) : null;
                                 })()}
-                              </button>
+                              </DayCard>
                             ),
                           )}
                           {canEdit && md !== "MD" && !items.some((i) => i.event.kind === "training") && (
-                            <button
-                              className="add-session"
+                            <DayAdd
                               onClick={async () => {
                                 try {
                                   // As TrainMind's «+ Seduta»: the day's MD and type, the team's time and length,
@@ -830,15 +835,15 @@ export default function TrainPage() {
                               }}
                             >
                               + {t.addSession}
-                            </button>
+                            </DayAdd>
                           )}
-                        </div>
+                        </WeekDay>
                       );
                     })}
-                  </motion.div>
+                  </MotionWeek>
                 )}
               </AnimatePresence>
-            </div>
+            </WeekStage>
             <AnimatePresence>
               {opened && (
                 <motion.aside

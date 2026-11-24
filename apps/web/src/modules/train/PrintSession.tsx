@@ -13,6 +13,7 @@ import { core } from "../../store";
 import { dayLabel, localParts } from "../../team/dates";
 import { boardSvg, drawingPng, exerciseBoard, exerciseText, stepsOf } from "./exercises";
 import { pdfFileName, sessionPdf, type PdfSession } from "./pdf";
+import { Chip } from "@trama/ui";
 
 const t = it.modules.train;
 const s = it.modules.train.sessionEdit;
@@ -153,7 +154,7 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
           </p>
         </div>
         <div className="print-facts">
-          {session?.md && <span className="md-chip">{session.md}</span>}
+          {session?.md && <Chip>{session.md}</Chip>}
           <span>{t.minutes(event.durationMin ?? total)}</span>
           {session?.plannedRpe && (
             <span>
