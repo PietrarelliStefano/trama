@@ -749,7 +749,7 @@ try {
       }),
     ),
   });
-  const seenRow = page.locator("table.seen tr.to-train", { hasText: "Riaggressione" });
+  const seenRow = page.locator("tr.is-warn", { hasText: "Riaggressione" });
   await seenRow.waitFor({ timeout: 5000 });
   check(
     (await seenRow.textContent()).includes("da allenare") &&
@@ -1095,7 +1095,7 @@ try {
   }
   check((await page.locator("ul.evaluations li").count()) === 2, "due valutazioni salvate");
   check(
-    (await page.locator("table.compare td.up").first().textContent()) === "+1",
+    (await page.locator(".tu-table .is-up").first().textContent()) === "+1",
     "confronto: il passaggio migliora di 1",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-giocatore.png`, fullPage: true });
@@ -2141,7 +2141,7 @@ try {
   await page.getByRole("button", { name: "Importa", exact: true }).click();
   await page.getByText("Presenze e carichi coincidono con quelli di TrainMind classic.").waitFor({ timeout: 10000 });
   check(
-    (await page.locator("tr.diff").count()) === 0,
+    (await page.locator("tr.is-warn").count()) === 0,
     "dopo l'importazione presenze e carichi coincidono con TrainMind",
   );
   await page.getByRole("button", { name: "Vai alla squadra" }).click();

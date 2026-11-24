@@ -59,14 +59,16 @@ describe("components", () => {
           { id: "a", ours: true, out: false },
           { id: "b", ours: false, out: true },
           { id: "c", ours: false, out: false },
+          { id: "d", ours: false, out: false, warn: true },
         ]}
         rowKey={(r) => r.id}
-        rowTone={(r) => (r.ours ? "highlight" : r.out ? "muted" : undefined)}
+        rowTone={(r) => (r.ours ? "highlight" : r.out ? "muted" : "warn" in r ? "warn" : undefined)}
         columns={[{ key: "id", header: "Squadra", cell: (r) => r.id, primary: true }]}
       />,
     );
     expect(out).toContain('<tr class="is-highlight">');
     expect(out).toContain('<tr class="is-muted">');
+    expect(out).toContain('<tr class="is-warn">');
     expect(out).toContain("<tr><td");
   });
 

@@ -3,7 +3,7 @@
  * weekly load, days unavailable, quick ratings), the evaluations on the organisation's form with the
  * comparison of two, and the print page for families and the club (no wellness, no staff notes).
  */
-import { DateField } from "@trama/ui";
+import { DataTable, DateField } from "@trama/ui";
 import type { Evaluation, EvaluationCriterion, EvaluationTemplate, Player, Team } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { compareEvaluations, type PlayerSummary } from "@trama/method";
@@ -197,20 +197,29 @@ function Compare({ evaluations }: { evaluations: Evaluation[] }) {
         {pick(before?.id ?? "", setA, t.before)}
         {pick(after?.id ?? "", setB, t.after)}
       </div>
-      <table className="list compare">
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.id}>
-              <td>{r.label}</td>
-              <td>{r.before ?? "—"}</td>
-              <td>{r.after ?? "—"}</td>
-              <td className={r.diff ? (r.diff > 0 ? "up" : "down") : ""}>
-                {r.diff === null ? "" : r.diff > 0 ? `+${r.diff}` : r.diff}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DataTable
+        label={t.compare}
+        rows={rows}
+        rowKey={(r) => r.id}
+        columns={[
+          { key: "label", header: t.criterion, primary: true, cell: (r) => r.label },
+          { key: "before", header: t.before, numeric: true, cell: (r) => r.before ?? "—" },
+          { key: "after", header: t.after, numeric: true, cell: (r) => r.after ?? "—" },
+          {
+            key: "diff",
+            header: t.difference,
+            numeric: true,
+            cell: (r) =>
+              r.diff === null ? (
+                ""
+              ) : (
+                <span className={r.diff > 0 ? "is-up" : r.diff < 0 ? "is-down" : undefined}>
+                  {r.diff > 0 ? `+${r.diff}` : r.diff}
+                </span>
+              ),
+          },
+        ]}
+      />
     </div>
   );
 }
