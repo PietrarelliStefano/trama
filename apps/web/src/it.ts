@@ -1509,6 +1509,7 @@ export const it = {
     pickDay: "Scegli un giorno per vederne gli eventi.",
     vs: (opponent: string, home: boolean) => (home ? `contro ${opponent}` : `in trasferta contro ${opponent}`),
     attendance: "Presenze",
+    player: "Giocatore",
     attendanceOf: (title: string) => `Presenze · ${title}`,
     attendanceRpe: "Presenze e RPE",
     icsImport: "Importa da iCal (.ics)",

@@ -1847,9 +1847,10 @@ try {
   await page.getByLabel("Pt · ", { exact: false }).first().fill("7");
   await page.getByLabel("Aggiornata").fill("Dopo la 10ª giornata");
   await page.getByRole("button", { name: "Salva la classifica" }).click();
-  await page.locator("table.standings tr.ours").waitFor({ timeout: 5000 });
+  const standings = page.getByRole("table", { name: "Classifica" });
+  await standings.getByText("★").waitFor({ timeout: 5000 });
   check(
-    (await page.locator("table.standings tbody tr").first().textContent()).includes("Squadra Alfa"),
+    (await standings.locator("tbody tr").first().textContent()).includes("Squadra Alfa"),
     "classifica salvata e ordinata per punti",
   );
   await nav.getByRole("link", { name: "Train" }).click();
