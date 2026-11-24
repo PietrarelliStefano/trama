@@ -19,8 +19,12 @@ describe("catalog", () => {
     expect(TIERS).toEqual(["free", "pro", "club"]);
   });
 
-  it("gives every organisation board: free, and sells nothing yet", () => {
-    expect(FREE_GRANTS).toEqual([{ module: "board", tier: "free" }]);
+  it("gives every organisation board, train and squad free (24/11: no enabling by hand), and sells nothing yet", () => {
+    expect(FREE_GRANTS).toEqual([
+      { module: "board", tier: "free" },
+      { module: "train", tier: "free" },
+      { module: "squad", tier: "free" },
+    ]);
     expect(PRODUCTS).toEqual([]);
   });
 
@@ -61,7 +65,9 @@ describe("generated migration (plans:sync)", () => {
     expect(catalogSql()).toBe(sql);
     expect(sql).toContain("('board', 'free', 'ai_monthly', '3'::jsonb)");
     expect(sql).toContain("('board', 'free', 'video_watermark', 'true'::jsonb)");
-    expect(sql).toContain("insert into public.plan_free_grants (module, tier) values\n  ('board', 'free');");
+    expect(sql).toContain(
+      "insert into public.plan_free_grants (module, tier) values\n  ('board', 'free'),\n  ('train', 'free'),\n  ('squad', 'free');",
+    );
     expect(sql).toContain("select private.refresh_entitlements(id) from public.orgs;");
     expect(bodyOf(catalogMigration(sql))).toBe(sql);
     expect(catalogMigration(sql)).toContain(`catalog-hash: ${catalogHash(sql)}`);

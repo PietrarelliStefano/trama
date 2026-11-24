@@ -781,6 +781,8 @@
   font-weight: 700;
 }
 @media (max-width: 640px) {
+  /* On a phone every row is a block: the name (with the shirt number) on top, the facts two by two with their
+     label above the value, the actions on a line of their own at the bottom. */
   .tu-table,
   .tu-table tbody {
     display: block;
@@ -791,32 +793,40 @@
   .tu-table tr {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--trama-space-1) var(--trama-space-4);
+    align-items: flex-start;
+    gap: var(--trama-space-3) var(--trama-space-4);
     padding: var(--trama-space-3) 0;
     border-bottom: 1px solid var(--trama-rule);
   }
   .tu-table td {
+    flex: 1 1 40%;
+    min-width: 0;
     padding: 0;
     border: 0;
   }
   .tu-table td:empty {
     display: none;
   }
-  .tu-table td.is-num {
+  .tu-table td.is-num,
+  .tu-table td.is-end {
     width: auto;
     text-align: left;
   }
   .tu-table td.is-primary {
-    flex: 1 1 60%;
+    flex: 1 1 70%;
     order: -1;
+    align-self: center;
     font-size: 1rem;
   }
   .tu-table td.is-num:first-child {
+    flex: none;
     order: -2;
+    align-self: center;
   }
   .tu-table td[data-label]::before {
-    content: attr(data-label) " ";
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
     color: var(--trama-text-muted);
     font-size: var(--trama-type-label-size);
   }
@@ -824,17 +834,21 @@
   .tu-table td.is-num:first-child::before {
     content: none;
   }
-  .tu-table tr.is-warn {
-    padding-left: var(--trama-space-3);
-    box-shadow: inset 3px 0 0 var(--trama-danger);
-  }
-  .tu-table tr.is-warn > td:first-child {
-    box-shadow: none;
+  /* Fields in a block take the width of their cell. */
+  .tu-table td .tu-input,
+  .tu-table td select {
+    width: 100%;
+    max-width: 100%;
   }
   .tu-table td.is-actions {
-    flex-basis: 100%;
-    text-align: left;
-    padding-top: var(--trama-space-1);
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--trama-space-2);
+  }
+  .tu-table td.is-actions > * + * {
+    margin-left: 0;
   }
 }
 
@@ -1547,24 +1561,38 @@
     padding-bottom: 4px;
     border-bottom: 1px solid var(--trama-line);
   }
+  /* The sections of the product on one line that scrolls sideways (never on two lines under the tools). */
   .tu-strip-tabs {
     flex: 1;
     min-width: 0;
     overflow-x: auto;
     display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 4px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .tu-strip-tabs::-webkit-scrollbar {
+    display: none;
   }
   .tu-strip-tabs a {
     display: inline-flex;
+    flex: none;
     align-items: center;
     min-height: 44px;
     white-space: nowrap;
-    padding: 9px 18px;
+    padding: 8px 12px;
     border-radius: 0;
     color: var(--trama-text-muted);
     text-decoration: none;
     font-weight: 600;
+    scroll-snap-align: start;
+  }
+  .tu-strip-tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
   }
   .tu-strip-tabs a.is-active {
     color: var(--trama-bg);

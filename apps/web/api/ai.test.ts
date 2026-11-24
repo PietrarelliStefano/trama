@@ -38,7 +38,7 @@ function res() {
 function supabase(
   players: { first_name: string | null; last_name: string }[],
   used = 0,
-  rights: unknown[] = [{ module: "train", active: true }],
+  rights: unknown[] = [{ module: "train", tier: "club", active: true }],
 ) {
   return vi.fn(async (url: string) => {
     const u = String(url);
@@ -108,6 +108,14 @@ describe("AI function", () => {
     expect(params.model).toBe("claude-opus-5-5");
     expect(params.output_config.format.type).toBe("json_schema");
     expect(JSON.stringify(params.messages)).not.toContain("Cognomeuno");
+  });
+
+  it("Train free (every new account) has no AI: it says so without calling the model", async () => {
+    vi.stubGlobal("fetch", supabase([], 0, [{ module: "train", tier: "free", active: true }]));
+    expect(await call({ kind: "week", teamId: TEAM, context: {} })).toEqual({
+      status: 403,
+      body: { error: "needs_ai" },
+    });
   });
 
   it("draws a board from text without the team's picture, for Board Pro or Train only", async () => {

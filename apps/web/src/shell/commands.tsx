@@ -8,7 +8,7 @@ import { CommandPalette, type Command } from "@trama/ui";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { it } from "../it";
 import { openChat, useChat } from "../modules/train/ai/chatStore";
-import { useCoreActive, useEntitlement } from "../rights";
+import { useAi, useCoreActive, useEntitlement } from "../rights";
 import { core } from "../store";
 import { useTeam } from "../team/team";
 import { useTheme } from "../theme";
@@ -39,6 +39,7 @@ export function CommandHost() {
   const { team, teams, choose } = useTeam();
   const coreActive = useCoreActive();
   const train = useEntitlement("train");
+  const ai = useAi();
   const squad = useEntitlement("squad");
   const board = useEntitlement("board");
   const chat = useChat();
@@ -99,7 +100,7 @@ export function CommandHost() {
         group: n.commands.actions,
         onSelect: () => choose(t.id),
       });
-    if (team && train.active)
+    if (team && train.active && ai.train)
       list.push({
         id: "assistant",
         label: chat.open ? n.commands.closeAssistant : n.commands.openAssistant,
@@ -113,7 +114,7 @@ export function CommandHost() {
       onSelect: () => setTheme(theme === "light" ? "dark" : "light"),
     });
     return list;
-  }, [coreActive, train, squad, board, team, teams, players, chat.open, theme, choose, setTheme]);
+  }, [coreActive, train, ai.train, squad, board, team, teams, players, chat.open, theme, choose, setTheme]);
 
   return <CommandPalette open={isOpen} onClose={() => set(false)} commands={commands} />;
 }

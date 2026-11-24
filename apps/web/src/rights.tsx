@@ -82,3 +82,14 @@ export function useCoreActive(): boolean {
   const { entitlements } = useRights();
   return entitlements.some((e) => e.active);
 }
+
+/**
+ * The AI of Train (and the board from text) for this organisation: Train pro or club. Train free, what every new
+ * account has since 24/11/2026, has no AI (it spends Stefano's key): the buttons are hidden, the server refuses.
+ */
+export function useAi(): { train: boolean; board: boolean } {
+  const train = useEntitlement("train");
+  const board = useEntitlement("board");
+  const trainAi = train.active && train.tier !== null && train.tier !== "free";
+  return { train: trainAi, board: trainAi || (board.active && board.tier !== null && board.tier !== "free") };
+}

@@ -16,6 +16,7 @@ import { drawExercise, proposeExercise } from "./ai/aiClient";
 import { aiContext, scrubNames } from "./ai/context";
 import { describeExercise, draftExercise, withDrawing } from "./ai/drafts";
 import { today } from "../../team/dates";
+import { useAi } from "../../rights";
 
 const BLANK: Exercise = {
   name: "",
@@ -227,6 +228,7 @@ function DrillThumb({ drill }: { drill: Drill }) {
 }
 
 export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean }) {
+  const aiOn = useAi();
   const [askConfirm, confirmDialog] = useConfirm();
   const [drills, setDrills] = useState<Drill[] | null>(null);
   const [principles, setPrinciples] = useState<Principle[]>([]);
@@ -354,7 +356,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
           </Button>
         </div>
       )}
-      {canEdit && (
+      {canEdit && aiOn.train && (
         // TrainMind's «Crea con l'assistente»: the AI drafts it, the coach checks it in the editor and saves it.
         <form
           className="row ai-tools"
@@ -518,7 +520,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
           onLibrary={() => void reload()}
           onClose={() => setOpen(null)}
           onSave={(e) => void saveOpen(e)}
-          {...(canEdit ? { aiTools } : {})}
+          {...(canEdit && aiOn.train ? { aiTools } : {})}
         />
       )}
       {editing && (

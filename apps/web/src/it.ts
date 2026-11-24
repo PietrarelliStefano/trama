@@ -516,6 +516,7 @@ export const it = {
           sign_in: "Serve l'accesso con il tuo account per usare l'AI.",
           not_configured: "L'AI non è ancora configurata sul server (manca la chiave su Vercel).",
           needs_train: "Serve Trama Train attivo per usare l'AI.",
+          needs_ai: "L'AI di Trama Train si attiva su richiesta: chiedi a chi ti ha invitato su Trama.",
           needs_board_pro: "La lavagna dall'AI è inclusa in Trama Board Pro (o con Trama Train).",
           forbidden: "Non hai i permessi su questa squadra.",
           names:

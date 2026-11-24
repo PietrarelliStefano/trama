@@ -22,6 +22,7 @@ import { today } from "../../team/dates";
 import { analyzeReview } from "./ai/aiClient";
 import { aiContext } from "./ai/context";
 import { patchWeekPlan, type WeekData } from "./week";
+import { useAi } from "../../rights";
 
 const t = it.modules.train.plan;
 const r = it.modules.train.review;
@@ -76,6 +77,7 @@ function ReviewDialog({
     },
   );
   const [busy, setBusy] = useState(false);
+  const aiOn = useAi();
   const [error, setError] = useState("");
   useEffect(() => {
     ref.current?.showModal();
@@ -267,7 +269,7 @@ function ReviewDialog({
           </p>
         )}
         <div className="row end">
-          {canEdit && (
+          {canEdit && aiOn.train && (
             <button
               type="button"
               disabled={busy}
