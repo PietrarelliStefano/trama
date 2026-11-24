@@ -2150,7 +2150,10 @@ try {
     document.documentElement.dataset.theme = "dark";
   });
   await page.setViewportSize({ width: 1280, height: 860 });
-  await page.evaluate(() => localStorage.removeItem("trama.memory.grants"));
+  // An organisation with Board only (the free plan has Train since 24/11): the restore says what it leaves out.
+  await page.evaluate(() =>
+    localStorage.setItem("trama.memory.grants", JSON.stringify([{ module: "board", tier: "free" }])),
+  );
 
   // ── Import of a TrainMind classic backup (block 4), compared with TrainMind's numbers ──
   await page.goto(`http://localhost:${PORT}/#/squadra`);

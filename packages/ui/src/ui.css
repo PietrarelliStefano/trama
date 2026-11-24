@@ -1848,6 +1848,14 @@ button.tu-card--add {
   color: var(--trama-product-squad);
   font: 800 1.6rem / 1 var(--trama-font-display);
 }
+@media (max-width: 640px) {
+  /* On a phone the countdown goes under the names, on the left with them. */
+  .tu-match-hero-count {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--trama-space-3);
+  }
+}
 
 /* ── Side layout with a navigation list, media grid (Board's gallery) ───────────────────────── */
 .tu-side-layout {
