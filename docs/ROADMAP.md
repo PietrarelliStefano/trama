@@ -1,8 +1,31 @@
 # Trama: roadmap della suite
 
-> Stato: **proposta v1** (20 novembre 2026). Mette in ordine tutto quello che è deciso negli altri documenti.
-> Lo stato reale del codice è in `docs/STATO.md` del repo `mind`: questo documento dice **cosa viene prima e perché**, non a che punto siamo.
+> Stato: **v2** (24 novembre 2026). La v1 (20 novembre) metteva in fila vendita e apertura ai giocatori; la decisione di Stefano del
+> 23/11 («per ora Trama è per uso mio, al massimo qualche collega in prova») cambia l'ordine: §0 dice cosa viene adesso, le fasi A–E
+> (§2) restano come riferimento per quando si riaprirà alla vendita.
+> Lo stato reale del codice è in `docs/STATO.md`: questo documento dice **cosa viene prima e perché**, non a che punto siamo.
 > Ritmo di riferimento: sviluppo serale e nel weekend con Claude Code; le durate sono indicative.
+
+---
+
+## 0. Ordine attuale (dal 24/11/2026)
+
+Al 24/11 quasi tutto quello che le fasi A–D prevedevano **senza account dei giocatori e senza pagamenti** è nel codice (Board fino alla
+v0.3, Train F1–F12 nella parte dello staff, Squad base e oltre, collegamento Match → Train, interfaccia 2.0). Manca la prova sul campo:
+nessuna settimana vera è stata ancora programmata e svolta su Trama.
+
+| # | Fase | Cosa | Uscita |
+|---|---|---|---|
+| 1 | **A1 — Prova sul campo** | Backup Cosov importato nell'account di Stefano; una settimana intera programmata e svolta solo su Trama (seduta in modalità campo, RPE, convocazione, distinta, risultato) da telefono, iPad e computer | settimana chiusa senza tornare a TrainMind; elenco di note |
+| 2 | **A2 — Correzioni dall'uso** | Un blocco di correzioni dalle note della prova, **prima** di qualsiasi funzione nuova | note chiuse; seconda settimana senza note bloccanti |
+| 3 | **U — Uso personale e colleghi** | Train attivato a mano ai colleghi (`entitlements`, `source = 'manual'`); Match → Train sulle partite vere (Vis Nova, Cosov); rifiniture di qualità (tabelle in `DataTable`, `styles.css` che cala, componenti di Match sulla specifica di `@trama/ui`) | 4 partite analizzate e inviate, andamento dei principi usato per programmare |
+| 4 | **In attesa** | Pagamenti e Trama Board Pro, sito `tramafootball.com`, account di giocatori e genitori (F3 dai giocatori, convocazioni con risposta, clip nelle sedute), piano Club | riprendono dalle fasi B–E (§2) solo con una decisione di Stefano |
+
+Lavori di fondo che non aspettano la prova (si fanno in parallelo, senza toccare il comportamento): rifiniture del piano 2.0, test
+d'integrazione con due account di prova, export in un worker, editor della lavagna (modelli di spazi, fasi riordinabili).
+
+Prima di riaprire alla vendita o ai giocatori: informativa privacy e consensi rivisti da un consulente (§4), licenze dei modelli e delle
+fonti dati di Trama Match (`ARCHITETTURA.md`).
 
 ---
 
@@ -19,9 +42,13 @@
 
 ---
 
-## 2. Fasi
+## 2. Fasi (v1, riferimento per la vendita)
 
-### Fase A — Fondamenta (in corso)
+Con la v2 le fasi B–E restano il piano per quando si venderà; le loro voci senza pagamenti né account dei giocatori sono già nel
+codice (dettaglio in `docs/STATO.md`).
+
+
+### Fase A — Fondamenta (codice fatto; manca la prova sul campo, §0 punto 1)
 | Cosa | Documento | Uscita |
 |---|---|---|
 | Trama Board fasi 0–3: motore, rendering, editor, export MP4/PNG, account | `BOARDMIND_PROGETTAZIONE.md` | una lavagna animata esportata in 9:16 e pubblicata sui social |
