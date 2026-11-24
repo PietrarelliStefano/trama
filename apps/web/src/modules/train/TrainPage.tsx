@@ -56,6 +56,7 @@ import {
   Notice,
   PageHeader,
   Section,
+  Split,
   Stat,
   StatGrid,
   TimeField,
@@ -888,7 +889,14 @@ export default function TrainPage() {
               />
             )}
             {/* Two columns: what was done and how the squad is on the left, what the week is for on the right. */}
-            <div className="home-cols">
+            <Split
+              wide
+              aside={
+                <>
+                  <ReadinessPanel team={team} canEdit={canEdit} />
+                </>
+              }
+            >
               <div className="stack">
                 {loads && week && (
                   <Section
@@ -933,10 +941,7 @@ export default function TrainPage() {
                 )}
                 <LoadTrend team={team} monday={monday} />
               </div>
-              <div className="stack">
-                <ReadinessPanel team={team} canEdit={canEdit} />
-              </div>
-            </div>
+            </Split>
             <Drawer
               open={planOpen && !!week}
               title={it.modules.train.plan.title}

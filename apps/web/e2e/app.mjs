@@ -1916,7 +1916,7 @@ try {
     const href = await autoRows.first().getByRole("link", { name: "Apri" }).getAttribute("href");
     await autoRows.first().getByRole("link", { name: "Apri" }).click();
     if (/^#\/partite\/partita\//.test(href)) {
-      await page.locator(".match-hero").waitFor({ timeout: 5000 });
+      await page.locator(".tu-match-hero").waitFor({ timeout: 5000 });
       const step = { convocazione: "Convocazione", distinta: "Distinta", piano: "Piano gara", risultato: "Risultato" }[
         href.split("/").at(-1)
       ];

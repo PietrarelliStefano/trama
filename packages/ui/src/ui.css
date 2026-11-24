@@ -1780,3 +1780,43 @@ button.tu-card--add {
   height: auto;
   border-radius: 3px;
 }
+
+/* ── Match hero (Squad): the match at the top, cut on the right like the video banners ───────── */
+.tu-match-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px calc(22px + var(--trama-cut-lg)) 20px 22px;
+  border-left: 4px solid var(--trama-product-squad);
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--trama-product-squad) 14%, transparent), transparent 55%),
+    var(--trama-panel);
+  box-shadow: var(--trama-shadow-panel);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-lg)) 100%, 0 100%);
+}
+.tu-match-hero-vs {
+  font: 800 clamp(1.5rem, 3.4vw, 2.3rem) / 1.05 var(--trama-font-display);
+}
+.tu-match-hero-vs em {
+  margin: 0 0.25em;
+  color: var(--trama-text-muted);
+  font-size: 0.55em;
+  font-style: normal;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.tu-match-hero-meta {
+  color: var(--trama-text-muted);
+}
+.tu-match-hero-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.tu-match-hero-count b {
+  color: var(--trama-product-squad);
+  font: 800 1.6rem / 1 var(--trama-font-display);
+}

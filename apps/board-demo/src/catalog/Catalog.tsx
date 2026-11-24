@@ -8,6 +8,7 @@ import {
   Card,
   CardGrid,
   LineupPitch,
+  MatchHero,
   MediaLink,
   ProductDot,
   Split,
@@ -411,6 +412,20 @@ export function Catalog() {
             <StatusDot status="out" />
             <StatusDot status="none" />
           </FieldRow>
+        </Block>
+        <Block name="MatchHero">
+          <MatchHero
+            us={c.hero.us}
+            where={c.hero.where}
+            them={c.hero.them}
+            meta={c.hero.meta}
+            countdown={c.hero.countdown}
+            action={
+              <Button variant="quiet" size="sm">
+                {c.hero.close}
+              </Button>
+            }
+          />
         </Block>
         <Block name="MatchSteps">
           <MatchSteps steps={c.steps} />

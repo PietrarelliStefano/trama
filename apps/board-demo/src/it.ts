@@ -171,6 +171,14 @@ export const it = {
       todoTrain: "Seduta di martedì senza presenze",
       todoSquad: "Manca il risultato contro Avversaria Uno",
     },
+    hero: {
+      us: "U19 Prova",
+      where: "in casa",
+      them: "Avversaria Uno",
+      meta: "sab 5 dic · 18:00 · Campionato",
+      countdown: "Tra 11 giorni",
+      close: "Chiudi",
+    },
     lineupLabel: "Titolari sul campo",
     lineupPlayers: [
       { id: "g", x: 0.5, y: 0, mark: "1", name: "UNO" },

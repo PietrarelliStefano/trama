@@ -5,7 +5,7 @@
  * Plan 2.0 (T8): one file per step in `match/`, the four steps at the top (MatchSteps), league table and
  * suspensions on one page.
  */
-import { MatchSteps } from "@trama/ui";
+import { Button, MatchHero, MatchSteps } from "@trama/ui";
 import type { CalendarEvent } from "@trama/core-data";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
@@ -132,30 +132,25 @@ export default function SquadPage() {
             <>
               {match && (
                 <>
-                  <div className="match-hero">
-                    <div>
-                      <div className="vs">
-                        {team.name} <em>{match.match?.home === false ? t.away : t.home}</em>{" "}
-                        {match.match?.opponent ?? t.match}
-                      </div>
-                      <div className="muted">
-                        {dayLabel(match.startsAt)} · {localParts(match.startsAt).time}
-                        {match.match?.competition ? ` · ${match.match.competition}` : ""}
-                      </div>
-                    </div>
-                    <div className="count">
-                      <b>{countdown(match, now)}</b>
-                      <button
-                        className="ghost small"
+                  <MatchHero
+                    us={team.name}
+                    where={match.match?.home === false ? t.away : t.home}
+                    them={match.match?.opponent ?? t.match}
+                    meta={`${dayLabel(match.startsAt)} · ${localParts(match.startsAt).time}${match.match?.competition ? ` · ${match.match.competition}` : ""}`}
+                    countdown={countdown(match, now)}
+                    action={
+                      <Button
+                        variant="quiet"
+                        size="sm"
                         onClick={() => {
                           setOpen(null);
                           setClosed(true);
                         }}
                       >
                         {it.modules.train.close}
-                      </button>
-                    </div>
-                  </div>
+                      </Button>
+                    }
+                  />
                   <MatchSteps
                     steps={STEPS.map((x) => {
                       const st = data ? stepState(x, match, data) : null;

@@ -1,4 +1,4 @@
-import { Menu, TextDialog, useConfirm } from "@trama/ui";
+import { AddCard, Button, EmptyState, Menu, TextDialog, useConfirm } from "@trama/ui";
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardSummary, Folder, OrgBoard } from "@trama/board-store";
 import { useCallback, useEffect, useState, type DragEvent } from "react";
@@ -246,10 +246,7 @@ export function Home() {
         <main>
           {filter.kind === "org" ? (
             orgBoards.length === 0 ? (
-              <section className="panel stack empty-state">
-                <h2>{it.boardHome.orgEmptyTitle}</h2>
-                <p className="muted">{it.boardHome.orgEmpty}</p>
-              </section>
+              <EmptyState title={it.boardHome.orgEmptyTitle} text={it.boardHome.orgEmpty} />
             ) : (
               <ul className="grid">
                 {orgBoards.map((b) => (
@@ -302,21 +299,15 @@ export function Home() {
           ) : boards === null ? (
             <p className="muted">{it.loading}</p>
           ) : shown.length === 0 ? (
-            <section className="panel stack empty-state">
-              <h2>{boards.length ? it.boardHome.emptyFolder : it.boardHome.emptyTitle}</h2>
-              <p className="muted">{boards.length ? it.empty : it.boardHome.emptyHint}</p>
-              <div>
-                <button className="tile-new" onClick={() => setCreating(true)}>
-                  {it.boardHome.newTile}
-                </button>
-              </div>
-            </section>
+            <EmptyState
+              title={boards.length ? it.boardHome.emptyFolder : it.boardHome.emptyTitle}
+              text={boards.length ? it.empty : it.boardHome.emptyHint}
+              action={<Button onClick={() => setCreating(true)}>{it.boardHome.newTile}</Button>}
+            />
           ) : (
             <ul className="grid">
               <li>
-                <button className="tile-new" onClick={() => setCreating(true)}>
-                  {it.boardHome.newTile}
-                </button>
+                <AddCard onClick={() => setCreating(true)}>{it.boardHome.newTile}</AddCard>
               </li>
               {shown.map((b) => (
                 <li
