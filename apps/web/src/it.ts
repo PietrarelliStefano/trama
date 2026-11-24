@@ -62,6 +62,8 @@ export const it = {
       addPlaceholder: "Aggiungi una cosa da fare…",
       dueLabel: "Per il giorno (facoltativo)",
       later: (n: number) => `Rimandate e nascoste (${n})`,
+      openList: "Cose da fare aperte",
+      laterList: "Rimandate e nascoste",
       hideLater: "Nascondi le rimandate",
       restore: "Riporta",
       restoreToday: "Fallo oggi",

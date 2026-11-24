@@ -5,7 +5,20 @@
  */
 import type { TeamTodo, TeamTodoInput } from "@trama/core-data";
 import { addDays } from "@trama/method";
-import { Button, ButtonLink, DateField, EmptyState, Input, ListRow, Menu, Notice, Section, useToast } from "@trama/ui";
+import {
+  Button,
+  ButtonLink,
+  DateField,
+  EmptyState,
+  Input,
+  ListRow,
+  Menu,
+  Notice,
+  ProductDot,
+  RowList,
+  Section,
+  useToast,
+} from "@trama/ui";
 import { useState, type FormEvent } from "react";
 import { it } from "../it";
 import { core } from "../store";
@@ -98,7 +111,7 @@ export function TodoSection({ teamId, items, rows: initial }: { teamId: string; 
       return (
         <ListRow
           key={x.key}
-          leading={<i data-product={x.product} aria-hidden="true" />}
+          leading={<ProductDot product={x.product} />}
           title={title}
           meta={meta}
           trailing={
@@ -180,7 +193,7 @@ export function TodoSection({ teamId, items, rows: initial }: { teamId: string; 
       {board.open.length === 0 ? (
         <EmptyState title={t.todoNone} />
       ) : (
-        <ul className="todo-list">{board.open.map((l) => line(l, false))}</ul>
+        <RowList label={m.openList}>{board.open.map((l) => line(l, false))}</RowList>
       )}
       <form className="row tight" onSubmit={add}>
         <Input
@@ -200,7 +213,7 @@ export function TodoSection({ teamId, items, rows: initial }: { teamId: string; 
           <Button size="sm" variant="quiet" aria-expanded={showLater} onClick={() => setShowLater(!showLater)}>
             {showLater ? m.hideLater : m.later(board.later.length)}
           </Button>
-          {showLater && <ul className="todo-list todo-later">{board.later.map((l) => line(l, true))}</ul>}
+          {showLater && <RowList label={m.laterList}>{board.later.map((l) => line(l, true))}</RowList>}
         </>
       )}
     </Section>

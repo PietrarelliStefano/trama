@@ -8,7 +8,11 @@ import {
   Card,
   CardGrid,
   LineupPitch,
+  MediaLink,
+  ProductDot,
   Split,
+  StatGrid,
+  Summary,
   TitleInput,
   CommandPalette,
   SaveIndicator,
@@ -59,6 +63,8 @@ import {
 } from "@trama/ui";
 import { CalendarDays, LayoutDashboard, MessagesSquare, Plus, Search, Users, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
+import { stillScene } from "@trama/board-core";
+import { renderSvg } from "@trama/board-render";
 import { demoBoard } from "../demoBoard";
 import { it } from "../it";
 
@@ -144,6 +150,7 @@ export function Catalog() {
   const [picked, setPicked] = useState<string | null>("2026-11-24");
   const [pickedPlayer, setPickedPlayer] = useState<string | null>("m3");
   const board = useMemo(() => demoBoard(), []);
+  const boardSvgMarkup = useMemo(() => renderSvg(stillScene(board, 0), { label: c.pitchLabel }), [board]);
   const columns: Column<Player>[] = [
     { key: "n", header: c.columns.number, numeric: true, cell: (p) => <PlayerNumber number={p.number} /> },
     { key: "name", header: c.columns.name, primary: true, cell: (p) => <TextLink href="#">{p.name}</TextLink> },
@@ -359,6 +366,21 @@ export function Catalog() {
               <AddCard onClick={() => undefined}>{c.cards.add}</AddCard>
             </CardGrid>
           </Split>
+        </Block>
+
+        <Block name="Summary · StatGrid · ProductDot · MediaLink">
+          <Summary title={c.summary.title} meta={c.summary.meta} />
+          <StatGrid>
+            <Stat tone="ok" value="16" label={c.stats[0].label} />
+            <Stat tone="warn" value="2" label={c.stats[1].label} />
+          </StatGrid>
+          <RowList>
+            <ListRow leading={<ProductDot product="train" />} title={c.summary.todoTrain} />
+            <ListRow leading={<ProductDot product="squad" />} title={c.summary.todoSquad} />
+          </RowList>
+          <div className="cat-pitch">
+            <MediaLink href="#catalog" svg={boardSvgMarkup} title={c.pitchLabel} />
+          </div>
         </Block>
 
         <h2 className="cat-group">{c.groups.football}</h2>

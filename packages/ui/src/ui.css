@@ -1590,6 +1590,14 @@
   flex-direction: column;
   gap: var(--trama-space-3);
 }
+.tu-split--wide {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+}
+@media (max-width: 900px) {
+  .tu-split--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 760px) {
   .tu-split {
     grid-template-columns: minmax(0, 1fr);
@@ -1724,4 +1732,51 @@ button.tu-card--add {
   font-size: 2.1px;
   text-anchor: middle;
   dominant-baseline: central;
+}
+
+/* ── Summary, stat grid, product dot, media link (Oggi) ─────────────────────────────────────── */
+.tu-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--trama-text-muted);
+}
+.tu-summary-title {
+  color: var(--trama-text);
+}
+.tu-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 6px;
+}
+.tu-product-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--trama-accent);
+}
+.tu-product-dot--train {
+  background: var(--trama-product-train);
+}
+.tu-product-dot--squad {
+  background: var(--trama-product-squad);
+}
+.tu-product-dot--board {
+  background: var(--trama-product-board);
+}
+.tu-media-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--trama-text);
+  font-size: var(--trama-type-label-size);
+  text-decoration: none;
+}
+.tu-media-link-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
 }
