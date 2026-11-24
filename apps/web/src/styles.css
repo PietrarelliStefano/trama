@@ -1620,89 +1620,11 @@ body:not(:has(.tu-rail)) .assistant {
   border-top: 0;
 }
 
-/* Product homes (docs/ARCHITETTURA.md §4.1): two columns, the match hero and its four steps, the board gallery */
-.home-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.empty-state {
-  align-items: flex-start;
-  border-style: dashed;
-}
-.match-hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--trama-product-squad);
-  border-radius: 3px;
-  background: var(--panel);
-  border: 0;
-  border-left: 4px solid var(--trama-product-squad);
-  padding-right: calc(22px + var(--trama-cut-lg));
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-lg)) 100%, 0 100%);
-}
-.match-hero .vs {
-  font: 800 clamp(1.5rem, 3.4vw, 2.3rem) / 1.05 var(--trama-font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-}
-.match-hero .vs em {
-  font-style: normal;
-  font-weight: 700;
-  font-size: 0.55em;
-  color: var(--muted);
-  vertical-align: middle;
-  margin: 0 0.25em;
-}
-.match-hero .count {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-.match-hero .count b {
-  font: 800 1.6rem/1 var(--trama-font-display);
-  text-transform: uppercase;
-  color: var(--trama-product-squad);
-}
-
 .board-home .folders button.on,
 .board-home .folders button.drop {
   background: var(--raised);
   color: var(--ink);
   box-shadow: inset 3px 0 0 var(--trama-product-board);
-}
-
-.tile-new {
-  width: 100%;
-  height: 100%;
-  min-height: 150px;
-  border: 1.5px dashed var(--line);
-  border-radius: 3px;
-  background: none;
-  color: var(--muted);
-  font-weight: 600;
-}
-.tile-new:hover,
-.tile-new:focus-visible {
-  border-color: var(--trama-product-board);
-  color: var(--ink);
-}
-.empty-state .tile-new {
-  min-height: 0;
-  padding: 14px 22px;
-}
-@media (max-width: 900px) {
-  .home-cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .board-home .card {
@@ -1745,16 +1667,10 @@ label.button,
   z-index: -1;
 }
 [data-theme="dark"] .panel,
-[data-theme="dark"] .match-hero,
 [data-theme="dark"] .week-card,
 [data-theme="dark"] .board-home .card {
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
   box-shadow: var(--trama-shadow-panel);
-}
-[data-theme="dark"] .match-hero {
-  background:
-    linear-gradient(100deg, color-mix(in srgb, var(--trama-product-squad) 18%, transparent), transparent 55%),
-    var(--panel);
 }
 .week-card:hover,
 .board-home .card:hover,
@@ -1797,10 +1713,8 @@ label.button,
 /* ── Shapes of the «Regia» language (docs/BRAND.md §10): straight edges and the diagonal cut,
 no rounded boxes ── */
 .panel,
-.match-hero,
 .week-card,
 .board-home .card,
-.tile-new,
 .library-item,
 .week-day.today,
 dialog {

@@ -53,6 +53,7 @@ export type { Column, Product } from "./structure";
 export {
   DurationBar,
   LineupPitch,
+  MatchHero,
   MatchSteps,
   MicrocycleProfile,
   PitchThumb,

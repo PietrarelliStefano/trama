@@ -6,7 +6,7 @@
 import { stillScene, type BoardDoc } from "@trama/board-core";
 import { renderSvg } from "@trama/board-render";
 import { Check } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { cx } from "./base";
 import { it } from "./it";
 
@@ -248,5 +248,41 @@ export function LineupPitch({
         );
       })}
     </svg>
+  );
+}
+
+/**
+ * The match at the top of Squad: «Us at home Them» in big condensed letters, day and time under it, the countdown
+ * in the product's colour on the right with an action (close). The bar is cut on the right like the video banners.
+ */
+export function MatchHero({
+  us,
+  where,
+  them,
+  meta,
+  countdown,
+  action,
+}: {
+  us: string;
+  /** «in casa» / «in trasferta», small between the two names. */
+  where: string;
+  them: string;
+  meta: ReactNode;
+  countdown: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="tu-match-hero">
+      <div>
+        <div className="tu-match-hero-vs">
+          {us} <em>{where}</em> {them}
+        </div>
+        <div className="tu-match-hero-meta">{meta}</div>
+      </div>
+      <div className="tu-match-hero-count">
+        <b>{countdown}</b>
+        {action}
+      </div>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   AddCard,
   Card,
+  MatchHero,
   MediaLink,
   ProductDot,
   Split,
@@ -34,6 +35,15 @@ import {
 const html = (node: ReactElement) => renderToStaticMarkup(node);
 
 describe("components", () => {
+  it("match hero: us, where, them, facts and the countdown with its action", () => {
+    const out = html(
+      <MatchHero us="U19 Prova" where="in casa" them="Avversaria" meta="sab 5 dic · 18:00" countdown="Tra 3 giorni" />,
+    );
+    expect(out).toContain('<div class="tu-match-hero-vs">U19 Prova <em>in casa</em> Avversaria</div>');
+    expect(out).toContain('<div class="tu-match-hero-meta">sab 5 dic · 18:00</div>');
+    expect(out).toContain("<b>Tra 3 giorni</b>");
+  });
+
   it("summary, stat grid, product dot, media link, wide split", () => {
     expect(html(<Summary title="Seduta" meta="18:00 · 90′" />)).toBe(
       '<p class="tu-summary"><b class="tu-summary-title">Seduta</b><span>18:00 · 90′</span></p>',
