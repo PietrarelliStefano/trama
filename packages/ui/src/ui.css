@@ -1338,6 +1338,12 @@
   border-right: 1px solid var(--trama-line);
   overflow-y: auto;
 }
+/* A tall rail (an open product with its sections) scrolls: nothing shrinks and overlaps its neighbours. */
+@media (min-width: 901px) {
+  .tu-rail > * {
+    flex-shrink: 0;
+  }
+}
 .tu-rail[data-product="train"] {
   --tu-prod: var(--trama-product-train);
 }
