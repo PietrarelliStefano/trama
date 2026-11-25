@@ -42,7 +42,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 │ (nucleo, board, train, squad, match, billing, privacy) ·      │
 │ RPC di calcolo · Storage privato · pg_cron                    │
 └───────────────────────────────────────────────────────────────┘
-  Esterni: Merchant of Record · fornitore AI · Web Push · GitHub (CI) · Apple (firma, alla vendita) · fonti dati con licenza
+  Esterni: Merchant of Record · fornitore AI · email (Resend, riepilogo della beta) · Web Push · GitHub (CI) · Apple (firma, alla vendita) · fonti dati con licenza
 ```
 
 ## 3. Decisioni
@@ -127,6 +127,7 @@ Nessun pacchetto dipende da un'app (regola ESLint); i pacchetti di logica non di
 | `GET /api/b/:slug` | lavagna condivisa per il lettore (cache CDN) | `BOARDMIND_PROGETTAZIONE.md` §9.2 |
 | `POST /api/push/*` | iscrizioni e invio delle notifiche Web Push | `TRAIN_STAGIONE_E_GIOCATORI.md` F3 |
 | cron | clip scadute (Storage), solleciti RPE | `MATCH_TRAIN_COLLEGAMENTO.md` §4 |
+| `GET /api/beta-digest` (cron del lunedì) | riepilogo della beta per email agli admin: `beta_digest()` con la chiave segreta, invio con Resend | `BETA_ADMIN.md` §10 |
 
 Ogni funzione usa la chiave dell'utente per leggere (RLS) e la chiave di servizio solo dove serve davvero (webhook, cron).
 
@@ -143,7 +144,7 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |
 | billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11, applicato al progetto) |
 | privacy | consensi (tipo, chi, quando, revoca), registro delle cancellazioni | da fare |
-| beta | `private.admins`, `beta_testers`, `usage_events`, `usage_daily`, `feedback`, `client_errors`; RPC `track`, `report_error`, `admin_*` (`docs/BETA_ADMIN.md`) | P1 e P2 fatte (25/11) |
+| beta | `private.admins`, `beta_testers`, `usage_events`, `usage_daily`, `feedback`, `client_errors`; RPC `track`, `report_error`, `admin_*` (`docs/BETA_ADMIN.md`) | P1, P2 e P3 fatte (25/11) |
 
 Storage privato: `session-clips` (URL firmati di 10 minuti), `exports`, `photos`, `feedback` (immagini delle segnalazioni della beta, coperte dal tester, lette solo dall'admin). Conservazione con `pg_cron` secondo
 `TRAIN_STAGIONE_E_GIOCATORI.md` §8.

@@ -48,6 +48,7 @@ import {
   adminGrant,
   adminInbox,
   adminOverview,
+  adminSurvey,
   adminSetTester,
   adminTester,
   adminTesters,
@@ -60,6 +61,7 @@ import {
   type GrantTier,
   type InboxItem,
   type Overview,
+  type Survey,
   type TesterDetail,
   type TesterRow,
 } from "../../beta/api";
@@ -234,6 +236,7 @@ function OverviewView() {
       >
         <Cohorts o={o} />
       </Split>
+      <SurveySection />
     </>
   );
 }
@@ -602,6 +605,7 @@ function TesterView({ userId }: { userId: string }) {
           )}
         </Section>
       </Split>
+      <TesterSurvey userId={userId} />
       <Grants detail={data} onSaved={() => setReload((n) => n + 1)} />
       <Manage detail={data} onSaved={() => setReload((n) => n + 1)} />
     </>
@@ -1025,5 +1029,71 @@ function ErrorsView() {
         </Section>
       )}
     </>
+  );
+}
+
+// ── P3: the question after 14 days ──────────────────────────────────────
+
+function SurveySection() {
+  const { data } = useLoad(adminSurvey, []);
+  if (!data) return null;
+  return (
+    <Section title={a.surveyTitle} intro={a.surveyIntro}>
+      {data.answered === 0 ? (
+        <p className="muted">{a.surveyNone}</p>
+      ) : (
+        <Split
+          aside={
+            <RowList label={a.surveyTitle}>
+              {data.answers
+                .filter((x) => x.reason)
+                .slice(0, 8)
+                .map((x) => (
+                  <ListRow
+                    key={x.userId}
+                    href={`#/admin/tester/${x.userId}`}
+                    title={x.reason}
+                    meta={`${x.name} · ${a.surveyScore(x.score)} · ${when(x.at)}`}
+                  />
+                ))}
+            </RowList>
+          }
+        >
+          <StatGrid>
+            <Stat
+              value={data.average === null ? "—" : String(data.average).replace(".", ",")}
+              unit="/ 5"
+              label={a.surveyAverage}
+              tone={(data.average ?? 0) >= 4 ? "ok" : (data.average ?? 0) >= 3 ? "neutral" : "warn"}
+            />
+          </StatGrid>
+          <p className="muted">{a.surveyAnswered(data.answered, data.eligible)}</p>
+          {data.distribution.map((n, i) => (
+            <Meter
+              key={i}
+              label={`${i + 1} · ${it.beta.surveyScale[i]}`}
+              value={n}
+              max={data.answered}
+              display={a.surveyCount(n)}
+              product={i >= 3 ? "train" : "slate"}
+            />
+          ))}
+        </Split>
+      )}
+    </Section>
+  );
+}
+
+function TesterSurvey({ userId }: { userId: string }) {
+  const { data } = useLoad(adminSurvey, [userId]);
+  const mine: Survey["answers"][number] | undefined = data?.answers.find((x) => x.userId === userId);
+  if (!mine) return null;
+  return (
+    <Section title={a.surveyTitle}>
+      <Summary
+        title={`${a.surveyScore(mine.score)} · ${it.beta.surveyScale[mine.score - 1]}`}
+        meta={[mine.reason, when(mine.at)].filter(Boolean).join(" · ")}
+      />
+    </Section>
   );
 }

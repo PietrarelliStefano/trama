@@ -23,6 +23,8 @@ import {
   track,
 } from "../telemetry/telemetry";
 import {
+  answerSurvey,
+  dismissSurvey,
   markNoticeSeen,
   myBeta,
   myFeedback,
@@ -105,6 +107,10 @@ export function BetaProvider({ children }: { children: ReactNode }) {
           if (settings) setReport(true);
         }}
       />
+      <SurveyDialog
+        open={!!me?.survey && !notice && !report}
+        onDone={() => setMe((m) => (m ? { ...m, survey: false } : m))}
+      />
       {report && me && (
         <ReportDialog
           optedOut={me.optedOut}
@@ -113,6 +119,64 @@ export function BetaProvider({ children }: { children: ReactNode }) {
         />
       )}
     </BetaContext.Provider>
+  );
+}
+
+/** «Quanto ti mancherebbe Trama?» after 14 days (P3): 1–5 and why; «Più tardi» puts it off a week. */
+function SurveyDialog({ open, onDone }: { open: boolean; onDone: () => void }) {
+  const toast = useToast();
+  const [score, setScore] = useState("");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const later = () => {
+    onDone();
+    void dismissSurvey().catch(() => undefined);
+  };
+  const send = async () => {
+    if (!score) {
+      setError(t.surveyPick);
+      return;
+    }
+    setBusy(true);
+    try {
+      await answerSurvey(Number(score), reason.trim());
+      toast(t.surveyThanks);
+      onDone();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog
+      open={open}
+      title={t.surveyTitle}
+      onClose={later}
+      actions={
+        <>
+          <Button onClick={later}>{t.surveyLater}</Button>
+          <Button variant="primary" disabled={busy} onClick={() => void send()}>
+            {t.surveySend}
+          </Button>
+        </>
+      }
+    >
+      <p>{t.surveyQuestion}</p>
+      <Segmented
+        label={t.surveyQuestion}
+        value={score}
+        onChange={(v) => {
+          setScore(v);
+          setError("");
+        }}
+        options={t.surveyScale.map((label, i) => ({ value: String(i + 1), label: `${i + 1} · ${label}` }))}
+      />
+      <Field label={t.surveyWhy} hint={t.noNames} error={error || undefined}>
+        <TextArea rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+      </Field>
+    </Dialog>
   );
 }
 

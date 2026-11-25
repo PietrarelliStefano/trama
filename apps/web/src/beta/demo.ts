@@ -2,7 +2,17 @@
  * Example data for the admin pages without Supabase (development and browser tests, `trama.memory.admin`).
  * Invented testers: first name and an initial only, addresses on example.test.
  */
-import type { ErrorGroup, Features, InboxItem, Overview, Steps, TesterDetail, TesterRow, TimelineEvent } from "./types";
+import type {
+  ErrorGroup,
+  Features,
+  InboxItem,
+  Overview,
+  Steps,
+  Survey,
+  TesterDetail,
+  TesterRow,
+  TimelineEvent,
+} from "./types";
 
 const DAY = 86_400_000;
 const ago = (days: number, hour = 18) => {
@@ -326,4 +336,26 @@ export function demoErrors(): ErrorGroup[] {
       trail: [],
     },
   ];
+}
+
+export function demoSurvey(): Survey {
+  const t = demoTesters();
+  return {
+    eligible: 8,
+    answered: 4,
+    average: 3.8,
+    distribution: [0, 1, 0, 2, 1],
+    answers: [
+      { userId: t[0]!.userId, name: t[0]!.name, score: 5, reason: "Programmo la settimana in metà tempo.", at: ago(1) },
+      {
+        userId: t[1]!.userId,
+        name: t[1]!.name,
+        score: 4,
+        reason: "La lavagna nella seduta mi serve ogni volta.",
+        at: ago(3),
+      },
+      { userId: t[2]!.userId, name: t[2]!.name, score: 4, reason: null, at: ago(5) },
+      { userId: t[6]!.userId, name: t[6]!.name, score: 2, reason: "Uso ancora il foglio per le presenze.", at: ago(8) },
+    ],
+  };
 }

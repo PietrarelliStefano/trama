@@ -1,5 +1,13 @@
 {
   "functions": {
-    "api/ai.ts": { "maxDuration": 300 }
-  }
+    "api/ai.ts": {
+      "maxDuration": 300
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/beta-digest",
+      "schedule": "13 6 * * 1"
+    }
+  ]
 }
