@@ -84,12 +84,14 @@ export function useCoreActive(): boolean {
 }
 
 /**
- * The AI of Train (and the board from text) for this organisation: Train pro or club. Train free, what every new
- * account has since 24/11/2026, has no AI (it spends Stefano's key): the buttons are hidden, the server refuses.
+ * The AI of Train (and the board from text) for this organisation, the same rule as `/api/ai`: any active Train,
+ * free included (decision of Stefano, 25/11/2026), or Trama Board Pro for the board from text. The free plan is held
+ * by the database, not by hiding buttons: few monthly credits per person and a cap in euro on what the whole free plan
+ * spends in a month (ai_begin, migration 20261125150000_ai_credits); a refusal comes back as an Italian message.
  */
 export function useAi(): { train: boolean; board: boolean } {
   const train = useEntitlement("train");
   const board = useEntitlement("board");
-  const trainAi = train.active && train.tier !== null && train.tier !== "free";
+  const trainAi = train.active;
   return { train: trainAi, board: trainAi || (board.active && board.tier !== null && board.tier !== "free") };
 }
