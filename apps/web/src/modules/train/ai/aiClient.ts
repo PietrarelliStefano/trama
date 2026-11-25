@@ -15,6 +15,7 @@ import type {
 } from "../../../../api/_ai/contract";
 import { it } from "../../../it";
 import { supabase } from "../../../store";
+import { track } from "../../../telemetry/telemetry";
 
 const t = it.modules.train.ai;
 
@@ -45,6 +46,7 @@ async function call(kind: AiKind, teamId: string, context: AiContext | undefined
   } catch {
     throw new Error(t.errors.offline);
   }
+  track("ai.used", { kind, ok: res.ok });
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string; missing?: string[] };
     throw errorOf(body.error, res.status, body.missing);

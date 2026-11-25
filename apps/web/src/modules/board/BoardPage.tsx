@@ -13,6 +13,7 @@ import { it } from "../../it";
 import { useSession } from "../../session";
 import { useEntitlement } from "../../rights";
 import { boardPdf } from "./boardPdf";
+import { track } from "../../telemetry/telemetry";
 
 type SaveState =
   { kind: "saved"; at: Date } | { kind: "pending" } | { kind: "saving" } | { kind: "error"; message: string };
@@ -108,6 +109,7 @@ export function BoardPage({ id }: { id: string }) {
         banner: cards.banner,
       });
       download(r.blob, fileName(doc, r.extension));
+      track("board.exported", { format: r.extension === "mp4" ? "mp4" : "webm" });
     } catch (e) {
       setMessage(
         e instanceof DOMException && e.name === "AbortError" ? exportStrings.errors.aborted : (e as Error).message,
@@ -158,16 +160,24 @@ export function BoardPage({ id }: { id: string }) {
               {it.exportVideo}
             </button>
             <button
-              onClick={async () =>
+              onClick={async () => {
                 download(
                   await exportPng(doc, phase, { title: !cards.banner, banner: cards.banner }),
                   fileName(doc, "png", phase),
-                )
-              }
+                );
+                track("board.exported", { format: "png" });
+              }}
             >
               {it.exportPng}
             </button>
-            <button onClick={() => download(exportSvg(doc, phase), fileName(doc, "svg", phase))}>{it.exportSvg}</button>
+            <button
+              onClick={() => {
+                download(exportSvg(doc, phase), fileName(doc, "svg", phase));
+                track("board.exported", { format: "svg" });
+              }}
+            >
+              {it.exportSvg}
+            </button>
             {(["page", "strip"] as const).map((layout) => (
               <button
                 key={layout}
@@ -182,6 +192,7 @@ export function BoardPage({ id }: { id: string }) {
                       watermark: !boardRight.active || boardRight.tier === "free",
                     });
                     download(blob, fileName(doc, "pdf"));
+                    track("board.exported", { format: "pdf" });
                   } catch (e) {
                     setMessage((e as Error).message);
                   } finally {

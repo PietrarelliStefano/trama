@@ -11,9 +11,20 @@ import boardIcon from "@trama/tokens/icons/board-icon-mono.svg?raw";
 import squadIcon from "@trama/tokens/icons/squad-icon-mono.svg?raw";
 import trainIcon from "@trama/tokens/icons/train-icon-mono.svg?raw";
 import markIcon from "@trama/tokens/icons/trama-mark.svg?raw";
-import { LayoutDashboard, LogOut, MessagesSquare, Moon, Search, Sun, Users } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOut,
+  MessageSquareWarning,
+  MessagesSquare,
+  Moon,
+  Search,
+  ShieldCheck,
+  Sun,
+  Users,
+} from "lucide-react";
 import { PhoneStrip, Rail, RailGroup, RailItem, RailMark, RailSpacer, RailSwitch, RailTabs, RailTool } from "@trama/ui";
 import { useEffect, useState, type ReactNode } from "react";
+import { useBeta } from "./beta/beta";
 import { it } from "./it";
 import { openChat, useChat } from "./modules/train/ai/chatStore";
 import { useWeekJob } from "./modules/train/ai/weekJob";
@@ -25,7 +36,7 @@ import { useTeam } from "./team/team";
 import { useTheme } from "./theme";
 
 /** today, board, train, squad, match, or the team's own pages. */
-export type Section = "today" | "board" | "train" | "squad" | "match" | "team";
+export type Section = "today" | "board" | "train" | "squad" | "match" | "team" | "admin";
 
 type Product = "today" | "board" | "train" | "squad";
 
@@ -59,7 +70,8 @@ export function SuiteNav({ current }: { current: Section }) {
   const trainRight = useEntitlement("train");
   const chat = useChat();
   const hash = useHash();
-  const product: Product | "team" = current === "match" ? "squad" : current;
+  const product: Product | "team" | "admin" = current === "match" ? "squad" : current;
+  const beta = useBeta();
   const right = (m: Module) => entitlements.find((x) => x.module === m);
 
   const products: { id: Product; label: string; hint: string; href: string; readOnly: boolean }[] = [];
@@ -143,6 +155,24 @@ export function SuiteNav({ current }: { current: Section }) {
         ))}
 
         <RailSpacer />
+        {beta.admin && (
+          <RailItem
+            href="#/admin"
+            color="today"
+            active={product === "admin"}
+            icon={<ShieldCheck className="rail-lucide" aria-hidden="true" />}
+            title={it.admin.nav}
+            hint={it.admin.eyebrow}
+          />
+        )}
+        {session.user && !beta.admin && (
+          <RailTool
+            icon={<MessageSquareWarning className="rail-lucide" aria-hidden="true" />}
+            onClick={beta.openReport}
+          >
+            {it.beta.report}
+          </RailTool>
+        )}
         {assistant && (
           <RailItem
             color="assistant"
