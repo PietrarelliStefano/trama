@@ -6,6 +6,7 @@ import { browserStore, SupabaseBoardStore, type BoardStore } from "@trama/board-
 import { CoreData, MemoryCoreData, type CoreApi } from "@trama/core-data";
 import type { Grant } from "@trama/plans";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { instrumentBoards, instrumentCore } from "./telemetry/instrument";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_KEY as string | undefined;
@@ -22,7 +23,8 @@ export const supabase: SupabaseClient | null =
 /** The archive of this browser (always available, also to import into the account). */
 export const localStore: BoardStore = browserStore();
 
-export const cloudStore = (client: SupabaseClient): BoardStore => new SupabaseBoardStore(client);
+/** In the account; saves counted for the beta (docs/BETA_ADMIN.md §5). */
+export const cloudStore = (client: SupabaseClient): BoardStore => instrumentBoards(new SupabaseBoardStore(client));
 
 /** Where shared links are read (also without an account): the database, or this browser without one. */
 export const sharedStore: BoardStore = supabase ? new SupabaseBoardStore(supabase) : localStore;
@@ -31,7 +33,9 @@ export const sharedStore: BoardStore = supabase ? new SupabaseBoardStore(supabas
  * The suite's core (teams, squad, calendar): on Supabase with an account, in memory without one
  * (development and browser tests only: in production the app opens only after signing in).
  */
-export const core: CoreApi = supabase ? new CoreData(supabase) : new MemoryCoreData(undefined, undefined, devGrants());
+export const core: CoreApi = instrumentCore(
+  supabase ? new CoreData(supabase) : new MemoryCoreData(undefined, undefined, devGrants()),
+);
 
 /**
  * Without an account only (development, browser tests): rights to pretend, from localStorage

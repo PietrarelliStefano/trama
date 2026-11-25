@@ -10,6 +10,7 @@ import { it } from "../it";
 import { openChat, useChat } from "../modules/train/ai/chatStore";
 import { useAi, useCoreActive, useEntitlement } from "../rights";
 import { core } from "../store";
+import { track } from "../telemetry/telemetry";
 import { useTeam } from "../team/team";
 import { useTheme } from "../theme";
 import { PRODUCT_PAGES, TEAM_PAGES } from "./pages";
@@ -116,5 +117,17 @@ export function CommandHost() {
     return list;
   }, [coreActive, train, ai.train, squad, board, team, teams, players, chat.open, theme, choose, setTheme]);
 
-  return <CommandPalette open={isOpen} onClose={() => set(false)} commands={commands} />;
+  // ⌘K used = something chosen from it (docs/BETA_ADMIN.md §5).
+  const counted = useMemo(
+    () =>
+      commands.map((c) => ({
+        ...c,
+        onSelect: () => {
+          track("search.used");
+          c.onSelect();
+        },
+      })),
+    [commands],
+  );
+  return <CommandPalette open={isOpen} onClose={() => set(false)} commands={counted} />;
 }

@@ -1,0 +1,111 @@
+/** Shapes of the beta's functions in the database (docs/BETA_ADMIN.md §4.3). No imports: pure data. */
+export interface MyBeta {
+  admin: boolean;
+  noticeSeen: boolean;
+  optedOut: boolean;
+}
+
+export type FeedbackKind = "problem" | "idea" | "question" | "other";
+export type FeedbackStatus = "new" | "read" | "in_progress" | "done" | "dismissed";
+
+export interface MyFeedback {
+  id: string;
+  kind: FeedbackKind;
+  body: string;
+  status: FeedbackStatus;
+  admin_reply: string | null;
+  created_at: string;
+}
+
+export type StepKey = "entered" | "teamReady" | "firstSession" | "firstBoard" | "weekPlanned" | "onField" | "habitual";
+export const STEP_KEYS: readonly StepKey[] = [
+  "entered",
+  "teamReady",
+  "firstSession",
+  "firstBoard",
+  "weekPlanned",
+  "onField",
+  "habitual",
+];
+export type Steps = Record<StepKey, string | null>;
+export type Device = "phone" | "tablet" | "desktop";
+export type UseProduct = "train" | "board" | "squad" | "ai";
+
+export interface TesterRow {
+  userId: string;
+  name: string;
+  email: string;
+  cohort: string;
+  source: "invited" | "spontaneous";
+  status: "active" | "paused" | "left";
+  joinedAt: string;
+  lastSeen: string | null;
+  days: boolean[];
+  activeDays: number;
+  optedOut: boolean;
+  orgs: string[];
+  steps: Steps;
+  products: UseProduct[];
+  devices: Device[];
+  feedbackOpen: number;
+  errors7: number;
+}
+
+export interface Overview {
+  days: number;
+  testers: number;
+  active: number;
+  activePrev: number;
+  newTesters: number;
+  activated: number;
+  feedbackNew: number;
+  feedbackNewByKind: Partial<Record<FeedbackKind, number>>;
+  errors24: number;
+  errorUsers24: number;
+  daily: { day: string; n: number }[];
+  products: Record<UseProduct, number>;
+  cohorts: { week: string; n: number; cells: (number | null)[] }[];
+}
+
+export interface TimelineEvent {
+  at: string;
+  name: string;
+  props: Record<string, unknown>;
+  route: string | null;
+  device: Device | null;
+  session: string;
+}
+
+export interface TesterDetail {
+  profile: {
+    userId: string;
+    name: string;
+    email: string;
+    cohort: string;
+    source: "invited" | "spontaneous";
+    status: "active" | "paused" | "left";
+    note: string | null;
+    joinedAt: string;
+    noticeSeenAt: string | null;
+    optedOutAt: string | null;
+    lastSignIn: string | null;
+  };
+  orgs: { name: string; kind: string; teams: string[]; rights: { module: string; tier: string; active: boolean }[] }[];
+  counts: Record<"players" | "events" | "sessions" | "attendance" | "boards" | "exports" | "ai" | "staff", number>;
+  steps: Steps;
+  heat: { day: string; n: number }[];
+  features: { name: string; n: number }[];
+  devices: { device: Device; standalone: boolean; n: number }[];
+  timeline: TimelineEvent[];
+  feedback: {
+    id: string;
+    kind: FeedbackKind;
+    body: string;
+    status: FeedbackStatus;
+    route: string | null;
+    device: Device | null;
+    reply: string | null;
+    at: string;
+  }[];
+  errors: { fingerprint: string; message: string; n: number; last: string }[];
+}

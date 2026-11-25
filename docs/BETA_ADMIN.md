@@ -1,6 +1,8 @@
 # Trama: beta e dashboard amministratore
 
-> Stato: **approvata** il 25 novembre 2026 (decisioni di Stefano in §11). Nessun codice scritto: si parte da P1 (§10).
+> Stato: **approvata** il 25 novembre 2026 (decisioni di Stefano in §11). **P1 fatta** il 25/11 (§10): migrazione
+> `20261125090000_beta.sql`, `apps/web/src/telemetry/`, `apps/web/src/beta/`, `apps/web/src/modules/admin/`. Dove il codice ha
+> precisato il progetto, questo documento è stato allineato (nomi degli eventi, valori in inglese nel database, niente trigger).
 > Perché: con la beta (colleghi in prova adesso, poi i 10 allenatori di `ROADMAP.md` fine fase B) serve sapere **chi prova
 > Trama, cosa usa, dove si ferma e cosa si rompe**, senza fare il lavoro a mano in SQL e senza dare dati della rosa a nessuno.
 > Tocca: `ARCHITETTURA.md` (nuova area `beta` nel database, nuovo modulo `admin`), `TRAIN_STAGIONE_E_GIOCATORI.md` §8 (privacy).
@@ -43,31 +45,32 @@ legge solo conteggi e cronologie attraverso RPC; non apre mai lavagne, sedute, r
 
 ### 4.1 Tabelle nuove (area `beta`)
 
+Valori in inglese nel database (come il resto dello schema), etichette italiane in `apps/web/src/it.ts` (`beta`, `admin`).
+
 ```
-private.admins        user_id (pk), added_at                        -- oggi: Stefano
-beta_testers          user_id (pk), cohort text ('colleghi', 'social-1', 'spontanei', …), joined_at, source ('invito', 'spontaneo'),
-                      status ('attivo', 'in pausa', 'uscito'), admin_note text ≤ 500 (solo admin), notice_seen_at, opted_out_at
-                      -- una riga per ogni account, creata dal trigger su auth.users (anche chi entra con Google senza invito:
-                      -- coorte 'spontanei', source 'spontaneo'); l'admin la sposta di coorte.
-                      -- La migrazione crea le righe anche per gli account già esistenti (coorte 'colleghi')
-usage_events          id, user_id, org_id null, session_id uuid (scheda del browser), name text, props jsonb ≤ 1 KB,
-                      route text (modello, es. '#/settimana/seduta/:id'), device ('telefono','tablet','computer'),
-                      standalone bool (app installata), app_version text, created_at
-usage_daily           user_id, day, name, n                         -- riassunto notturno con pg_cron, per i grafici
-feedback              id, user_id, org_id, kind ('problema','idea','domanda','altro'), body text ≤ 2000, route, app_version,
-                      device, screenshot_path null (bucket privato 'feedback'), status ('nuovo','letto','in lavoro','fatto','scartato'),
-                      admin_reply text null, created_at, updated_at
-client_errors         id, user_id null, fingerprint text, message text ≤ 300, stack text ≤ 4000, route, app_version,
-                      device, browser ('safari','chrome',…), created_at
+private.admins        user_id (pk), added_at        -- riempita a mano nell'editor SQL di Supabase (§10, P1)
+private.event_catalog name (pk), props jsonb        -- l'elenco chiuso di §5
+beta_testers          user_id (pk), cohort ('colleghi', 'social-1', 'spontanei', …), source ('invited', 'spontaneous'),
+                      status ('active', 'paused', 'left'), admin_note ≤ 500 (solo admin), joined_at, notice_seen_at, opted_out_at
+usage_events          id, user_id, org_id null, session_id (visita), name, props jsonb ≤ 1 KB, route (modello),
+                      device ('phone', 'tablet', 'desktop'), standalone (app installata), app_version, created_at
+client_errors         id, user_id, fingerprint, message ≤ 300, stack ≤ 4000, route, app_version, device, browser, created_at
+feedback              id, user_id, org_id null, kind ('problem', 'idea', 'question', 'other'), body ≤ 2000, route, app_version,
+                      device, screenshot_path null (P2), status ('new', 'read', 'in_progress', 'done', 'dismissed'),
+                      admin_reply null, created_at, updated_at
 ```
 
-- `usage_events`, `client_errors`: si scrivono solo con le RPC `track(batch)` e `report_error(...)`; nessun `select` per gli
-  utenti normali (neanche delle proprie righe: non servono e meno superficie). Nessuna `update`/`delete`.
-- `feedback`: il tester legge e scrive le sue (vede lo stato e la risposta); l'admin le legge tutte via RPC.
-- `track` scarta in silenzio se l'utente si è opposto (`opted_out_at`) o è admin: il client non deve ricordarselo.
-- `props` ammette solo le chiavi dichiarate per quell'evento (§5), con valori enum, numeri o booleani; mai testo libero,
-  mai id di giocatori. Un test confronta l'elenco TS con il `check` SQL (come `method`/`lineup` con le RPC).
-- Il `route` si salva come **modello** (`:id` al posto degli uuid): dice dove, non cosa.
+- **Una riga di `beta_testers` per ogni account**, senza trigger su `auth.users`: la migrazione la crea per gli account che
+  esistono già (coorte `colleghi`, `invited`), le funzioni (`my_beta`, `track`, `send_feedback`) la creano al primo uso per
+  quelli nuovi (coorte `spontanei`, `spontaneous`). L'admin la sposta di coorte dalla scheda.
+- **Nessuna tabella si legge o si scrive dall'API**, neanche le proprie righe: tutto passa da funzioni `security definer`
+  (`my_beta`, `beta_notice_seen`, `beta_set_opt_out`, `track`, `report_error`, `send_feedback`, `my_feedback`, `admin_*`).
+- `track` rifiuta tutto l'invio se un evento è fuori elenco o ha una proprietà non dichiarata o fuori elenco (è un errore
+  dell'app, un test deve vederlo); salta in silenzio admin e chi si è opposto; al massimo 50 eventi per invio e 3000 al giorno
+  per account. `report_error` 200 al giorno, `send_feedback` 30.
+- Il `route` si salva come **modello** (parole del percorso, `:id` al posto di id e codici): dice dove, non cosa. Il database
+  accetta solo `#/` seguito da lettere, cifre, `/`, `:`, `_`, `-`.
+- `usage_daily` (riassunto notturno) rimandata: con decine di tester le funzioni contano direttamente da `usage_events`.
 
 ### 4.2 Cosa si ricava dalle tabelle che esistono già
 
@@ -81,47 +84,46 @@ Tutte `security definer`, prima riga `if not private.is_admin() then raise excep
 
 | RPC | Restituisce |
 |---|---|
-| `admin_overview(from, to)` | tester totali/attivi 7 g/attivi 28 g, nuovi, attivati, segnalazioni nuove, errori 24 h, attivi per giorno, ritorno per settimana d'ingresso |
-| `admin_testers()` | una riga per tester: nome, email, coorte, stato, organizzazione, diritti, ingresso, ultimo uso, giorni attivi su 14, tappe raggiunte, dispositivi, segnalazioni aperte, errori 7 g |
-| `admin_tester(user_id, from, to)` | conteggi della §4.2, eventi per giorno e per prodotto, cronologia degli ultimi 200 eventi, sessioni (durata), segnalazioni, errori |
+| `admin_overview(days)` ✅ | tester, attivi nel periodo e nel periodo prima, nuovi, attivati, segnalazioni nuove per tipo, errori 24 h e tester colpiti, attivi per giorno (28 g), prodotti usati, ritorno per settimana d'ingresso (S0–S4) |
+| `admin_testers()` ✅ | una riga per tester (admin esclusi): nome dal profilo Google o dall'email, email, coorte, stato, società, ingresso, ultimo uso, 14 giorni, giorni attivi, tappe con data, prodotti e dispositivi (28 g), segnalazioni aperte, errori 7 g, misura spenta |
+| `admin_tester(user_id)` ✅ | profilo, società con squadre e moduli, conteggi della §4.2, tappe con data, 56 giorni, azioni per tipo, dispositivi, ultimi 200 eventi (senza `page.view`), segnalazioni, errori 30 g |
 | `admin_features(from, to)` | per evento: tester che l'hanno usato almeno una volta, volte totali, mediana per tester |
 | `admin_funnel(cohort)` | tester per tappa (§6) e tempo mediano tra una tappa e l'altra |
 | `admin_feedback(status)`, `admin_feedback_update(id, status, reply)` | casella delle segnalazioni |
 | `admin_errors(from, to)` | errori raggruppati per `fingerprint`: messaggio, volte, tester colpiti, prima/ultima volta, versioni, pagine |
-| `admin_set_tester(user_id, cohort, status, note)` | gestione della beta |
+| `admin_set_tester(user_id, cohort, status, note)` ✅ | gestione della beta |
 | `admin_grant(org_id, module, level, until)` | accende o spegne moduli (`entitlements`, `source = 'manual'`): sostituisce l'SQL a mano di oggi |
 
 ## 5. Eventi (prima versione)
 
-Nomi `oggetto.azione`, in un solo file (`apps/web/src/telemetry/events.ts`, schemi Zod) da cui si genera il `check` della migrazione.
-Etichette italiane per la dashboard in `apps/web/src/modules/admin/it.ts`.
+Nomi `oggetto.azione`, in un solo file (`apps/web/src/telemetry/events.ts`) uguale al blocco `$events$` della migrazione:
+`events.test.ts` li confronta. Un evento nuovo vuol dire una migrazione nuova che riscrive `private.event_catalog`. Etichette
+italiane in `it.admin.events`. Proprietà: solo elenchi di valori, numeri interi (0–100000) o sì/no.
 
-| Evento | Proprietà ammesse | Etichetta |
+Dove si contano (`apps/web/src/telemetry/instrument.ts`): dopo un salvataggio riuscito del nucleo o di una lavagna, così le
+pagine non cambiano e ogni strada verso lo stesso salvataggio conta. I salvataggi automatici contano una volta per oggetto ogni
+quarto d'ora (`trackOnce`). Fuori dal livello dei dati: export della lavagna, assistente AI, import, stampa della seduta, ⌘K,
+segnalazione, informativa.
+
+| Evento | Proprietà | Dove |
 |---|---|---|
-| `app.open` | `entry` (`link`, `diretto`, `pwa`) | Ha aperto Trama |
-| `page.view` | — (basta `route`) | Ha aperto una pagina |
-| `onboarding.step` | `step` (`squadra`, `rosa`, `calendario`, `import`) | Primo avvio |
-| `import.done` | `source` (`trainmind`, `ical`, `csv`), `n_players`, `n_events` | Ha importato dati |
-| `player.created` | `bulk` | Ha aggiunto giocatori |
-| `event.created` | `kind` (`allenamento`, `partita`, `altro`) | Ha aggiunto un evento |
-| `attendance.saved` | `with_rpe` | Ha segnato le presenze |
-| `week.planned` | `via` (`tipo`, `ai`, `mano`), `n_sessions` | Ha programmato la settimana |
-| `session.created` / `session.opened` | `via` (`vuota`, `modello`, `ai`, `duplica`) | Seduta |
-| `session.printed` | `format` (`pdf`, `campo`) | Ha stampato una seduta |
-| `fieldmode.started` / `fieldmode.synced` | `offline` | Modalità campo |
-| `drill.added` | `from` (`libreria`, `lavagna`, `nuovo`) | Esercizio nella seduta |
-| `board.created` / `board.opened` | `from` (`vuota`, `modulo`, `seduta`) | Lavagna |
-| `board.exported` | `format` (`mp4`, `webm`, `png`, `pdf`, `svg`), `ratio`, `seconds` | Ha esportato una lavagna |
-| `board.shared` | — | Ha condiviso una lavagna |
-| `ai.used` | `kind` (`week`, `session`, `chat`), `ok` | Ha usato l'assistente |
-| `callup.sent` / `lineup.saved` / `result.saved` | — | Squad |
-| `matchplan.exported` | — | Piano gara in PDF |
-| `staff.invited` | `function` | Ha invitato lo staff |
-| `search.used` | `target` (`pagina`, `giocatore`, `squadra`, `azione`) | ⌘K |
-| `feedback.sent` | `kind` | Ha mandato una segnalazione |
+| `app.open` | `entry` (`direct`, `link`, `pwa`) | avvio della misura |
+| `page.view` | — (basta `route`) | cambio di pagina |
+| `notice.seen` | — | «Ho capito» |
+| `player.created`, `event.created` (`kind`), `availability.saved` | | nucleo |
+| `attendance.saved` | `with_rpe` | presenze |
+| `session.saved`, `session.printed`, `week.saved`, `weekmodel.saved`, `drill.saved`, `season.saved`, `principle.saved`, `rating.saved`, `evaluation.saved` | | Train |
+| `fieldmode.synced` | `ops` | modalità campo (sincronizzazione) |
+| `board.saved`, `board.exported` (`format`: `mp4`, `webm`, `png`, `pdf`, `svg`) | | Board |
+| `share.created` | `kind` (`session`, `week`) | condivisione |
+| `ai.used` | `kind` (i tipi di `/api/ai`), `ok` | assistente |
+| `import.done` | `source` (`trainmind`, `ical`) | import |
+| `callup.saved`, `lineup.saved`, `result.saved`, `matchplan.saved` | | Squad |
+| `staff.invited`, `search.used` | | staff, ⌘K |
+| `feedback.sent` | `kind` | «Segnala» |
 
-Invio: coda in memoria, spedita ogni 10 s, al cambio di pagina e con `sendBeacon` alla chiusura; persa se offline (non serve
-precisione contabile). In modalità campo offline non si accoda nulla oltre `fieldmode.*`.
+Invio: coda in memoria (al massimo 500), spedita ogni 10 s, al cambio di pagina e con `fetch(keepalive)` quando la pagina si
+nasconde; persa se offline (non serve precisione contabile). `session_id` = una visita (un caricamento della pagina).
 
 ## 6. Tappe dell'attivazione
 
@@ -171,15 +173,16 @@ Telefono: Panoramica, Tester e Segnalazioni leggibili su schermo stretto (tabell
 
 ## 8. Lato tester
 
-- **Informativa al primo accesso** di ogni account (finestra, non pagina): cosa misuriamo e cosa no, in cinque righe, con
-  «Ho capito» (scrive `notice_seen_at`) e il collegamento a Impostazioni › Prova, dove c'è «Non misurare il mio uso»
-  (scrive `opted_out_at`, reversibile). Gli eventi partono dal primo accesso, anche prima di «Ho capito»; segnalazioni ed errori
+- **Informativa al primo accesso** di ogni account (finestra, non pagina): cosa misuriamo e cosa no, con «Ho capito» (scrive
+  `notice_seen_at`) e «Spegni la misura», che apre «Segnala». L'app non ha una pagina Impostazioni: l'interruttore «Registra
+  quali funzioni uso» sta in fondo alla finestra «Segnala» (scrive `opted_out_at`, reversibile). Gli eventi partono dal primo accesso, anche prima di «Ho capito»; segnalazioni ed errori
   restano anche per chi si oppone (le segnalazioni le manda lui, gli errori servono a far funzionare l'app: lo dice il testo).
-- **«Segnala»** nel guscio (colonna, in fondo; su telefono nel menu): tipo, testo, «allega un'immagine dello schermo» facoltativo
-  (cattura con `html2canvas` sulla sola pagina, mostrata prima dell'invio, con l'avviso di coprire i nomi), pagina e versione
-  aggiunte da sole. Avviso fisso sotto il campo: «Non scrivere nomi di giocatori.»
-- **Errori**: `ErrorBoundary` nel guscio e `window.onerror` / `unhandledrejection` → `report_error`, al massimo 20 per sessione;
-  il messaggio all'utente resta quello di oggi.
+- **«Segnala»** nel guscio (colonna, in fondo): tipo, testo, pagina e versione aggiunte da sole, le ultime segnalazioni con
+  stato e risposta, l'interruttore della misura. Avviso fisso sotto il campo: «Non scrivere nomi di giocatori.» L'immagine dello
+  schermo (decisione 2) arriva in P2: serve il bucket privato `feedback` e l'anteprima con i nomi da coprire.
+- **Errori**: `CrashBoundary` nel guscio (al posto della pagina bianca: «Qualcosa non ha funzionato» e «Ricarica») e
+  `window.onerror` / `unhandledrejection` → `report_error`, al massimo 20 per visita e una volta per impronta. L'impronta è il
+  messaggio senza numeri né testi tra apici più la prima riga utile della traccia, senza posizioni.
 - **Versione**: `app_version` = hash breve del commit (variabile di Vercel `VERCEL_GIT_COMMIT_SHA`), già utile per gli errori.
 
 ## 9. Privacy
@@ -197,11 +200,21 @@ Telefono: Panoramica, Tester e Segnalazioni leggibili su schermo stretto (tabell
 
 | Fase | Cosa | Uscita |
 |---|---|---|
-| **P1 — prima di invitare** | `private.admins`, `beta_testers` (trigger su ogni nuovo account), informativa e opposizione; `usage_events` + `track` + 15 eventi principali; `client_errors`; «Segnala»; schermate Panoramica, Tester, Scheda | Stefano vede il primo collega comparire, le sue tappe e la sua cronologia |
-| **P2 — con i primi 5** | Imbuto, Funzioni, Segnalazioni con stati e risposta, Errori raggruppati, `admin_grant`, `usage_daily` + conservazione con `pg_cron` | nessun SQL a mano per gestire la beta |
+| **P1 — prima di invitare** ✅ 25/11 | `private.admins`, `beta_testers`, informativa e opposizione; `usage_events` + `track` + 29 eventi; `client_errors`; «Segnala» (senza immagine); schermate Panoramica, Tester, Scheda con coorte, stato e nota; conservazione con `pg_cron` | Stefano vede il primo collega comparire, le sue tappe e la sua cronologia. **Per attivarla**: migrazione applicata (`pnpm db:dump && pnpm db:restore-check && pnpm db:push`) e Stefano in `private.admins` (sotto) |
+| **P2 — con i primi 5** | Imbuto, Funzioni, casella delle Segnalazioni con stati e risposta, immagine dello schermo, Errori raggruppati, `admin_grant` | nessun SQL a mano per gestire la beta |
 | **P3 — beta dei 10** | riepilogo settimanale per email a Stefano (Vercel Cron: attivi, fermi, segnalazioni, errori nuovi); domanda in app dopo 14 giorni («Quanto ti mancherebbe Trama?» 1–5 + perché) | decisione su prezzo e funzioni con i numeri della beta |
 
-Stima: P1 un blocco serale lungo, P2 uno, P3 mezzo.
+Stima: P2 un blocco serale, P3 mezzo.
+
+**Diventare amministratore** (una volta, nell'editor SQL di Supabase, con la propria email al posto di quella d'esempio; l'email
+non va nel repo):
+
+```sql
+insert into private.admins (user_id) select id from auth.users where email = 'tua.email@esempio.it';
+```
+
+**Provare le pagine senza account**: in sviluppo, `localStorage.setItem("trama.memory.admin", "1")` e `#/admin` mostra dati
+d'esempio (`apps/web/src/beta/demo.ts`).
 
 ## 11. Decisioni di Stefano (25/11)
 

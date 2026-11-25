@@ -91,3 +91,5 @@ export {
   WeekSwitchLabel,
 } from "./week";
 export type { DayKind } from "./week";
+export { ActivityStrip, Bars, HeatGrid, Meter, StepTrack } from "./usage";
+export type { Bar, TrackStep } from "./usage";

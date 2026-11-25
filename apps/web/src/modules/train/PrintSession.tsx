@@ -10,6 +10,7 @@ import { mondayOf, readSessionDoc, type Exercise, type TrainProfile } from "@tra
 import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
+import { trackOnce } from "../../telemetry/telemetry";
 import { dayLabel, localParts } from "../../team/dates";
 import { boardSvg, drawingPng, exerciseBoard, exerciseText, stepsOf } from "./exercises";
 import { pdfFileName, sessionPdf, type PdfSession } from "./pdf";
@@ -31,6 +32,8 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
   } | null>(null);
   const [error, setError] = useState("");
   const [making, setMaking] = useState<"full" | "field" | null>(null);
+  // Opening the print page of a session counts as printing it (docs/BETA_ADMIN.md §5).
+  useEffect(() => trackOnce("session.printed", eventId), [eventId]);
   useEffect(() => {
     void (async () => {
       const events = await core.listEvents(team.id);

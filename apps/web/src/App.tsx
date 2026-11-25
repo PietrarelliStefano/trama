@@ -11,15 +11,18 @@ import { SuiteNav } from "./SuiteNav";
 import { ToastProvider } from "@trama/ui";
 import { TeamPage, type TeamTab } from "./team/TeamPage";
 import { TeamProvider, useTeam } from "./team/team";
+import { BetaProvider, CrashBoundary } from "./beta/beta";
 
 const TodayPage = lazy(() => import("./today/TodayPage"));
 const Assistant = lazy(() => import("./modules/train/ai/Assistant"));
+const AdminPage = lazy(() => import("./modules/admin/AdminPage"));
 const BoardPage = lazy(() => import("./modules/board/BoardPage").then((m) => ({ default: m.BoardPage })));
 
 type Route =
   | { page: "board"; board: string }
   | { page: "team"; tab: TeamTab; player?: string }
   | { page: "today" }
+  | { page: "admin" }
   | { page: "module"; entry: ModuleEntry }
   | { page: "unknown" };
 
@@ -33,6 +36,7 @@ function useRoute(): Route {
     const m = /^#\/b\/([^/?#]+)/.exec(h);
     if (m) return { page: "board", board: decodeURIComponent(m[1]!) };
     if (h.startsWith("#/oggi")) return { page: "today" };
+    if (/^#\/admin(\/|$)/.test(h)) return { page: "admin" };
     const card = /^#\/(?:squadra\/giocatore|settimana\/giocatori)\/([\w-]+)$/.exec(h);
     if (card) return { page: "team", tab: "player", player: card[1]! };
     if (/^#\/settimana\/giocatori\/?$/.test(h)) return { page: "team", tab: "roster" };
@@ -96,6 +100,12 @@ function ModuleGate({ module, children }: { module: Module; children: ReactNode 
 function Pages() {
   const route = useRoute();
   if (route.page === "team") return <TeamPage tab={route.tab} {...(route.player ? { player: route.player } : {})} />;
+  if (route.page === "admin")
+    return (
+      <Suspense fallback={<Loading />}>
+        <AdminPage />
+      </Suspense>
+    );
   if (route.page === "today")
     return (
       <Suspense fallback={<Loading />}>
@@ -210,9 +220,14 @@ function Gate() {
       <RightsProvider>
         {/* One place for «Salvato» and the like (plan 2.0, T4), ⌘K on every page. */}
         <ToastProvider>
-          <Pages />
-          <AssistantHost />
-          <CommandHost />
+          {/* The beta (docs/BETA_ADMIN.md §8): notice, «Segnala», measuring and the errors of the app. */}
+          <BetaProvider>
+            <CrashBoundary>
+              <Pages />
+              <AssistantHost />
+              <CommandHost />
+            </CrashBoundary>
+          </BetaProvider>
         </ToastProvider>
       </RightsProvider>
     </TeamProvider>

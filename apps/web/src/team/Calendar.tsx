@@ -22,6 +22,7 @@ import type {
   Team,
 } from "@trama/core-data";
 import { parseIcs, planIcsImport, playerName, type IcsPlan } from "@trama/core-data";
+import { track } from "../telemetry/telemetry";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { it } from "../it";
 import { core } from "../store";
@@ -415,6 +416,7 @@ function IcsImport({ team, onDone }: { team: Team; onDone: () => void }) {
                 try {
                   for (const input of plan.create) await core.createEvent(team.id, input);
                   for (const u of plan.update) await core.updateEvent(u.id, u.input);
+                  track("import.done", { source: "ical" });
                   setMsg(it.calendar.icsDone(plan.create.length, plan.update.length));
                   setPlan(null);
                   onDone();

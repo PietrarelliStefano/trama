@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 import { it } from "../it";
 import { core } from "../store";
+import { track } from "../telemetry/telemetry";
 import { localIso } from "./dates";
 import { useTeam } from "./team";
 
@@ -42,6 +43,7 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
       const { teamId, playerIds, warnings } = await applyImport(core, orgId, plan, localIso, (d, t) =>
         setProgress([d, t]),
       );
+      track("import.done", { source: "trainmind" });
       const stored = await readImported(core, teamId, plan, playerIds);
       setResult({ teamId, cmp: compareImport(raw, stored), warnings });
       await reload();

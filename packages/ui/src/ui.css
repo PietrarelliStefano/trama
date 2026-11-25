@@ -2419,3 +2419,140 @@ button.tu-day-card:hover {
     scroll-snap-align: start;
   }
 }
+
+/* ── Charts of use (admin dashboard of the beta, docs/BETA_ADMIN.md §7) ── */
+.tu-activity {
+  display: inline-flex;
+  gap: 3px;
+}
+.tu-activity i {
+  width: 8px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--trama-surface3);
+}
+.tu-activity i.is-on {
+  background: var(--trama-select);
+}
+.tu-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tu-track i {
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--trama-field-border);
+  border-radius: 50%;
+}
+.tu-track i.is-key {
+  width: 12px;
+  height: 12px;
+}
+.tu-track i.is-done {
+  border-color: transparent;
+  background: var(--trama-select);
+}
+.tu-track i.is-key.is-done {
+  background: var(--trama-accent);
+}
+.tu-track small {
+  margin-left: 4px;
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+  font-variant-numeric: tabular-nums;
+}
+.tu-bars {
+  margin: 0;
+}
+.tu-bars-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 160px;
+  border-bottom: 1px solid var(--trama-line);
+}
+.tu-bars-plot i {
+  flex: 1;
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+  background: var(--trama-slate);
+}
+.tu-bars-plot i.is-highlight {
+  background: var(--trama-accent);
+}
+.tu-bars-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+}
+.tu-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  --tu-meter: var(--trama-slate);
+}
+.tu-meter--train {
+  --tu-meter: var(--trama-product-train);
+}
+.tu-meter--board {
+  --tu-meter: var(--trama-product-board);
+}
+.tu-meter--squad {
+  --tu-meter: var(--trama-product-squad);
+}
+.tu-meter-value {
+  color: var(--trama-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tu-meter-bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--trama-radius-pill);
+  background: var(--trama-surface3);
+}
+.tu-meter-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tu-meter);
+}
+.tu-heat {
+  display: flex;
+  gap: 8px;
+}
+.tu-heat-days {
+  display: grid;
+  grid-template-rows: repeat(7, 14px);
+  gap: 3px;
+  color: var(--trama-text-muted);
+  font-size: 0.6875rem;
+  line-height: 14px;
+}
+.tu-heat-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-columns: 14px;
+  gap: 3px;
+}
+.tu-heat-grid i {
+  border-radius: 3px;
+  background: var(--trama-surface3);
+}
+.tu-heat-grid i.is-1 {
+  background: color-mix(in srgb, var(--trama-select) 30%, var(--trama-surface3));
+}
+.tu-heat-grid i.is-2 {
+  background: color-mix(in srgb, var(--trama-select) 55%, var(--trama-surface3));
+}
+.tu-heat-grid i.is-3 {
+  background: color-mix(in srgb, var(--trama-select) 78%, var(--trama-surface3));
+}
+.tu-heat-grid i.is-4 {
+  background: var(--trama-select);
+}
