@@ -6,10 +6,24 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "../store";
 import type { ErrorReport, TrackBody, Transport } from "../telemetry/telemetry";
-import { demoOverview, demoTester, demoTesters } from "./demo";
+import { demoErrors, demoFeatures, demoInbox, demoOverview, demoTester, demoTesters } from "./demo";
 
 export * from "./types";
-import type { Device, FeedbackKind, MyBeta, MyFeedback, Overview, TesterDetail, TesterRow } from "./types";
+import type {
+  Device,
+  ErrorGroup,
+  Features,
+  FeedbackKind,
+  FeedbackStatus,
+  GrantModule,
+  GrantTier,
+  InboxItem,
+  MyBeta,
+  MyFeedback,
+  Overview,
+  TesterDetail,
+  TesterRow,
+} from "./types";
 
 function demoMode(): boolean {
   try {
@@ -38,6 +52,10 @@ export async function setOptOut(out: boolean): Promise<void> {
   if (supabase) await rpc(supabase, "beta_set_opt_out", { p_out: out });
 }
 
+/**
+ * A report, with the screenshot the tester covered (decision 2): the report first, then the picture in the
+ * private bucket under the tester's folder, then the link between the two. A failed upload keeps the report.
+ */
 export async function sendFeedback(input: {
   kind: FeedbackKind;
   body: string;
@@ -45,9 +63,10 @@ export async function sendFeedback(input: {
   version: string | null;
   device: Device;
   org: string | null;
-}): Promise<void> {
-  if (!supabase) return;
-  await rpc(supabase, "send_feedback", {
+  screenshot?: Blob | null;
+}): Promise<{ screenshotSaved: boolean }> {
+  if (!supabase) return { screenshotSaved: false };
+  const id = await rpc<string>(supabase, "send_feedback", {
     p_kind: input.kind,
     p_body: input.body,
     p_route: input.route,
@@ -55,6 +74,16 @@ export async function sendFeedback(input: {
     p_device: input.device,
     p_org: input.org,
   });
+  if (!input.screenshot) return { screenshotSaved: false };
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user.id;
+  if (!user) return { screenshotSaved: false };
+  const up = await supabase.storage
+    .from("feedback")
+    .upload(`${user}/${id}.jpg`, input.screenshot, { contentType: "image/jpeg", upsert: false });
+  if (up.error) return { screenshotSaved: false };
+  await rpc(supabase, "attach_feedback_screenshot", { p_id: id });
+  return { screenshotSaved: true };
 }
 
 export async function myFeedback(): Promise<MyFeedback[]> {
@@ -125,4 +154,46 @@ export async function adminSetTester(
     p_status: input.status,
     p_note: input.note,
   });
+}
+
+// ── admin, P2 ───────────────────────────────────────────────────────────
+
+export async function adminInbox(status: FeedbackStatus | null): Promise<InboxItem[]> {
+  if (!supabase) return demoInbox().filter((f) => !status || f.status === status);
+  return (await rpc<InboxItem[] | null>(supabase, "admin_feedback", { p_status: status })) ?? [];
+}
+
+export async function adminAnswer(id: string, status: FeedbackStatus, reply: string): Promise<void> {
+  if (!supabase) return;
+  await rpc(supabase, "admin_feedback_update", { p_id: id, p_status: status, p_reply: reply });
+}
+
+/** Deletes a report (personal data in it) and its screenshot. */
+export async function adminDeleteFeedback(id: string): Promise<void> {
+  if (!supabase) return;
+  const path = await rpc<string | null>(supabase, "admin_feedback_delete", { p_id: id });
+  if (path) await supabase.storage.from("feedback").remove([path]);
+}
+
+/** A short-lived address of a screenshot (private bucket: 10 minutes, as the clips). */
+export async function screenshotUrl(path: string): Promise<string | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.storage.from("feedback").createSignedUrl(path, 600);
+  return data?.signedUrl ?? null;
+}
+
+export async function adminFeatures(days: number): Promise<Features> {
+  if (!supabase) return demoFeatures();
+  return rpc<Features>(supabase, "admin_features", { p_days: days });
+}
+
+export async function adminErrors(days: number): Promise<ErrorGroup[]> {
+  if (!supabase) return demoErrors();
+  return (await rpc<ErrorGroup[] | null>(supabase, "admin_errors", { p_days: days })) ?? [];
+}
+
+/** A module switched on by hand (`tier`), or given back to the plan (`null`). */
+export async function adminGrant(org: string, module: GrantModule, tier: GrantTier | null): Promise<void> {
+  if (!supabase) return;
+  await rpc(supabase, "admin_grant", { p_org: org, p_module: module, p_tier: tier, p_until: null });
 }

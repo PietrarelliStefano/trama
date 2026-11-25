@@ -8,6 +8,7 @@ import {
   Bars,
   Button,
   ButtonLink,
+  Card,
   DataTable,
   EmptyState,
   Field,
@@ -31,6 +32,7 @@ import {
   Tabs,
   TextArea,
   TextLink,
+  useConfirm,
   useToast,
   type Column,
   type Status,
@@ -39,11 +41,24 @@ import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { useBeta } from "../../beta/beta";
 import {
+  adminAnswer,
+  adminDeleteFeedback,
+  adminErrors,
+  adminFeatures,
+  adminGrant,
+  adminInbox,
   adminOverview,
   adminSetTester,
   adminTester,
   adminTesters,
+  screenshotUrl,
   STEP_KEYS,
+  type ErrorGroup,
+  type Features,
+  type FeedbackStatus,
+  type GrantModule,
+  type GrantTier,
+  type InboxItem,
   type Overview,
   type TesterDetail,
   type TesterRow,
@@ -51,6 +66,7 @@ import {
 import {
   activated,
   fromMonday,
+  funnel,
   heatLevels,
   productOf,
   stepsDone,
@@ -112,11 +128,24 @@ const stepTrack = (row: Pick<TesterRow, "steps">) => {
   );
 };
 
+type View = "overview" | "testers" | "features" | "funnel" | "inbox" | "errors" | "tester";
+
+/** The sections of the dashboard and their addresses (`#/admin/<path>`). */
+const SECTIONS: readonly { view: Exclude<View, "tester">; path: string; label: string }[] = [
+  { view: "overview", path: "", label: a.overview },
+  { view: "testers", path: "tester", label: a.testers },
+  { view: "features", path: "funzioni", label: a.features },
+  { view: "funnel", path: "imbuto", label: a.funnel },
+  { view: "inbox", path: "segnalazioni", label: a.inbox },
+  { view: "errors", path: "errori", label: a.errors },
+];
+
 export default function AdminPage() {
   const hash = useHash();
   const beta = useBeta();
   const detail = /^#\/admin\/tester\/([\w-]+)/.exec(hash)?.[1];
-  const view = detail ? "tester" : hash.startsWith("#/admin/tester") ? "testers" : "overview";
+  const section = /^#\/admin\/([a-z]+)/.exec(hash)?.[1] ?? "";
+  const view: View = detail ? "tester" : (SECTIONS.find((x) => x.path === section)?.view ?? "overview");
 
   return (
     <div className="home">
@@ -129,19 +158,28 @@ export default function AdminPage() {
         <Stack>
           {view !== "tester" && (
             <>
-              <PageHeader eyebrow={a.eyebrow} title={view === "overview" ? a.overview : a.testers} meta={a.excluded} />
+              <PageHeader
+                eyebrow={a.eyebrow}
+                title={SECTIONS.find((x) => x.view === view)?.label ?? a.overview}
+                meta={a.excluded}
+              />
               <Tabs
                 label={a.navLabel}
                 value={view}
-                tabs={[
-                  { value: "overview", label: a.overview, href: "#/admin" },
-                  { value: "testers", label: a.testers, href: "#/admin/tester" },
-                ]}
+                tabs={SECTIONS.map((x) => ({
+                  value: x.view,
+                  label: x.label,
+                  href: x.path ? `#/admin/${x.path}` : "#/admin",
+                }))}
               />
             </>
           )}
           {view === "overview" && <OverviewView />}
           {view === "testers" && <TestersView />}
+          {view === "features" && <FeaturesView />}
+          {view === "funnel" && <FunnelView />}
+          {view === "inbox" && <InboxView />}
+          {view === "errors" && <ErrorsView />}
           {view === "tester" && detail && <TesterView key={detail} userId={detail} />}
         </Stack>
       )}
@@ -266,7 +304,13 @@ function Watch({ testers, errors24 }: { testers: readonly TesterRow[]; errors24:
     <RowList label={a.watchTitle}>
       {list.map((w, i) =>
         w.kind === "errors" ? (
-          <ListRow key="errors" leading={<StatusDot status="out" label="" />} title={a.watchErrors(w.errors ?? 0)} />
+          <ListRow
+            key="errors"
+            href="#/admin/errori"
+            leading={<StatusDot status="out" label="" />}
+            title={a.watchErrors(w.errors ?? 0)}
+            trailing={a.errors}
+          />
         ) : (
           <ListRow
             key={w.userId ?? i}
@@ -558,6 +602,7 @@ function TesterView({ userId }: { userId: string }) {
           )}
         </Section>
       </Split>
+      <Grants detail={data} onSaved={() => setReload((n) => n + 1)} />
       <Manage detail={data} onSaved={() => setReload((n) => n + 1)} />
     </>
   );
@@ -605,5 +650,380 @@ function Manage({ detail, onSaved }: { detail: TesterDetail; onSaved: () => void
         </Button>
       </p>
     </Section>
+  );
+}
+
+// ── P2: modules, features, funnel, inbox, errors ────────────────────────
+
+const GRANT_MODULES: readonly GrantModule[] = ["train", "board", "squad"];
+
+function Grants({ detail, onSaved }: { detail: TesterDetail; onSaved: () => void }) {
+  const toast = useToast();
+  const orgs = detail.orgs.filter((o) => o.id);
+  const [choice, setChoice] = useState<Record<string, string>>({});
+  const [error, setError] = useState("");
+  if (!orgs.length) return null;
+  const key = (org: string, m: GrantModule) => `${org}|${m}`;
+  const apply = async (org: string) => {
+    setError("");
+    try {
+      for (const m of GRANT_MODULES) {
+        const v = choice[key(org, m)];
+        if (v === undefined) continue;
+        await adminGrant(org, m, v === "" ? null : (v as GrantTier));
+      }
+      setChoice({});
+      toast(a.grantDone);
+      onSaved();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <Section title={a.grantTitle} intro={a.grantIntro}>
+      {error && <Notice tone="error">{error}</Notice>}
+      {orgs.map((o) => (
+        <Card key={o.id} title={o.name}>
+          {GRANT_MODULES.map((m) => {
+            const right = o.rights.find((r) => r.module === m);
+            const manual = right?.source === "manual";
+            return (
+              <Field
+                key={m}
+                label={a.grantModules[m]}
+                hint={
+                  right ? a.grantCurrent(right.active ? (a.tiers[right.tier] ?? right.tier) : a.off, manual) : a.off
+                }
+              >
+                <Select
+                  value={choice[key(o.id!, m)] ?? (manual ? right!.tier : "")}
+                  onChange={(e) => setChoice((c) => ({ ...c, [key(o.id!, m)]: e.target.value }))}
+                  options={[
+                    { value: "", label: a.grantPlan },
+                    ...(["free", "pro", "club"] as const).map((tier) => ({
+                      value: tier,
+                      label: a.tiers[tier] ?? tier,
+                    })),
+                  ]}
+                />
+              </Field>
+            );
+          })}
+          <p>
+            <Button variant="primary" onClick={() => void apply(o.id!)}>
+              {a.grantApply}
+            </Button>
+          </p>
+        </Card>
+      ))}
+    </Section>
+  );
+}
+
+function FeaturesView() {
+  const [days, setDays] = useState("28");
+  const { data, error } = useLoad(() => adminFeatures(Number(days)), [days]);
+  if (error) return <Notice tone="error">{a.loadError(error)}</Notice>;
+  if (!data) return <Notice>{it.modules.loading}</Notice>;
+  type Row = Features["features"][number];
+  const unused = data.features.filter((f) => f.users === 0).length;
+  const columns: Column<Row>[] = [
+    { key: "name", header: a.featureCols.name, primary: true, cell: (r) => a.events[r.name] ?? r.name },
+    { key: "product", header: a.featureCols.product, cell: (r) => a.eventProducts[productOf(r.name)] || "—" },
+    {
+      key: "users",
+      header: a.featureCols.users,
+      cell: (r) => (
+        <Meter
+          label=""
+          value={r.users}
+          max={data.testers}
+          display={a.nOfM(r.users, data.testers)}
+          product={
+            productOf(r.name) === "train" || productOf(r.name) === "board" || productOf(r.name) === "squad"
+              ? (productOf(r.name) as GrantModule)
+              : "slate"
+          }
+        />
+      ),
+    },
+    { key: "total", header: a.featureCols.total, numeric: true, cell: (r) => r.total },
+    { key: "median", header: a.featureCols.median, numeric: true, cell: (r) => String(r.median).replace(".", ",") },
+  ];
+  return (
+    <>
+      <Segmented
+        label={a.period}
+        value={days}
+        onChange={setDays}
+        options={[7, 28, 90].map((d) => ({ value: String(d), label: a.periods[d]! }))}
+      />
+      <Section title={a.features} intro={a.featuresIntro}>
+        {unused > 0 && <Notice tone="warn">{a.featuresUnused(unused)}</Notice>}
+        <DataTable
+          label={a.features}
+          columns={columns}
+          rows={data.features}
+          rowKey={(r) => r.name}
+          rowTone={(r) => (r.users === 0 ? "warn" : undefined)}
+        />
+      </Section>
+    </>
+  );
+}
+
+function FunnelView() {
+  const { data, error } = useLoad(adminTesters, []);
+  const [cohort, setCohort] = useState("");
+  if (error) return <Notice tone="error">{a.loadError(error)}</Notice>;
+  if (!data) return <Notice>{it.modules.loading}</Notice>;
+  const cohorts = [...new Set(data.map((t) => t.cohort))].sort();
+  const rows = data.filter((t) => t.status !== "left" && (!cohort || t.cohort === cohort));
+  const steps = funnel(rows);
+  return (
+    <>
+      <Field label={a.cohort}>
+        <Select
+          value={cohort}
+          onChange={(e) => setCohort(e.target.value)}
+          placeholder={a.allCohorts}
+          options={cohorts.map((c) => ({ value: c, label: c }))}
+        />
+      </Field>
+      <Section title={a.funnel} intro={a.funnelIntro}>
+        {steps.map((st, i) => {
+          const next = steps[i + 1];
+          const lost = next ? st.reached - next.reached : 0;
+          return (
+            <div key={st.key}>
+              <Meter
+                label={a.steps[st.key]}
+                value={st.reached}
+                max={rows.length}
+                display={a.nOfM(st.reached, rows.length)}
+                product={st.key === "weekPlanned" ? "train" : "slate"}
+              />
+              <p className="muted">
+                {[a.funnelDays(st.medianDays), lost > 0 ? a.funnelLost(lost) : ""].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+          );
+        })}
+      </Section>
+    </>
+  );
+}
+
+const INBOX_STATUSES: readonly FeedbackStatus[] = ["new", "read", "in_progress", "done", "dismissed"];
+
+function InboxView() {
+  const toast = useToast();
+  const [ask, confirmDialog] = useConfirm();
+  const [status, setStatus] = useState<FeedbackStatus | "all">("new");
+  const [reload, setReload] = useState(0);
+  const { data, error } = useLoad(() => adminInbox(status === "all" ? null : status), [status, reload]);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = data?.find((f) => f.id === openId) ?? null;
+  if (error) return <Notice tone="error">{a.loadError(error)}</Notice>;
+  if (!data) return <Notice>{it.modules.loading}</Notice>;
+  return (
+    <>
+      <Segmented
+        label={a.inboxFilter}
+        value={status}
+        onChange={(v) => {
+          setStatus(v);
+          setOpenId(null);
+        }}
+        options={[
+          { value: "all" as const, label: a.inboxAll },
+          ...INBOX_STATUSES.map((x) => ({ value: x, label: a.inboxStatus[x] })),
+        ]}
+      />
+      <Split
+        aside={
+          open ? (
+            <InboxItemView
+              key={open.id}
+              item={open}
+              onSaved={(msg) => {
+                toast(msg);
+                setReload((n) => n + 1);
+              }}
+              onDelete={async () => {
+                if (!(await ask(a.inboxDeleteConfirm, { danger: true }))) return;
+                await adminDeleteFeedback(open.id);
+                toast(a.inboxDeleted);
+                setOpenId(null);
+                setReload((n) => n + 1);
+              }}
+            />
+          ) : (
+            <p className="muted">{a.inboxPick}</p>
+          )
+        }
+      >
+        {data.length ? (
+          <RowList label={a.inbox}>
+            {data.map((f) => (
+              <ListRow
+                key={f.id}
+                leading={
+                  <StatusDot status={f.kind === "problem" ? "out" : f.status === "new" ? "warn" : "none"} label="" />
+                }
+                title={
+                  <button type="button" className="link" onClick={() => setOpenId(f.id)} aria-pressed={f.id === openId}>
+                    {f.body}
+                  </button>
+                }
+                meta={[it.beta.kinds[f.kind], a.inboxFrom(f.name, when(f.at)), it.beta.status[f.status]].join(" · ")}
+              />
+            ))}
+          </RowList>
+        ) : (
+          <EmptyState title={a.inboxEmpty} />
+        )}
+      </Split>
+      {confirmDialog}
+    </>
+  );
+}
+
+function InboxItemView({
+  item,
+  onSaved,
+  onDelete,
+}: {
+  item: InboxItem;
+  onSaved: (msg: string) => void;
+  onDelete: () => Promise<void>;
+}) {
+  const [reply, setReply] = useState(item.reply ?? "");
+  const [status, setStatus] = useState<FeedbackStatus>(item.status === "new" ? "read" : item.status);
+  const [shot, setShot] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (item.screenshot) void screenshotUrl(item.screenshot).then(setShot, () => setShot(null));
+  }, [item.screenshot]);
+  const save = async (next: FeedbackStatus) => {
+    setError("");
+    try {
+      await adminAnswer(item.id, next, reply);
+      onSaved(a.inboxSaved);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <Section title={it.beta.kinds[item.kind]}>
+      <p className="muted">
+        <TextLink href={`#/admin/tester/${item.userId}`}>{item.name}</TextLink> · {when(item.at)}
+      </p>
+      <p>{item.body}</p>
+      <RowList label={a.inbox}>
+        <ListRow title={a.inboxPage} trailing={item.route ?? "—"} />
+        <ListRow title={a.inboxVersion} trailing={item.version ?? "—"} />
+        <ListRow title={a.inboxDevice} trailing={item.device ? a.devices[item.device] : "—"} />
+      </RowList>
+      {item.screenshot ? (
+        shot ? (
+          <a href={shot} target="_blank" rel="noreferrer">
+            <img src={shot} alt={a.inboxScreenshot} style={{ width: "100%", height: "auto" }} />
+          </a>
+        ) : (
+          <p className="muted">{a.inboxScreenshot}</p>
+        )
+      ) : (
+        <p className="muted">{a.inboxNoScreenshot}</p>
+      )}
+      <Field label={a.inboxReply} error={error || undefined}>
+        <TextArea rows={4} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} />
+      </Field>
+      <Field label={a.inboxNewStatus}>
+        <Select
+          value={status}
+          onChange={(e) => setStatus(e.target.value as FeedbackStatus)}
+          options={INBOX_STATUSES.map((x) => ({ value: x, label: it.beta.status[x] }))}
+        />
+      </Field>
+      <p>
+        <Button variant="primary" onClick={() => void save(status)}>
+          {a.inboxSave}
+        </Button>{" "}
+        <Button variant="danger" onClick={() => void onDelete()}>
+          {a.inboxDelete}
+        </Button>
+      </p>
+    </Section>
+  );
+}
+
+function ErrorsView() {
+  const [days, setDays] = useState("7");
+  const { data, error } = useLoad(() => adminErrors(Number(days)), [days]);
+  const [openId, setOpenId] = useState<string | null>(null);
+  if (error) return <Notice tone="error">{a.loadError(error)}</Notice>;
+  if (!data) return <Notice>{it.modules.loading}</Notice>;
+  const now = new Date();
+  const open = data.find((e) => e.fingerprint === openId) ?? null;
+  const columns: Column<ErrorGroup>[] = [
+    {
+      key: "message",
+      header: a.errorCols.message,
+      primary: true,
+      cell: (e) => (
+        <Summary
+          title={
+            <button
+              type="button"
+              className="link"
+              onClick={() => setOpenId(e.fingerprint === openId ? null : e.fingerprint)}
+            >
+              {now.getTime() - new Date(e.first).getTime() < 86_400_000 ? `${a.errorNew} · ` : ""}
+              {e.message}
+            </button>
+          }
+          meta={a.errorWhere(e.routes.join(", "), e.browsers.join(", "))}
+        />
+      ),
+    },
+    { key: "n", header: a.errorCols.n, numeric: true, cell: (e) => e.n },
+    { key: "users", header: a.errorCols.users, numeric: true, cell: (e) => e.users },
+    { key: "versions", header: a.errorCols.versions, cell: (e) => e.versions.join(", ") || "—" },
+    { key: "last", header: a.errorCols.last, cell: (e) => when(e.last, now) },
+  ];
+  return (
+    <>
+      <Segmented
+        label={a.period}
+        value={days}
+        onChange={setDays}
+        options={[7, 28, 90].map((d) => ({ value: String(d), label: a.periods[d]! }))}
+      />
+      <Section title={a.errors} intro={a.errorsIntro}>
+        <DataTable
+          label={a.errors}
+          columns={columns}
+          rows={data}
+          rowKey={(e) => e.fingerprint}
+          empty={<EmptyState title={a.errorsNone} />}
+          rowTone={(e) => (now.getTime() - new Date(e.first).getTime() < 86_400_000 ? "warn" : undefined)}
+        />
+      </Section>
+      {open && (
+        <Section title={open.message} intro={a.errorFirst(when(open.first, now))}>
+          <RowList label={a.errorTrail}>
+            {open.trail.map((ev, i) => (
+              <ListRow key={i} leading={hm(ev.at)} title={eventLabel(ev.name, ev.props)} meta={ev.route ?? undefined} />
+            ))}
+          </RowList>
+          {open.stack && (
+            <Field label={a.errorStack}>
+              <TextArea readOnly rows={6} value={open.stack} />
+            </Field>
+          )}
+        </Section>
+      )}
+    </>
   );
 }

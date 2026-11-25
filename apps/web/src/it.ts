@@ -1729,6 +1729,14 @@ export const it = {
     crashTitle: "Qualcosa non ha funzionato",
     crashText: "L'errore ci è arrivato. Ricarica la pagina per continuare.",
     crashReload: "Ricarica",
+    screenshot: "Allega un'immagine dello schermo",
+    screenshotHint: "Fai la foto dello schermo come sempre, poi sceglila qui.",
+    screenshotCover: "Trascina sull'immagine per coprire nomi e dati dei giocatori. Arriva solo quello che vedi qui.",
+    screenshotUndo: "Togli l'ultima copertura",
+    screenshotRemove: "Togli l'immagine",
+    screenshotLabel: "Anteprima dell'immagine da allegare, con le parti coperte",
+    screenshotFailed: "Segnalazione inviata, ma l'immagine non è partita.",
+    screenshotUnreadable: "Questa immagine non si apre: prova con un PNG o un JPEG.",
   },
   /** Admin dashboard of the beta (docs/BETA_ADMIN.md §7). */
   admin: {
@@ -1894,5 +1902,58 @@ export const it = {
     } as Record<string, string>,
     eventProducts: { train: "Train", board: "Board", squad: "Squad", ai: "AI", other: "" },
     loadError: (msg: string) => `Dati non disponibili: ${msg}`,
+    // P2
+    features: "Funzioni",
+    featuresIntro:
+      "Per ogni azione: quanti tester l'hanno fatta nel periodo, quante volte in tutto e quante volte a testa. In cima quelle che nessuno usa: sono le domande da fare ai tester.",
+    featureCols: { name: "Azione", product: "Prodotto", users: "Tester", total: "Volte", median: "A testa" },
+    featuresUnused: (n: number) => (n === 1 ? "1 azione mai usata nel periodo" : `${n} azioni mai usate nel periodo`),
+    funnel: "Imbuto",
+    funnelIntro:
+      "Quanti tester sono arrivati a ogni tappa del primo giro e quanti giorni ci hanno messo dalla tappa prima (mediana).",
+    funnelDays: (d: number | null) =>
+      d === null
+        ? ""
+        : d === 1
+          ? "1 giorno dalla tappa prima"
+          : `${String(d).replace(".", ",")} giorni dalla tappa prima`,
+    funnelLost: (n: number) => (n === 1 ? "1 tester si è fermato qui" : `${n} tester si sono fermati qui`),
+    inbox: "Segnalazioni",
+    inboxEmpty: "Nessuna segnalazione con questo stato.",
+    inboxFilter: "Stato delle segnalazioni",
+    inboxAll: "Tutte",
+    inboxStatus: { new: "Nuove", read: "Lette", in_progress: "In lavoro", done: "Fatte", dismissed: "Chiuse" },
+    inboxPick: "Scegli una segnalazione per leggerla e rispondere.",
+    inboxFrom: (name: string, when: string) => `da ${name} · ${when}`,
+    inboxPage: "Pagina",
+    inboxVersion: "Versione",
+    inboxDevice: "Dispositivo",
+    inboxScreenshot: "Immagine dello schermo allegata",
+    inboxNoScreenshot: "Nessuna immagine allegata.",
+    inboxReply: "Risposta (la vede il tester nella sua finestra «Segnala»)",
+    inboxMarkRead: "Segna come letta",
+    inboxSave: "Salva risposta e stato",
+    inboxNewStatus: "Stato",
+    inboxDelete: "Elimina (dati personali)",
+    inboxDeleteConfirm: "Eliminare la segnalazione e la sua immagine? Non si può annullare.",
+    inboxSaved: "Segnalazione aggiornata",
+    inboxDeleted: "Segnalazione eliminata",
+    errors: "Errori",
+    errorsIntro:
+      "Gli errori dell'app raggruppati: stesso messaggio e stesso punto del codice, anche con numeri diversi.",
+    errorsNone: "Nessun errore nel periodo.",
+    errorCols: { message: "Errore", n: "Volte", users: "Tester", versions: "Versioni", last: "Ultima volta" },
+    errorNew: "nuovo",
+    errorWhere: (routes: string, browsers: string) => `${routes} · ${browsers}`,
+    errorFirst: (when: string) => `prima volta ${when}`,
+    errorTrail: "Cosa ha fatto prima (5 minuti)",
+    errorStack: "Traccia",
+    grantTitle: "Moduli",
+    grantIntro: "Accendi a mano un modulo per la società del tester, o restituiscilo al piano. Vale subito.",
+    grantModules: { board: "Trama Board", train: "Trama Train", squad: "Trama Squad" },
+    grantPlan: "dal piano",
+    grantApply: "Applica",
+    grantDone: "Moduli aggiornati",
+    grantCurrent: (tier: string, manual: boolean) => `${tier}${manual ? " · a mano" : ""}`,
   },
 } as const;

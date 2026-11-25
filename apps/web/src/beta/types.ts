@@ -90,7 +90,13 @@ export interface TesterDetail {
     optedOutAt: string | null;
     lastSignIn: string | null;
   };
-  orgs: { name: string; kind: string; teams: string[]; rights: { module: string; tier: string; active: boolean }[] }[];
+  orgs: {
+    id?: string;
+    name: string;
+    kind: string;
+    teams: string[];
+    rights: { module: string; tier: string; active: boolean; source?: string }[];
+  }[];
   counts: Record<"players" | "events" | "sessions" | "attendance" | "boards" | "exports" | "ai" | "staff", number>;
   steps: Steps;
   heat: { day: string; n: number }[];
@@ -109,3 +115,44 @@ export interface TesterDetail {
   }[];
   errors: { fingerprint: string; message: string; n: number; last: string }[];
 }
+
+// ── P2 ──────────────────────────────────────────────────────────────────
+
+export interface InboxItem {
+  id: string;
+  userId: string;
+  name: string;
+  kind: FeedbackKind;
+  body: string;
+  route: string | null;
+  version: string | null;
+  device: Device | null;
+  screenshot: string | null;
+  status: FeedbackStatus;
+  reply: string | null;
+  at: string;
+  updatedAt: string;
+}
+
+export interface Features {
+  testers: number;
+  features: { name: string; users: number; total: number; median: number }[];
+}
+
+export interface ErrorGroup {
+  fingerprint: string;
+  message: string;
+  n: number;
+  users: number;
+  versions: string[];
+  routes: string[];
+  browsers: string[];
+  devices: Device[];
+  first: string;
+  last: string;
+  stack: string | null;
+  trail: { at: string; name: string; props: Record<string, unknown>; route: string | null }[];
+}
+
+export type GrantModule = "board" | "train" | "squad";
+export type GrantTier = "free" | "pro" | "club";

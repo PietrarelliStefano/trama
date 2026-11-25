@@ -1,7 +1,7 @@
 # Trama: beta e dashboard amministratore
 
-> Stato: **approvata** il 25 novembre 2026 (decisioni di Stefano in §11). **P1 fatta** il 25/11 (§10): migrazione
-> `20261125090000_beta.sql`, `apps/web/src/telemetry/`, `apps/web/src/beta/`, `apps/web/src/modules/admin/`. Dove il codice ha
+> Stato: **approvata** il 25 novembre 2026 (decisioni di Stefano in §11). **P1 e P2 fatte** il 25/11 (§10): migrazioni
+> `20261125090000_beta.sql` e `20261125140000_beta_p2.sql`, `apps/web/src/telemetry/`, `apps/web/src/beta/`, `apps/web/src/modules/admin/`. Dove il codice ha
 > precisato il progetto, questo documento è stato allineato (nomi degli eventi, valori in inglese nel database, niente trigger).
 > Perché: con la beta (colleghi in prova adesso, poi i 10 allenatori di `ROADMAP.md` fine fase B) serve sapere **chi prova
 > Trama, cosa usa, dove si ferma e cosa si rompe**, senza fare il lavoro a mano in SQL e senza dare dati della rosa a nessuno.
@@ -87,12 +87,13 @@ Tutte `security definer`, prima riga `if not private.is_admin() then raise excep
 | `admin_overview(days)` ✅ | tester, attivi nel periodo e nel periodo prima, nuovi, attivati, segnalazioni nuove per tipo, errori 24 h e tester colpiti, attivi per giorno (28 g), prodotti usati, ritorno per settimana d'ingresso (S0–S4) |
 | `admin_testers()` ✅ | una riga per tester (admin esclusi): nome dal profilo Google o dall'email, email, coorte, stato, società, ingresso, ultimo uso, 14 giorni, giorni attivi, tappe con data, prodotti e dispositivi (28 g), segnalazioni aperte, errori 7 g, misura spenta |
 | `admin_tester(user_id)` ✅ | profilo, società con squadre e moduli, conteggi della §4.2, tappe con data, 56 giorni, azioni per tipo, dispositivi, ultimi 200 eventi (senza `page.view`), segnalazioni, errori 30 g |
-| `admin_features(from, to)` | per evento: tester che l'hanno usato almeno una volta, volte totali, mediana per tester |
-| `admin_funnel(cohort)` | tester per tappa (§6) e tempo mediano tra una tappa e l'altra |
-| `admin_feedback(status)`, `admin_feedback_update(id, status, reply)` | casella delle segnalazioni |
-| `admin_errors(from, to)` | errori raggruppati per `fingerprint`: messaggio, volte, tester colpiti, prima/ultima volta, versioni, pagine |
+| `admin_features(days)` ✅ | per ogni evento dell'elenco, anche a zero: tester che l'hanno usato, volte, mediana per chi l'ha usato |
+| imbuto ✅ | nessuna funzione: l'app lo calcola dalle tappe con data di `admin_testers()` (`funnel` in `beta/logic.ts`) |
+| `admin_feedback(status)`, `admin_feedback_update(id, status, reply)`, `admin_feedback_delete(id)` ✅ | casella delle segnalazioni; l'eliminazione restituisce il percorso dell'immagine, che l'app toglie dal bucket |
+| `admin_errors(days)` ✅ | errori raggruppati per impronta: messaggio, volte, tester, versioni, pagine, browser, dispositivi, prima e ultima volta, traccia, cosa ha fatto quel tester nei 5 minuti prima |
 | `admin_set_tester(user_id, cohort, status, note)` ✅ | gestione della beta |
-| `admin_grant(org_id, module, level, until)` | accende o spegne moduli (`entitlements`, `source = 'manual'`): sostituisce l'SQL a mano di oggi |
+| `admin_grant(org_id, module, tier, until)` ✅ | accende un modulo a mano (`entitlements`, `source = 'manual'`) o, con `tier` nullo, lo restituisce al piano (`refresh_entitlements`) |
+| `attach_feedback_screenshot(id)` ✅ | del tester: collega l'immagine caricata in `feedback/<utente>/<segnalazione>.jpg` alla propria segnalazione, una volta sola |
 
 ## 5. Eventi (prima versione)
 
@@ -178,8 +179,12 @@ Telefono: Panoramica, Tester e Segnalazioni leggibili su schermo stretto (tabell
   quali funzioni uso» sta in fondo alla finestra «Segnala» (scrive `opted_out_at`, reversibile). Gli eventi partono dal primo accesso, anche prima di «Ho capito»; segnalazioni ed errori
   restano anche per chi si oppone (le segnalazioni le manda lui, gli errori servono a far funzionare l'app: lo dice il testo).
 - **«Segnala»** nel guscio (colonna, in fondo): tipo, testo, pagina e versione aggiunte da sole, le ultime segnalazioni con
-  stato e risposta, l'interruttore della misura. Avviso fisso sotto il campo: «Non scrivere nomi di giocatori.» L'immagine dello
-  schermo (decisione 2) arriva in P2: serve il bucket privato `feedback` e l'anteprima con i nomi da coprire.
+  stato e risposta, l'interruttore della misura. Avviso fisso sotto il campo: «Non scrivere nomi di giocatori.»
+- **Immagine dello schermo** (decisione 2, P2): il tester fa la foto dello schermo come sempre e la sceglie; nell'anteprima
+  trascina dei riquadri per coprire nomi e dati, e parte solo quello che vede (un JPEG ridisegnato dalla tela, al massimo
+  1600 px, senza i metadati del file). Bucket privato `feedback` (2 MB, solo JPEG): il tester scrive solo nella propria cartella e
+  non rilegge, l'admin legge con URL firmati di 10 minuti ed elimina. Il bucket e le sue regole si creano solo dove c'è lo
+  Storage di Supabase (non nel database dei test locali).
 - **Errori**: `CrashBoundary` nel guscio (al posto della pagina bianca: «Qualcosa non ha funzionato» e «Ricarica») e
   `window.onerror` / `unhandledrejection` → `report_error`, al massimo 20 per visita e una volta per impronta. L'impronta è il
   messaggio senza numeri né testi tra apici più la prima riga utile della traccia, senza posizioni.
@@ -201,10 +206,10 @@ Telefono: Panoramica, Tester e Segnalazioni leggibili su schermo stretto (tabell
 | Fase | Cosa | Uscita |
 |---|---|---|
 | **P1 — prima di invitare** ✅ 25/11 | `private.admins`, `beta_testers`, informativa e opposizione; `usage_events` + `track` + 29 eventi; `client_errors`; «Segnala» (senza immagine); schermate Panoramica, Tester, Scheda con coorte, stato e nota; conservazione con `pg_cron` | Stefano vede il primo collega comparire, le sue tappe e la sua cronologia. **Per attivarla**: migrazione applicata (`pnpm db:dump && pnpm db:restore-check && pnpm db:push`) e Stefano in `private.admins` (sotto) |
-| **P2 — con i primi 5** | Imbuto, Funzioni, casella delle Segnalazioni con stati e risposta, immagine dello schermo, Errori raggruppati, `admin_grant` | nessun SQL a mano per gestire la beta |
+| **P2 — con i primi 5** ✅ 25/11 | Funzioni, Imbuto, casella delle Segnalazioni con stati, risposta ed eliminazione, immagine dello schermo coperta, Errori raggruppati con la cronologia prima, Moduli dalla scheda del tester (`admin_grant`) | nessun SQL a mano per gestire la beta. **Per attivarla**: migrazione `20261125140000_beta_p2.sql` applicata come P1 |
 | **P3 — beta dei 10** | riepilogo settimanale per email a Stefano (Vercel Cron: attivi, fermi, segnalazioni, errori nuovi); domanda in app dopo 14 giorni («Quanto ti mancherebbe Trama?» 1–5 + perché) | decisione su prezzo e funzioni con i numeri della beta |
 
-Stima: P2 un blocco serale, P3 mezzo.
+Stima: P3 mezzo blocco serale.
 
 **Diventare amministratore** (una volta, nell'editor SQL di Supabase, con la propria email al posto di quella d'esempio; l'email
 non va nel repo):

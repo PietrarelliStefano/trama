@@ -2,7 +2,7 @@
  * Example data for the admin pages without Supabase (development and browser tests, `trama.memory.admin`).
  * Invented testers: first name and an initial only, addresses on example.test.
  */
-import type { Overview, Steps, TesterDetail, TesterRow, TimelineEvent } from "./types";
+import type { ErrorGroup, Features, InboxItem, Overview, Steps, TesterDetail, TesterRow, TimelineEvent } from "./types";
 
 const DAY = 86_400_000;
 const ago = (days: number, hour = 18) => {
@@ -177,4 +177,153 @@ export function demoTester(userId: string): TesterDetail {
     ],
     errors: [],
   };
+}
+
+export function demoInbox(): InboxItem[] {
+  const row = (
+    id: string,
+    name: string,
+    kind: InboxItem["kind"],
+    days: number,
+    body: string,
+    status: InboxItem["status"],
+    device: InboxItem["device"],
+    reply: string | null = null,
+  ): InboxItem => ({
+    id,
+    userId: demoTesters().find((t) => t.name === name)?.userId ?? "",
+    name,
+    kind,
+    body,
+    route: "#/settimana/seduta/:id",
+    version: "a1c9e2f",
+    device,
+    screenshot: null,
+    status,
+    reply,
+    at: ago(days, 8),
+    updatedAt: ago(days, 8),
+  });
+  return [
+    row(
+      "f1",
+      "Davide L.",
+      "problem",
+      0,
+      "In modalità campo, tornato il segnale, la seduta è rimasta da sincronizzare per parecchi minuti.",
+      "new",
+      "tablet",
+    ),
+    row(
+      "f2",
+      "Giulia F.",
+      "idea",
+      1,
+      "Mi servirebbe vedere il carico della settimana anche dalla seduta.",
+      "new",
+      "phone",
+    ),
+    row("f3", "Luca B.", "question", 2, "Si può importare la rosa da un foglio Excel?", "read", "desktop"),
+    row(
+      "f4",
+      "Davide L.",
+      "problem",
+      4,
+      "Il PDF del piano gara taglia il nome lungo del capitano.",
+      "done",
+      "desktop",
+      "Corretto: ora il nome va a capo.",
+    ),
+  ];
+}
+
+export function demoFeatures(): Features {
+  const used: Record<string, [number, number, number]> = {
+    "session.saved": [8, 140, 14],
+    "week.saved": [7, 64, 8],
+    "board.saved": [7, 51, 6],
+    "attendance.saved": [6, 30, 4],
+    "ai.used": [4, 22, 5],
+    "board.exported": [4, 9, 2],
+    "player.created": [6, 120, 18],
+    "event.created": [6, 48, 7],
+    "session.printed": [3, 7, 2],
+    "fieldmode.synced": [1, 2, 2],
+    "callup.saved": [2, 5, 2],
+    "search.used": [3, 11, 3],
+  };
+  const names = [
+    "player.created",
+    "event.created",
+    "attendance.saved",
+    "availability.saved",
+    "session.saved",
+    "session.printed",
+    "week.saved",
+    "weekmodel.saved",
+    "drill.saved",
+    "season.saved",
+    "principle.saved",
+    "rating.saved",
+    "evaluation.saved",
+    "fieldmode.synced",
+    "board.saved",
+    "board.exported",
+    "share.created",
+    "ai.used",
+    "import.done",
+    "callup.saved",
+    "lineup.saved",
+    "result.saved",
+    "matchplan.saved",
+    "staff.invited",
+    "search.used",
+    "feedback.sent",
+  ];
+  return {
+    testers: 10,
+    features: names
+      .map((name) => {
+        const [users, total, median] = used[name] ?? [0, 0, 0];
+        return { name, users, total, median };
+      })
+      .sort((a, b) => a.users - b.users || a.name.localeCompare(b.name)),
+  };
+}
+
+export function demoErrors(): ErrorGroup[] {
+  return [
+    {
+      fingerprint: "9c1e04ab",
+      message: "TypeError: Cannot read properties of undefined (reading 'items')",
+      n: 7,
+      users: 2,
+      versions: ["a1c9e2f"],
+      routes: ["#/settimana/campo/:id"],
+      browsers: ["safari"],
+      devices: ["tablet"],
+      first: ago(0, 7),
+      last: ago(0, 8),
+      stack:
+        "TypeError: Cannot read properties of undefined (reading 'items')\n    at groupMembers (index-AbCd1234.js:1:2000)",
+      trail: [
+        { at: ago(0, 8), name: "app.open", props: { entry: "pwa" }, route: "#/oggi" },
+        { at: ago(0, 8), name: "fieldmode.synced", props: { ops: 12 }, route: "#/settimana/campo/:id" },
+      ],
+    },
+    {
+      fingerprint: "41d77f02",
+      message: "Export: VideoEncoder non disponibile",
+      n: 4,
+      users: 1,
+      versions: ["9f02b1c", "a1c9e2f"],
+      routes: ["#/b/:id"],
+      browsers: ["firefox"],
+      devices: ["desktop"],
+      first: ago(5, 19),
+      last: ago(1, 19),
+      stack: null,
+      trail: [],
+    },
+  ];
 }
