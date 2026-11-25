@@ -2,7 +2,7 @@
 
 Il punto della situazione per chi riprende il progetto (una nuova sessione di Claude o Stefano).
 `CLAUDE.md` dice com'è fatto il repo, i documenti di progettazione perché; qui: a che punto siamo, cosa resta aperto,
-errori da non ripetere. Aggiornato al **24 novembre 2026**: tienilo aggiornato alla fine di ogni blocco di lavoro.
+errori da non ripetere. Aggiornato al **25 novembre 2026**: tienilo aggiornato alla fine di ogni blocco di lavoro.
 L'ordine dei lavori di tutta la suite è in `docs/ROADMAP.md` (sezione «Roadmap» qui sotto per lo stato della fase in corso).
 
 ## Decisioni prese
@@ -259,7 +259,8 @@ Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/d
    - confronto di `DateField`, icone e componenti con la tavola del design system;
    - in `trama-match`: Dialog, DateField, CommandPalette e pulsanti sulla specifica di `@trama/ui` (decisione del 23/11; `sync:match` copia solo contratti e token).
 5. **U — Uso personale e colleghi:** dal 24/11 chi entra con Google ha subito Board e Train con rosa e calendario (migrazione applicata il 24/11); Squad e AI ai colleghi si attivano a mano (`entitlements`, `source = 'manual'`); partite vere della Vis Nova e della Cosov analizzate in Match e inviate a Trama, «Visti in partita» usato per programmare.
-6. **In attesa di una decisione di Stefano** (fasi B–E della roadmap v1): Merchant of Record (proposta Paddle) e Trama Board Pro, sito `tramafootball.com`, informativa privacy e consensi rivisti da un consulente, poi account di giocatori e genitori (F3 dai giocatori, risposta alle convocazioni, clip nelle sedute), piano Club.
+6. **Beta e dashboard amministratore** (proposta del 25/11, `docs/BETA_ADMIN.md`, bozza visiva https://claude.ai/artifact/UxZo6r6eP8ujqhe39Tefck): eventi a elenco chiuso nel nostro Supabase, «Segnala», errori dell'app, schermate Panoramica, Tester, Scheda, Segnalazioni ed errori. *Serve l'approvazione di Stefano sulle domande di §11*, poi P1 prima di invitare i colleghi.
+7. **In attesa di una decisione di Stefano** (fasi B–E della roadmap v1): Merchant of Record (proposta Paddle) e Trama Board Pro, sito `tramafootball.com`, informativa privacy e consensi rivisti da un consulente, poi account di giocatori e genitori (F3 dai giocatori, risposta alle convocazioni, clip nelle sedute), piano Club.
 
 **Coda dei blocchi (dal 20/11/2026, `docs/ARCHITETTURA.md` §6).** Prima di iniziarne uno scrivi qui sotto «in corso: blocco N, data»; a blocco chiuso spostalo nelle decisioni.
 1. ~~`gh` autenticato nelle sessioni cloud; `pnpm db:dump` per la copia dei dati prima delle migrazioni~~ **fatto** il 20/11 (vedi Decisioni). Prima di ogni `db:push`: `db:dump`, poi `db:restore-check` sulla copia.
