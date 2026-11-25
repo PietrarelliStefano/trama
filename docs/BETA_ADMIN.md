@@ -1,6 +1,6 @@
 # Trama: beta e dashboard amministratore
 
-> Stato: **proposta** (25 novembre 2026), da approvare da Stefano. Nessun codice scritto.
+> Stato: **approvata** il 25 novembre 2026 (decisioni di Stefano in §11). Nessun codice scritto: si parte da P1 (§10).
 > Perché: con la beta (colleghi in prova adesso, poi i 10 allenatori di `ROADMAP.md` fine fase B) serve sapere **chi prova
 > Trama, cosa usa, dove si ferma e cosa si rompe**, senza fare il lavoro a mano in SQL e senza dare dati della rosa a nessuno.
 > Tocca: `ARCHITETTURA.md` (nuova area `beta` nel database, nuovo modulo `admin`), `TRAIN_STAGIONE_E_GIOCATORI.md` §8 (privacy).
@@ -36,7 +36,7 @@ legge solo conteggi e cronologie attraverso RPC; non apre mai lavagne, sedute, r
 | B4 | **Amministratore nel database**: tabella `private.admins`, funzione `private.is_admin()`, RPC `admin_*` `security definer` che restituiscono solo aggregati e cronologie di eventi | stessa regola di A9: i permessi stanno nel database; nessuna policy RLS si allarga, le tabelle dei tester restano invisibili anche all'admin | flag nel client; chiave di servizio nel browser |
 | B5 | **Dashboard dentro l'app** (`#/admin`, modulo `admin` caricato a richiesta, non in colonna per chi non è admin) con i componenti di `@trama/ui` | stesso accesso Google, stesso deploy, stessi componenti | app separata o pannello di Supabase |
 | B6 | **Sapere chi è il tester** (nome ed email dell'account Google, organizzazione, squadre) sì; **cosa c'è dentro** no | il tester è un adulto che ha accettato la prova e va contattato; i suoi giocatori no | metriche anonime: inutili con 10 persone |
-| B7 | **Consenso alla misura esplicito** al primo accesso dei tester, revocabile in Impostazioni; l'account di Stefano escluso dai numeri | prova chiusa con persone conosciute: trasparenza piena, e i numeri non si gonfiano con l'uso di chi sviluppa | legittimo interesse silenzioso |
+| B7 | **Informativa, non consenso** (decisione di Stefano, 25/11): al primo accesso un avviso che dice cosa si misura, con «Ho capito»; chi non vuole può **opporsi** in Impostazioni › Prova e da lì nessun evento. L'account di Stefano escluso dai numeri | misurare l'uso per migliorare il prodotto, senza contenuti, rientra nel legittimo interesse se la persona è informata e può opporsi; i numeri non si gonfiano con l'uso di chi sviluppa | consenso esplicito con «Accetto»; misura silenziosa senza avviso |
 | B8 | **Conservazione limitata**: eventi 12 mesi, errori 90 giorni, poi cancellati da `pg_cron` (come `purge_wellness`) | minimizzazione; dopo la beta servono gli andamenti, non le righe | conservazione illimitata |
 
 ## 4. I dati
@@ -45,8 +45,11 @@ legge solo conteggi e cronologie attraverso RPC; non apre mai lavagne, sedute, r
 
 ```
 private.admins        user_id (pk), added_at                        -- oggi: Stefano
-beta_testers          user_id (pk), cohort text ('colleghi', 'social-1', …), invited_at, source ('invito', 'spontaneo'),
-                      status ('attivo', 'in pausa', 'uscito'), admin_note text ≤ 500 (solo admin), consent_at, consent_revoked_at
+beta_testers          user_id (pk), cohort text ('colleghi', 'social-1', 'spontanei', …), joined_at, source ('invito', 'spontaneo'),
+                      status ('attivo', 'in pausa', 'uscito'), admin_note text ≤ 500 (solo admin), notice_seen_at, opted_out_at
+                      -- una riga per ogni account, creata dal trigger su auth.users (anche chi entra con Google senza invito:
+                      -- coorte 'spontanei', source 'spontaneo'); l'admin la sposta di coorte.
+                      -- La migrazione crea le righe anche per gli account già esistenti (coorte 'colleghi')
 usage_events          id, user_id, org_id null, session_id uuid (scheda del browser), name text, props jsonb ≤ 1 KB,
                       route text (modello, es. '#/settimana/seduta/:id'), device ('telefono','tablet','computer'),
                       standalone bool (app installata), app_version text, created_at
@@ -61,7 +64,7 @@ client_errors         id, user_id null, fingerprint text, message text ≤ 300, 
 - `usage_events`, `client_errors`: si scrivono solo con le RPC `track(batch)` e `report_error(...)`; nessun `select` per gli
   utenti normali (neanche delle proprie righe: non servono e meno superficie). Nessuna `update`/`delete`.
 - `feedback`: il tester legge e scrive le sue (vede lo stato e la risposta); l'admin le legge tutte via RPC.
-- `track` scarta in silenzio se l'utente non ha il consenso attivo o è admin: il client non deve ricordarselo.
+- `track` scarta in silenzio se l'utente si è opposto (`opted_out_at`) o è admin: il client non deve ricordarselo.
 - `props` ammette solo le chiavi dichiarate per quell'evento (§5), con valori enum, numeri o booleani; mai testo libero,
   mai id di giocatori. Un test confronta l'elenco TS con il `check` SQL (come `method`/`lineup` con le RPC).
 - Il `route` si salva come **modello** (`:id` al posto degli uuid): dice dove, non cosa.
@@ -168,9 +171,10 @@ Telefono: Panoramica, Tester e Segnalazioni leggibili su schermo stretto (tabell
 
 ## 8. Lato tester
 
-- **Consenso al primo accesso** di un account in `beta_testers` (finestra, non pagina): cosa misuriamo e cosa no, in cinque righe,
-  con «Accetto» e «Non ora» (senza consenso l'app funziona uguale, solo senza eventi; segnalazioni ed errori restano possibili
-  perché li manda lui o servono a farla funzionare, da dire nel testo). Revoca in Impostazioni › Prova.
+- **Informativa al primo accesso** di ogni account (finestra, non pagina): cosa misuriamo e cosa no, in cinque righe, con
+  «Ho capito» (scrive `notice_seen_at`) e il collegamento a Impostazioni › Prova, dove c'è «Non misurare il mio uso»
+  (scrive `opted_out_at`, reversibile). Gli eventi partono dal primo accesso, anche prima di «Ho capito»; segnalazioni ed errori
+  restano anche per chi si oppone (le segnalazioni le manda lui, gli errori servono a far funzionare l'app: lo dice il testo).
 - **«Segnala»** nel guscio (colonna, in fondo; su telefono nel menu): tipo, testo, «allega un'immagine dello schermo» facoltativo
   (cattura con `html2canvas` sulla sola pagina, mostrata prima dell'invio, con l'avviso di coprire i nomi), pagina e versione
   aggiunte da sole. Avviso fisso sotto il campo: «Non scrivere nomi di giocatori.»
@@ -180,8 +184,8 @@ Telefono: Panoramica, Tester e Segnalazioni leggibili su schermo stretto (tabell
 
 ## 9. Privacy
 
-- Testo del consenso e informativa della beta: da far vedere al consulente insieme al resto (`ROADMAP.md` §4); per i colleghi di
-  adesso basta il consenso esplicito di §8.
+- Informativa della beta (base: legittimo interesse, diritto di opposizione in Impostazioni): da far vedere al consulente insieme
+  al resto (`ROADMAP.md` §4); per i colleghi di adesso basta l'avviso di §8 con la possibilità di opporsi.
 - Mai nei dati della beta: nomi o id di giocatori, testi scritti dal tester dentro l'app, valori di benessere o RPE, contenuti di
   lavagne e sedute. Gli id che restano negli eventi sono solo quelli di utente, organizzazione e sessione del browser.
 - Le segnalazioni sono testo libero: avviso nel campo, e l'admin può cancellare una segnalazione che contiene dati personali.
@@ -193,16 +197,16 @@ Telefono: Panoramica, Tester e Segnalazioni leggibili su schermo stretto (tabell
 
 | Fase | Cosa | Uscita |
 |---|---|---|
-| **P1 — prima di invitare** | `private.admins`, `beta_testers`, consenso; `usage_events` + `track` + 15 eventi principali; `client_errors`; «Segnala»; schermate Panoramica, Tester, Scheda | Stefano vede il primo collega comparire, le sue tappe e la sua cronologia |
+| **P1 — prima di invitare** | `private.admins`, `beta_testers` (trigger su ogni nuovo account), informativa e opposizione; `usage_events` + `track` + 15 eventi principali; `client_errors`; «Segnala»; schermate Panoramica, Tester, Scheda | Stefano vede il primo collega comparire, le sue tappe e la sua cronologia |
 | **P2 — con i primi 5** | Imbuto, Funzioni, Segnalazioni con stati e risposta, Errori raggruppati, `admin_grant`, `usage_daily` + conservazione con `pg_cron` | nessun SQL a mano per gestire la beta |
 | **P3 — beta dei 10** | riepilogo settimanale per email a Stefano (Vercel Cron: attivi, fermi, segnalazioni, errori nuovi); domanda in app dopo 14 giorni («Quanto ti mancherebbe Trama?» 1–5 + perché) | decisione su prezzo e funzioni con i numeri della beta |
 
 Stima: P1 un blocco serale lungo, P2 uno, P3 mezzo.
 
-## 11. Da decidere (Stefano)
+## 11. Decisioni di Stefano (25/11)
 
-1. Consenso esplicito (B7) o solo informativa? Proposta: esplicito.
-2. Immagine dello schermo nelle segnalazioni: sì con anteprima e avviso, o mai? Proposta: sì.
-3. Coorti: «colleghi» per chi entra adesso, «social-1» per i 10 di fine fase B; chi entra con Google senza invito resta fuori dalla
-   beta (nessun evento) finché non lo aggiungi?  Proposta: sì, fuori finché non lo aggiungi.
-4. Soglie degli stati (3 giorni su 14, fermo a 10 giorni) e definizione di «attivato» (§6).
+1. **Solo informativa**, niente consenso esplicito: avviso al primo accesso e opposizione in Impostazioni (B7, §8).
+2. **Immagine dello schermo nelle segnalazioni: sì**, con anteprima prima dell'invio e invito a coprire i nomi (§8).
+3. **Tutti gli account entrano nella beta**, anche chi si registra con Google senza invito (coorte `spontanei`, poi spostabile);
+   nessuno resta fuori dalla misura salvo chi si oppone.
+4. **Soglie confermate**: attivo = 3 giorni attivi su 14, fermo = 10 giorni senza uso, attivato = 3 sedute nella stessa settimana (§6).

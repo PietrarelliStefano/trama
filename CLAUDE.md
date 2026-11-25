@@ -8,6 +8,7 @@ Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, error
 - `docs/TRAIN_STAGIONE_E_GIOCATORI.md` (Train F1–F12: stagione e principi, suggerimenti, RPE e benessere, valutazioni, condivisione, modalità campo offline, gruppi, riepilogo giocatore, voto rapido, settimane con due partite, ruoli dello staff, riepilogo AI; piano Club)
 - `docs/MATCH_TRAIN_COLLEGAMENTO.md` (dalla partita all'allenamento: principi in Trama Match, riepilogo per principi, clip nelle sedute; tocca anche il repo `matchmind`)
 - `docs/SQUAD_BASE.md` (Trama Squad base: convocazioni, distinta, risultati, squalifiche)
+- `docs/BETA_ADMIN.md` (beta e dashboard amministratore: eventi a elenco chiuso, «Segnala», errori, schermate dell'admin; mai contenuti dei tester)
 - `docs/BRAND.md` (marchio e design system: nomi, colori per ruolo, caratteri Inter + Barlow Condensed, regole del campo, domini)
 
 Rispettale e aggiornale quando una decisione cambia.

@@ -98,7 +98,7 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
   (cose da fare con il colore del prodotto, seduta di oggi, prossima partita, chi c'è, la settimana in numeri, «da allenare», lavagne
   recenti). Il dettaglio resta dentro i prodotti; l'assistente AI resta in Train.
 - **Moduli**: `board`, `train`, `squad`, `club` (vista del DS e impostazioni della società), `player` (area giocatore e genitore: RPE,
-  benessere, convocazioni, consensi), `admin` (dashboard della beta, solo per l'amministratore, proposta: `docs/BETA_ADMIN.md`). Rosa, calendario e presenze sono **nucleo**: si vedono con qualsiasi modulo attivo.
+  benessere, convocazioni, consensi), `admin` (dashboard della beta, solo per l'amministratore: `docs/BETA_ADMIN.md`, approvata il 25/11). Rosa, calendario e presenze sono **nucleo**: si vedono con qualsiasi modulo attivo.
 - **Offline**: solo la modalità campo di Train (dati della seduta in IndexedDB, coda di operazioni idempotenti, tutto cancellato al logout;
   mai i valori di benessere). Il resto dell'app richiede la rete.
 - **Regola**: un modulo legge il nucleo, scrive solo le proprie tabelle e arricchisce gli altri solo se attivi (`TRAINMIND_SCORPORO.md` §6).
@@ -143,7 +143,7 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |
 | billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11, applicato al progetto) |
 | privacy | consensi (tipo, chi, quando, revoca), registro delle cancellazioni | da fare |
-| beta | `private.admins`, `beta_testers`, `usage_events`, `usage_daily`, `feedback`, `client_errors`; RPC `track`, `report_error`, `admin_*` (`docs/BETA_ADMIN.md`) | proposta (25/11) |
+| beta | `private.admins`, `beta_testers`, `usage_events`, `usage_daily`, `feedback`, `client_errors`; RPC `track`, `report_error`, `admin_*` (`docs/BETA_ADMIN.md`) | approvata (25/11), da fare |
 
 Storage privato: `session-clips` (URL firmati di 10 minuti), `exports`, `photos`. Conservazione con `pg_cron` secondo
 `TRAIN_STAGIONE_E_GIOCATORI.md` §8.
