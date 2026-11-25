@@ -211,7 +211,7 @@ Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore
 | Riscrittura troppo ampia, TrainMind fermo per mesi | alto: la Cosov lo usa ogni settimana | versione artifact attiva fino al passaggio; scorporo per tappe (logica pura → nucleo → moduli) |
 | Modello del nucleo sbagliato all'inizio | alto: tutti i moduli ci poggiano | progettarlo con i casi d'uso di Mind Squad già in mente (convocazioni, genitori), prima di scrivere codice |
 | Dati di minori (giovanili) con accesso giocatori/genitori | alto (GDPR) | solo anno di nascita, note sulla disponibilità senza diagnosi, informativa per le famiglie, dati in UE, DPA con Supabase e Anthropic; l'AI riceve iniziali o id, non nomi, quando possibile |
-| Costi AI per utente a pagamento | medio | limite giornaliero per piano (`ai_usage` esiste già), modelli più economici per i compiti semplici |
+| Costi AI per utente a pagamento | medio | crediti mensili per piano (`ai_credits_monthly`, dal 25/11) e tetto della spesa del piano gratuito; costo vero registrato per richiesta; modelli più economici per i compiti semplici (da provare) |
 | Troppi pacchetti, offerta confusa | medio | all'avvio 3 piani: Free, Coach, Club; i moduli singoli dopo |
 | Tempo | alto | vedi sezione 10: BoardMind prima, lo scorporo lo segue |
 

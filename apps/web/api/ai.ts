@@ -1,10 +1,11 @@
 /**
  * Trama Train AI (Vercel function, `POST /api/ai`): the week proposed by the AI, a session built by the AI,
  * and the assistant's chat. The Anthropic key stays here (ANTHROPIC_API_KEY, Vercel environment variables).
- * Before calling the model: the user must be signed in, have Trama Train active on the team's organisation,
- * be under the daily limit (AI_DAILY_LIMIT, 80 by default), and the request must hold no player name (the
- * function reads the squad with the user's own token and refuses the request otherwise). Nothing of the
- * prompt or the answer is stored: only one `ai_usage` row per request.
+ * Before calling the model: the user must be signed in, have Trama Train active on the team's organisation, the
+ * request must hold no player name (the function reads the squad with the user's own token and refuses the request
+ * otherwise), and `ai_begin` must find the credits of the month and, on the free plan, room under the cap in euro
+ * (migration 20261125150000_ai_credits). After the answer `ai_end` records the tokens and the real cost; a failed
+ * request gives its credits back. Nothing of the prompt or the answer is stored.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import Anthropic from "@anthropic-ai/sdk";
@@ -33,7 +34,6 @@ import {
 } from "./_ai/contract.js";
 
 const MODEL = "claude-opus-5-5";
-const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 80);
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_KEY;
 
@@ -45,6 +45,19 @@ function send(res: ServerResponse, status: number, body: unknown) {
   res.setHeader("cache-control", "no-store");
   res.end(JSON.stringify(body));
 }
+
+/** The tokens of an answer, as `ai_end` records them (the cost is computed in the database). */
+type Usage = {
+  input_tokens?: number | null;
+  output_tokens?: number | null;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+};
+
+/** What `ai_begin` answers: the id of the open request, or why it is refused. */
+type Begin =
+  | { ok: true; id: string }
+  | { ok: false; reason: "needs_ai" | "credits" | "budget"; used?: number; allowance?: number; resets?: string };
 
 function supa(path: string, token: string, init: RequestInit = {}) {
   return fetch(`${SUPABASE_URL}${path}`, {
@@ -123,15 +136,13 @@ export default async function handler(req: Req, res: ServerResponse) {
     })
   ).json()) as { module: string; active: boolean }[];
   const active = (m: string) => Array.isArray(rights) && rights.some((r) => r.module === m && r.active);
-  // Paid tier of a module (pro or club): the free tiers never spend the AI key.
+  // Paid tier of a module (pro or club).
   const paid = (m: string) =>
     Array.isArray(rights) && rights.some((r) => r.module === m && r.active && (r as { tier?: string }).tier !== "free");
-  // The board from text: Trama Board Pro or Train with AI; everything else: Train pro or club. Train free (what every
-  // new account has since 24/11) has no AI: it is given by hand, so strangers never spend Stefano's key.
-  if (kind === "board" ? !paid("board") && !paid("train") : !paid("train"))
-    return send(res, 403, {
-      error: kind === "board" ? "needs_board_pro" : active("train") ? "needs_ai" : "needs_train",
-    });
+  // The board from text: Trama Board Pro or Train; everything else: Train, free plan included (since 25/11 with few
+  // credits a month and a cap on what the free plan spends: ai_begin below).
+  if (kind === "board" ? !paid("board") && !active("train") : !active("train"))
+    return send(res, 403, { error: kind === "board" ? "needs_board_pro" : "needs_train" });
 
   // 3. Never names towards the AI: the squad, read with the user's token, must not appear in the request.
   const players = (await (
@@ -145,20 +156,43 @@ export default async function handler(req: Req, res: ServerResponse) {
   const text = JSON.stringify(context) + request + JSON.stringify(messages ?? []);
   if (findNames(text, names).length) return send(res, 422, { error: "names" });
 
-  // 4. Daily limit per user.
-  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const count = await supa(`/rest/v1/ai_usage?select=id&created_at=gte.${encodeURIComponent(since)}`, token, {
-    headers: { Prefer: "count=exact", Range: "0-0" },
-  });
-  const used = Number((count.headers.get("content-range") ?? "*/0").split("/")[1]) || 0;
-  if (used >= DAILY_LIMIT) return send(res, 429, { error: "daily_limit", limit: DAILY_LIMIT });
-  await supa("/rest/v1/ai_usage", token, {
+  // 4. Credits of the month and, on the free plan, the cap in euro: the database decides and opens the request.
+  const opened = await supa("/rest/v1/rpc/ai_begin", token, {
     method: "POST",
-    headers: { "content-type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ org_id: orgId, kind }),
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ p_org: orgId, p_kind: kind }),
   });
+  if (!opened.ok) return send(res, 403, { error: "forbidden" });
+  const begin = (await opened.json()) as Begin;
+  if (!begin.ok) {
+    if (begin.reason === "needs_ai") return send(res, 403, { error: "needs_ai" });
+    if (begin.reason === "budget") return send(res, 429, { error: "ai_budget", resets: begin.resets });
+    return send(res, 429, { error: "credits", used: begin.used, allowance: begin.allowance, resets: begin.resets });
+  }
+  // Closes the request: the tokens of the answer, and whether it went well (a failed one gives its credits back).
+  // Never blocks the answer: a missed record only leaves the estimate counted.
+  const settle = async (ok: boolean, usage?: Usage) => {
+    try {
+      await supa("/rest/v1/rpc/ai_end", token, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          p_id: begin.id,
+          p_ok: ok,
+          p_input: usage?.input_tokens ?? 0,
+          p_output: usage?.output_tokens ?? 0,
+          p_cache_read: usage?.cache_read_input_tokens ?? 0,
+          p_cache_write: usage?.cache_creation_input_tokens ?? 0,
+        }),
+      });
+    } catch {
+      // the estimate stays counted
+    }
+  };
 
   const client = new Anthropic(); // ANTHROPIC_API_KEY
+  // Text already sent to the coach: an answer cut short (closed page, error) still counts as used.
+  let wrote = false;
   try {
     if (kind === "chat") {
       // 5a. The assistant: the answer is streamed as text.
@@ -182,9 +216,13 @@ export default async function handler(req: Req, res: ServerResponse) {
       res.setHeader("content-type", "text/plain; charset=utf-8");
       res.setHeader("cache-control", "no-store");
       for await (const event of stream) {
-        if (event.type === "content_block_delta" && event.delta.type === "text_delta") res.write(event.delta.text);
+        if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+          res.write(event.delta.text);
+          wrote = true;
+        }
       }
       const final = await stream.finalMessage();
+      await settle(final.stop_reason !== "refusal" && wrote, final.usage);
       if (final.stop_reason === "refusal") res.write("\n[[TRAMA_ERROR:refusal]]");
       else if (final.stop_reason === "max_tokens") res.write("\n[[TRAMA_ERROR:max_tokens]]");
       res.end();
@@ -225,14 +263,22 @@ export default async function handler(req: Req, res: ServerResponse) {
         ],
       })
       .finalMessage();
-    if (final.stop_reason === "refusal") return send(res, 422, { error: "refusal" });
-    if (final.stop_reason === "max_tokens") return send(res, 502, { error: "max_tokens" });
+    if (final.stop_reason === "refusal" || final.stop_reason === "max_tokens") {
+      await settle(false, final.usage);
+      return send(res, final.stop_reason === "refusal" ? 422 : 502, { error: final.stop_reason });
+    }
     const json = final.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-    const parsed: unknown = JSON.parse(json);
-    const draft = read(parsed);
+    let draft: ReturnType<typeof read> = null;
+    try {
+      draft = read(JSON.parse(json) as unknown);
+    } catch {
+      draft = null;
+    }
+    await settle(!!draft, final.usage);
     if (!draft) return send(res, 502, { error: "bad_answer" });
     return send(res, 200, draft);
   } catch (error) {
+    await settle(wrote);
     let code = "error";
     let status = 502;
     if (error instanceof Anthropic.RateLimitError) {

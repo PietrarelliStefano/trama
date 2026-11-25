@@ -40,8 +40,10 @@ export type Limits = Record<string, LimitValue>;
  * Rights every organisation has from the start, without buying anything. Since 24/11/2026 (Trama for Stefano and a
  * few colleagues, ROADMAP v2): whoever signs in with Google finds Board and Train at once, without being enabled by
  * hand, with the team's base (squad list, calendar, staff). Squad (the match: call-ups, line-up, plan, result,
- * standings) stays out, and so does the AI of Train (it spends Stefano's key): both are given by hand
- * (`entitlements`, source manual; AI = train pro or club). When Trama is sold, the free plan goes back to board: free.
+ * standings) stays out and is given by hand (`entitlements`, source manual). Since 25/11 the AI of Train is in the free
+ * plan too, with few monthly credits (`ai_credits_monthly`) and a cap in euro on what the free plan spends in a month
+ * (`private.ai_settings`, migration 20261125150000_ai_credits): it spends Stefano's key. When Trama is sold, the free
+ * plan goes back to board: free.
  */
 export const FREE_GRANTS: readonly Grant[] = [
   { module: "board", tier: "free" },
@@ -70,12 +72,32 @@ export const LIMITS: Readonly<Record<Module, Partial<Record<Tier, Limits>>>> = {
       ai_monthly: 3,
     },
   },
-  // TRAIN_STAGIONE_E_GIOCATORI §7. Only `staff_seats` is checked by the database today (22/11/2026); the others are
-  // written so that the plans are complete when they are sold. -1 = unlimited.
+  // TRAIN_STAGIONE_E_GIOCATORI §7. The database checks `staff_seats` (22/11/2026) and `ai_credits_monthly` (25/11:
+  // credits of the AI per person per month, a question 1, a session 2, a week 4; numbers from the business plan of the
+  // launch strategy, TRAINMIND_SCORPORO §12.2); the others are written so that the plans are complete when they are
+  // sold. -1 = unlimited.
   train: {
-    free: { staff_seats: 4, player_accounts_max: 35, share_links_active_max: 50, week_reviews_monthly: 4 },
-    pro: { staff_seats: 4, player_accounts_max: 35, share_links_active_max: 50, week_reviews_monthly: 4 },
-    club: { staff_seats: -1, player_accounts_max: -1, share_links_active_max: -1, week_reviews_monthly: 4 },
+    free: {
+      staff_seats: 4,
+      player_accounts_max: 35,
+      share_links_active_max: 50,
+      week_reviews_monthly: 4,
+      ai_credits_monthly: 20,
+    },
+    pro: {
+      staff_seats: 4,
+      player_accounts_max: 35,
+      share_links_active_max: 50,
+      week_reviews_monthly: 4,
+      ai_credits_monthly: 60,
+    },
+    club: {
+      staff_seats: -1,
+      player_accounts_max: -1,
+      share_links_active_max: -1,
+      week_reviews_monthly: 4,
+      ai_credits_monthly: 60,
+    },
   },
   squad: {},
   match: {},

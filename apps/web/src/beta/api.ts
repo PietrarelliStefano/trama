@@ -6,10 +6,20 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "../store";
 import type { ErrorReport, TrackBody, Transport } from "../telemetry/telemetry";
-import { demoErrors, demoFeatures, demoInbox, demoOverview, demoSurvey, demoTester, demoTesters } from "./demo";
+import {
+  demoAiOverview,
+  demoErrors,
+  demoFeatures,
+  demoInbox,
+  demoOverview,
+  demoSurvey,
+  demoTester,
+  demoTesters,
+} from "./demo";
 
 export * from "./types";
 import type {
+  AiOverview,
   Device,
   ErrorGroup,
   Features,
@@ -132,6 +142,17 @@ export function supabaseTransport(db: SupabaseClient, url: string, key: string):
 export async function adminOverview(days: number): Promise<Overview> {
   if (!supabase) return demoOverview(days);
   return rpc<Overview>(supabase, "admin_overview", { p_days: days });
+}
+
+/** What the AI cost this month, by plan, and the cap of the free plan. */
+export async function adminAiOverview(): Promise<AiOverview> {
+  if (!supabase) return demoAiOverview();
+  return rpc<AiOverview>(supabase, "admin_ai_overview");
+}
+
+/** The cap in euro of what the free plan spends on the AI in a month (0 = AI of the free plan off). */
+export async function adminAiSetCap(eur: number): Promise<void> {
+  if (supabase) await rpc(supabase, "admin_ai_set_cap", { p_eur: eur });
 }
 
 export async function adminTesters(): Promise<TesterRow[]> {

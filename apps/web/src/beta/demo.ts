@@ -3,6 +3,7 @@
  * Invented testers: first name and an initial only, addresses on example.test.
  */
 import type {
+  AiOverview,
   ErrorGroup,
   Features,
   InboxItem,
@@ -79,6 +80,19 @@ export function demoTesters(): TesterRow[] {
     feedbackOpen: fb,
     errors7: i === 2 ? 3 : 0,
   }));
+}
+
+export function demoAiOverview(): AiOverview {
+  return {
+    freeCapEur: 20,
+    freeSpentEur: 6.4,
+    resets: "2026-12-01",
+    byPlan: {
+      free: { requests: 61, users: 5, credits: 83, costEur: 5.9 },
+      pro: { requests: 24, users: 2, credits: 40, costEur: 2.7 },
+      admin: { requests: 48, users: 1, credits: 90, costEur: 6.1 },
+    },
+  };
 }
 
 export function demoOverview(days: number): Overview {

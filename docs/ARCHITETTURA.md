@@ -123,7 +123,7 @@ Nessun pacchetto dipende da un'app (regola ESLint); i pacchetti di logica non di
 |---|---|---|
 | `POST /api/billing/webhook` | eventi del MoR → `subscriptions` → `refresh_entitlements` | `TRAINMIND_SCORPORO.md` §12.5 |
 | `POST /api/licenses/issue`, `/renew` | licenza di Match firmata Ed25519 (chiave privata solo nelle variabili d'ambiente) | §12.7 |
-| `POST /api/ai` | fatto (21/11): proposta della settimana (`week`), esercizi della seduta (`session`), assistente (`chat`); la richiesta con un nome della rosa viene rifiutata, limite giornaliero per utente (`ai_usage`). Da fare: lavagna da testo | `TRAIN_STAGIONE_E_GIOCATORI.md` §8 |
+| `POST /api/ai` | fatto (21/11): proposta della settimana (`week`), esercizi della seduta (`session`), assistente (`chat`); la richiesta con un nome della rosa viene rifiutata; dal 25/11 crediti mensili per persona secondo il piano (`plan_limits.ai_credits_monthly`: gratuito 20, Pro e Club 60; domanda 1, seduta 2, settimana 4) e tetto in euro di ciò che il piano gratuito spende in un mese (`private.ai_settings`, 20 € per partire): `ai_begin` prima della chiamata, `ai_end` dopo con i token e il costo vero, `ai_usage` non più leggibile né scrivibile dall'API (migrazione `20261125150000_ai_credits.sql`). L'amministratore non ha limiti e resta fuori dal tetto | `TRAIN_STAGIONE_E_GIOCATORI.md` §8 |
 | `GET /api/b/:slug` | lavagna condivisa per il lettore (cache CDN) | `BOARDMIND_PROGETTAZIONE.md` §9.2 |
 | `POST /api/push/*` | iscrizioni e invio delle notifiche Web Push | `TRAIN_STAGIONE_E_GIOCATORI.md` F3 |
 | cron | clip scadute (Storage), solleciti RPE | `MATCH_TRAIN_COLLEGAMENTO.md` §4 |
