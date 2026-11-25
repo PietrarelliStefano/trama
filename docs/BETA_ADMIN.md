@@ -223,6 +223,28 @@ insert into private.admins (user_id) select id from auth.users where email = 'tu
 **Provare le pagine senza account**: in sviluppo, `localStorage.setItem("trama.memory.admin", "1")` e `#/admin` mostra dati
 d'esempio (`apps/web/src/beta/demo.ts`).
 
+**Email del lunedì: mittente sul dominio, Cloudflare per ricevere** (decisione di Stefano, 25/11). Il mittente è un indirizzo
+di `tramafootball.com`, mai un'email personale; l'email personale dell'admin resta solo destinatario (o `BETA_DIGEST_TO`).
+Cloudflare non spedisce a nome nostro (Email Routing riceve e inoltra; spedire dai Worker vorrebbe dire un terzo backend,
+`ARCHITETTURA.md` §7): spedisce Resend, Cloudflare tiene il dominio e inoltra le risposte. Una volta:
+
+1. **Resend**: account, poi Domains › Add domain › `tramafootball.com`. Resend mostra i record DNS (SPF, DKIM, eventuale
+   MX per i rimbalzi su un sottodominio): con il dominio su Cloudflare si aggiungono in automatico dal pulsante di Resend,
+   altrimenti a mano in Cloudflare › DNS, senza proxy (nuvola grigia). Attendere «Verified». Poi API Keys › una chiave con
+   permesso di solo invio, limitata al dominio.
+2. **Nessuna casella da creare per spedire**: `beta@tramafootball.com` esiste solo come mittente.
+3. **Risposte (facoltativo)**: Cloudflare › Email › Email Routing › attivare (aggiunge i suoi record MX sul dominio radice) ›
+   regola `beta@tramafootball.com` → la Gmail di Stefano, confermata dal link che Cloudflare manda a quell'indirizzo.
+4. **Vercel** (progetto dell'app, Settings › Environment Variables, ambiente Production), poi Redeploy:
+   - `BETA_DIGEST_FROM` = `Trama <beta@tramafootball.com>`
+   - `RESEND_API_KEY` = la chiave del punto 1
+   - `CRON_SECRET` = una stringa casuale lunga (Vercel la manda da sé al cron)
+   - `SUPABASE_SECRET_KEY` = Supabase › Project Settings › API Keys › una chiave segreta (`sb_secret_…`) dedicata, solo
+     lato server, mai con il prefisso `VITE_`
+   - facoltative: `BETA_DIGEST_TO` (destinatari al posto degli admin, separati da virgola), `APP_URL`
+5. **Prova**: Vercel › Settings › Cron Jobs › `/api/beta-digest` › Run. Se manca qualcosa la funzione risponde 503 con i nomi
+   delle variabili mancanti (nei log della funzione); con tutto a posto arriva l'email.
+
 ## 11. Decisioni di Stefano (25/11)
 
 1. **Solo informativa**, niente consenso esplicito: avviso al primo accesso e opposizione in Impostazioni (B7, §8).
