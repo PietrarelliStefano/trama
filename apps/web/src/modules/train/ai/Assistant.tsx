@@ -5,7 +5,7 @@
  * the next week's proposal («Trasforma in settimana»). Mounted once by the suite's shell on every page.
  */
 import type { Team } from "@trama/core-data";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { it } from "../../../it";
 import { core } from "../../../store";
 import { readStaffActions, staffText } from "../../../../api/_ai/contract";
@@ -21,7 +21,7 @@ import {
   useChat,
 } from "./chatStore";
 import { StaffCard } from "./StaffCard";
-import { proposeWeek } from "./aiClient";
+import { AI_CREDITS_EVENT, aiCredits, proposeWeek, resetsOn, type AiCredits } from "./aiClient";
 import { aiContext, scrubNames } from "./context";
 import { startWeekJob } from "./weekJob";
 
@@ -32,10 +32,36 @@ const t = it.modules.train.ai;
 const when = (iso: string) =>
   new Date(iso).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+/** The AI credits of the month, read again after every request (AI_CREDITS_EVENT). */
+function useAiCredits(orgId: string, open: boolean): AiCredits | null {
+  const [credits, setCredits] = useState<AiCredits | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    const read = () => void aiCredits(orgId).then((c) => live && setCredits(c));
+    read();
+    window.addEventListener(AI_CREDITS_EVENT, read);
+    return () => {
+      live = false;
+      window.removeEventListener(AI_CREDITS_EVENT, read);
+    };
+  }, [orgId, open]);
+  return credits;
+}
+
+function creditsText(c: AiCredits | null): string | null {
+  if (!c) return null;
+  if (c.admin) return t.credits.admin(c.used);
+  if (c.allowance == null || c.allowance === 0) return null;
+  if (c.allowance === -1) return t.credits.unlimited;
+  return `${t.credits.left(Math.max(0, c.allowance - c.used), c.allowance, resetsOn(c.resets))} ${t.credits.costs}`;
+}
+
 export default function Assistant({ team, canPlan = true }: { team: Team; canPlan?: boolean }) {
   const chat = useChat();
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const credits = creditsText(useAiCredits(team.orgId, chat.open));
   useEffect(() => chatTeam(team.id), [team.id]);
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: "end" });
@@ -89,6 +115,7 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
       ) : (
         <>
           <p className="muted small">{t.assistantNote}</p>
+          {credits && <p className="muted small assistant-credits">{credits}</p>}
           <div className="assistant-log stack tight">
             {!chat.messages.length && (
               <div className="stack tight">

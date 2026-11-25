@@ -380,7 +380,7 @@ Rivisti il 19/11/2026 dopo il confronto con iTaktiki (gratuito con progetti illi
 | PDF / SVG | PDF con marchio | PDF e SVG senza marchio |
 | Effetti Faro e Focus, disegno progressivo | no | sì |
 | Link condivisi, modalità presentazione | link sì, presentazione no | sì |
-| Lavagne generate dall'AI (v0.3) | 3 al mese | limite giornaliero del piano |
+| Lavagne generate dall'AI (v0.3) | 3 al mese | crediti AI del piano (2 crediti ciascuna, dal 25/11) |
 
 Prezzo di riferimento del solo BoardMind Pro: sotto i €5 al mese con l'annuale (da validare). Il marchio piccolo sul video gratuito è voluto: i video finiscono sui social e portano utenti.
 

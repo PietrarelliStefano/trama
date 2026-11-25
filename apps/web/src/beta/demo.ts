@@ -2,7 +2,17 @@
  * Example data for the admin pages without Supabase (development and browser tests, `trama.memory.admin`).
  * Invented testers: first name and an initial only, addresses on example.test.
  */
-import type { ErrorGroup, Features, InboxItem, Overview, Steps, TesterDetail, TesterRow, TimelineEvent } from "./types";
+import type {
+  AiOverview,
+  ErrorGroup,
+  Features,
+  InboxItem,
+  Overview,
+  Steps,
+  TesterDetail,
+  TesterRow,
+  TimelineEvent,
+} from "./types";
 
 const DAY = 86_400_000;
 const ago = (days: number, hour = 18) => {
@@ -69,6 +79,19 @@ export function demoTesters(): TesterRow[] {
     feedbackOpen: fb,
     errors7: i === 2 ? 3 : 0,
   }));
+}
+
+export function demoAiOverview(): AiOverview {
+  return {
+    freeCapEur: 20,
+    freeSpentEur: 6.4,
+    resets: "2026-12-01",
+    byPlan: {
+      free: { requests: 61, users: 5, credits: 83, costEur: 5.9 },
+      pro: { requests: 24, users: 2, credits: 40, costEur: 2.7 },
+      admin: { requests: 48, users: 1, credits: 90, costEur: 6.1 },
+    },
+  };
 }
 
 export function demoOverview(days: number): Overview {

@@ -468,6 +468,13 @@ export const it = {
         assistant: "Assistente",
         assistantNote:
           "Conosce la settimana, i carichi, il ciclo e la libreria della squadra. Non riceve i nomi dei giocatori: usa numeri o ruoli.",
+        credits: {
+          left: (left: number, total: number, resets: string) =>
+            `Crediti AI di questo mese: ${left} su ${total}. Si rinnovano il ${resets}.`,
+          unlimited: "Crediti AI senza limite con il tuo piano.",
+          admin: (used: number) => `Amministratore: AI senza limiti (${used} crediti usati questo mese).`,
+          costs: "Una domanda vale 1 credito, una seduta 2, una settimana proposta 4.",
+        },
         suggestions: [
           "Impostiamo la settimana partendo dal feedback dell'ultima partita",
           "Come sta andando il carico di questa settimana?",
@@ -516,12 +523,15 @@ export const it = {
           sign_in: "Serve l'accesso con il tuo account per usare l'AI.",
           not_configured: "L'AI non è ancora configurata sul server (manca la chiave su Vercel).",
           needs_train: "Serve Trama Train attivo per usare l'AI.",
-          needs_ai: "L'AI di Trama Train si attiva su richiesta: chiedi a chi ti ha invitato su Trama.",
+          needs_ai: "Il piano della tua società non comprende l'AI di Trama Train.",
+          credits: (used: number, allowance: number, resets: string) =>
+            `Hai usato ${used} dei ${allowance} crediti AI di questo mese: questa richiesta ne chiede di più. Si rinnovano il ${resets}.`,
+          ai_budget: (resets: string) =>
+            `L'AI gratuita ha esaurito il budget di questo mese per tutti: torna il ${resets}. Con un abbonamento resta sempre disponibile.`,
           needs_board_pro: "La lavagna dall'AI è inclusa in Trama Board Pro (o con Trama Train).",
           forbidden: "Non hai i permessi su questa squadra.",
           names:
             "La richiesta contiene il nome di un giocatore: usa il numero o il ruolo. All'AI non arrivano mai nomi.",
-          daily_limit: "Hai usato tutte le richieste all'AI di oggi: riprova domani.",
           rate_limited: "L'AI è molto richiesta in questo momento: riprova tra poco.",
           refusal: "L'AI non ha risposto a questa richiesta: prova a riformularla.",
           max_tokens: "La risposta era troppo lunga: chiedi qualcosa di più specifico.",
@@ -1762,6 +1772,26 @@ export const it = {
     dailyIntro: "Ultimi 28 giorni. Un giorno conta se c'è almeno un'azione vera: aprire e chiudere non conta.",
     dailyLabel: (max: number) => `Grafico dei tester attivi negli ultimi 28 giorni, al massimo ${max} in un giorno`,
     sunday: "In ambra le domeniche.",
+    aiTitle: "AI questo mese",
+    aiIntro:
+      "Quanto è costata l'AI dall'inizio del mese, per piano. Il tetto vale solo per il piano gratuito: raggiunto, l'AI gratuita si ferma fino al mese dopo; chi paga e l'amministratore non si fermano.",
+    aiFree: "Piano gratuito",
+    aiSpent: (spent: string, cap: string) => `${spent} di ${cap}`,
+    aiResets: (day: string) => `Il conteggio riparte il ${day}.`,
+    aiPlans: {
+      free: "Gratuito",
+      pro: "Pro",
+      club: "Club",
+      admin: "Amministratore",
+      other: "Prima dei crediti",
+    } as Record<string, string>,
+    aiPlanUnit: (requests: number, users: number) =>
+      `${requests === 1 ? "1 richiesta" : `${requests} richieste`} · ${users === 1 ? "1 persona" : `${users} persone`}`,
+    aiCap: "Tetto mensile del piano gratuito (€)",
+    aiCapHint: "0 spegne l'AI del piano gratuito.",
+    aiCapSave: "Salva il tetto",
+    aiCapSaved: "Tetto salvato.",
+    aiCapInvalid: "Scrivi un importo tra 0 e 10.000 euro.",
     productsTitle: "Uso per prodotto",
     productsIntro: "Tester che l'hanno usato almeno una volta nel periodo.",
     products: { train: "Trama Train", board: "Trama Board", squad: "Trama Squad", ai: "Assistente AI" },

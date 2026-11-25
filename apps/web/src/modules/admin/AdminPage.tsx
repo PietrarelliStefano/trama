@@ -41,6 +41,8 @@ import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { useBeta } from "../../beta/beta";
 import {
+  adminAiOverview,
+  adminAiSetCap,
   adminAnswer,
   adminDeleteFeedback,
   adminErrors,
@@ -234,7 +236,72 @@ function OverviewView() {
       >
         <Cohorts o={o} />
       </Split>
+      <AiCosts />
     </>
+  );
+}
+
+const euro = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+
+/** What the AI cost this month, by plan, and the cap of the free plan (migration 20261125150000_ai_credits). */
+function AiCosts() {
+  const toast = useToast();
+  const [reload, setReload] = useState(0);
+  const ai = useLoad(adminAiOverview, [reload]);
+  const [cap, setCap] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const d = ai.data;
+  useEffect(() => {
+    if (d) setCap(String(d.freeCapEur).replace(".", ","));
+  }, [d]);
+  if (ai.error) return <Notice tone="error">{a.loadError(ai.error)}</Notice>;
+  if (!d) return null;
+  const save = async () => {
+    const eur = Number(cap.replace(",", "."));
+    if (!Number.isFinite(eur) || eur < 0 || eur > 10000) return setError(a.aiCapInvalid);
+    setBusy(true);
+    setError("");
+    try {
+      await adminAiSetCap(eur);
+      toast(a.aiCapSaved);
+      setReload((n) => n + 1);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const plans = ["free", "pro", "club", "admin", "other"].filter((p) => d.byPlan[p]);
+  return (
+    <Section title={a.aiTitle} intro={`${a.aiIntro} ${a.aiResets(dmy(d.resets).slice(0, 5))}`}>
+      <Meter
+        label={a.aiFree}
+        value={Math.min(d.freeSpentEur, d.freeCapEur)}
+        max={Math.max(d.freeCapEur, 0.01)}
+        display={a.aiSpent(euro(d.freeSpentEur), euro(d.freeCapEur))}
+        product="slate"
+      />
+      {plans.length > 0 && (
+        <StatGrid>
+          {plans.map((p) => (
+            <Stat
+              key={p}
+              value={euro(d.byPlan[p]!.costEur)}
+              label={`${a.aiPlans[p] ?? p} · ${a.aiPlanUnit(d.byPlan[p]!.requests, d.byPlan[p]!.users)}`}
+            />
+          ))}
+        </StatGrid>
+      )}
+      <Field label={a.aiCap} hint={a.aiCapHint} error={error || undefined}>
+        <Input inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} />
+      </Field>
+      <p>
+        <Button disabled={busy} onClick={() => void save()}>
+          {a.aiCapSave}
+        </Button>
+      </p>
+    </Section>
   );
 }
 

@@ -94,6 +94,7 @@ Tutte `security definer`, prima riga `if not private.is_admin() then raise excep
 | `admin_set_tester(user_id, cohort, status, note)` ✅ | gestione della beta |
 | `admin_grant(org_id, module, tier, until)` ✅ | accende un modulo a mano (`entitlements`, `source = 'manual'`) o, con `tier` nullo, lo restituisce al piano (`refresh_entitlements`) |
 | `attach_feedback_screenshot(id)` ✅ | del tester: collega l'immagine caricata in `feedback/<utente>/<segnalazione>.jpg` alla propria segnalazione, una volta sola |
+| `admin_ai_overview()` ✅, `admin_ai_set_cap(eur)` ✅ | spesa dell'AI del mese per piano (richieste, persone, crediti, euro) e tetto del piano gratuito, che l'admin cambia dalla Panoramica (migrazione `20261125150000_ai_credits.sql`, 25/11) |
 
 ## 5. Eventi (prima versione)
 
@@ -153,7 +154,8 @@ informazione, non un prodotto). Bozza visiva: tela «Trama Admin — dashboard b
 1. **Panoramica** (`#/admin`): quattro numeri in alto (tester attivi 7 g su totali, attivati, segnalazioni nuove, errori 24 h,
    ciascuno con la differenza sulla settimana prima); grafico dei tester attivi per giorno (28 g); tabella del ritorno per
    settimana d'ingresso (righe = coorte, colonne = settimana 0…6, celle = % attivi); «Da guardare»: i tester fermi o in calo e
-   gli errori nuovi, con un clic verso la scheda.
+   gli errori nuovi, con un clic verso la scheda; in fondo «AI questo mese»: spesa del piano gratuito sul tetto, spesa per piano e il
+   campo per cambiare il tetto (25/11).
 2. **Tester** (`#/admin/tester`): `DataTable` con nome, coorte, stato (pastiglia), ultimo uso, striscia dei 14 giorni (un
    quadratino per giorno, pieno se attivo), tappe (7 pallini), prodotti usati (icone), dispositivi, segnalazioni aperte.
    Filtri per coorte e stato, ordine per ultimo uso. Pulsante «Invita» che prepara il testo dell'invito con il link.

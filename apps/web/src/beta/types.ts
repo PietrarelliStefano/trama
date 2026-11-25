@@ -51,6 +51,16 @@ export interface TesterRow {
   errors7: number;
 }
 
+/** What the AI cost this month (admin_ai_overview, migration 20261125150000_ai_credits). */
+export interface AiOverview {
+  freeCapEur: number;
+  freeSpentEur: number;
+  /** First day of the next month (ISO). */
+  resets: string;
+  /** free, pro, club, admin (and other for the rows before the credits). */
+  byPlan: Record<string, { requests: number; users: number; credits: number; costEur: number }>;
+}
+
 export interface Overview {
   days: number;
   testers: number;

@@ -26,14 +26,49 @@ async function headers(): Promise<Record<string, string>> {
 
 const endpoint = () => new URL("api/ai", `${location.origin}${location.pathname}`).toString();
 
-function errorOf(code: string | undefined, status: number, missing?: string[]): Error {
-  if (code === "not_configured" && missing?.length) return new Error(t.errors.missing(missing.join(", ")));
-  const known =
-    code && code !== "generic" && code !== "missing" && code in t.errors
-      ? t.errors[code as keyof typeof t.errors]
-      : null;
+/** The day the credits come back («1 dicembre»), from the ISO date the server sends. */
+export function resetsOn(iso: string | undefined): string {
+  const d = iso ? new Date(`${iso}T12:00:00`) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : "";
+}
+
+/** What the server says when it refuses: the code, and for credits and cap the numbers of the month. */
+interface ErrorBody {
+  error?: string;
+  missing?: string[];
+  used?: number;
+  allowance?: number;
+  resets?: string;
+}
+
+function errorOf(body: ErrorBody, status: number): Error {
+  const code = body.error;
+  if (code === "not_configured" && body.missing?.length) return new Error(t.errors.missing(body.missing.join(", ")));
+  if (code === "credits")
+    return new Error(t.errors.credits(body.used ?? 0, body.allowance ?? 0, resetsOn(body.resets)));
+  if (code === "ai_budget") return new Error(t.errors.ai_budget(resetsOn(body.resets)));
+  const known = code && code in t.errors ? t.errors[code as keyof typeof t.errors] : null;
   return new Error(typeof known === "string" ? known : t.errors.generic(status));
 }
+
+/** The AI credits of the month for the coach (the assistant shows them); null without accounts. */
+export interface AiCredits {
+  admin: boolean;
+  plan?: string | null;
+  /** -1 = unlimited. */
+  allowance?: number | null;
+  used: number;
+  resets: string;
+}
+
+export async function aiCredits(orgId: string): Promise<AiCredits | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("my_ai_credits", { p_org: orgId });
+  return error ? null : (data as AiCredits);
+}
+
+/** Fired after every request to the AI, so whoever shows the credits reads them again. */
+export const AI_CREDITS_EVENT = "trama:ai-credits";
 
 async function call(kind: AiKind, teamId: string, context: AiContext | undefined, extra: Record<string, unknown>) {
   let res: Response;
@@ -47,10 +82,8 @@ async function call(kind: AiKind, teamId: string, context: AiContext | undefined
     throw new Error(t.errors.offline);
   }
   track("ai.used", { kind, ok: res.ok });
-  if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as { error?: string; missing?: string[] };
-    throw errorOf(body.error, res.status, body.missing);
-  }
+  window.dispatchEvent(new Event(AI_CREDITS_EVENT));
+  if (!res.ok) throw errorOf((await res.json().catch(() => ({}))) as ErrorBody, res.status);
   return res;
 }
 
@@ -109,7 +142,9 @@ export async function askAssistant(
     text += decoder.decode(value, { stream: true });
     const err = /\n\[\[TRAMA_ERROR:(\w+)\]\]$/.exec(text);
     onText(err ? text.slice(0, err.index) : text);
-    if (err) throw errorOf(err[1], 200);
+    if (err) throw errorOf({ error: err[1] ?? "" }, 200);
   }
+  // The request is closed now (tokens recorded): the credits shown can be read again.
+  window.dispatchEvent(new Event(AI_CREDITS_EVENT));
   return text;
 }
