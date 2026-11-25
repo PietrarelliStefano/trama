@@ -3,6 +3,8 @@ export interface MyBeta {
   admin: boolean;
   noticeSeen: boolean;
   optedOut: boolean;
+  /** Time to ask «Quanto ti mancherebbe Trama?» (P3). */
+  survey?: boolean;
 }
 
 export type FeedbackKind = "problem" | "idea" | "question" | "other";
@@ -166,3 +168,13 @@ export interface ErrorGroup {
 
 export type GrantModule = "board" | "train" | "squad";
 export type GrantTier = "free" | "pro" | "club";
+
+// ── P3 ──────────────────────────────────────────────────────────────────
+
+export interface Survey {
+  eligible: number;
+  answered: number;
+  average: number | null;
+  distribution: number[];
+  answers: { userId: string; name: string; score: number; reason: string | null; at: string }[];
+}

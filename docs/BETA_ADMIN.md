@@ -1,7 +1,7 @@
 # Trama: beta e dashboard amministratore
 
-> Stato: **approvata** il 25 novembre 2026 (decisioni di Stefano in §11). **P1 e P2 fatte** il 25/11 (§10): migrazioni
-> `20261125090000_beta.sql` e `20261125140000_beta_p2.sql`, `apps/web/src/telemetry/`, `apps/web/src/beta/`, `apps/web/src/modules/admin/`. Dove il codice ha
+> Stato: **approvata** il 25 novembre 2026 (decisioni di Stefano in §11). **P1, P2 e P3 fatte** il 25/11 (§10): migrazioni
+> `20261125090000_beta.sql`, `20261125140000_beta_p2.sql` e `20261125170000_beta_p3.sql`, `apps/web/api/beta-digest.ts`, `apps/web/src/telemetry/`, `apps/web/src/beta/`, `apps/web/src/modules/admin/`. Dove il codice ha
 > precisato il progetto, questo documento è stato allineato (nomi degli eventi, valori in inglese nel database, niente trigger).
 > Perché: con la beta (colleghi in prova adesso, poi i 10 allenatori di `ROADMAP.md` fine fase B) serve sapere **chi prova
 > Trama, cosa usa, dove si ferma e cosa si rompe**, senza fare il lavoro a mano in SQL e senza dare dati della rosa a nessuno.
@@ -209,9 +209,9 @@ Telefono: Panoramica, Tester e Segnalazioni leggibili su schermo stretto (tabell
 |---|---|---|
 | **P1 — prima di invitare** ✅ 25/11 | `private.admins`, `beta_testers`, informativa e opposizione; `usage_events` + `track` + 29 eventi; `client_errors`; «Segnala» (senza immagine); schermate Panoramica, Tester, Scheda con coorte, stato e nota; conservazione con `pg_cron` | Stefano vede il primo collega comparire, le sue tappe e la sua cronologia. **Per attivarla**: migrazione applicata (`pnpm db:dump && pnpm db:restore-check && pnpm db:push`) e Stefano in `private.admins` (sotto) |
 | **P2 — con i primi 5** ✅ 25/11 | Funzioni, Imbuto, casella delle Segnalazioni con stati, risposta ed eliminazione, immagine dello schermo coperta, Errori raggruppati con la cronologia prima, Moduli dalla scheda del tester (`admin_grant`) | nessun SQL a mano per gestire la beta. **Per attivarla**: migrazione `20261125140000_beta_p2.sql` applicata come P1 |
-| **P3 — beta dei 10** | riepilogo settimanale per email a Stefano (Vercel Cron: attivi, fermi, segnalazioni, errori nuovi); domanda in app dopo 14 giorni («Quanto ti mancherebbe Trama?» 1–5 + perché) | decisione su prezzo e funzioni con i numeri della beta |
+| **P3 — beta dei 10** ✅ 25/11 | riepilogo del lunedì per email agli admin (Vercel Cron `13 6 * * 1`, `api/beta-digest.ts` → `beta_digest()` con la chiave segreta, invio con Resend: attivi, entrati, attivati, fermi con i giorni, segnalazioni per tipo, errori e tipi nuovi, risposte alla domanda; solo nomi e numeri, mai il testo delle segnalazioni); domanda in app dopo 14 giorni («Quanto ti mancherebbe Trama se da domani non ci fosse più?» 1–5 e perché, «Più tardi» la rimanda di 7 giorni, al massimo 3 volte; mai all'admin né a chi non l'ha mai usata), risposte in Panoramica e nella scheda | decisione su prezzo e funzioni con i numeri della beta. **Per attivarla**: migrazione `20261125170000_beta_p3.sql`; su Vercel `CRON_SECRET`, `SUPABASE_SECRET_KEY` (chiave segreta del progetto, solo lato server), `RESEND_API_KEY`, `BETA_DIGEST_FROM` (un mittente di un dominio verificato su Resend), facoltative `BETA_DIGEST_TO` e `APP_URL`. Senza variabili la funzione risponde 503 con i nomi di quelle che mancano |
 
-Stima: P3 mezzo blocco serale.
+Fasi della beta completate. Dopo: tarare soglie e tappe sui primi 5 tester (§6).
 
 **Diventare amministratore** (una volta, nell'editor SQL di Supabase, con la propria email al posto di quella d'esempio; l'email
 non va nel repo):

@@ -6,7 +6,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "../store";
 import type { ErrorReport, TrackBody, Transport } from "../telemetry/telemetry";
-import { demoAiOverview, demoErrors, demoFeatures, demoInbox, demoOverview, demoTester, demoTesters } from "./demo";
+import {
+  demoAiOverview,
+  demoErrors,
+  demoFeatures,
+  demoInbox,
+  demoOverview,
+  demoSurvey,
+  demoTester,
+  demoTesters,
+} from "./demo";
 
 export * from "./types";
 import type {
@@ -23,6 +32,7 @@ import type {
   MyFeedback,
   Overview,
   TesterDetail,
+  Survey,
   TesterRow,
 } from "./types";
 
@@ -208,4 +218,19 @@ export async function adminErrors(days: number): Promise<ErrorGroup[]> {
 export async function adminGrant(org: string, module: GrantModule, tier: GrantTier | null): Promise<void> {
   if (!supabase) return;
   await rpc(supabase, "admin_grant", { p_org: org, p_module: module, p_tier: tier, p_until: null });
+}
+
+// ── P3: the question after 14 days ──────────────────────────────────────
+
+export async function answerSurvey(score: number, reason: string): Promise<void> {
+  if (supabase) await rpc(supabase, "answer_survey", { p_score: score, p_reason: reason });
+}
+
+export async function dismissSurvey(): Promise<void> {
+  if (supabase) await rpc(supabase, "dismiss_survey");
+}
+
+export async function adminSurvey(): Promise<Survey> {
+  if (!supabase) return demoSurvey();
+  return rpc<Survey>(supabase, "admin_survey");
 }

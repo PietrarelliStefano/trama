@@ -38,7 +38,7 @@ insert into private.admins (user_id) values ('00000000-0000-0000-0000-0000000bea
 :as_a
 select public.my_beta() is not null;
 select tests.ok('un account nuovo entra nella beta con la coorte «spontanei», senza informativa vista',
-  public.my_beta() = '{"admin": false, "noticeSeen": false, "optedOut": false}'::jsonb);
+  public.my_beta() @> '{"admin": false, "noticeSeen": false, "optedOut": false}'::jsonb);
 do $$
 declare
   v_org uuid := public.ensure_personal_org('Spazio di A');
