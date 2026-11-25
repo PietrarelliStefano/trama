@@ -2,6 +2,7 @@
 import type { BoardStore } from "@trama/board-store";
 import type { User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { keepUser } from "./authUser";
 import { cloudStore, localStore, supabase } from "./store";
 
 export interface Session {
@@ -60,7 +61,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     // getSession waits for the `?code=` exchange (detectSessionInUrl) before answering.
     supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
+      setUser((prev) => keepUser(prev, data.session?.user ?? null));
       setLoading(false);
       const signedIn = Boolean(data.session);
       // Back from Google with a code but no session: the code could not be exchanged. Seen causes: the
@@ -69,16 +70,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setAuthError(callback.error || (callback.code && !signedIn ? INCOMPLETE : ""));
       cleanAddress();
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
+      // A token refresh (back to the tab after a while) is not a new user: nothing reloads.
+      setUser((prev) => keepUser(prev, session?.user ?? null)),
+    );
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // One store per signed-in user, so a re-render never hands pages a new store (they reload the data on it).
+  const store = useMemo(() => (supabase && user ? cloudStore(supabase) : localStore), [user]);
 
   const value = useMemo<Session>(
     () => ({
       accounts: Boolean(supabase),
       user,
       loading,
-      store: supabase && user ? cloudStore(supabase) : localStore,
+      store,
       authError,
       async signInWithGoogle() {
         try {
@@ -103,7 +110,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [user, loading, authError],
+    [user, loading, authError, store],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
