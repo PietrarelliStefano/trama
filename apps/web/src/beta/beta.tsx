@@ -10,6 +10,7 @@ import { useSession } from "../session";
 import { supabase } from "../store";
 import { useTeam } from "../team/team";
 import { routeTemplate } from "../telemetry/events";
+import { ScreenshotCover } from "./ScreenshotCover";
 import {
   appVersion,
   captureErrors,
@@ -160,6 +161,8 @@ function ReportDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [mine, setMine] = useState<MyFeedback[]>([]);
+  const [shot, setShot] = useState<Blob | null>(null);
+  const onShot = useCallback((b: Blob | null) => setShot(b), []);
   const page = routeTemplate(location.hash);
 
   useEffect(() => {
@@ -174,16 +177,18 @@ function ReportDialog({
     setBusy(true);
     setError("");
     try {
-      await sendFeedback({
+      const r = await sendFeedback({
         kind,
         body: body.trim(),
         route: page,
         version: appVersion(),
         device: deviceKind(),
         org: orgId ?? null,
+        screenshot: shot,
       });
       track("feedback.sent", { kind });
-      toast(t.sent);
+      if (shot && !r.screenshotSaved) toast(t.screenshotFailed, "error");
+      else toast(t.sent);
       onClose();
     } catch (e) {
       setError((e as Error).message);
@@ -221,6 +226,7 @@ function ReportDialog({
           onChange={(e) => setBody(e.target.value)}
         />
       </Field>
+      <ScreenshotCover onChange={onShot} />
       <p className="muted">{t.autoInfo(page)}</p>
       {mine.length > 0 && (
         <RowList label={t.mine}>

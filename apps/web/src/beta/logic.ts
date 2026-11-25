@@ -118,3 +118,34 @@ export function fromMonday<T extends { day: string }>(days: readonly T[]): T[] {
   const i = days.findIndex((d) => new Date(`${d.day}T12:00:00`).getDay() === 1);
   return i < 0 ? [...days] : days.slice(i);
 }
+
+export interface FunnelStep {
+  key: StepKey;
+  /** Testers who reached the step. */
+  reached: number;
+  /** Median days from the step before, among those who reached both (null for the first). */
+  medianDays: number | null;
+}
+
+const median = (xs: number[]): number | null => {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+};
+
+/** The funnel of the first round (§6), from the dates of the steps; `habitual` is not a step in time, so it has no delay. */
+export function funnel(testers: readonly Pick<TesterRow, "steps">[]): FunnelStep[] {
+  return STEP_KEYS.map((key, i) => {
+    const prev = i > 0 ? STEP_KEYS[i - 1]! : null;
+    const reached = testers.filter((t) => t.steps[key] !== null);
+    const delays =
+      prev && key !== "habitual"
+        ? reached
+            .filter((t) => t.steps[prev] !== null)
+            .map((t) => Math.max(0, (new Date(t.steps[key]!).getTime() - new Date(t.steps[prev]!).getTime()) / DAY))
+        : [];
+    const m = median(delays);
+    return { key, reached: reached.length, medianDays: m === null ? null : Math.round(m * 10) / 10 };
+  });
+}

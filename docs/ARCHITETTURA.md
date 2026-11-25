@@ -143,9 +143,9 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |
 | billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11, applicato al progetto) |
 | privacy | consensi (tipo, chi, quando, revoca), registro delle cancellazioni | da fare |
-| beta | `private.admins`, `beta_testers`, `usage_events`, `usage_daily`, `feedback`, `client_errors`; RPC `track`, `report_error`, `admin_*` (`docs/BETA_ADMIN.md`) | approvata (25/11), da fare |
+| beta | `private.admins`, `beta_testers`, `usage_events`, `usage_daily`, `feedback`, `client_errors`; RPC `track`, `report_error`, `admin_*` (`docs/BETA_ADMIN.md`) | P1 e P2 fatte (25/11) |
 
-Storage privato: `session-clips` (URL firmati di 10 minuti), `exports`, `photos`. Conservazione con `pg_cron` secondo
+Storage privato: `session-clips` (URL firmati di 10 minuti), `exports`, `photos`, `feedback` (immagini delle segnalazioni della beta, coperte dal tester, lette solo dall'admin). Conservazione con `pg_cron` secondo
 `TRAIN_STAGIONE_E_GIOCATORI.md` §8.
 
 ### 4.5 Trama Match (`matchmind`)

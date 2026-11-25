@@ -3,6 +3,7 @@ import { demoTesters } from "./demo";
 import {
   activated,
   fromMonday,
+  funnel,
   heatLevels,
   nextStep,
   productOf,
@@ -105,5 +106,28 @@ describe("small helpers", () => {
     expect(fromMonday([{ day: "2026-11-21" }, { day: "2026-11-22" }, { day: "2026-11-23" }])).toEqual([
       { day: "2026-11-23" },
     ]);
+  });
+});
+
+describe("funnel (§7.5)", () => {
+  const at = (d: number) => new Date(Date.UTC(2026, 10, d)).toISOString();
+  const s = (dates: (number | null)[]) => ({
+    steps: {
+      entered: dates[0] === null || dates[0] === undefined ? null : at(dates[0]),
+      teamReady: dates[1] === null || dates[1] === undefined ? null : at(dates[1]),
+      firstSession: dates[2] === null || dates[2] === undefined ? null : at(dates[2]),
+      firstBoard: null,
+      weekPlanned: null,
+      onField: null,
+      habitual: null,
+    },
+  });
+  it("counts who reached each step and the median days from the one before", () => {
+    const f = funnel([s([1, 2, 5]), s([1, 4, null]), s([1, null, null])]);
+    expect(f.map((x) => x.reached)).toEqual([3, 2, 1, 0, 0, 0, 0]);
+    expect(f[0]!.medianDays).toBeNull();
+    expect(f[1]!.medianDays).toBe(2);
+    expect(f[2]!.medianDays).toBe(3);
+    expect(f[3]!.medianDays).toBeNull();
   });
 });

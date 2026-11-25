@@ -82,7 +82,8 @@ select tests.expect_error('un tester non legge la scheda di un altro',
   $q$select public.admin_tester('00000000-0000-0000-0000-0000000be7a2')$q$, 'amministratore');
 select tests.expect_error('un tester non cambia la coorte',
   $q$select public.admin_set_tester('00000000-0000-0000-0000-0000000be7a1', 'colleghi', 'active', null)$q$, 'amministratore');
-select tests.expect_error('le funzioni interne non si chiamano', 'select private.is_admin()', 'permission denied');
+select tests.expect_error('le funzioni interne non si chiamano',
+  $q$select private.tester_steps('00000000-0000-0000-0000-0000000be7a2')$q$, 'permission denied');
 
 select public.send_feedback('idea', 'Il carico della settimana anche nella seduta', '#/settimana', 'abc1234', 'phone', null) is not null;
 select tests.ok('chi segnala vede la propria segnalazione', (select count(*) from public.my_feedback()) = 1);
