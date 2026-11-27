@@ -93,6 +93,22 @@ export function dominantColor(data: ArrayLike<number>): string | null {
   return best ? toHex([best.r / best.n, best.g / best.n, best.b / best.n]) : null;
 }
 
+/**
+ * A data URL as a Blob without `fetch` (the site's Content-Security-Policy allows connections only to its own hosts,
+ * docs/PIANO_CRITICITA.md C4).
+ */
+export function blobOfDataUrl(url: string): Blob {
+  const comma = url.indexOf(",");
+  const head = url.slice(5, comma);
+  const type = head.split(";")[0] || "text/plain";
+  const data = url.slice(comma + 1);
+  if (!/;base64$/i.test(head)) return new Blob([decodeURIComponent(data)], { type });
+  const bin = atob(data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
 /** Side of the square the crest is read at to find its colour. */
 const SAMPLE = 64;
 
@@ -101,7 +117,7 @@ export async function loadLogo(
   src: string,
 ): Promise<{ image: ImageBitmap; width: number; height: number; color: string | null } | null> {
   try {
-    const blob = await (await fetch(src)).blob();
+    const blob = src.startsWith("data:") ? blobOfDataUrl(src) : await (await fetch(src)).blob();
     const image = await createImageBitmap(blob);
     let color: string | null = null;
     if (typeof OffscreenCanvas !== "undefined") {
