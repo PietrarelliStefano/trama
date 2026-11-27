@@ -36,7 +36,6 @@ import { dropDraft, readDraft, writeDraft } from "../../localDrafts";
 import { dayLabel, localParts } from "../../team/dates";
 import { boardSvg, drawingPng } from "../train/exercises";
 import { lineupSpots, planBoard } from "./planLayout";
-import { planPdf } from "./planPdf";
 
 const t = it.modules.squad.plan;
 const DrawDialog = lazy(() => import("../train/SessionPanel").then((m) => ({ default: m.DrawDialog })));
@@ -219,6 +218,7 @@ export function MatchPlanTab({
       await flush();
       const date = localParts(match.startsAt).date;
       const us = team.name;
+      const { planPdf } = await import("./planPdf");
       const blob = await planPdf({
         title: opponent ? (home ? t.vs(us, opponent) : t.vs(opponent, us)) : us,
         subtitle: [

@@ -27,7 +27,7 @@ import { localStore } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
 import { useTeam } from "../../team/team";
 import { Presentation } from "./Presentation";
-import { collectionOrder, collectionPdf } from "./boardPdf";
+import { collectionOrder } from "./collection";
 import { download } from "./download";
 import { useEntitlement } from "../../rights";
 import { fileName } from "@trama/board-export";
@@ -228,7 +228,9 @@ export function Home() {
                   onClick={() =>
                     void collection(async (docs) =>
                       download(
-                        await collectionPdf(currentFolder.name, docs, {
+                        await (
+                          await import("./boardPdf")
+                        ).collectionPdf(currentFolder.name, docs, {
                           layout: "page",
                           paper,
                           watermark: !boardRight.active || boardRight.tier === "free",

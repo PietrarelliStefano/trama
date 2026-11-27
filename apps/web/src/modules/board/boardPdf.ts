@@ -86,10 +86,7 @@ export interface PdfOptions {
   watermark: boolean;
 }
 
-/** Boards of a collection in reading order: by title, numbers in natural order («2.» before «10.»). */
-export function collectionOrder<T extends { title: string }>(boards: readonly T[]): T[] {
-  return [...boards].sort((a, b) => a.title.localeCompare(b.title, "it", { numeric: true, sensitivity: "base" }));
-}
+export { collectionOrder } from "./collection";
 
 /** First page (1-based) of each board in a collection, after `front` pages (cover and index). */
 export function collectionPages(pagesPerBoard: readonly number[], front: number): number[] {

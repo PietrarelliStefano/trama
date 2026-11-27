@@ -1,6 +1,6 @@
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardEditorElement } from "@trama/board-editor";
-import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName, teamName } from "@trama/board-export";
+import { exportJson, exportPng, exportStrings, exportSvg, fileName, teamName } from "@trama/board-export";
 import { Button, SaveIndicator, Segmented } from "@trama/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { goHome } from "../../App";
@@ -12,7 +12,6 @@ import { ShareBoard } from "./ShareBoard";
 import { it } from "../../it";
 import { useSession } from "../../session";
 import { useEntitlement } from "../../rights";
-import { boardPdf } from "./boardPdf";
 import { track } from "../../telemetry/telemetry";
 
 type SaveState =
@@ -98,6 +97,8 @@ export function BoardPage({ id }: { id: string }) {
     setProgress(0);
     setMessage("");
     try {
+      // Loaded on request (the muxers stay out of the app's first download and of the offline cache, C6).
+      const { exportVideo } = await import("@trama/board-export/video");
       const r = await exportVideo(doc, {
         signal: abort.current.signal,
         onProgress: setProgress,
@@ -186,6 +187,7 @@ export function BoardPage({ id }: { id: string }) {
                   setPdfBusy(true);
                   setMessage("");
                   try {
+                    const { boardPdf } = await import("./boardPdf");
                     const blob = await boardPdf(doc, {
                       layout,
                       paper,

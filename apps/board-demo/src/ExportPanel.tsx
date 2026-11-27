@@ -1,5 +1,6 @@
 import type { BoardDoc, BoardSettings } from "@trama/board-core";
-import { exportJson, exportPng, exportStrings, exportSvg, exportVideo, fileName } from "@trama/board-export";
+import { exportJson, exportPng, exportStrings, exportSvg, fileName } from "@trama/board-export";
+import { exportVideo } from "@trama/board-export/video";
 import { useRef, useState } from "react";
 import { it } from "./it";
 
