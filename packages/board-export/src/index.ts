@@ -22,13 +22,5 @@ export { exportJson, exportPng, exportSvg, fileName, slug } from "./still";
 export type { PngOptions } from "./still";
 export { darkFrom, dominantColor, loadLogo, lookFrom, lookOf, mix, visibleAccent } from "./theme";
 export type { ExportLook } from "./theme";
-export {
-  chooseCodec,
-  exportVideo,
-  ExportUnsupportedError,
-  introPlan,
-  LINEUP_CARD_SECONDS,
-  TITLE_CARD_SECONDS,
-  videoPlan,
-} from "./video";
-export type { IntroCard, VideoChoice, VideoCodec, VideoExport, VideoExportOptions, VideoPlan } from "./video";
+// The video export is its own entry, `@trama/board-export/video`: the muxers load only with it (docs/PIANO_CRITICITA.md,
+// C6: out of the app's first download and of the offline cache).

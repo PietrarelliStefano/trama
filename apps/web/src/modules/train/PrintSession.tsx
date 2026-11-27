@@ -13,7 +13,7 @@ import { core } from "../../store";
 import { trackOnce } from "../../telemetry/telemetry";
 import { dayLabel, localParts } from "../../team/dates";
 import { boardSvg, drawingPng, exerciseBoard, exerciseText, stepsOf } from "./exercises";
-import { pdfFileName, sessionPdf, type PdfSession } from "./pdf";
+import type { PdfSession } from "./pdf";
 import { Chip } from "@trama/ui";
 
 const t = it.modules.train;
@@ -118,6 +118,8 @@ export function PrintSession({ team, eventId }: { team: Team; eventId: string })
         present: data.present,
         ...(data.spaces ? { spaces: data.spaces } : {}),
       };
+      // Loaded on request: jsPDF stays out of the app's first download and of the offline cache (C6).
+      const { pdfFileName, sessionPdf } = await import("./pdf");
       const blob = await sessionPdf(input, mode, (e) => drawingPng(e));
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);

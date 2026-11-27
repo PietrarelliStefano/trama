@@ -2253,6 +2253,42 @@ try {
     pwa.name === "Trama Football" && pwa.display === "standalone" && pwa.sw,
     "app installabile con il service worker",
   );
+  // C6: without network the cache holds everything the field mode loads (its chunk and what it imports), while the
+  // heavy chunks loaded on request (PDF, video) entered the cache when they were first used above.
+  const graph = JSON.parse(
+    (await import("node:fs")).readFileSync(new URL("../dist/.vite/manifest.json", import.meta.url)),
+  );
+  const needed = new Set();
+  const walk = (key) => {
+    const c = graph[key];
+    if (!c || needed.has(c.file)) return;
+    needed.add(c.file);
+    for (const css of c.css ?? []) needed.add(css);
+    for (const i of c.imports ?? []) walk(i);
+  };
+  walk("index.html");
+  walk(Object.keys(graph).find((k) => k.endsWith("src/modules/train/TrainPage.tsx")));
+  // What the service worker answers without network: the files in its cache.
+  const offline = await page.evaluate(
+    async (files) => {
+      const missing = [];
+      for (const f of files)
+        if (!(await caches.match(new URL(`./${f}`, location.href).href, { ignoreVary: true }))) missing.push(f);
+      const cached = (await Promise.all((await caches.keys()).map(async (k) => (await caches.open(k)).keys())))
+        .flat()
+        .map((r) => new URL(r.url).pathname);
+      return { missing, cached };
+    },
+    [...needed],
+  );
+  check(
+    needed.size > 5 && offline.missing.length === 0,
+    `senza rete la modalità campo ha nella cache tutto ciò che carica (${needed.size} file${offline.missing.length ? `, mancano ${offline.missing.join(", ")}` : ""})`,
+  );
+  check(
+    offline.cached.some((p) => /\/assets\/pdf-/.test(p)) && offline.cached.some((p) => /\/assets\/muxer-/.test(p)),
+    "PDF e video entrano nella cache alla prima richiesta, non all'installazione",
+  );
   check(nativeDialogs.length === 0, `nessun dialogo nativo del browser ${nativeDialogs.join("; ")}`);
   check(
     cspErrors().length === 0,
