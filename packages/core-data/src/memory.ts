@@ -198,6 +198,12 @@ export class MemoryCoreData implements CoreApi {
     return `00000000-0000-4000-8000-${(++this.seq).toString(16).padStart(12, "0")}`;
   }
 
+  /** In memory the user is the only member of every organisation: everything goes, as the database would do. */
+  async deleteMyAccount(): Promise<void> {
+    const fresh = new MemoryCoreData(this.userId, this.now, this.grants) as unknown as Record<string, unknown>;
+    for (const key of Object.keys(fresh)) (this as unknown as Record<string, unknown>)[key] = fresh[key];
+  }
+
   async ensurePersonalOrg(name: string = it.personalOrg): Promise<string> {
     const found = this.orgs.find((o) => o.kind === "personal");
     if (found) return found.id;

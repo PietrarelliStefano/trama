@@ -221,6 +221,15 @@ export class CoreData {
 
   // ── organisations ───────────────────────────────────────────────────────
 
+  /**
+   * Deletes the signed-in account (C7, `delete_my_account`): organisations with no other member go with it, the team
+   * data left to others keep no author; refused while the user is the only owner of an organisation with members.
+   */
+  async deleteMyAccount(): Promise<void> {
+    const { error } = await this.db.rpc("delete_my_account");
+    if (error) throw coreError(error);
+  }
+
   /** The signed-in user's personal space, created the first time. Returns its id. */
   async ensurePersonalOrg(name: string = it.personalOrg): Promise<string> {
     return must(await this.db.rpc("ensure_personal_org", { p_name: name })) as string;

@@ -565,3 +565,16 @@ describe("versions of the saves in memory", () => {
     expect((await core.saveSession(tr.id, { md: "MD-1" })).version).toBe(2);
   });
 });
+
+describe("deleting the account in memory (C7)", () => {
+  it("leaves nothing behind: organisations, teams, players, sessions", async () => {
+    const core = new MemoryCoreData("u", undefined, [{ module: "train", tier: "pro" }]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    await core.createPlayer(team.id, { lastName: "Giocatore Uno" });
+    await core.deleteMyAccount();
+    expect(await core.listOrgs()).toEqual([]);
+    expect(await core.listTeams()).toEqual([]);
+    expect(await core.listPlayers(team.id)).toEqual([]);
+  });
+});
