@@ -1358,6 +1358,21 @@ export const it = {
       open: "Vai alla squadra",
       skipped: "Alcune parti non sono state ripristinate:",
     },
+    account: {
+      title: "Il tuo account",
+      intro: "I tuoi dati in Trama: scaricali in un file o elimina l'account.",
+      download: "Scarica i miei dati",
+      downloading: "Preparo il file…",
+      remove: "Elimina l'account…",
+      removeTitle: "Eliminare l'account?",
+      removeText:
+        "Le società in cui sei l'unico membro spariscono con squadre, rosa, calendario e sedute. Nelle società con altri membri il tuo lavoro resta alla squadra, senza il tuo nome. Non si può annullare: scarica prima i tuoi dati.",
+      word: "ELIMINA",
+      typeWord: "Scrivi ELIMINA per confermare",
+      confirm: "Elimina definitivamente",
+      cancel: "Annulla",
+      removing: "Elimino l'account…",
+    },
     staff: {
       title: "Staff",
       intro:

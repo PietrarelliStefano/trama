@@ -1259,6 +1259,25 @@ try {
     (await page.getByLabel("Funzione di staff1@example.test").inputValue()) === "fitness",
     "funzione dello staff cambiata",
   );
+  // C7: «Il tuo account» — the user's data in one file, and the deletion asks for ELIMINA written out.
+  const account = page.locator("section[aria-label='Il tuo account']");
+  const [mine] = await Promise.all([
+    page.waitForEvent("download", { timeout: 30_000 }),
+    account.getByRole("button", { name: "Scarica i miei dati" }).click(),
+  ]);
+  const data = JSON.parse((await import("node:fs")).readFileSync(await mine.path(), "utf8"));
+  check(
+    data.format === "trama-account/1" &&
+      /^Trama dati \d{2}-\d{2}-\d{4}\.json$/.test(mine.suggestedFilename()) &&
+      data.teams.some((b) => b.team.name === "U19 Prova" && b.players.length > 0),
+    "«Scarica i miei dati»: un file con account, società e backup delle squadre",
+  );
+  await account.getByRole("button", { name: "Elimina l'account…" }).click();
+  const finalDelete = account.getByRole("button", { name: "Elimina definitivamente" });
+  const disabledBefore = await finalDelete.isDisabled();
+  await account.getByLabel("Scrivi ELIMINA per confermare").fill("ELIMINA");
+  check(disabledBefore && (await finalDelete.isEnabled()), "l'eliminazione dell'account chiede di scrivere ELIMINA");
+  await account.getByRole("button", { name: "Annulla" }).click();
   // Staff and the team's settings on one page (plan 2.0, T9).
   const settings = page.locator("section[aria-label='Impostazioni della squadra']");
   await settings.getByLabel("Categoria").fill("Juniores regionale");
