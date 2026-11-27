@@ -20,6 +20,7 @@ Rispettale e aggiornale quando una decisione cambia.
 ## Design system
 - Colori, caratteri, raggi e ombre vengono **solo** da `@trama/tokens` (`docs/BRAND.md`): costanti TS per canvas ed export, `tokens.css` per le pagine. Un test fallisce se compare un colore scritto a mano.
 - Dopo aver cambiato `packages/tokens/src/tokens.ts`: `pnpm --filter @trama/tokens build:css`.
+- Punti di rottura delle pagine: solo `breakpoints` dei token (`phone` 640, `tablet` 900, `desk` 1024; `min-width` un pixel in più). Un test fallisce se un `@media` usa un'altra larghezza.
 
 ## Struttura
 - pnpm workspaces, TypeScript `strict`, ESM.

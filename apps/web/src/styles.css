@@ -801,7 +801,7 @@ dialog.full {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 16px;
 }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .exercise-edit {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1207,7 +1207,7 @@ ul.field-rpe {
   color: var(--accent-ink);
   border-color: var(--accent);
 }
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .rpe-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -1816,7 +1816,7 @@ body:has(.assistant) .tu-drawer {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .exercise-row {
     flex-wrap: wrap;
   }

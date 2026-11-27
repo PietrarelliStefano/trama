@@ -282,3 +282,10 @@ export const shadow = {
 
 /** Smallest touch target on iPad, in px (BRAND §5). */
 export const touchTarget = 44;
+
+/**
+ * Breakpoints of the pages, in px (docs/PIANO_CRITICITA.md, C8): `max-width` at these widths, `min-width` one pixel
+ * more. CSS custom properties do not work inside `@media`, so the stylesheets write the numbers and
+ * `breakpoints.test.ts` allows only these.
+ */
+export const breakpoints = { phone: 640, tablet: 900, desk: 1024 } as const;

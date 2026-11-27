@@ -1,12 +1,12 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { tramaPwa } from "./pwa";
+import { tramaHtml, tramaPwa } from "./pwa";
 
 // The short commit of the build, sent with the events and errors of the beta (docs/BETA_ADMIN.md §8).
 const version = (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 7);
 
 export default defineConfig({
-  plugins: [react(), tramaPwa()],
+  plugins: [react(), tramaHtml(), tramaPwa()],
   define: { "import.meta.env.VITE_APP_VERSION": JSON.stringify(version) },
   base: "./",
   build: {
@@ -14,8 +14,18 @@ export default defineConfig({
     manifest: true,
     rollupOptions: {
       output: {
-        // The video muxers in a chunk of their own, loaded with the video export only (C6: not in the offline cache).
-        manualChunks: (id) => (/node_modules\/.*(webm-muxer|mp4-muxer)/.test(id) ? "muxer" : undefined),
+        manualChunks: (id) => {
+          // The video muxers in a chunk of their own, loaded with the video export only (C6: not in the offline cache).
+          if (/node_modules\/.*(webm-muxer|mp4-muxer)/.test(id)) return "muxer";
+          // C8: the board's packages, React and Supabase out of the main chunk (cached apart, the main one stays
+          // under 500 KB). The video export stays out: it is loaded on request.
+          if (/\/packages\/board-[a-z]+\/src\//.test(id) && !/board-export\/src\/video\.ts$/.test(id)) return "board";
+          if (/node_modules\/.*\/(react|react-dom|scheduler)\//.test(id)) return "react";
+          if (/node_modules\/.*\/@supabase\//.test(id)) return "supabase";
+          if (/node_modules\/.*\/(motion|framer-motion|motion-dom|motion-utils)\//.test(id)) return "motion";
+          if (/node_modules\/.*\/(zod|lucide-react)\//.test(id)) return "libs";
+          return undefined;
+        },
       },
     },
   },

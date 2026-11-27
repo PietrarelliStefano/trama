@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Disegno della scena BoardMind: lista di forme in metri, backend SVG e Canvas2D",
+  "description": "Disegno della scena di Trama Board: lista di forme in metri, backend SVG e Canvas2D",
   "exports": {
     ".": "./src/index.ts"
   },
