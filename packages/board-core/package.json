@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Motore della lavagna BoardMind: modello, validazione, migrazioni, interpolazione, scena",
+  "description": "Motore di Trama Board: modello, validazione, migrazioni, interpolazione, scena",
   "exports": {
     ".": "./src/index.ts",
     "./fixtures/trainmind-base-drills.json": "./src/fixtures/trainmind-base-drills.json"

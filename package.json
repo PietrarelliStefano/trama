@@ -2,7 +2,7 @@
   "name": "trama",
   "private": true,
   "type": "module",
-  "description": "Suite Mind per allenatori di calcio: BoardMind, TrainMind, ClubMind",
+  "description": "Trama Football, suite per allenatori di calcio: Trama Board, Trama Train, Trama Squad",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22"
@@ -22,6 +22,7 @@
     "db:dump": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-dump.mjs",
     "db:restore-check": "bash scripts/db-restore-check.sh",
     "sync:match": "pnpm --filter @trama/contracts sync:match",
+    "branches:merged": "bash scripts/merged-branches.sh",
     "sync:matchmind": "pnpm --filter @trama/contracts sync:match"
   },
   "devDependencies": {

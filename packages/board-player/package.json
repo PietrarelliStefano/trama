@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Player in sola lettura <trama-board-player> per riprodurre una lavagna BoardMind (app, link condivisi, siti)",
+  "description": "Player in sola lettura <trama-board-player> per riprodurre una lavagna di Trama Board (app, link condivisi, siti)",
   "exports": {
     ".": "./src/index.ts"
   },

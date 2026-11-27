@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Export della lavagna BoardMind: MP4 (WebCodecs), WebM, PNG, SVG, JSON",
+  "description": "Export di Trama Board: MP4 (WebCodecs), WebM, PNG, SVG, JSON",
   "exports": {
     ".": "./src/index.ts",
     "./video": "./src/video.ts"

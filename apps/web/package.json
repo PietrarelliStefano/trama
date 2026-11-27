@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "App BoardMind: lavagne tattiche animate, cartelle, editor, riproduzione ed export",
+  "description": "App web di Trama Football: Trama Board, Trama Train e Trama Squad",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -36,6 +36,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.20.5",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",

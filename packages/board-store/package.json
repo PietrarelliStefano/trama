@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Salvataggio delle lavagne BoardMind: interfaccia comune, archivio locale (IndexedDB) e in memoria",
+  "description": "Salvataggio delle lavagne di Trama Board: interfaccia comune, archivio locale (IndexedDB) e in memoria",
   "exports": {
     ".": "./src/index.ts"
   },
