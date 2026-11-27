@@ -9,6 +9,7 @@ import { Calendar } from "./Calendar";
 import { seasonOf } from "./dates";
 import { ImportTrainMind } from "./ImportTrainMind";
 import { backupFileName, teamBackup } from "./backup";
+import { Account } from "./Account";
 import { RestoreBackup } from "./RestoreBackup";
 import { Roster } from "./Roster";
 import { TeamSettings } from "./TeamSettings";
@@ -157,6 +158,7 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
             <>
               <Staff team={team} />
               <TeamSettings key={team.id} team={team} />
+              <Account />
             </>
           )}
         </>
