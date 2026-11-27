@@ -2,7 +2,7 @@
  * The organisation's game model (F1): principles in five phases, sub-principles one level down. A starter
  * model can be loaded and changed; names and order are the coach's.
  */
-import { Button, Menu, TextDialog, useConfirm } from "@trama/ui";
+import { Button, Menu, TextDialog, useConfirm, Section } from "@trama/ui";
 import type { GamePhase, Principle, Team } from "@trama/core-data";
 import { GAME_PHASES } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
@@ -81,9 +81,7 @@ export function GameModel({ team, canEdit }: { team: Team; canEdit: boolean }) {
 
   if (!principles) return <p className="muted pad">{it.modules.loading}</p>;
   return (
-    <section className="panel stack" aria-label={t.title}>
-      <h2>{t.title}</h2>
-      <p className="muted">{t.intro}</p>
+    <Section title={t.title} label={t.title} intro={t.intro}>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -182,6 +180,6 @@ export function GameModel({ team, canEdit }: { team: Team; canEdit: boolean }) {
           void run(() => save(n.phase, name, n.parentId, n.kind === "rename" ? n.principle.id : undefined));
         }}
       />
-    </section>
+    </Section>
   );
 }

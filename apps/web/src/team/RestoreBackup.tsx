@@ -2,6 +2,7 @@
  * «Ripristina un backup di Trama»: the file made by «Scarica un backup» becomes a NEW team of the organisation, with
  * a summary first; the team that is there is never touched (TrainMind restored over the data, here a copy is safer).
  */
+import { Section } from "@trama/ui";
 import { useState } from "react";
 import { FilePick } from "../FilePick";
 import { it } from "../it";
@@ -45,9 +46,7 @@ export function RestoreBackup({ onStart, onDone }: { onStart?: () => void; onDon
 
   const summary = (s: BackupSummary) => t.summary(s.players, s.events, s.sessions, s.weeks, s.drills);
   return (
-    <section className="panel stack" aria-label={t.title}>
-      <h2>{t.title}</h2>
-      <p className="muted">{t.intro}</p>
+    <Section title={t.title} label={t.title} intro={t.intro}>
       <FilePick
         label={t.file}
         accept="application/json,.json"
@@ -111,6 +110,6 @@ export function RestoreBackup({ onStart, onDone }: { onStart?: () => void; onDon
           {error}
         </p>
       )}
-    </section>
+    </Section>
   );
 }

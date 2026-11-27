@@ -5,7 +5,7 @@
  * Plan 2.0 (T8): one file per step in `match/`, the four steps at the top (MatchSteps), league table and
  * suspensions on one page.
  */
-import { Button, MatchHero, MatchSteps } from "@trama/ui";
+import { Button, ButtonLink, MatchHero, MatchSteps, PageHeader, Section } from "@trama/ui";
 import type { CalendarEvent } from "@trama/core-data";
 import { useCallback, useEffect, useState } from "react";
 import { it } from "../../it";
@@ -98,17 +98,11 @@ export default function SquadPage() {
   return (
     <div className="home">
       <SuiteNav current="squad" />
-      <header className="top">
-        <div className="stack tight">
-          {team && <div className="eyebrow">{t.eyebrow(team.name)}</div>}
-          <h1 className="team-name">{sub ? it.nav.squad.standings : t.title}</h1>
-        </div>
-        {team && !sub && (
-          <a className="button ghost" href="#/squadra/calendario">
-            {t.toCalendar}
-          </a>
-        )}
-      </header>
+      <PageHeader
+        eyebrow={team ? t.eyebrow(team.name) : undefined}
+        title={sub ? it.nav.squad.standings : t.title}
+        actions={team && !sub ? <ButtonLink href="#/squadra/calendario">{t.toCalendar}</ButtonLink> : undefined}
+      />
       {loading ? (
         <p className="muted pad">{it.modules.loading}</p>
       ) : !team ? (
@@ -187,14 +181,16 @@ export default function SquadPage() {
                   </section>
                 </>
               )}
-              <section className="panel stack" aria-label={t.matches}>
-                <div className="row between">
-                  <h2>{t.matches}</h2>
+              <Section
+                title={t.matches}
+                label={t.matches}
+                actions={
                   <label className="check">
                     <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
                     {t.showPast}
                   </label>
-                </div>
+                }
+              >
                 {!shown.length && (
                   <p className="muted">
                     {t.noMatches} <a href="#/squadra/calendario">{t.toCalendar}</a>
@@ -226,7 +222,7 @@ export default function SquadPage() {
                     </li>
                   ))}
                 </ul>
-              </section>
+              </Section>
             </>
           )}
         </>

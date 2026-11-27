@@ -202,12 +202,6 @@ label.button.primary {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
 .notice {
   margin: 0;
   padding: 10px 12px;
@@ -573,11 +567,6 @@ input[type="checkbox"] {
 .stack.tight {
   gap: 2px;
 }
-.team-name {
-  margin: 0;
-  font: 800 1.6rem/1 var(--trama-font-display);
-  text-transform: uppercase;
-}
 .modes a {
   padding: 6px 14px;
   border-radius: 3px;
@@ -603,7 +592,8 @@ input[type="checkbox"] {
   max-width: 90px;
 }
 .field.grow {
-  min-width: 140px;
+  /* A text field beside a button keeps room to read what is typed: on the phone the button goes under it. */
+  min-width: 14rem;
 }
 .check {
   display: flex;
@@ -1467,25 +1457,6 @@ body:not(:has(.tu-rail)) .assistant {
 .tu-rail-text b {
   text-transform: uppercase;
 }
-.home:has(> .tu-rail) .top {
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
-.eyebrow {
-  font: 700 0.75rem/1 var(--trama-font-display);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  /* Product colour mixed with the text colour: readable (≥ 4.5:1) on both themes, amber and green included. */
-  color: color-mix(in srgb, var(--prod, var(--accent)) 62%, var(--ink));
-  margin-bottom: 6px;
-}
-.home:has(> .tu-rail) .panel > h2,
-.home:has(> .tu-rail) .panel > .row > h2,
-.home:has(> .tu-rail) .panel > header h2 {
-  font: 800 1.1rem/1.1 var(--trama-font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
 .page-in {
   animation: page-in 0.26s ease both;
 }
@@ -1571,11 +1542,6 @@ label.button,
   transform: translateY(-1px);
 }
 
-.home:has(> .tu-rail) .team-name {
-  font-size: 2rem;
-  font-size: clamp(2rem, 3.6vw, 2.7rem);
-  letter-spacing: 0.01em;
-}
 @media (max-width: 900px) {
   [data-theme="dark"] .home:has(> .tu-rail)::before {
     inset: 0 0 auto 0;

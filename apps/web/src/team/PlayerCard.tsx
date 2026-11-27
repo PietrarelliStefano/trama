@@ -3,7 +3,7 @@
  * Data and availability belong to the core (any active module); the season summary and the evaluations of Train appear
  * only when the organisation has Train. No diagnosis is ever asked: the note is free text.
  */
-import { Button, DateField, PlayerNumber, StatusDot, Tabs, TextLink, useConfirm } from "@trama/ui";
+import { Button, DateField, PlayerNumber, StatusDot, Tabs, TextLink, useConfirm, Section } from "@trama/ui";
 import type { Availability, AvailabilityStatus, Player, Team } from "@trama/core-data";
 import { playerName, statusOn } from "@trama/core-data";
 import { addDays } from "@trama/method";
@@ -186,8 +186,7 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
         </p>
       )}
       {(tab === "availability" || !train.known) && (
-        <section className="panel stack" aria-label={t.availability}>
-          <h2>{t.availability}</h2>
+        <Section title={t.availability} label={t.availability}>
           {!sorted.length && <p className="muted">{t.none}</p>}
           {sorted.length > 0 && (
             <ul className="plain-list">
@@ -231,7 +230,7 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
             </ul>
           )}
           {canEdit && <AvailabilityForm player={player} onSaved={() => void reload()} />}
-        </section>
+        </Section>
       )}
       {train.known && tab === "train" && <PlayerDetail team={team} player={player} canEdit={train.active} embedded />}
       {editing && (

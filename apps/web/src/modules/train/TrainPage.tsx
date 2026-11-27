@@ -277,8 +277,7 @@ function LoadTrend({ team, monday }: { team: Team; monday: string }) {
   const W = TREND_WEEKS * 56;
   const H = 110;
   return (
-    <section className="panel stack" aria-label={t.trend}>
-      <h2>{t.trend}</h2>
+    <Section title={t.trend} label={t.trend}>
       <svg className="load-chart" viewBox={`0 0 ${W} ${H + 32}`} role="img" aria-label={t.trend}>
         {weeks.map((w, k) => {
           const x = (TREND_WEEKS - weeks.length + k) * 56 + 8;
@@ -308,7 +307,7 @@ function LoadTrend({ team, monday }: { team: Team; monday: string }) {
         })}
       </svg>
       <p className="muted small">{t.trendNote}</p>
-    </section>
+    </Section>
   );
 }
 
@@ -569,12 +568,7 @@ export default function TrainPage() {
         <SuiteNav current="train" />
         {team ? (
           <>
-            <header className="top">
-              <div>
-                <div className="eyebrow">{t.eyebrow(team.name)}</div>
-                <h1 className="team-name">{t.tabs[tab === "model" ? "method" : tab]}</h1>
-              </div>
-            </header>
+            <PageHeader eyebrow={t.eyebrow(team.name)} title={t.tabs[tab === "model" ? "method" : tab]} />
             {tab === "library" ? (
               <LibraryPage team={team} canEdit={canEdit} />
             ) : tab === "players" ? (
@@ -602,13 +596,13 @@ export default function TrainPage() {
         {teamLoading ? (
           <p className="muted pad">{it.modules.loading}</p>
         ) : !team ? (
-          <section className="panel stack narrow">
-            <h1 className="team-name">{t.title}</h1>
+          <>
+            <PageHeader title={t.title} />
             <p>{t.noTeam}</p>
             <p>
               <a href="#/squadra">{t.toTeam}</a>
             </p>
-          </section>
+          </>
         ) : (
           <>
             <PageHeader

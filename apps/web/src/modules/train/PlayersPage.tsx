@@ -3,7 +3,7 @@
  * weekly load, days unavailable, quick ratings), the evaluations on the organisation's form with the
  * comparison of two, and the print page for families and the club (no wellness, no staff notes).
  */
-import { DataTable, DateField } from "@trama/ui";
+import { DataTable, DateField, Section } from "@trama/ui";
 import type { Evaluation, EvaluationCriterion, EvaluationTemplate, Player, Team } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { compareEvaluations, type PlayerSummary } from "@trama/method";
@@ -271,20 +271,24 @@ export function PlayerDetail({
     return made;
   };
   return (
-    <section className="panel stack" aria-label={embedded ? t.inTrain : playerName(player)}>
-      <div className="row between">
-        <h2>{embedded ? t.inTrain : playerName(player)}</h2>
-        <div className="row">
-          <a className="button" href={`#/settimana/giocatori/${player.id}/stampa`}>
-            {t.print}
-          </a>
-          {!embedded && (
-            <a className="button ghost" href="#/squadra">
-              {t.back}
+    <Section
+      title={embedded ? t.inTrain : playerName(player)}
+      label={embedded ? t.inTrain : playerName(player)}
+      actions={
+        <>
+          <div className="row">
+            <a className="button" href={`#/settimana/giocatori/${player.id}/stampa`}>
+              {t.print}
             </a>
-          )}
-        </div>
-      </div>
+            {!embedded && (
+              <a className="button ghost" href="#/squadra">
+                {t.back}
+              </a>
+            )}
+          </div>
+        </>
+      }
+    >
       {range && <p className="muted">{t.period(range.from, range.to)}</p>}
       {error && (
         <p className="error" role="alert">
@@ -329,7 +333,7 @@ export function PlayerDetail({
             </button>
           </div>
         ))}
-    </section>
+    </Section>
   );
 }
 
@@ -394,9 +398,7 @@ export function PlayersPage({ team, canEdit }: { team: Team; canEdit: boolean })
   if (player && m?.[2]) return <PrintPlayer team={team} player={player} />;
   if (player) return <PlayerDetail team={team} player={player} canEdit={canEdit} />;
   return (
-    <section className="panel stack" aria-label={t.title}>
-      <h2>{t.title}</h2>
-      <p className="muted">{t.intro}</p>
+    <Section title={t.title} label={t.title} intro={t.intro}>
       {!players.length && <p className="muted">{it.modules.train.readiness.noPlayers}</p>}
       <ul className="player-grid">
         {players.map((p) => (
@@ -411,6 +413,6 @@ export function PlayersPage({ team, canEdit }: { team: Team; canEdit: boolean })
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }

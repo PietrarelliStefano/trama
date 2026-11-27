@@ -288,7 +288,7 @@ try {
   check(true, "dalla colonna si va alla squadra, che chiede di crearla");
   await page.getByLabel("Nome della squadra").fill("Juniores U19");
   await page.getByRole("button", { name: "Crea la squadra" }).click();
-  await page.locator(".eyebrow", { hasText: "Juniores U19" }).waitFor({ timeout: 5000 });
+  await page.locator(".tu-eyebrow", { hasText: "Juniores U19" }).waitFor({ timeout: 5000 });
   check((await page.getByText("Nessun giocatore in rosa").count()) === 1, "squadra creata, rosa vuota");
   for (const [surname, number, position] of [
     ["Giocatore Uno", "9", "Attaccante centrale"],
@@ -431,7 +431,7 @@ try {
   await nav.getByRole("link", { name: /^Crea la squadra/ }).click();
   await page.getByLabel("Nome della squadra").fill("U19 Prova");
   await page.getByRole("button", { name: "Crea la squadra" }).click();
-  await page.locator(".eyebrow", { hasText: "U19 Prova" }).waitFor({ timeout: 5000 });
+  await page.locator(".tu-eyebrow", { hasText: "U19 Prova" }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
   await page.getByLabel("Cognome").fill("Giocatore Tre");
   await page.getByRole("button", { name: "Salva", exact: true }).click();
@@ -1284,7 +1284,7 @@ try {
   await settings.getByRole("button", { name: "Salva le impostazioni" }).click();
   await page.locator(".tu-toast", { hasText: "Impostazioni salvate." }).first().waitFor({ timeout: 5000 });
   check(
-    (await page.locator("header.top").textContent()).includes("Juniores regionale"),
+    (await page.locator(".tu-page-head").textContent()).includes("Juniores regionale"),
     "impostazioni della squadra salvate dalla pagina dello staff",
   );
   // Train AI (function simulated): week proposed and accepted, exercises generated, the assistant answers.
@@ -2095,14 +2095,27 @@ try {
     ["lavagne", "#/"],
   ];
   const sideways = [];
+  // E1: one page header in every page, and its title never in capitals (the 2.0 rule: lower case).
+  const loudTitles = [];
   for (const [name, hash] of phonePages) {
     await page.evaluate((h) => (location.hash = h), hash);
     await page.waitForTimeout(600);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (extra > 0) sideways.push(`${name} (+${extra} px)`);
+    const title = await page.evaluate(() => {
+      const h = document.querySelector("h1.tu-page-title");
+      if (!h) return { missing: true };
+      const shown = getComputedStyle(h).textTransform === "uppercase" ? h.textContent.toUpperCase() : h.textContent;
+      return { text: h.textContent, loud: /\p{L}{2}/u.test(shown) && shown === shown.toUpperCase() };
+    });
+    if (title.missing || title.loud) loudTitles.push(`${name}: ${title.missing ? "senza PageHeader" : title.text}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-${name}.png`, fullPage: true });
   }
   check(sideways.length === 0, `a 390 px nessuna pagina scorre in orizzontale ${sideways.join(", ")}`);
+  check(
+    loudTitles.length === 0,
+    `ogni pagina ha l'intestazione della suite con il titolo in minuscolo ${loudTitles.join(", ")}`,
+  );
   if (SHOTS) {
     await page.locator(".tu-strip").getByRole("button", { name: "Assistente" }).click();
     await page.locator(".assistant").waitFor({ timeout: 5000 });
@@ -2241,7 +2254,7 @@ try {
     "dopo l'importazione presenze e carichi coincidono con TrainMind",
   );
   await page.getByRole("button", { name: "Vai alla squadra" }).click();
-  await page.locator(".eyebrow", { hasText: "Juniores Prova" }).waitFor({ timeout: 5000 });
+  await page.locator(".tu-eyebrow", { hasText: "Juniores Prova" }).waitFor({ timeout: 5000 });
   check((await page.locator("table.tu-table tbody tr").count()) === 3, "squadra importata con la sua rosa");
   // The backup downloaded before comes back as a new team (never over the one there).
   await page.getByRole("button", { name: "Importa o ripristina" }).click();
@@ -2254,7 +2267,7 @@ try {
     "senza Trama Train attivo il ripristino dice cosa lascia fuori",
   );
   await page.getByRole("button", { name: "Vai alla squadra" }).click();
-  await page.locator(".eyebrow", { hasText: "U19 Prova (ripristino)" }).waitFor({ timeout: 5000 });
+  await page.locator(".tu-eyebrow", { hasText: "U19 Prova (ripristino)" }).waitFor({ timeout: 5000 });
   check(
     (await page.locator("table.tu-table tbody tr").count()) >= 4,
     "backup di Trama ripristinato come squadra nuova, con la sua rosa",

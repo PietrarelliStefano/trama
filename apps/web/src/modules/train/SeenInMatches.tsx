@@ -4,7 +4,7 @@
  * match by match and the minutes trained on the principle in the cycle. No cause and effect is claimed. Until
  * Match is linked the summary of a match can be loaded from a file (`match-analysis/1`).
  */
-import { DataTable, useConfirm } from "@trama/ui";
+import { DataTable, useConfirm, Section } from "@trama/ui";
 import type { MatchAnalysis, Principle, Team } from "@trama/core-data";
 import { principleTrend, seenInMatches } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
@@ -101,22 +101,26 @@ export function SeenInMatches({
   };
 
   return (
-    <section className="panel stack" aria-label={t.title}>
-      <div className="row between">
-        <h2>{t.title}</h2>
-        {analyses.length > 0 && (
-          <label className="field small">
-            <span>{t.lastN}</span>
-            <select value={lastN} onChange={(e) => setLastN(Number(e.target.value))}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
+    <Section
+      title={t.title}
+      label={t.title}
+      actions={
+        <>
+          {analyses.length > 0 && (
+            <label className="field small">
+              <span>{t.lastN}</span>
+              <select value={lastN} onChange={(e) => setLastN(Number(e.target.value))}>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      }
+    >
       <p className="muted">{analyses.length ? t.intro : t.empty}</p>
       {seen.length > 0 && (
         <DataTable
@@ -213,6 +217,6 @@ export function SeenInMatches({
       {notice && <p className="notice">{notice}</p>}
       {canEdit && <FilePick label={t.file} accept="application/json,.json" onFile={(f) => void load(f)} />}
       {confirmDialog}
-    </section>
+    </Section>
   );
 }

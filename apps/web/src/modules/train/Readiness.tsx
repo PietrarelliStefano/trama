@@ -2,7 +2,7 @@
  * Today's readiness of the squad (F3): traffic light with reasons, wellness and consent entered by the
  * coach. Health data: shown only to who the database lets see it, never in links, PDFs or AI requests.
  */
-import { Button, DateField, ListRow, RowList, StatusDot, useConfirm } from "@trama/ui";
+import { Button, DateField, ListRow, RowList, StatusDot, useConfirm, Section } from "@trama/ui";
 import type { Player, Team, Wellness } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { hooper, type ReadinessColor, type ReadinessReason } from "@trama/method";
@@ -189,9 +189,7 @@ export function ReadinessPanel({ team, canEdit }: { team: Team; canEdit: boolean
     void reload();
   }, [reload]);
   return (
-    <section className="panel stack" aria-label={t.title}>
-      <h2>{t.title}</h2>
-      <p className="muted">{t.intro}</p>
+    <Section title={t.title} label={t.title} intro={t.intro}>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -235,6 +233,6 @@ export function ReadinessPanel({ team, canEdit }: { team: Team; canEdit: boolean
       )}
       {consentFor && <ConsentDialog player={consentFor} onDone={reload} onClose={() => setConsentFor(null)} />}
       {wellnessFor && <WellnessDialog row={wellnessFor} onDone={reload} onClose={() => setWellnessFor(null)} />}
-    </section>
+    </Section>
   );
 }

@@ -1,4 +1,5 @@
 /** Squadra: create the team, then its squad and calendar (the first pages of Trama Train and Squad). */
+import { Button, PageHeader } from "@trama/ui";
 import { useState } from "react";
 import { it } from "../it";
 import { useSession } from "../session";
@@ -110,43 +111,41 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
         </div>
       ) : (
         <>
-          <header className="top">
-            <div className="stack tight">
-              <div className="eyebrow">{it.modules.squad.eyebrow(team.name)}</div>
-              <h1 className="team-name">{it.team.tabs[tab]}</h1>
-              <span className="muted">
-                {[team.season, team.category, team.matchWeekday ? it.weekdays[team.matchWeekday - 1] : null]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
-            </div>
-            <div className="row tight">
-              <button
-                className="ghost"
-                disabled={backingUp}
-                onClick={async () => {
-                  setBackingUp(true);
-                  try {
-                    const data = await teamBackup(team);
-                    const a = document.createElement("a");
-                    a.href = URL.createObjectURL(
-                      new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }),
-                    );
-                    a.download = backupFileName(team);
-                    a.click();
-                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-                  } finally {
-                    setBackingUp(false);
-                  }
-                }}
-              >
-                {backingUp ? it.team.backupMaking : it.team.backup}
-              </button>
-              <button className="ghost" onClick={() => setImporting(true)}>
-                {it.team.importOrRestore}
-              </button>
-            </div>
-          </header>
+          <PageHeader
+            eyebrow={it.modules.squad.eyebrow(team.name)}
+            title={it.team.tabs[tab]}
+            meta={[team.season, team.category, team.matchWeekday ? it.weekdays[team.matchWeekday - 1] : null]
+              .filter(Boolean)
+              .join(" · ")}
+            actions={
+              <>
+                <Button
+                  variant="quiet"
+                  disabled={backingUp}
+                  onClick={async () => {
+                    setBackingUp(true);
+                    try {
+                      const data = await teamBackup(team);
+                      const a = document.createElement("a");
+                      a.href = URL.createObjectURL(
+                        new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }),
+                      );
+                      a.download = backupFileName(team);
+                      a.click();
+                      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                    } finally {
+                      setBackingUp(false);
+                    }
+                  }}
+                >
+                  {backingUp ? it.team.backupMaking : it.team.backup}
+                </Button>
+                <Button variant="quiet" onClick={() => setImporting(true)}>
+                  {it.team.importOrRestore}
+                </Button>
+              </>
+            }
+          />
           {!accounts && <p className="notice">{it.team.localNotice}</p>}
           {tab === "player" && player ? (
             <PlayerCard key={player} team={team} playerId={player} canEdit={coreActive} />
