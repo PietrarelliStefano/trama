@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Demo del motore BoardMind: riproduce una lavagna animata con board-core e board-render",
+  "description": "Demo del motore di Trama Board: riproduce una lavagna animata con board-core e board-render",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

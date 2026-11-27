@@ -8,6 +8,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { Resvg } from "@resvg/resvg-js";
 import type { Plugin, Rollup } from "vite";
 
 const require = createRequire(import.meta.url);
@@ -65,6 +66,29 @@ function darkBackground(): string {
   return m[1]!.trim();
 }
 
+/**
+ * The Trama mark as a PNG of `size` pixels. `square`: on a full square of its background, no transparent corners
+ * (iOS rounds them itself); `inset` leaves that share free on each side (the safe zone of a maskable icon).
+ */
+export function markPng(svg: string, size: number, opts: { square?: boolean; inset?: number } = {}): Buffer {
+  const bg = /<rect[^>]*fill="([^"]+)"/.exec(svg)?.[1] ?? darkBackground();
+  const inset = opts.inset ?? 0;
+  const source = opts.square
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><rect width="128" height="128" fill="${bg}"/><g transform="translate(${128 * inset} ${128 * inset}) scale(${1 - 2 * inset})">${svg.replace(/<svg[^>]*>|<\/svg>/g, "")}</g></svg>`
+    : svg;
+  return new Resvg(source, { fitTo: { mode: "width", value: size } }).render().asPng();
+}
+
+/** The theme colour of the page (the bar of the phone): the dark background of the tokens, never written by hand. */
+export function tramaHtml(): Plugin {
+  return {
+    name: "trama-html",
+    transformIndexHtml: () => [
+      { tag: "meta", attrs: { name: "theme-color", content: darkBackground() }, injectTo: "head-prepend" },
+    ],
+  };
+}
+
 export function tramaPwa(): Plugin {
   return {
     name: "trama-pwa",
@@ -72,6 +96,14 @@ export function tramaPwa(): Plugin {
     generateBundle(_, bundle) {
       const icon = readFileSync(require.resolve("@trama/tokens/icons/trama-mark.svg"), "utf8");
       this.emitFile({ type: "asset", fileName: "icon.svg", source: icon });
+      // iOS wants a PNG for the home screen; Android a maskable one (cut to a circle or a squircle).
+      this.emitFile({ type: "asset", fileName: "apple-touch-icon.png", source: markPng(icon, 180, { square: true }) });
+      this.emitFile({ type: "asset", fileName: "icon-192.png", source: markPng(icon, 192) });
+      this.emitFile({
+        type: "asset",
+        fileName: "icon-maskable-512.png",
+        source: markPng(icon, 512, { square: true, inset: 0.1 }),
+      });
       this.emitFile({
         type: "asset",
         fileName: "manifest.webmanifest",
@@ -85,7 +117,11 @@ export function tramaPwa(): Plugin {
             display: "standalone",
             background_color: darkBackground(),
             theme_color: darkBackground(),
-            icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+            icons: [
+              { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+              { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+              { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+            ],
           },
           null,
           2,

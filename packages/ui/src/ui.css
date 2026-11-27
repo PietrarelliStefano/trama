@@ -1106,7 +1106,7 @@
   padding-top: 8px;
   border-top: 1px solid var(--trama-line);
 }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .tu-detail-band {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1142,7 +1142,7 @@
   overflow-y: auto;
   padding-right: 4px;
 }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .tu-fullscreen-split {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
@@ -1632,7 +1632,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .tu-split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1923,7 +1923,7 @@ button.tu-card--add {
   align-items: flex-start;
   gap: 8px;
 }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .tu-side-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2314,7 +2314,7 @@ button.tu-day-card:hover {
     min-width: 0;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .tu-week-switch {
     height: 52px;
   }

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Editor della lavagna BoardMind come Web Component <trama-board-editor>, senza framework",
+  "description": "Editor di Trama Board come Web Component <trama-board-editor>, senza framework",
   "exports": {
     ".": "./src/index.ts"
   },
