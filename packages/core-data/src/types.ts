@@ -234,6 +234,11 @@ export interface TrainSession {
   doc: unknown;
   /** How the exercises went (TrainMind's «Dopo»), beside the document. */
   outcome?: SessionOutcome;
+  /**
+   * Raised by the database whenever md, planned RPE, focus or document change (C2), never by the outcome: saves pass
+   * the version they read and a different one is a `ConflictError`.
+   */
+  version?: number;
 }
 
 /** «Funzionato» or «da rivedere». */
@@ -285,6 +290,7 @@ export const sessionFromRow = (r: Row): TrainSession => ({
   focus: (r.focus as string | null) ?? null,
   doc: r.doc ?? null,
   ...(r.outcome ? { outcome: readOutcome(r.outcome) } : {}),
+  ...(typeof r.version === "number" ? { version: r.version } : {}),
 });
 
 // ── Train: consents and wellness (F3, block 5b) ─────────────────────────
@@ -667,7 +673,26 @@ export interface TrainWeek {
   weekStart: string;
   plan: WeekPlan;
   review: MatchReview | null;
+  /** Raised by the database when plan or review change (C2); missing on a week never saved. */
+  version?: number;
 }
+
+/**
+ * Someone else saved the same thing after it was read (C2): the app asks «Ricarica» or «Tieni la mia», never
+ * overwrites in silence. Thrown by the saves that get the version they read.
+ */
+export class ConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ConflictError";
+  }
+}
+
+/**
+ * The version a save expects (C2): the one read, `null` when nothing was read (the row must not exist yet: a first
+ * save), `undefined` to write without the check (imports and restores of new rows only).
+ */
+export type Expected = number | null | undefined;
 
 /** A message of the assistant's conversation (kept per user and team). */
 export interface ChatMessage {

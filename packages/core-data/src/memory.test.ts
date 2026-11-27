@@ -1,7 +1,9 @@
 /** The in-memory core behaves like the Supabase one for the app: checks, ordering, cascades. */
 import { describe, expect, it } from "vitest";
 import { EMPTY_WEEK_PLAN } from "@trama/method";
+import { coreStrings } from "./index";
 import { MemoryCoreData } from "./memory";
+import { ConflictError, readMatchPlan } from "./types";
 
 /** An organisation with Board only (the free plan before 24/11): what needs Train is refused. */
 const BOARD_ONLY = [{ module: "board", tier: "free" }] as const;
@@ -96,7 +98,7 @@ describe("Train sessions in memory", () => {
     await train.saveSession(tr.id, { md: "MD-3", plannedRpe: 8, doc: { schema: "session/1", items: [] } });
     await train.saveSession(tr.id, { md: "MD-3", plannedRpe: 7 });
     expect(await train.listSessions([tr.id])).toEqual([
-      { eventId: tr.id, md: "MD-3", plannedRpe: 7, focus: null, doc: null },
+      { eventId: tr.id, md: "MD-3", plannedRpe: 7, focus: null, doc: null, version: 2 },
     ]);
     await expect(train.saveSession(match.id, { md: "MD" })).rejects.toThrow("non trovato");
     await expect(train.saveSession(tr.id, { doc: { items: [] } as never })).rejects.toThrow();
@@ -490,5 +492,76 @@ describe("models of a week in memory", () => {
     await core.deleteTodo(task.id);
     expect(await core.listTodos("t")).toHaveLength(1);
     expect(await core.listTodos("altra")).toEqual([]);
+  });
+});
+
+// C2: two devices never overwrite each other in silence (same rules as the database, supabase.versions.test.ts).
+describe("versions of the saves in memory", () => {
+  async function setup() {
+    const core = new MemoryCoreData("u", undefined, [
+      { module: "train", tier: "pro" },
+      { module: "squad", tier: "pro" },
+    ]);
+    const org = await core.ensurePersonalOrg();
+    const team = await core.createTeam(org, { name: "U19", season: "2026/27" });
+    const tr = await core.createEvent(team.id, { kind: "training", startsAt: "2026-11-24T18:00:00+01:00" });
+    const m = await core.createEvent(team.id, { kind: "match", startsAt: "2026-11-29T15:00:00+01:00" });
+    return { core, team, tr, m };
+  }
+
+  it("session: a first save, then each save on the version read; a stale one is a conflict", async () => {
+    const { core, tr } = await setup();
+    const first = await core.saveSession(tr.id, { md: "MD-3", focus: "Uscita" }, null);
+    expect(first.version).toBe(1);
+    await expect(core.saveSession(tr.id, { md: "MD-3", focus: "Altro" }, null)).rejects.toBeInstanceOf(ConflictError);
+    const second = await core.saveSession(tr.id, { md: "MD-3", focus: "Uscita a 3" }, 1);
+    expect(second.version).toBe(2);
+    // The other device still holds version 1: refused, nothing lost.
+    await expect(core.saveSession(tr.id, { md: "MD-2", focus: "Sovrascritta" }, 1)).rejects.toThrow(
+      coreStrings.errors.conflict,
+    );
+    expect((await core.listSessions([tr.id]))[0]).toMatchObject({ focus: "Uscita a 3", version: 2 });
+    // «Tieni la mia»: saved on the version now stored.
+    expect((await core.saveSession(tr.id, { md: "MD-2", focus: "Mia" }, 2)).version).toBe(3);
+  });
+
+  it("session: the outcome of the exercises does not raise the version of the document", async () => {
+    const { core, tr } = await setup();
+    await core.saveSession(tr.id, { md: "MD-3" }, null);
+    await core.saveSessionOutcome(tr.id, { items: { "main:e1": { rating: "good" } } });
+    const player = await core.createPlayer((await core.listTeams())[0]!.id, { lastName: "Giocatore Uno" });
+    await core.setAttendance(tr.id, [{ playerId: player.id, status: "present" }]);
+    expect((await core.listSessions([tr.id]))[0]!.version).toBe(1);
+    expect((await core.saveSession(tr.id, { md: "MD-2" }, 1)).version).toBe(2);
+  });
+
+  it("week: plan and review on the version read", async () => {
+    const { core, team } = await setup();
+    const w1 = await core.saveTrainWeek(team.id, "2026-11-23", { plan: { ...EMPTY_WEEK_PLAN, idea: "A" } }, null);
+    expect(w1.version).toBe(1);
+    const w2 = await core.saveTrainWeek(team.id, "2026-11-23", { review: null }, 1);
+    expect(w2.version).toBe(1); // nothing changed
+    const w3 = await core.saveTrainWeek(team.id, "2026-11-23", { plan: { ...EMPTY_WEEK_PLAN, idea: "B" } }, 1);
+    expect(w3.version).toBe(2);
+    await expect(
+      core.saveTrainWeek(team.id, "2026-11-23", { plan: { ...EMPTY_WEEK_PLAN, idea: "C" } }, 1),
+    ).rejects.toBeInstanceOf(ConflictError);
+    expect((await core.listTrainWeeks(team.id, "2026-11-23", "2026-11-23"))[0]).toMatchObject({ version: 2 });
+  });
+
+  it("match plan: loaded with its version, saved on it", async () => {
+    const { core, m } = await setup();
+    expect(await core.loadMatchPlan(m.id)).toBeNull();
+    const plan = readMatchPlan(null, [{ title: "Pressione", text: "" }]);
+    expect((await core.saveMatchPlan(m.id, plan, null)).version).toBe(1);
+    expect((await core.saveMatchPlan(m.id, { ...plan, notes: "alta" }, 1)).version).toBe(2);
+    await expect(core.saveMatchPlan(m.id, { ...plan, notes: "bassa" }, 1)).rejects.toBeInstanceOf(ConflictError);
+    expect(await core.loadMatchPlan(m.id)).toMatchObject({ version: 2, plan: { notes: "alta" } });
+  });
+
+  it("imports and restores write without the check", async () => {
+    const { core, tr } = await setup();
+    await core.saveSession(tr.id, { md: "MD-3" }, null);
+    expect((await core.saveSession(tr.id, { md: "MD-1" })).version).toBe(2);
   });
 });

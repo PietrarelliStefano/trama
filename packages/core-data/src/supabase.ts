@@ -43,6 +43,8 @@ import {
   cycleFromRow,
   type Principle,
   type TrainWeek,
+  ConflictError,
+  type Expected,
   type ChatMessage,
   type WeekModel,
   type TeamTodo,
@@ -170,7 +172,7 @@ const MEMBER = "id, org_id, team_id, user_id, role, staff_function, display_name
 const PLAYER = "id, team_id, first_name, last_name, number, positions, foot, birth_year, user_id";
 const EVENT = "id, team_id, kind, starts_at, duration_min, title, location, match, source, source_uid";
 const ATTENDANCE = "event_id, player_id, status, rpe, minutes";
-const SESSION = "event_id, md, planned_rpe, focus, doc, outcome";
+const SESSION = "event_id, md, planned_rpe, focus, doc, outcome, version";
 const CONSENT = "id, player_id, kind, granted_as, policy_version, granted_at, revoked_at";
 const WELLNESS = "player_id, day, sleep, stress, fatigue, soreness, note, source";
 const DRILL =
@@ -444,20 +446,55 @@ export class CoreData {
     return (rows as Rows).map(sessionFromRow);
   }
 
-  /** Creates or replaces Train's part of a training event (needs the `train` right). */
-  async saveSession(eventId: string, input: SessionInput): Promise<TrainSession> {
+  /**
+   * Creates or replaces Train's part of a training event (needs the `train` right). `expected` is the version read
+   * (C2): another one in the database is a `ConflictError`, never a silent overwrite.
+   */
+  async saveSession(eventId: string, input: SessionInput, expected?: Expected): Promise<TrainSession> {
     const s = check(sessionInput, input);
-    const row = must(
-      await this.db
+    const fields = { md: s.md, planned_rpe: s.plannedRpe, focus: s.focus, doc: s.doc };
+    if (expected === undefined) {
+      const row = must(
+        await this.db
+          .from("sessions")
+          .upsert({ event_id: eventId, ...fields }, { onConflict: "event_id" })
+          .select(SESSION)
+          .single(),
+      );
+      return sessionFromRow(row as Rows[number]);
+    }
+    if (expected === null) {
+      const r = await this.db
         .from("sessions")
-        .upsert(
-          { event_id: eventId, md: s.md, planned_rpe: s.plannedRpe, focus: s.focus, doc: s.doc },
-          { onConflict: "event_id" },
-        )
+        .insert({ event_id: eventId, ...fields })
         .select(SESSION)
-        .single(),
-    );
-    return sessionFromRow(row as Rows[number]);
+        .single();
+      if (r.error?.code === "23505") throw new ConflictError(it.errors.conflict);
+      return sessionFromRow(must(r) as Rows[number]);
+    }
+    const rows = must(
+      await this.db.from("sessions").update(fields).eq("event_id", eventId).eq("version", expected).select(SESSION),
+    ) as Rows;
+    if (!rows.length) await this.noRowUpdated("sessions", "event_id", eventId, expected);
+    return sessionFromRow(rows[0]!);
+  }
+
+  /**
+   * An update filtered on the version touched nothing: someone saved in between (or deleted the row), unless the row
+   * is still at that version, which means the policies refused the write.
+   */
+  private async noRowUpdated(
+    table: string,
+    key: string,
+    id: string,
+    expected: number,
+    more: Record<string, string> = {},
+  ): Promise<never> {
+    let q = this.db.from(table).select("version").eq(key, id);
+    for (const [k, v] of Object.entries(more)) q = q.eq(k, v);
+    const row = maybe(await q.maybeSingle()) as { version: number } | null;
+    if (row && row.version === expected) throw new Error(it.errors.forbidden);
+    throw new ConflictError(it.errors.conflict);
   }
 
   /** How the exercises of a held session went; the session's other fields stay. */
@@ -631,36 +668,75 @@ export class CoreData {
     const rows = must(
       await this.db
         .from("train_weeks")
-        .select("team_id, week_start, plan, review")
+        .select("team_id, week_start, plan, review, version")
         .eq("team_id", teamId)
         .gte("week_start", from)
         .lte("week_start", to)
         .order("week_start", { ascending: true }),
-    ) as { team_id: string; week_start: string; plan: unknown; review: unknown }[];
+    ) as { team_id: string; week_start: string; plan: unknown; review: unknown; version: number }[];
     return rows.map((r) => ({
       teamId: r.team_id,
       weekStart: r.week_start,
       plan: readWeekPlan(r.plan),
       review: readReview(r.review),
+      version: r.version,
     }));
   }
 
-  /** Changes the plan and/or the review of a week (null review = removed). */
+  /**
+   * Changes the plan and/or the review of a week (null review = removed). With `expected` (C2) only the parts given
+   * are written, on the version read; another version is a `ConflictError`.
+   */
   async saveTrainWeek(
     teamId: string,
     weekStart: string,
     change: { plan?: WeekPlan; review?: MatchReview | null },
+    expected?: Expected,
   ): Promise<TrainWeek> {
-    const [old] = await this.listTrainWeeks(teamId, weekStart, weekStart);
-    const plan = readWeekPlan(change.plan ?? old?.plan);
-    const review = change.review === undefined ? (old?.review ?? null) : readReview(change.review);
-    must(
+    if (expected === undefined) {
+      const [old] = await this.listTrainWeeks(teamId, weekStart, weekStart);
+      const plan = readWeekPlan(change.plan ?? old?.plan);
+      const review = change.review === undefined ? (old?.review ?? null) : readReview(change.review);
+      const rows = must(
+        await this.db
+          .from("train_weeks")
+          .upsert({ team_id: teamId, week_start: weekStart, plan, review })
+          .select("version"),
+      ) as { version: number }[];
+      return { teamId, weekStart, plan, review, ...(rows[0] ? { version: rows[0].version } : {}) };
+    }
+    const parts = {
+      ...(change.plan ? { plan: readWeekPlan(change.plan) } : {}),
+      ...(change.review !== undefined ? { review: change.review && readReview(change.review) } : {}),
+    };
+    const WEEK = "team_id, week_start, plan, review, version";
+    const toWeek = (r: Rows[number]): TrainWeek => ({
+      teamId,
+      weekStart,
+      plan: readWeekPlan(r.plan),
+      review: readReview(r.review),
+      version: r.version as number,
+    });
+    if (expected === null) {
+      const r = await this.db
+        .from("train_weeks")
+        .insert({ team_id: teamId, week_start: weekStart, plan: readWeekPlan(change.plan), review: null, ...parts })
+        .select(WEEK)
+        .single();
+      if (r.error?.code === "23505") throw new ConflictError(it.errors.conflict);
+      return toWeek(must(r) as Rows[number]);
+    }
+    const rows = must(
       await this.db
         .from("train_weeks")
-        .upsert({ team_id: teamId, week_start: weekStart, plan, review })
-        .select("team_id"),
-    );
-    return { teamId, weekStart, plan, review };
+        .update(parts)
+        .eq("team_id", teamId)
+        .eq("week_start", weekStart)
+        .eq("version", expected)
+        .select(WEEK),
+    ) as Rows;
+    if (!rows.length) await this.noRowUpdated("train_weeks", "team_id", teamId, expected, { week_start: weekStart });
+    return toWeek(rows[0]!);
   }
 
   // ── Match → Train link ──────────────────────────────────────────────────
@@ -1040,15 +1116,45 @@ export class CoreData {
     return row ? readMatchPlan(row.doc) : null;
   }
 
-  async saveMatchPlan(eventId: string, plan: MatchPlan): Promise<MatchPlan> {
+  /** The match plan with its version (C2), for who edits it; null when none was written. */
+  async loadMatchPlan(eventId: string): Promise<{ plan: MatchPlan; version: number } | null> {
+    const row = maybe(
+      await this.db.from("match_plans").select("doc, version").eq("event_id", eventId).maybeSingle(),
+    ) as { doc: unknown; version: number } | null;
+    return row ? { plan: readMatchPlan(row.doc), version: row.version } : null;
+  }
+
+  /** Writes the match plan on the version read (C2: another one is a `ConflictError`); returns the new version. */
+  async saveMatchPlan(
+    eventId: string,
+    plan: MatchPlan,
+    expected?: Expected,
+  ): Promise<{ plan: MatchPlan; version: number }> {
     const doc = readMatchPlan(plan);
-    const { error } = await this.db.from("match_plans").upsert({ event_id: eventId, doc }, { onConflict: "event_id" });
-    if (error) {
-      if (/match_plans_doc_check|value too long|pg_column_size/.test(error.message))
+    const r =
+      expected === undefined
+        ? await this.db
+            .from("match_plans")
+            .upsert({ event_id: eventId, doc }, { onConflict: "event_id" })
+            .select("version")
+        : expected === null
+          ? await this.db.from("match_plans").insert({ event_id: eventId, doc }).select("version")
+          : await this.db
+              .from("match_plans")
+              .update({ doc })
+              .eq("event_id", eventId)
+              .eq("version", expected)
+              .select("version");
+    if (r.error) {
+      if (r.error.code === "23505") throw new ConflictError(it.errors.conflict);
+      if (/match_plans_doc_check|value too long|pg_column_size/.test(r.error.message))
         throw new Error(it.errors.planTooLarge);
-      throw coreError(error);
+      throw coreError(r.error);
     }
-    return doc;
+    const rows = (r.data ?? []) as { version: number }[];
+    if (!rows.length && typeof expected === "number")
+      await this.noRowUpdated("match_plans", "event_id", eventId, expected);
+    return { plan: doc, version: rows[0]?.version ?? 1 };
   }
 
   async listMatchPlayers(eventIds: string[]): Promise<MatchPlayer[]> {

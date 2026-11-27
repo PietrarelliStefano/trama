@@ -2,7 +2,16 @@
  * Data of one week of Train for a team: events of the calendar (Monday to Sunday, local time), Train's
  * sessions and the RPE of who was there; plus the actions that create sessions from @trama/method.
  */
-import type { CalendarEvent, SessionInput, SessionTimer, Team, TrainSession, TrainWeek } from "@trama/core-data";
+import {
+  ConflictError,
+  type CalendarEvent,
+  type SessionInput,
+  type SessionTimer,
+  type Team,
+  type TrainSession,
+  type TrainWeek,
+} from "@trama/core-data";
+import { it } from "../../it";
 import {
   addDays,
   EMPTY_WEEK_PLAN,
@@ -16,6 +25,7 @@ import {
   templateSession,
   templateWeek,
   type MatchDayChoice,
+  type MatchReview,
   type MdLabel,
   type PlannedSession,
   type WeekPlan,
@@ -131,12 +141,16 @@ export async function relabelWeek(week: WeekData): Promise<number> {
   const stale = staleLabels(week);
   for (const i of stale) {
     const s = i.session!;
-    await core.saveSession(i.event.id, {
-      md: week.md[i.day]!,
-      plannedRpe: s.plannedRpe,
-      focus: s.focus,
-      doc: s.doc as SessionInput["doc"],
-    });
+    await core.saveSession(
+      i.event.id,
+      {
+        md: week.md[i.day]!,
+        plannedRpe: s.plannedRpe,
+        focus: s.focus,
+        doc: s.doc as SessionInput["doc"],
+      },
+      s.version,
+    );
   }
   return stale.length;
 }
@@ -149,12 +163,16 @@ export async function writeSession(team: Team, monday: string, s: PlannedSession
     durationMin: s.minutes,
     title: s.title,
   });
-  await core.saveSession(event.id, {
-    md: s.md,
-    plannedRpe: s.rpe,
-    focus: s.focus,
-    doc: sessionDoc(s.exercises) as unknown as SessionInput["doc"],
-  });
+  await core.saveSession(
+    event.id,
+    {
+      md: s.md,
+      plannedRpe: s.rpe,
+      focus: s.focus,
+      doc: sessionDoc(s.exercises) as unknown as SessionInput["doc"],
+    },
+    null,
+  );
   return event.id;
 }
 
@@ -245,11 +263,43 @@ export async function addBlankSession(
   return writeSession(team, week.monday, s, o.time);
 }
 
-/**
- * Changes some fields of the week's plan on top of what is stored now (the goal on the page, the match day and
- * the rest in the side panel are saved separately and must not overwrite each other).
- */
-export async function patchWeekPlan(teamId: string, monday: string, patch: Partial<WeekPlan>): Promise<TrainWeek> {
-  const [current] = await core.listTrainWeeks(teamId, monday, monday);
-  return core.saveTrainWeek(teamId, monday, { plan: { ...(current?.plan ?? EMPTY_WEEK_PLAN), ...patch } });
+/** What a change of the week touches, and what those fields were when it began (C2). */
+export interface WeekPart {
+  plan?: Partial<WeekPlan>;
+  review?: MatchReview | null;
 }
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/**
+ * Changes some fields of the week on top of what is stored now (the goal on the page, the match day and the rest in
+ * the side panel, the review are saved separately and must not overwrite each other). `base` holds those fields as
+ * they were read when the change began (C2): if another device changed one of them since, to something else, the
+ * change is a `ConflictError`; fields it does not touch stay as the other device left them. Without `base` (the AI's
+ * proposals, «Tieni la mia») the change goes on top.
+ */
+export async function patchWeek(teamId: string, monday: string, change: WeekPart, base?: WeekPart): Promise<TrainWeek> {
+  const [current] = await core.listTrainWeeks(teamId, monday, monday);
+  const now = current?.plan ?? EMPTY_WEEK_PLAN;
+  if (base) {
+    const before = { ...EMPTY_WEEK_PLAN, ...base.plan };
+    const keys = Object.keys(change.plan ?? {}) as (keyof WeekPlan)[];
+    const planMoved = keys.some((k) => !same(before[k], now[k]) && !same(now[k], change.plan![k]));
+    const reviewMoved =
+      change.review !== undefined && !same(base.review, current?.review) && !same(current?.review, change.review);
+    if (planMoved || reviewMoved) throw new ConflictError(it.conflicts.week);
+  }
+  return core.saveTrainWeek(
+    teamId,
+    monday,
+    {
+      ...(change.plan ? { plan: { ...now, ...change.plan } } : {}),
+      ...(change.review !== undefined ? { review: change.review } : {}),
+    },
+    current?.version ?? null,
+  );
+}
+
+/** Some fields of the week's plan (see `patchWeek`). */
+export const patchWeekPlan = (teamId: string, monday: string, patch: Partial<WeekPlan>, base?: Partial<WeekPlan>) =>
+  patchWeek(teamId, monday, { plan: patch }, base && { plan: base });

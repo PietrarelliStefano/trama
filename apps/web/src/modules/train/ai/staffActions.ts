@@ -4,21 +4,12 @@
  * A day has one training here (the first by time); the match day is never touched.
  */
 import type { Drill, SessionInput, Team } from "@trama/core-data";
-import {
-  addDays,
-  mainOf,
-  readSessionDoc,
-  readWeekPlan,
-  sessionDoc,
-  sessionDocOf,
-  type MdLabel,
-  type Weekday,
-} from "@trama/method";
+import { addDays, mainOf, readSessionDoc, sessionDoc, sessionDocOf, type MdLabel, type Weekday } from "@trama/method";
 import type { StaffAction } from "../../../../api/_ai/contract";
 import { it } from "../../../it";
 import { core } from "../../../store";
 import { localIso, localParts } from "../../../team/dates";
-import { loadWeek, writeSession, type WeekData, type WeekItem } from "../week";
+import { loadWeek, patchWeekPlan, writeSession, type WeekData, type WeekItem } from "../week";
 import { draftExercise } from "./drafts";
 
 const t = it.modules.train.ai.staff;
@@ -100,6 +91,9 @@ export async function applyStaffActions(
   return result;
 }
 
+/** The version of the session as read with the week (C2): null when it has none yet. */
+const versionOf = (item: WeekItem) => (item.session ? item.session.version : null);
+
 async function saveDoc(item: WeekItem, change: (items: ReturnType<typeof mainOf>["items"]) => void): Promise<void> {
   const doc = readSessionDoc(item.session?.doc) ?? sessionDoc([]);
   const main = mainOf(doc);
@@ -110,21 +104,22 @@ async function saveDoc(item: WeekItem, change: (items: ReturnType<typeof mainOf>
     doc.notes,
     doc.teams,
   );
-  await core.saveSession(item.event.id, {
-    md: (item.session?.md ?? null) as SessionInput["md"],
-    plannedRpe: item.session?.plannedRpe ?? null,
-    focus: item.session?.focus ?? "",
-    doc: next as unknown as SessionInput["doc"],
-  });
+  await core.saveSession(
+    item.event.id,
+    {
+      md: (item.session?.md ?? null) as SessionInput["md"],
+      plannedRpe: item.session?.plannedRpe ?? null,
+      focus: item.session?.focus ?? "",
+      doc: next as unknown as SessionInput["doc"],
+    },
+    versionOf(item),
+  );
 }
 
 async function applyOne(team: Team, week: WeekData, a: StaffAction, drills: readonly Drill[]): Promise<string | null> {
   if (a.type === "week_goal" || a.type === "match_idea") {
-    const [old] = await core.listTrainWeeks(team.id, week.monday, week.monday);
-    const plan = readWeekPlan(old?.plan);
-    await core.saveTrainWeek(team.id, week.monday, {
-      plan: a.type === "week_goal" ? { ...plan, goal: a.text } : { ...plan, idea: a.text },
-    });
+    // On top of what is stored now, the other fields untouched (C2: `patchWeekPlan`).
+    await patchWeekPlan(team.id, week.monday, a.type === "week_goal" ? { goal: a.text } : { idea: a.text });
     return null;
   }
   if (a.type === "new_session") {
@@ -142,12 +137,16 @@ async function applyOne(team: Team, week: WeekData, a: StaffAction, drills: read
         location: e.location,
         match: e.match,
       });
-      await core.saveSession(e.id, {
-        md,
-        plannedRpe: a.plannedRpe,
-        focus: a.focus,
-        doc: sessionDoc(exercises) as unknown as SessionInput["doc"],
-      });
+      await core.saveSession(
+        e.id,
+        {
+          md,
+          plannedRpe: a.plannedRpe,
+          focus: a.focus,
+          doc: sessionDoc(exercises) as unknown as SessionInput["doc"],
+        },
+        versionOf(existing),
+      );
       return null;
     }
     // The time of the week's other sessions, or the usual 18:00.
@@ -187,12 +186,16 @@ async function applyOne(team: Team, week: WeekData, a: StaffAction, drills: read
           match: e.match,
         });
       if (a.focus !== undefined || a.plannedRpe !== undefined)
-        await core.saveSession(e.id, {
-          md: (item.session?.md ?? null) as SessionInput["md"],
-          plannedRpe: a.plannedRpe ?? item.session?.plannedRpe ?? null,
-          focus: a.focus ?? item.session?.focus ?? "",
-          doc: (item.session?.doc ?? sessionDoc([])) as SessionInput["doc"],
-        });
+        await core.saveSession(
+          e.id,
+          {
+            md: (item.session?.md ?? null) as SessionInput["md"],
+            plannedRpe: a.plannedRpe ?? item.session?.plannedRpe ?? null,
+            focus: a.focus ?? item.session?.focus ?? "",
+            doc: (item.session?.doc ?? sessionDoc([])) as SessionInput["doc"],
+          },
+          versionOf(item),
+        );
       return null;
     case "move_session": {
       if (hasMatch(week, a.to)) return t.matchDay;
@@ -209,12 +212,16 @@ async function applyOne(team: Team, week: WeekData, a: StaffAction, drills: read
       // The MD label follows the day.
       const md = week.md[a.to];
       if (item.session && md && md !== "MD")
-        await core.saveSession(e.id, {
-          md: md as SessionInput["md"],
-          plannedRpe: item.session.plannedRpe,
-          focus: item.session.focus ?? "",
-          doc: item.session.doc as SessionInput["doc"],
-        });
+        await core.saveSession(
+          e.id,
+          {
+            md: md as SessionInput["md"],
+            plannedRpe: item.session.plannedRpe,
+            focus: item.session.focus ?? "",
+            doc: item.session.doc as SessionInput["doc"],
+          },
+          versionOf(item),
+        );
       return null;
     }
     case "remove_session":

@@ -77,6 +77,7 @@ import {
   TextLink,
   ToastProvider,
   useConfirm,
+  useConflict,
   useToast,
   type Column,
   type Status,
@@ -118,11 +119,13 @@ function Overlays() {
   const [dialog, setDialog] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [ask, confirmDialog] = useConfirm();
+  const [askConflict, conflictDialog] = useConflict();
   const toast = useToast();
   return (
     <FieldRow>
       <Button onClick={() => setDialog(true)}>{c.openDialog}</Button>
       <Button onClick={() => void ask(c.confirmText, { action: c.takeOff, danger: true })}>{c.openConfirm}</Button>
+      <Button onClick={() => void askConflict(c.conflictText)}>{c.openConflict}</Button>
       <Button onClick={() => setDrawer(true)}>{c.openDrawer}</Button>
       <Button onClick={() => toast(c.toast, "ok")}>{c.openToast}</Button>
       <Dialog
@@ -152,6 +155,7 @@ function Overlays() {
         <DurationBar segments={c.segments} />
       </Drawer>
       {confirmDialog}
+      {conflictDialog}
     </FieldRow>
   );
 }
@@ -286,7 +290,7 @@ export function Catalog() {
         <Block name="Menu">
           <Menu items={c.menu.map((m) => ({ ...m, onSelect: () => undefined }))} />
         </Block>
-        <Block name="Dialog · ConfirmDialog · Drawer · Toast">
+        <Block name="Dialog · ConfirmDialog · ConflictDialog · Drawer · Toast">
           <Overlays />
         </Block>
 

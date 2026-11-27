@@ -19,3 +19,23 @@ export function useSaveOnLeave(flush: () => void | Promise<void>): void {
     };
   }, []);
 }
+
+/**
+ * Back on the page (another app on the phone, another tab): `reload` reads again what another device may have saved
+ * (docs/PIANO_CRITICITA.md, C2), only while nothing here waits to be saved; pending changes are saved by
+ * `useSaveOnLeave` and meet the other version there.
+ */
+export function useReloadOnReturn(reload: () => void | Promise<void>, pending: boolean): void {
+  const latest = useRef({ reload, pending });
+  latest.current = { reload, pending };
+  useEffect(() => {
+    const show = () => {
+      if (document.visibilityState !== "visible" || latest.current.pending) return;
+      Promise.resolve()
+        .then(() => latest.current.reload())
+        .catch(() => undefined);
+    };
+    document.addEventListener("visibilitychange", show);
+    return () => document.removeEventListener("visibilitychange", show);
+  }, []);
+}

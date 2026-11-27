@@ -6,6 +6,8 @@ export { it as coreStrings } from "./it";
 export { MemoryCoreData } from "./memory";
 export type { CoreApi } from "./memory";
 export { CoreData, coreError } from "./supabase";
+export { ConflictError } from "./types";
+export type { Expected } from "./types";
 export { applyContent, applyImport, compareImport, planImport, readImported } from "./trainmind";
 export type { ImportComparison, Imported, ImportPlan, TrainMindBackup } from "./trainmind";
 export {

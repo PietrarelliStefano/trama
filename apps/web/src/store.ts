@@ -37,6 +37,10 @@ export const core: CoreApi = instrumentCore(
   supabase ? new CoreData(supabase) : new MemoryCoreData(undefined, undefined, devGrants()),
 );
 
+// Browser tests only, without an account backend (never in production, which always has one): the e2e saves «from
+// another device» through this to check the conflict dialog (docs/PIANO_CRITICITA.md, C2).
+if (!supabase && typeof window !== "undefined") (window as unknown as { tramaTestCore?: CoreApi }).tramaTestCore = core;
+
 /**
  * Without an account only (development, browser tests): rights to pretend, from localStorage
  * `trama.memory.grants` (e.g. [{"module":"board","tier":"free"},{"module":"train","tier":"pro"}]).

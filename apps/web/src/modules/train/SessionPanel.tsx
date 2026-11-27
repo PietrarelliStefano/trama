@@ -5,7 +5,7 @@
  * the state («Svolta»), attendance and RPE, how each exercise went, «Salva in libreria», notes, quick ratings
  * and guests. Saving a session as held puts its exercises in the library (TrainMind's `saveToLibrary`).
  */
-import { Chip, Tabs, useConfirm, type DayKind } from "@trama/ui";
+import { Chip, Tabs, useConfirm, useConflict, type DayKind } from "@trama/ui";
 import { AttendancePanel } from "../../team/Calendar";
 import {
   outOn,
@@ -19,6 +19,7 @@ import {
   type SessionInput,
   type SessionRating,
   type Team,
+  type TrainSession,
 } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import {
@@ -42,7 +43,9 @@ import {
   type Weekday,
   matchProblems,
 } from "@trama/method";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { saveOrAsk } from "../../conflicts";
+import { useReloadOnReturn } from "../../saveOnLeave";
 import { it } from "../../it";
 import { core } from "../../store";
 import { localIso, localParts } from "../../team/dates";
@@ -130,6 +133,9 @@ export function SessionPanel({
   fresh?: boolean;
 }) {
   const [askConfirm, confirmDialog] = useConfirm();
+  const [askConflict, conflictDialog] = useConflict();
+  // C2: the version of the stored session (null = never saved), passed to every save.
+  const version = useRef<number | null>(item.session?.version ?? null);
   // «Modifica» works on a copy (`doc`, `meta`); `saved` and `savedMeta` are what is stored.
   const [doc, setDoc] = useState<SessionDoc>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
   const [saved, setSaved] = useState<SessionDoc>(() => readSessionDoc(item.session?.doc) ?? sessionDoc([]));
@@ -352,14 +358,47 @@ export function SessionPanel({
     setDoc(next);
     if (Object.keys(patch).length) setMeta((m) => ({ ...m, ...patch }));
   };
+  /** What is stored now in place of the copy and of what was read (C2: «Ricarica», back to the page). */
+  const applyStored = (stored: TrainSession | undefined, base: SessionMeta) => {
+    const d = readSessionDoc(stored?.doc) ?? sessionDoc([]);
+    const m = { ...base, md: stored?.md ?? null, plannedRpe: stored?.plannedRpe ?? null, focus: stored?.focus ?? "" };
+    version.current = stored?.version ?? null;
+    setSaved(d);
+    setDoc(d);
+    setSavedMeta(m);
+    setMeta(m);
+  };
+  /** Saves on the version read; when another device saved in between, asks «Ricarica» or «Tieni la mia». */
+  const writeSession = async (input: SessionInput, base: SessionMeta): Promise<boolean> => {
+    const stored = async () => (await core.listSessions([item.event.id]))[0];
+    const r = await saveOrAsk(() => core.saveSession(item.event.id, input, version.current), {
+      ask: askConflict,
+      message: it.conflicts.session,
+      keep: async () => core.saveSession(item.event.id, input, (await stored())?.version ?? null),
+      reload: async () => applyStored(await stored(), base),
+    });
+    if (r.kind === "reloaded") return false;
+    version.current = r.value.version ?? null;
+    return true;
+  };
+  // Back on the page (another app, another tab): what another device saved is read again, unless «Modifica» holds
+  // changes not saved yet (those meet the other version at «Salva»).
+  useReloadOnReturn(async () => {
+    const [stored] = await core.listSessions([item.event.id]);
+    if ((stored?.version ?? null) !== version.current) applyStored(stored, savedMeta);
+  }, dirty);
   /** Writes a document at once on top of what is stored (teams of the day, after the session). */
   const persistDoc = async (next: SessionDoc) => {
-    await core.saveSession(item.event.id, {
-      md: savedMeta.md as SessionInput["md"],
-      plannedRpe: savedMeta.plannedRpe,
-      focus: savedMeta.focus || null,
-      doc: next as unknown as SessionInput["doc"],
-    });
+    const ok = await writeSession(
+      {
+        md: savedMeta.md as SessionInput["md"],
+        plannedRpe: savedMeta.plannedRpe,
+        focus: savedMeta.focus || null,
+        doc: next as unknown as SessionInput["doc"],
+      },
+      savedMeta,
+    );
+    if (!ok) return;
     setSaved(next);
     setEverSaved(true);
   };
@@ -380,12 +419,21 @@ export function SessionPanel({
           location: item.event.location,
           match: item.event.match,
         });
-      await core.saveSession(item.event.id, {
-        md: meta.md as SessionInput["md"],
-        plannedRpe: meta.plannedRpe,
-        focus: meta.focus.trim() || null,
-        doc: doc as unknown as SessionInput["doc"],
-      });
+      const ok = await writeSession(
+        {
+          md: meta.md as SessionInput["md"],
+          plannedRpe: meta.plannedRpe,
+          focus: meta.focus.trim() || null,
+          doc: doc as unknown as SessionInput["doc"],
+        },
+        { ...meta, day: meta.day },
+      );
+      if (!ok) {
+        // The stored session is on the page again; day, title and length were saved on the event above.
+        setTab("sheet");
+        onChange();
+        return;
+      }
       setSaved(doc);
       setSavedMeta(meta);
       setEverSaved(true);
@@ -1355,6 +1403,7 @@ export function SessionPanel({
         />
       )}
       {confirmDialog}
+      {conflictDialog}
     </section>
   );
 }
