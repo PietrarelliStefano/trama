@@ -34,6 +34,14 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // C4: every Content-Security-Policy violation (vite preview serves the headers of vercel.json), on every page of
+  // the context (print pages open in new tabs).
+  await page.context().addInitScript(() => {
+    addEventListener("securitypolicyviolation", (e) =>
+      console.error(`CSP: ${e.effectiveDirective} ${e.blockedURI || "(inline)"} ${e.sourceFile}:${e.lineNumber}`),
+    );
+  });
+  const cspErrors = () => errors.filter((e) => /CSP:|Content Security Policy/i.test(e));
   // The app asks with its own dialogs (ConfirmDialog, TextDialog): a native one is a mistake.
   const nativeDialogs = [];
   page.on("dialog", (d) => {
@@ -2246,6 +2254,10 @@ try {
     "app installabile con il service worker",
   );
   check(nativeDialogs.length === 0, `nessun dialogo nativo del browser ${nativeDialogs.join("; ")}`);
+  check(
+    cspErrors().length === 0,
+    `nessuna violazione della Content-Security-Policy di vercel.json ${JSON.stringify(cspErrors())}`,
+  );
   check(errors.length === 0, `nessun errore nella pagina ${errors.length ? JSON.stringify(errors) : ""}`);
 } finally {
   await browser.close();
