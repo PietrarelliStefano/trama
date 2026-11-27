@@ -26,3 +26,58 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm test:db
+
+  # The walk-through of the app in Chromium (apps/web/e2e/app.mjs), on a build without Supabase: the core in memory,
+  # as in development. Screenshots and PDFs of the run as an artifact (docs/PIANO_CRITICITA.md, C5).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter trama-web exec playwright install --with-deps chromium
+      - run: pnpm --filter trama-web build
+        env:
+          VITE_SUPABASE_URL: ""
+          VITE_SUPABASE_KEY: ""
+      - run: pnpm --filter trama-web e2e
+        env:
+          SHOTS: ${{ runner.temp }}/e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e
+          path: ${{ runner.temp }}/e2e
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The core against the real project with the two test accounts (RLS for real), only on main: the secrets are not
+  # given to pull requests. Without them the tests are skipped and the job says so.
+  integration:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_TEST_URL: ${{ secrets.SUPABASE_TEST_URL }}
+      SUPABASE_TEST_KEY: ${{ secrets.SUPABASE_TEST_KEY }}
+      SUPABASE_TEST_USER_A: ${{ secrets.SUPABASE_TEST_USER_A }}
+      SUPABASE_TEST_USER_B: ${{ secrets.SUPABASE_TEST_USER_B }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Segreti presenti
+        run: |
+          for v in SUPABASE_TEST_URL SUPABASE_TEST_KEY SUPABASE_TEST_USER_A SUPABASE_TEST_USER_B; do
+            [ -n "${!v}" ] || echo "::warning::Manca il segreto $v: i test d'integrazione vengono saltati"
+          done
+      - run: pnpm --filter @trama/core-data exec vitest run src/supabase.integration.test.ts
