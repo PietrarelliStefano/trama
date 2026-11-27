@@ -246,6 +246,8 @@ Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/d
 
 ## Prossimi passi
 
+**Piani di azione del 27/11/2026** (dall'analisi dei due repo): `docs/PIANO_CRITICITA.md` (C1 e C2 prima della prova sul campo A1), `docs/PIANO_ESTETICA.md`, `docs/PIANO_FUNZIONALITA.md` (dopo A2, salvo F2). Ogni piano ha in fondo la frase di avvio; chi prende un blocco scrive qui «in corso: blocco, data».
+
 **Trama 2.0 (dal 23/11/2026):** T1 – Correzioni rapide, T2 – Token 2.0, T3 – `packages/ui`, T4 – Colonna e guscio, T5 – Oggi e Settimana, T6 – Seduta e modalità campo, T7 – Stagione, Metodo e modello, Libreria, T8 – Squad, T9 – Squadra, T10 – Board e T11 – Telefono, iPad, accessibilità **fatte**: il piano 2.0 è completo (vedi Decisioni; per T2 manca `pnpm sync:match` verso `trama-match`); le pagine nuove usano solo `@trama/ui` e `styles.css` può solo calare. Rimasto aperto: le tabelle larghe rimaste fuori da `DataTable` (Visti in partita, Importa da TrainMind, Condivise) scorrono ancora dentro di sé.
 
 **Dopo il piano 2.0: ordine dal 24/11/2026** (`docs/ROADMAP.md` v2, §0: uso personale, vendita e account dei giocatori in attesa). In ordine; chi prende un punto scrive accanto «in corso: data» e, finito, lo sposta nelle Decisioni.
