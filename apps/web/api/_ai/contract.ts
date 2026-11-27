@@ -730,6 +730,13 @@ export function userPrompt(kind: AiKind, context: AiContext, request: string): s
   return `Dati della squadra (anonimi):\n${JSON.stringify(dataOf(context))}\n\n${ask}`;
 }
 
+/** Messages of the assistant the function reads: the last 30, each cut at 8,000 characters (the app sends only these). */
+export const MAX_MESSAGES = 30;
+export const MAX_MESSAGE_CHARS = 8000;
+export function lastMessages<T extends { content: string }>(list: readonly T[]): T[] {
+  return list.slice(-MAX_MESSAGES).map((m) => ({ ...m, content: m.content.slice(0, MAX_MESSAGE_CHARS) }));
+}
+
 /** The numbers of the context, without the method and the week's texts (those go in `methodPrompt`). */
 export function dataOf(context: AiContext): Omit<AiContext, "method" | "plan" | "review" | "previousWeek" | "design"> {
   const { method: _m, plan: _p, review: _r, previousWeek: _w, design: _d, ...rest } = context;

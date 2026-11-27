@@ -538,6 +538,10 @@ export const it = {
           bad_answer: "L'AI ha dato una risposta che non si riesce a leggere: riprova.",
           server_key: "La chiave dell'AI sul server non è valida: controllala su Vercel.",
           bad_request: "Richiesta non valida.",
+          too_large:
+            "La richiesta è troppo grande per l'AI: accorcia i testi o, nell'assistente, inizia una nuova conversazione.",
+          too_long:
+            "La richiesta è troppo lunga per l'AI: accorcia il testo o, nell'assistente, inizia una nuova conversazione.",
           generic: (status: number) => `L'AI non ha risposto (errore ${status}): riprova.`,
           missing: (names: string) =>
             `Sul server Vercel manca la variabile ${names}: aggiungila in Settings › Environment Variables (Production) e rifai il Redeploy.`,

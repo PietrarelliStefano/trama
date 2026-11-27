@@ -17,6 +17,7 @@ import {
 import { checkRequest, defaultDesignDays, describeExercise, withDrawing, withStartEnd } from "./drafts";
 import { core } from "../../../store";
 import { aiContext, scrubNames } from "./context";
+import { aiContextSchema } from "../../../../api/_ai/limits";
 
 // The core in memory, without the browser's archive (no IndexedDB under Node).
 vi.mock("../../../store", async () => {
@@ -120,6 +121,10 @@ describe("the coach's method in the prompts", () => {
     expect(ctx.method?.notes).toBe("un giocatore para tutto");
     expect(ctx.plan?.idea).toBe("Uscita a 3");
     expect(findNames(JSON.stringify(ctx), ["Cognometre", "Cognomequattro", "Nomeprova"])).toEqual([]);
+    // The function accepts it as it is (C1: only the fields of AiContext, within their caps).
+    expect(aiContextSchema.safeParse(JSON.parse(JSON.stringify(ctx))).success).toBe(true);
+    const next = await aiContext(team, "2026-11-16", { next: true });
+    expect(aiContextSchema.safeParse(JSON.parse(JSON.stringify(next))).success).toBe(true);
   });
 
   it("writes TrainMind's rules and lets the coach switch them off", () => {
