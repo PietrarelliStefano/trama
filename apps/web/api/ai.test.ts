@@ -2,12 +2,17 @@
  * The AI function refuses before calling the model (no configuration, no sign-in, names in the request, credits or cap
  * of the month) and records the tokens of every answer it gets.
  */
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
+import type { AiContext, AiKind } from "./_ai/contract";
+import { aiContextSchema, MAX_BODY_BYTES, MAX_INPUT_TOKENS } from "./_ai/limits";
 
 const create = vi.fn();
+const count = vi.fn();
 vi.mock("@anthropic-ai/sdk", () => {
   class Anthropic {
-    beta = { messages: { stream: create } };
+    beta = { messages: { stream: create, countTokens: count } };
     static APIError = class extends Error {};
     static RateLimitError = class extends Error {};
     static AuthenticationError = class extends Error {};
@@ -17,7 +22,48 @@ vi.mock("@anthropic-ai/sdk", () => {
 });
 
 const TEAM = "00000000-0000-4000-8000-000000000001";
-const context = { team: {}, week: { events: [] }, library: [] };
+/** A complete anonymous context, as the app sends it (`aiContext` in modules/train/ai/context.ts). */
+const context = {
+  team: { category: "Juniores", season: "2026/27", squadSize: 22, available: 20, unavailable: { injured: 2 } },
+  week: {
+    monday: "2026-11-23",
+    compressed: false,
+    md: ["MD+1", null, "MD-4", "MD-3", "MD-2", "MD-1", "MD"],
+    events: [
+      {
+        day: 2,
+        kind: "training",
+        md: "MD-4",
+        title: "Allenamento",
+        minutes: 90,
+        plannedRpe: 6,
+        focus: "Uscita dal basso",
+        present: 18,
+        meanRpe: null,
+        exercises: [{ name: "Rondo 4c2", phase: "attivazione", minutes: 12 }],
+      },
+      {
+        day: 6,
+        kind: "match",
+        md: "MD",
+        title: "Partita",
+        minutes: 90,
+        plannedRpe: null,
+        focus: null,
+        present: 0,
+        meanRpe: null,
+        exercises: [],
+        opponent: "Squadra Esempio",
+      },
+    ],
+  },
+  loads: { plannedWeek: 1800, realWeek: 900, previousRealWeek: null, monotony: null },
+  readiness: { red: 0, yellow: 2, green: 16, grey: 4 },
+  cycle: null,
+  model: [{ phase: "possession", name: "Uscita dal basso" }],
+  coverage: [],
+  library: [{ id: "base:rondo", name: "Rondo 4c2", phase: "attivazione", minutes: 12, principles: [], md: [] }],
+};
 
 function res() {
   const out = {
@@ -62,10 +108,10 @@ function supabase(
   });
 }
 
-async function call(body: unknown, auth = "Bearer t") {
+async function call(body: unknown, auth = "Bearer t", headers: Record<string, string> = {}) {
   const { default: handler } = await import("./ai");
   const r = res();
-  await handler({ method: "POST", headers: { authorization: auth }, body } as never, r as never);
+  await handler({ method: "POST", headers: { authorization: auth, ...headers }, body } as never, r as never);
   return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : null };
 }
 
@@ -73,6 +119,8 @@ describe("AI function", () => {
   beforeEach(() => {
     vi.resetModules();
     create.mockReset();
+    count.mockReset();
+    count.mockResolvedValue({ input_tokens: 4000, context_management: null });
     settled = [];
     process.env.ANTHROPIC_API_KEY = "test";
     process.env.SUPABASE_URL = "https://db.example.test";
@@ -211,5 +259,199 @@ describe("AI function", () => {
     const params = create.mock.calls.at(-1)![0];
     expect(params.output_config.format.schema.required).toContain("phases");
     expect(JSON.stringify(params.messages)).toContain("uscita a 3");
+  });
+
+  // C1 (docs/PIANO_CRITICITA.md): limits checked before the model and before any credit is taken.
+  describe("limits", () => {
+    /** Whether ai_begin was called (a credit taken). */
+    const begun = (f: ReturnType<typeof supabase>) => f.mock.calls.some(([u]) => String(u).includes("/rpc/ai_begin"));
+
+    it("refuses a body declared over 200 KB before reading it, and one larger than declared", async () => {
+      const f = supabase([]);
+      vi.stubGlobal("fetch", f);
+      const declared = await call({ kind: "week", teamId: TEAM, context }, "Bearer t", {
+        "content-length": String(MAX_BODY_BYTES + 1),
+      });
+      expect(declared).toEqual({ status: 413, body: { error: "too_large" } });
+      expect(f).not.toHaveBeenCalled();
+      const big = await call({ kind: "week", teamId: TEAM, context, request: "x".repeat(MAX_BODY_BYTES) });
+      expect(big).toEqual({ status: 413, body: { error: "too_large" } });
+      expect(begun(f)).toBe(false);
+      expect(count).not.toHaveBeenCalled();
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it("counts the bytes read from the stream too", async () => {
+      vi.stubGlobal("fetch", supabase([]));
+      const { default: handler } = await import("./ai");
+      const r = res();
+      const chunk = Buffer.alloc(64 * 1024, 32);
+      const req = Object.assign(
+        (async function* () {
+          for (let i = 0; i < 4; i++) yield chunk;
+        })(),
+        { method: "POST", headers: { authorization: "Bearer t" } },
+      );
+      await handler(req as never, r as never);
+      expect(r.statusCode).toBe(413);
+      expect(JSON.parse(r.body)).toEqual({ error: "too_large" });
+    });
+
+    it("drops the fields AiContext does not have: they never reach the model", async () => {
+      vi.stubGlobal("fetch", supabase([]));
+      create.mockReturnValue({
+        finalMessage: async () => ({
+          stop_reason: "end_turn",
+          content: [{ type: "text", text: JSON.stringify({ observations: [], principles: [], days: [] }) }],
+        }),
+      });
+      const inflated = {
+        ...context,
+        extra: "campo-sconosciuto-esterno",
+        team: { ...context.team, note: "campo-sconosciuto-squadra" },
+        library: [{ ...context.library[0], blob: "campo-sconosciuto-libreria" }],
+      };
+      expect((await call({ kind: "week", teamId: TEAM, context: inflated })).status).toBe(200);
+      const sent = JSON.stringify(create.mock.calls[0]![0]) + JSON.stringify(count.mock.calls[0]![0]);
+      expect(sent).not.toContain("campo-sconosciuto");
+      expect(sent).toContain("Rondo 4c2");
+    });
+
+    it("refuses a context out of shape or over its caps, without taking credits", async () => {
+      const f = supabase([]);
+      vi.stubGlobal("fetch", f);
+      const long = { ...context, cycle: { name: "x".repeat(301), goals: null, principles: [] } };
+      expect(await call({ kind: "week", teamId: TEAM, context: long })).toEqual({
+        status: 400,
+        body: { error: "bad_request" },
+      });
+      const many = { ...context, library: Array.from({ length: 201 }, () => context.library[0]) };
+      expect((await call({ kind: "week", teamId: TEAM, context: many })).status).toBe(400);
+      const wrong = { ...context, loads: { ...context.loads, realWeek: "molto" } };
+      expect((await call({ kind: "week", teamId: TEAM, context: wrong })).status).toBe(400);
+      expect(begun(f)).toBe(false);
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it("refuses a prompt over the kind's input tokens with too_long: no credit taken, no model", async () => {
+      const f = supabase([]);
+      vi.stubGlobal("fetch", f);
+      count.mockResolvedValue({ input_tokens: MAX_INPUT_TOKENS.week + 1, context_management: null });
+      expect(await call({ kind: "week", teamId: TEAM, context })).toEqual({
+        status: 413,
+        body: { error: "too_long" },
+      });
+      expect(count.mock.calls[0]![0].model).toBe("claude-opus-5-5");
+      expect(count.mock.calls[0]![0].output_config.format.type).toBe("json_schema");
+      expect(begun(f)).toBe(false);
+      expect(settled).toEqual([]);
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it("counts the whole conversation of the assistant: 30 long messages are summed, not only the last", async () => {
+      const f = supabase([]);
+      vi.stubGlobal("fetch", f);
+      count.mockResolvedValue({ input_tokens: MAX_INPUT_TOKENS.chat + 1, context_management: null });
+      // 30 × 6,000 characters stay under 200 KB; the count sees all of them.
+      const messages = Array.from({ length: 30 }, (_, i) => ({
+        role: i % 2 && i < 29 ? "assistant" : "user",
+        content: `${i} ${"a".repeat(5998)}`,
+      }));
+      expect(await call({ kind: "chat", teamId: TEAM, context, messages })).toEqual({
+        status: 413,
+        body: { error: "too_long" },
+      });
+      const counted = count.mock.calls[0]![0];
+      expect(counted.messages).toHaveLength(30);
+      expect(JSON.stringify(counted.system)).toContain("Rondo 4c2");
+      expect(begun(f)).toBe(false);
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it("30 messages of 8,000 characters (cut already) are over 200 KB together: refused, no credit taken", async () => {
+      const f = supabase([]);
+      vi.stubGlobal("fetch", f);
+      const messages = Array.from({ length: 30 }, (_, i) => ({
+        role: i % 2 && i < 29 ? "assistant" : "user",
+        content: "b".repeat(8000),
+      }));
+      expect(await call({ kind: "chat", teamId: TEAM, context, messages })).toEqual({
+        status: 413,
+        body: { error: "too_large" },
+      });
+      expect(begun(f)).toBe(false);
+    });
+
+    it("the board from text needs no context and is counted like the others", async () => {
+      vi.stubGlobal("fetch", supabase([], undefined, [{ module: "board", tier: "pro", active: true }]));
+      create.mockReturnValue({
+        finalMessage: async () => ({
+          stop_reason: "end_turn",
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({ title: "U", pitch: "half", entities: [{ id: "a" }], phases: [{ positions: [] }] }),
+            },
+          ],
+        }),
+      });
+      expect((await call({ kind: "board", teamId: TEAM, request: "pressing alto" })).status).toBe(200);
+      expect(count).toHaveBeenCalledTimes(1);
+      expect(count.mock.calls[0]![0].system).toHaveLength(1);
+      count.mockResolvedValue({ input_tokens: MAX_INPUT_TOKENS.board + 1, context_management: null });
+      expect((await call({ kind: "board", teamId: TEAM, request: "pressing alto" })).body).toEqual({
+        error: "too_long",
+      });
+    });
+
+    it("a failed count opens nothing and takes no credit", async () => {
+      const f = supabase([]);
+      vi.stubGlobal("fetch", f);
+      const { default: Anthropic } = await import("@anthropic-ai/sdk");
+      const RateLimit = Anthropic.RateLimitError as unknown as new (message: string) => Error;
+      count.mockRejectedValue(new RateLimit("busy"));
+      expect(await call({ kind: "week", teamId: TEAM, context })).toEqual({
+        status: 429,
+        body: { error: "rate_limited" },
+      });
+      expect(begun(f)).toBe(false);
+      expect(settled).toEqual([]);
+    });
+
+    it("the schema of context and AiContext stay the same type (checked by typecheck, both ways)", () => {
+      // What the schema lets through is an AiContext, and every AiContext of the app passes the schema's types.
+      const out = (x: z.output<typeof aiContextSchema>): AiContext => x;
+      const into = (x: AiContext): z.input<typeof aiContextSchema> => x;
+      expect(into(out(aiContextSchema.parse(context)))).toEqual(context);
+    });
+
+    it("the token limits never cost more than 8 times the kind's estimate (the cap of ai_end)", () => {
+      // Prices and credits as the database has them (migration 20261125150000_ai_credits.sql).
+      const sql = readFileSync(
+        new URL("../../../supabase/migrations/20261125150000_ai_credits.sql", import.meta.url),
+        "utf8",
+      );
+      const setting = (name: string) =>
+        Number(new RegExp(`${name}\\s+numeric\\([^)]*\\) not null default ([0-9.]+)`).exec(sql)![1]);
+      const eurPerToken = (setting("usd_per_mtok_input") * setting("eur_per_usd")) / 1_000_000;
+      const creditEur = setting("credit_eur");
+      const kinds = Object.keys(MAX_INPUT_TOKENS) as AiKind[];
+      expect(kinds.sort()).toEqual([
+        "adapt",
+        "board",
+        "chat",
+        "drawing",
+        "exercise",
+        "review",
+        "session",
+        "today",
+        "week",
+      ]);
+      for (const kind of kinds) {
+        const credits = Number(new RegExp(`when '${kind}' then (\\d+)`).exec(sql)![1]);
+        expect(credits, kind).toBeGreaterThan(0);
+        expect(MAX_INPUT_TOKENS[kind] * eurPerToken, kind).toBeLessThanOrEqual(8 * credits * creditEur);
+      }
+    });
   });
 });

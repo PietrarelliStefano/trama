@@ -13,6 +13,7 @@ import type {
   TodayDraft,
   WeekDraft,
 } from "../../../../api/_ai/contract";
+import { lastMessages } from "../../../../api/_ai/contract";
 import { it } from "../../../it";
 import { supabase } from "../../../store";
 import { track } from "../../../telemetry/telemetry";
@@ -42,7 +43,8 @@ interface ErrorBody {
 }
 
 function errorOf(body: ErrorBody, status: number): Error {
-  const code = body.error;
+  // The platform refuses an oversized body before the function, without a JSON body.
+  const code = body.error ?? (status === 413 ? "too_large" : undefined);
   if (code === "not_configured" && body.missing?.length) return new Error(t.errors.missing(body.missing.join(", ")));
   if (code === "credits")
     return new Error(t.errors.credits(body.used ?? 0, body.allowance ?? 0, resetsOn(body.resets)));
@@ -132,7 +134,8 @@ export async function askAssistant(
   messages: { role: "user" | "assistant"; content: string }[],
   onText: (text: string) => void,
 ): Promise<string> {
-  const res = await call("chat", teamId, context, { messages });
+  // Only what the function reads (the last messages, each cut): a long conversation does not grow the request.
+  const res = await call("chat", teamId, context, { messages: lastMessages(messages) });
   const reader = res.body!.getReader();
   const decoder = new TextDecoder();
   let text = "";
