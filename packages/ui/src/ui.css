@@ -1719,7 +1719,7 @@ button.tu-card--add {
 .tu-lineup {
   display: block;
   width: 100%;
-  max-width: 640px;
+  max-width: 520px;
   margin: 0 auto;
 }
 .tu-lineup-grass {
