@@ -207,7 +207,8 @@ function DesignDialog({
       ) : (
         <p className="muted small">{t.designNoIdea}</p>
       )}
-      {week && (
+      {/* Only the week chosen: right after a change the previous one is still in state (a stale day could be ticked). */}
+      {week && week.monday === targetMonday && (
         <>
           <fieldset className="stack tight">
             <legend className="muted small">{t.designDays}</legend>
