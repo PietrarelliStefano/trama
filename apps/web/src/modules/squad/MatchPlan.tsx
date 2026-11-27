@@ -25,11 +25,14 @@ import {
   Stack,
   TextArea,
   TitleInput,
+  useConflict,
 } from "@trama/ui";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
-import { useSaveOnLeave } from "../../saveOnLeave";
+import { useReloadOnReturn, useSaveOnLeave } from "../../saveOnLeave";
+import { saveOrAsk } from "../../conflicts";
+import { dropDraft, readDraft, writeDraft } from "../../localDrafts";
 import { dayLabel, localParts } from "../../team/dates";
 import { boardSvg, drawingPng } from "../train/exercises";
 import { lineupSpots, planBoard } from "./planLayout";
@@ -71,16 +74,18 @@ export function MatchPlanTab({
   const [making, setMaking] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const pending = useRef<Plan | null>(null);
+  // C2: the version of the stored plan (null = none yet), passed to every save; a change on its way is also kept on
+  // the device (`localDrafts`) until saved, so a page closed meanwhile asks at the next opening.
+  const version = useRef<number | null>(null);
+  const draftKey = `match-plan.${match.id}`;
+  const [askConflict, conflictDialog] = useConflict();
 
-  useEffect(() => {
-    let live = true;
-    core.getMatchPlan(match.id).then(
-      (p) => live && setPlan(p ?? readMatchPlan(null, defaults)),
-      (e: Error) => live && setError(e.message),
-    );
-    return () => {
-      live = false;
-    };
+  /** Takes what is stored now (first opening, «Ricarica», back on the page). */
+  const loadStored = useCallback(async () => {
+    const stored = await core.loadMatchPlan(match.id);
+    version.current = stored?.version ?? null;
+    setPlan(stored?.plan ?? readMatchPlan(null, defaults));
+    return stored;
   }, [match.id, defaults]);
 
   /** Writes the latest change (a moment after the last edit, and when leaving the tab). */
@@ -90,8 +95,19 @@ export function MatchPlanTab({
     if (!next) return;
     pending.current = null;
     setSave("saving");
+    writeDraft(draftKey, { version: version.current, value: next });
     try {
-      await core.saveMatchPlan(match.id, next);
+      const r = await saveOrAsk(() => core.saveMatchPlan(match.id, next, version.current), {
+        ask: askConflict,
+        message: it.conflicts.matchPlan,
+        keep: async () => core.saveMatchPlan(match.id, next, (await core.loadMatchPlan(match.id))?.version ?? null),
+        reload: async () => {
+          pending.current = null;
+          await loadStored();
+        },
+      });
+      if (r.kind === "saved") version.current = r.value.version;
+      dropDraft(draftKey);
       setSave(pending.current ? "pending" : "saved");
       setError("");
     } catch (e) {
@@ -99,9 +115,39 @@ export function MatchPlanTab({
       setSave("error");
       setError((e as Error).message);
     }
+  }, [match.id, draftKey, askConflict, loadStored]);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const stored = await loadStored();
+      // A change kept on the device from a page closed while saving: saved now, or the coach chooses.
+      const draft = readDraft<Plan>(draftKey);
+      if (!live || !draft) return;
+      if (stored && JSON.stringify(readMatchPlan(draft.value)) === JSON.stringify(stored.plan)) {
+        dropDraft(draftKey);
+        return;
+      }
+      setPlan(draft.value);
+      pending.current = draft.value;
+      if (draft.version !== version.current) {
+        // Someone saved after that change: the dialog opens at the save, with the version the change was made on.
+        version.current = draft.version;
+      }
+      await flush();
+    })().catch((e: Error) => live && setError(e.message));
+    return () => {
+      live = false;
+    };
+    // Once per match: `flush` and `loadStored` change with it.
   }, [match.id]);
   // Also when the page is hidden or closed, not only when the section is left.
   useSaveOnLeave(flush);
+  // Back on the page with nothing waiting to be saved: what another device saved is read again.
+  useReloadOnReturn(async () => {
+    const stored = await core.loadMatchPlan(match.id);
+    if ((stored?.version ?? null) !== version.current) await loadStored();
+  }, save !== "saved");
 
   if (!lineup) return <p className="notice">{t.noLineup}</p>;
   if (!plan) return error ? <p className="error">{error}</p> : <p className="muted">{it.modules.loading}</p>;
@@ -506,6 +552,7 @@ export function MatchPlanTab({
           />
         </Suspense>
       )}
+      {conflictDialog}
     </Stack>
   );
 }

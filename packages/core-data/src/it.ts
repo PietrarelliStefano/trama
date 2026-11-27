@@ -91,6 +91,7 @@ export const it = {
     needsMatch: "Serve Trama Match attivo per inviare le analisi.",
     unknownPrinciple: "principio non più nel modello di gioco",
     planTooLarge: "Il piano gara è troppo grande: togli qualche schema.",
+    conflict: "Qualcuno l'ha modificato da un altro dispositivo dopo che l'hai aperto.",
     subLevel: "un sotto-principio non può avere a sua volta sotto-principi",
     subPhase: "un sotto-principio sta nella stessa fase del principio",
     seasonOverlap: "la stagione si sovrappone a un'altra stagione della squadra",

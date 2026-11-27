@@ -4,6 +4,8 @@
  * readiness (wellness entered by the coach, with consent).
  * Shown only with a train right (the database refuses writes without it, read only when expired).
  */
+import { saveOrAsk } from "../../conflicts";
+import { useReloadOnReturn } from "../../saveOnLeave";
 import {
   addDays,
   daysForSlots,
@@ -72,6 +74,7 @@ import {
   WeekSwitch,
   WeekSwitchLabel,
   type DayKind,
+  useConflict,
 } from "@trama/ui";
 import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
@@ -341,8 +344,15 @@ function WeekGoal({
   onError: (message: string) => void;
 }) {
   const [value, setValue] = useState<string | null>(null);
+  // The goal as stored when last read or saved: the base of the next save (C2).
   const saved = useRef("");
   const timer = useRef<ReturnType<typeof setTimeout>>();
+  const [askConflict, conflictDialog] = useConflict();
+  const readStored = useCallback(async () => {
+    const [w] = await core.listTrainWeeks(teamId, monday, monday);
+    saved.current = w?.plan.goal ?? "";
+    setValue(saved.current);
+  }, [teamId, monday]);
   useEffect(() => {
     let live = true;
     void core.listTrainWeeks(teamId, monday, monday).then(
@@ -361,27 +371,41 @@ function WeekGoal({
   const save = (goal: string) => {
     clearTimeout(timer.current);
     if (goal === saved.current) return;
+    const base = saved.current;
     saved.current = goal;
-    patchWeekPlan(teamId, monday, { goal }).catch((e: Error) => onError(e.message));
+    saveOrAsk(() => patchWeekPlan(teamId, monday, { goal }, { goal: base }), {
+      ask: askConflict,
+      message: it.conflicts.week,
+      keep: () => patchWeekPlan(teamId, monday, { goal }),
+      reload: readStored,
+    }).catch((e: Error) => {
+      saved.current = base;
+      onError(e.message);
+    });
   };
+  // Back on the page with nothing typed: the goal another device saved shows.
+  useReloadOnReturn(readStored, value !== saved.current);
   if (value === null) return null;
   return (
-    <label className="field week-goal">
-      <span>{t.weekGoal}</span>
-      <textarea
-        rows={2}
-        value={value}
-        placeholder={t.weekGoalHint}
-        disabled={!canEdit}
-        onChange={(e) => {
-          const v = e.target.value;
-          setValue(v);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => save(v), 900);
-        }}
-        onBlur={(e) => save(e.target.value)}
-      />
-    </label>
+    <>
+      {conflictDialog}
+      <label className="field week-goal">
+        <span>{t.weekGoal}</span>
+        <textarea
+          rows={2}
+          value={value}
+          placeholder={t.weekGoalHint}
+          disabled={!canEdit}
+          onChange={(e) => {
+            const v = e.target.value;
+            setValue(v);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => save(v), 900);
+          }}
+          onBlur={(e) => save(e.target.value)}
+        />
+      </label>
+    </>
   );
 }
 
@@ -495,6 +519,8 @@ export default function TrainPage() {
   useEffect(() => {
     if (!/^#\/settimana\/(campo|stampa|stagione|modello|metodo|libreria|giocatori)/.test(hashNow)) void reload();
   }, [reload, hashNow]);
+  // And back on the page from another app or tab: what another device saved shows (C2).
+  useReloadOnReturn(reload, false);
 
   const canEdit = right.active;
   // The team's method (warm-up, final game) and the league position (TrainMind's «In classifica»).
@@ -853,6 +879,7 @@ export default function TrainPage() {
                   key="session-sheet"
                   className="session-sheet"
                   aria-label={t.session}
+                  data-event={opened.event.id}
                   initial={{ x: "100%", opacity: 0.6 }}
                   animate={{ x: 0, opacity: 1, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }}
                   exit={{ x: "100%", opacity: 0.6, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}

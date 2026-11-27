@@ -3,7 +3,7 @@
  * goal, state and goal of the group, goalkeeping coach; after the match «Com'è andata?» with the coach's
  * review and the AI's analysis of what to train next week, which the next week's proposal reads.
  */
-import { useToast } from "@trama/ui";
+import { useConflict, useToast } from "@trama/ui";
 import type { Team, TrainWeek } from "@trama/core-data";
 import {
   addDays,
@@ -21,7 +21,9 @@ import { core } from "../../store";
 import { today } from "../../team/dates";
 import { analyzeReview } from "./ai/aiClient";
 import { aiContext } from "./ai/context";
-import { patchWeekPlan, type WeekData } from "./week";
+import { patchWeek, patchWeekPlan, type WeekData } from "./week";
+import { saveOrAsk } from "../../conflicts";
+import { useReloadOnReturn } from "../../saveOnLeave";
 import { useAi } from "../../rights";
 
 const t = it.modules.train.plan;
@@ -64,9 +66,10 @@ function ReviewDialog({
   plan: WeekPlan;
   initial: MatchReview | null;
   canEdit: boolean;
-  onSaved: (review: MatchReview) => void;
+  onSaved: (week: TrainWeek) => void;
   onClose: () => void;
 }) {
+  const [askConflict, conflictDialog] = useConflict();
   const ref = useRef<HTMLDialogElement>(null);
   const match = week.items.find((i) => i.event.kind === "match")?.event ?? null;
   const [v, setV] = useState<MatchReview>(
@@ -83,11 +86,25 @@ function ReviewDialog({
     ref.current?.showModal();
   }, []);
   const set = (patch: Partial<MatchReview>) => setV({ ...v, ...patch });
-  const save = async (review: MatchReview) => {
+  /** Saves on the review read when the dialog opened (C2): changed meanwhile elsewhere, the coach chooses. */
+  const base = useRef(initial);
+  const save = async (review: MatchReview): Promise<MatchReview | null> => {
     const clean = readReview({ ...review, date: review.date || today() })!;
-    await core.saveTrainWeek(team.id, monday, { review: clean });
+    const r = await saveOrAsk(() => patchWeek(team.id, monday, { review: clean }, { review: base.current }), {
+      ask: askConflict,
+      message: it.conflicts.week,
+      keep: () => patchWeek(team.id, monday, { review: clean }),
+      reload: async () => {
+        const [w] = await core.listTrainWeeks(team.id, monday, monday);
+        base.current = w?.review ?? null;
+        if (w?.review) setV(w.review);
+        if (w) onSaved(w);
+      },
+    });
+    if (r.kind === "reloaded") return null;
+    base.current = clean;
     setV(clean);
-    onSaved(clean);
+    onSaved(r.value);
     return clean;
   };
   const ro = !canEdit;
@@ -99,8 +116,7 @@ function ReviewDialog({
           e.preventDefault();
           setError("");
           try {
-            await save(v);
-            ref.current?.close();
+            if (await save(v)) ref.current?.close();
           } catch (err) {
             setError((err as Error).message);
           }
@@ -278,6 +294,7 @@ function ReviewDialog({
                 setError("");
                 try {
                   const saved = await save(v);
+                  if (!saved) return;
                   const ai = await analyzeReview(team.id, await aiContext(team, monday));
                   await save({ ...saved, ai });
                 } catch (err) {
@@ -300,6 +317,7 @@ function ReviewDialog({
           )}
         </div>
       </form>
+      {conflictDialog}
     </dialog>
   );
 }
@@ -337,6 +355,23 @@ export function WeekPlanPanel({
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [readFor, setReadFor] = useState<string | null>(null);
+  const [askConflict, conflictDialog] = useConflict();
+  /** The week as stored now, in place of what was read (C2: «Ricarica», back on the page). */
+  const reloadStored = async () => {
+    const [w] = await core.listTrainWeeks(team.id, monday, monday);
+    setStored(w ?? null);
+    setPlan(w?.plan ?? EMPTY_WEEK_PLAN);
+  };
+  /** Fields of the plan on what was read (C2): changed meanwhile elsewhere, the coach chooses; null = reloaded. */
+  const savePlan = async (patch: Partial<WeekPlan>): Promise<TrainWeek | null> => {
+    const r = await saveOrAsk(() => patchWeekPlan(team.id, monday, patch, stored?.plan ?? EMPTY_WEEK_PLAN), {
+      ask: askConflict,
+      message: it.conflicts.week,
+      keep: () => patchWeekPlan(team.id, monday, patch),
+      reload: reloadStored,
+    });
+    return r.kind === "saved" ? r.value : null;
+  };
 
   useEffect(() => {
     let live = true;
@@ -373,7 +408,8 @@ export function WeekPlanPanel({
     setError("");
     const matchDay = value === "" ? null : value === "rest" ? ("rest" as const) : Number(value);
     try {
-      const saved = await patchWeekPlan(team.id, monday, { matchDay });
+      const saved = await savePlan({ matchDay });
+      if (!saved) return;
       setStored(saved);
       setPlan({ ...plan, matchDay: saved.plan.matchDay ?? null });
       await onMatchDay?.();
@@ -381,6 +417,9 @@ export function WeekPlanPanel({
       setError((err as Error).message);
     }
   };
+
+  // Back on the page with nothing typed here: what another device saved is read again.
+  useReloadOnReturn(reloadStored, JSON.stringify(plan) !== JSON.stringify(stored?.plan ?? EMPTY_WEEK_PLAN));
 
   return (
     <section className={`stack week-plan${inPanel ? "" : " panel"}`} aria-label={t.title}>
@@ -451,7 +490,8 @@ export function WeekPlanPanel({
           try {
             // The goal (on the week page) and the match day (saved at once) are not this form's: kept as stored.
             const { goal: _g, matchDay: _m, ...fields } = plan;
-            const saved = await patchWeekPlan(team.id, monday, fields);
+            const saved = await savePlan(fields);
+            if (!saved) return;
             setStored(saved);
             setPlan(saved.plan);
             toast(t.saved, "ok");
@@ -557,13 +597,14 @@ export function WeekPlanPanel({
           plan={plan}
           initial={stored?.review ?? null}
           canEdit={canEdit}
-          onSaved={(review) => setStored({ teamId: team.id, weekStart: monday, plan, review })}
+          onSaved={(w) => setStored((s) => ({ ...w, plan: s?.plan ?? w.plan }))}
           onClose={() => {
             setReviewing(false);
             onReviewClosed?.();
           }}
         />
       )}
+      {conflictDialog}
     </section>
   );
 }

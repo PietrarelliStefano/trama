@@ -41,6 +41,7 @@ Rispettale e aggiornale quando una decisione cambia.
 
 ## Sicurezza e dati
 - Accesso ai dati e limiti dei piani si controllano nel database (RLS, trigger), mai solo nel client.
+- Seduta, piano gara e settimana si salvano con la versione letta (`ConflictError` se un altro dispositivo ha salvato nel frattempo, finestra «Ricarica / Tieni la mia»); senza controllo solo importazioni e ripristini di righe nuove (C2, `docs/STATO.md`).
 - Nessun segreto nel repo: chiavi solo nelle variabili d'ambiente (Vercel, Supabase).
 - Dati di giocatori minorenni: solo anno di nascita, nessuna diagnosi obbligatoria nelle note.
 - Benessere e RPE inseriti dai giocatori: consenso registrato (del genitore per i minori), conservazione limitata, mai nomi verso l'AI (`docs/TRAIN_STAGIONE_E_GIOCATORI.md` §8).

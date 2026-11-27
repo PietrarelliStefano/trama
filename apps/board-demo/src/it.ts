@@ -105,6 +105,8 @@ export const it = {
     openDialog: "Apri il dialogo",
     dialogTitle: "Modifica giocatore",
     openConfirm: "Chiedi conferma",
+    openConflict: "Conflitto di salvataggio",
+    conflictText: "Il piano gara è stato salvato da un altro dispositivo dopo che l'hai aperto.",
     confirmText: "Togliere Giocatore Uno dalla rosa? Si perdono anche le sue presenze.",
     takeOff: "Togli",
     openDrawer: "Apri il pannello",

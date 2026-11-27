@@ -1,4 +1,5 @@
 /** Session: who is signed in and which archive the app uses. */
+import { clearDrafts } from "./localDrafts";
 import type { BoardStore } from "@trama/board-store";
 import type { User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -105,6 +106,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         try {
           indexedDB.deleteDatabase("trama-field");
           localStorage.removeItem("trama.field.device");
+          clearDrafts();
         } catch {
           // Nothing stored.
         }

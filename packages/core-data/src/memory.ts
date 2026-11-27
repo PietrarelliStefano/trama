@@ -62,8 +62,10 @@ import type {
   SharedWeek,
   InviteInfo,
   StaffFunction,
+  Expected,
 } from "./types";
 import {
+  ConflictError,
   chatTitle,
   cleanChat,
   MAX_CHAT_THREADS,
@@ -119,6 +121,13 @@ export type CoreApi = Pick<CoreData, keyof CoreData>;
 
 const notFound = () => new Error(it.errors.notFound);
 
+/** As the database (C2): the version read must be the stored one; null = nothing read, so nothing must be stored. */
+function checkVersion(stored: number | null, expected: Expected): void {
+  if (expected === undefined || expected === stored) return;
+  throw new ConflictError(it.errors.conflict);
+}
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 export class MemoryCoreData implements CoreApi {
   private orgs: Org[] = [];
   private teams: Team[] = [];
@@ -140,7 +149,7 @@ export class MemoryCoreData implements CoreApi {
   private todos: TeamTodo[] = [];
   private guests: SessionGuest[] = [];
   private analyses: (MatchAnalysis & { clientId: string })[] = [];
-  private plans = new Map<string, MatchPlan>();
+  private plans = new Map<string, { doc: MatchPlan; version: number }>();
   private standings = new Map<string, Standings>();
   private callups: Callup[] = [];
   private lineups = new Map<string, LineupDoc>();
@@ -391,20 +400,21 @@ export class MemoryCoreData implements CoreApi {
     return this.sessions.filter((s) => eventIds.includes(s.eventId)).map((s) => ({ ...s }));
   }
 
-  async saveSession(eventId: string, input: SessionInput): Promise<TrainSession> {
+  async saveSession(eventId: string, input: SessionInput, expected?: Expected): Promise<TrainSession> {
     // As the database: only with the train right, only on a training event.
     if (!this.grants.some((g) => g.module === "train")) throw new Error(it.errors.needsTrain);
     const event = this.events.find((e) => e.id === eventId);
     if (!event || event.kind !== "training") throw notFound();
     const s = check(sessionInput, input);
     const old = this.sessions.find((x) => x.eventId === eventId);
+    checkVersion(old ? (old.version ?? 1) : null, expected);
+    const fields = { md: s.md, plannedRpe: s.plannedRpe, focus: s.focus, doc: s.doc };
+    const same = old && sameJson([old.md, old.plannedRpe, old.focus, old.doc], [s.md, s.plannedRpe, s.focus, s.doc]);
     const row: TrainSession = {
       eventId,
-      md: s.md,
-      plannedRpe: s.plannedRpe,
-      focus: s.focus,
-      doc: s.doc,
+      ...fields,
       ...(old?.outcome ? { outcome: old.outcome } : {}),
+      version: old ? (old.version ?? 1) + (same ? 0 : 1) : 1,
     };
     this.sessions = [...this.sessions.filter((x) => x.eventId !== eventId), row];
     return { ...row };
@@ -744,16 +754,22 @@ export class MemoryCoreData implements CoreApi {
     teamId: string,
     weekStart: string,
     change: { plan?: WeekPlan; review?: MatchReview | null },
+    expected?: Expected,
   ): Promise<TrainWeek> {
     this.needsTrain();
     const d = new Date(`${weekStart}T12:00:00Z`);
     if (Number.isNaN(d.getTime()) || d.getUTCDay() !== 1) throw new Error(it.errors.weekStart);
     const old = this.trainWeeks.find((w) => w.teamId === teamId && w.weekStart === weekStart);
+    checkVersion(old ? (old.version ?? 1) : null, expected);
+    const plan = readWeekPlan(change.plan ?? old?.plan);
+    const review = change.review === undefined ? (old?.review ?? null) : readReview(change.review);
+    const same = old && sameJson([old.plan, old.review], [plan, review]);
     const row: TrainWeek = {
       teamId,
       weekStart,
-      plan: readWeekPlan(change.plan ?? old?.plan),
-      review: change.review === undefined ? (old?.review ?? null) : readReview(change.review),
+      plan,
+      review,
+      version: old ? (old.version ?? 1) + (same ? 0 : 1) : 1,
     };
     this.trainWeeks = [...this.trainWeeks.filter((w) => w !== old), row];
     return structuredClone(row);
@@ -890,16 +906,28 @@ export class MemoryCoreData implements CoreApi {
 
   async getMatchPlan(eventId: string): Promise<MatchPlan | null> {
     const p = this.plans.get(eventId);
-    return p ? readMatchPlan(structuredClone(p)) : null;
+    return p ? readMatchPlan(structuredClone(p.doc)) : null;
   }
 
-  async saveMatchPlan(eventId: string, plan: MatchPlan): Promise<MatchPlan> {
+  async loadMatchPlan(eventId: string): Promise<{ plan: MatchPlan; version: number } | null> {
+    const p = this.plans.get(eventId);
+    return p ? { plan: readMatchPlan(structuredClone(p.doc)), version: p.version } : null;
+  }
+
+  async saveMatchPlan(
+    eventId: string,
+    plan: MatchPlan,
+    expected?: Expected,
+  ): Promise<{ plan: MatchPlan; version: number }> {
     this.needsSquad();
     this.matchOf(eventId);
     const doc = readMatchPlan(plan);
     if (JSON.stringify(doc).length > 512 * 1024) throw new Error(it.errors.planTooLarge);
-    this.plans.set(eventId, structuredClone(doc));
-    return structuredClone(doc);
+    const old = this.plans.get(eventId);
+    checkVersion(old ? old.version : null, expected);
+    const version = old ? old.version + (sameJson(old.doc, doc) ? 0 : 1) : 1;
+    this.plans.set(eventId, { doc: structuredClone(doc), version });
+    return { plan: structuredClone(doc), version };
   }
 
   async listMatchPlayers(eventIds: string[]): Promise<MatchPlayer[]> {

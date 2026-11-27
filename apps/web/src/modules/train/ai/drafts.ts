@@ -184,12 +184,16 @@ export async function applyDraftDay(
       location: e.location,
       match: e.match,
     });
-    await core.saveSession(e.id, {
-      md,
-      plannedRpe: day.plannedRpe,
-      focus: day.focus,
-      doc: sessionDoc(exercises) as unknown as SessionInput["doc"],
-    });
+    await core.saveSession(
+      e.id,
+      {
+        md,
+        plannedRpe: day.plannedRpe,
+        focus: day.focus,
+        doc: sessionDoc(exercises) as unknown as SessionInput["doc"],
+      },
+      existing.session ? existing.session.version : null,
+    );
     return "replaced";
   }
   await writeSession(

@@ -14,6 +14,13 @@ export const it = {
   suite: "Trama",
   noFileChosen: "Nessun file scelto",
   chooseFile: "Scegli il file",
+  /** Someone else saved the same thing after it was opened here (C2: «Ricarica» or «Tieni la mia»). */
+  conflicts: {
+    session: "La seduta è stata salvata da un altro dispositivo dopo che l'hai aperta.",
+    matchPlan: "Il piano gara è stato salvato da un altro dispositivo dopo che l'hai aperto.",
+    week: "La settimana è stata salvata da un altro dispositivo dopo che l'hai aperta.",
+    left: "Non salvato: un altro dispositivo l'ha modificato. Scegli «Ricarica» o «Tieni la mia».",
+  },
   /** Labels of the confirming buttons (ConfirmDialog of @trama/ui: say what happens). */
   ui: {
     add: "Aggiungi",

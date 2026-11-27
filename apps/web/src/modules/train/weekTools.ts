@@ -73,12 +73,16 @@ export async function writeCopy(team: Team, target: WeekData, s: WeekModelSessio
     title: s.title,
   });
   const md = target.md[s.day] && target.md[s.day] !== "MD" ? target.md[s.day] : s.md;
-  await core.saveSession(event.id, {
-    md: (md ?? null) as SessionInput["md"],
-    plannedRpe: s.plannedRpe,
-    focus: s.focus ?? "",
-    doc: (s.doc ?? sessionDocOf([])) as unknown as SessionInput["doc"],
-  });
+  await core.saveSession(
+    event.id,
+    {
+      md: (md ?? null) as SessionInput["md"],
+      plannedRpe: s.plannedRpe,
+      focus: s.focus ?? "",
+      doc: (s.doc ?? sessionDocOf([])) as unknown as SessionInput["doc"],
+    },
+    null,
+  );
   return event.id;
 }
 
@@ -108,12 +112,16 @@ export async function moveSession(item: WeekItem, week: WeekData, day: Weekday):
   });
   const md = week.md[day];
   if (item.session && md && md !== "MD")
-    await core.saveSession(e.id, {
-      md: md as SessionInput["md"],
-      plannedRpe: item.session.plannedRpe,
-      focus: item.session.focus ?? "",
-      doc: item.session.doc as SessionInput["doc"],
-    });
+    await core.saveSession(
+      e.id,
+      {
+        md: md as SessionInput["md"],
+        plannedRpe: item.session.plannedRpe,
+        focus: item.session.focus ?? "",
+        doc: item.session.doc as SessionInput["doc"],
+      },
+      item.session.version,
+    );
 }
 
 /** A copy of a session on another day of the same week (or the same day, as a second session). */

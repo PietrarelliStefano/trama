@@ -573,6 +573,48 @@ try {
       (await sheet.locator("h2").first().textContent()).includes(titleBefore),
     "«Annulla» in «Modifica» lascia la seduta com'era",
   );
+  // C2: two devices on the same session. Another device saves while «Modifica» holds changes here: «Salva» asks
+  // «Ricarica» or «Tieni la mia», never overwrites in silence. The other device is simulated through the core in
+  // memory (the walk-through has no account backend).
+  const eventId = await sheet.getAttribute("data-event");
+  const saveElsewhere = (focus) =>
+    page.evaluate(
+      async ([id, f]) => {
+        const c = window.tramaTestCore;
+        const [s] = await c.listSessions([id]);
+        await c.saveSession(id, { md: s.md, plannedRpe: s.plannedRpe, focus: f, doc: s.doc }, s.version);
+      },
+      [eventId, focus],
+    );
+  const storedFocus = () =>
+    page.evaluate(async (id) => (await window.tramaTestCore.listSessions([id]))[0].focus, eventId);
+  const focusBox = sheet.getByRole("textbox", { name: "Obiettivo", exact: true });
+  const conflict = page.getByRole("alertdialog", { name: "Modificato da un altro dispositivo" });
+  await sheet.getByRole("tab", { name: "Modifica" }).click();
+  await focusBox.fill("Obiettivo da questo dispositivo");
+  await saveElsewhere("Obiettivo dall'altro dispositivo");
+  await sheet.getByRole("button", { name: "Salva", exact: true }).click();
+  await conflict.waitFor({ timeout: 5000 });
+  check(
+    (await storedFocus()) === "Obiettivo dall'altro dispositivo",
+    "seduta salvata da un altro dispositivo: «Salva» apre la finestra e non sovrascrive",
+  );
+  await conflict.getByRole("button", { name: "Ricarica" }).click();
+  await sheet.getByRole("tab", { name: "Scheda", selected: true }).waitFor({ timeout: 5000 });
+  await sheet.getByRole("tab", { name: "Modifica" }).click();
+  check(
+    (await focusBox.inputValue()) === "Obiettivo dall'altro dispositivo",
+    "«Ricarica» mostra la seduta salvata dall'altro dispositivo",
+  );
+  await focusBox.fill("Obiettivo da questo dispositivo");
+  await saveElsewhere("Secondo salvataggio altrove");
+  await sheet.getByRole("button", { name: "Salva", exact: true }).click();
+  await conflict.getByRole("button", { name: "Tieni la mia" }).click();
+  await sheet.getByText("Seduta salvata.").waitFor({ timeout: 5000 });
+  check(
+    (await storedFocus()) === "Obiettivo da questo dispositivo",
+    "«Tieni la mia» salva sopra l'altra versione, scegliendolo",
+  );
   // Readiness (F3): nothing without consent; the coach records it and enters wellness with a note.
   // The session is a sheet over the right side of the page: the ✕ in its header is always on screen (22/11), and
   // Esc closes it too, giving the week back.

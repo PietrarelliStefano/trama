@@ -1,6 +1,12 @@
 /** Italian strings of the shared components (@trama/ui). The apps pass their own labels where they differ. */
 export const it = {
   cancel: "Annulla",
+  conflict: {
+    title: "Modificato da un altro dispositivo",
+    reload: "Ricarica",
+    keep: "Tieni la mia",
+    hint: "«Ricarica» prende la versione salvata e scarta le tue modifiche; «Tieni la mia» salva la tua al posto dell'altra.",
+  },
   confirm: "Conferma",
   save: "Salva",
   close: "Chiudi",
