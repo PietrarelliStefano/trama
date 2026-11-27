@@ -76,7 +76,7 @@ async function signedIn(credentials: string) {
 
 // C2 on the real project: two devices of the same account on one session, and another account that sees nothing.
 describe.skipIf(!url || !key || !account)("versione sui salvataggi (due dispositivi dello stesso account)", () => {
-  let first: ReturnType<typeof createClient> | null = null;
+  let first: Awaited<ReturnType<typeof signedIn>> | null = null;
   let clubId = "";
 
   afterAll(async () => {
