@@ -254,6 +254,8 @@ Import: il backup di TrainMind porta ora anche metodo (`squadra.info`) e piano/d
 
 ## Prossimi passi
 
+**Piano delle criticità del repo `trama` chiuso il 27/11/2026** (C1–C8 su `main`, PR #164, #166–#172; dettagli nelle Decisioni). Restano a Stefano: due account di prova e i segreti `SUPABASE_TEST_URL`, `SUPABASE_TEST_KEY`, `SUPABASE_TEST_USER_A/B` su GitHub (job `integration`); tetto di spesa mensile sulla console del fornitore AI; cancellare i rami già uniti (`pnpm branches:merged`, compreso `c7-account` creato per errore) e attivare «Automatically delete head branches»; decidere se screenshot di «Segnala» e clip si cancellano con l'account; togliere l'alias `sync:matchmind` quando `trama-match` non lo cita più. Ora si può fare la prova sul campo A1.
+
 **Piani di azione del 27/11/2026** (dall'analisi dei due repo): `docs/PIANO_CRITICITA.md` (C1 e C2 prima della prova sul campo A1), `docs/PIANO_ESTETICA.md`, `docs/PIANO_FUNZIONALITA.md` (dopo A2, salvo F2). Ogni piano ha in fondo la frase di avvio; chi prende un blocco scrive qui «in corso: blocco, data».
 
 **Trama 2.0 (dal 23/11/2026):** T1 – Correzioni rapide, T2 – Token 2.0, T3 – `packages/ui`, T4 – Colonna e guscio, T5 – Oggi e Settimana, T6 – Seduta e modalità campo, T7 – Stagione, Metodo e modello, Libreria, T8 – Squad, T9 – Squadra, T10 – Board e T11 – Telefono, iPad, accessibilità **fatte**: il piano 2.0 è completo (vedi Decisioni; per T2 manca `pnpm sync:match` verso `trama-match`); le pagine nuove usano solo `@trama/ui` e `styles.css` può solo calare. Rimasto aperto: le tabelle larghe rimaste fuori da `DataTable` (Visti in partita, Importa da TrainMind, Condivise) scorrono ancora dentro di sé.
