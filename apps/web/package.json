@@ -28,7 +28,7 @@
     "@trama/plans": "workspace:*",
     "@trama/tokens": "workspace:*",
     "@trama/ui": "workspace:*",
-    "jspdf": "3.0.3",
+    "jspdf": "4.2.1",
     "lucide-react": "1.66.0",
     "motion": "^14.14.0",
     "react": "18.3.1",

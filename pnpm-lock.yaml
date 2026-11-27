@@ -121,8 +121,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       jspdf:
-        specifier: 3.0.3
-        version: 3.0.3
+        specifier: 4.2.1
+        version: 4.2.1
       lucide-react:
         specifier: 1.66.0
         version: 1.66.0(@types/react@18.3.31)(react@18.3.1)
@@ -1433,8 +1433,8 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  jspdf@3.0.3:
-    resolution: {integrity: sha512-eURjAyz5iX1H8BOYAfzvdPfIKK53V7mCpBTe7Kb16PaM8JSXEcUQNBQaiWMI8wY5RvNOPj4GccMjTlfwRBd+oQ==}
+  jspdf@4.2.1:
+    resolution: {integrity: sha512-YyAXyvnmjTbR4bHQRLzex3CuINCDlQnBqoSYyjJwTP2x9jDLuKDzy7aKUl0hgx3uhcl7xzg32agn5vlie6HIlQ==}
 
   keyv@4.5.4:
     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
@@ -2861,7 +2861,7 @@ snapshots:
 
   json5@2.2.3: {}
 
-  jspdf@3.0.3:
+  jspdf@4.2.1:
     dependencies:
       '@babel/runtime': 7.29.15
       fast-png: 6.4.0
