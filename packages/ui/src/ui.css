@@ -723,6 +723,13 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+/* A name that stays on one line (plan E3: the readiness), cut with an ellipsis when the row is narrow. */
+.tu-one-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .tu-row-meta {
   color: var(--trama-text-muted);
   font-size: var(--trama-type-label-size);
@@ -2251,10 +2258,14 @@ button.tu-day-card:hover {
   font-size: 0.75rem;
   line-height: 1.3;
 }
-.tu-day-card li {
+/* Names of the exercises on two lines before the cut (plan E3): «Attivazione: …» said too little. */
+.tu-day-card li > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .tu-day-card-mark {
   position: absolute;

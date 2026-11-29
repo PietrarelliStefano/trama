@@ -303,3 +303,10 @@ export async function patchWeek(teamId: string, monday: string, change: WeekPart
 /** Some fields of the week's plan (see `patchWeek`). */
 export const patchWeekPlan = (teamId: string, monday: string, patch: Partial<WeekPlan>, base?: Partial<WeekPlan>) =>
   patchWeek(teamId, monday, { plan: patch }, base && { plan: base });
+
+/** The title of a day's card without the MD label the day already shows («Attivazione · MD-1» → «Attivazione»). */
+export const cardTitle = (title: string, md: string | null | undefined) => {
+  if (!md) return title;
+  const short = title.replace(new RegExp(`\\s*[·•\\-–—:]?\\s*${md.replace(/[+]/g, "\\+")}\\s*$`), "").trim();
+  return short || title;
+};

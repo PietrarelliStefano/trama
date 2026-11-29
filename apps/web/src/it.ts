@@ -303,11 +303,12 @@ export const it = {
           load: (ratio: number) => `Carico 7 giorni ${ratio.toFixed(2)} volte il riferimento`,
         },
         enter: "Benessere",
-        consent: "Registra consenso",
-        consentTitle: "Consenso per il benessere",
-        consentText: (name: string) =>
-          `Confermo di avere il consenso scritto di ${name} (o di un genitore, se minorenne) al trattamento dei dati sul benessere: sonno, stress, fatica, dolori e note sullo stato fisico, visibili solo ad allenatore, vice e preparatore atletico e cancellati dopo 12 mesi.`,
-        consentSave: "Registra il consenso",
+        consentsMissing: (n: number) =>
+          n === 1 ? "Registra il consenso mancante" : `Registra i ${n} consensi mancanti`,
+        consentsTitle: "Consensi per il benessere",
+        consentsText:
+          "Confermo di avere il consenso scritto dei giocatori segnati (o di un genitore, se minorenni) al trattamento dei dati sul benessere: sonno, stress, fatica, dolori e note sullo stato fisico, visibili solo ad allenatore, vice e preparatore atletico e cancellati dopo 12 mesi.",
+        consentsSave: (n: number) => (n === 1 ? "Registra 1 consenso" : `Registra ${n} consensi`),
         revoke: "Revoca consenso",
         confirmRevoke: "Revocare il consenso? Lo staff smetterà subito di vedere il benessere del giocatore.",
         wellnessTitle: (name: string) => `Benessere · ${name}`,
@@ -340,8 +341,9 @@ export const it = {
           : `${n} sedute hanno ancora la MD di prima: la partita si è spostata.`,
       relabel: "Aggiorna le MD",
       moreExercises: (n: number) => (n === 1 ? "+1 esercizio" : `+${n} esercizi`),
-      kpiChange: "previsto sul fatto della settimana prima",
-      changeWarn: "oltre ±15% sulla settimana prima: rivedi il carico",
+      kpiChange: "carico previsto rispetto alla settimana scorsa",
+      changeWarn: "oltre ±15% rispetto alla settimana scorsa: rivedi il carico",
+      noData: "nessun dato",
       kpiMonotony: "monotonia prevista (meglio sotto 2)",
       emptyWeek: "Settimana ancora vuota",
       emptyWeekHint:

@@ -666,8 +666,12 @@ try {
   await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
   const ready = page.locator("li.tu-row", { hasText: "Giocatore Tre" });
   check((await ready.textContent()).includes("Nessun consenso"), "senza consenso la prontezza è grigia e lo dice");
-  await ready.getByRole("button", { name: "Registra consenso" }).click();
-  await page.getByRole("button", { name: "Registra il consenso" }).click();
+  // E3: one action for the missing consents; each player ticked on its own (only Tre here).
+  await page.getByRole("button", { name: /^Registra (il consenso mancante|i \d+ consensi mancanti)$/ }).click();
+  const consents = page.getByRole("dialog", { name: "Consensi per il benessere" });
+  for (const box of await consents.getByRole("checkbox").all())
+    if (!(await box.evaluate((el) => el.parentElement.textContent.includes("Giocatore Tre")))) await box.uncheck();
+  await consents.getByRole("button", { name: "Registra 1 consenso" }).click();
   await ready.getByRole("button", { name: "Benessere" }).waitFor({ timeout: 5000 });
   await ready.getByRole("button", { name: "Benessere" }).click();
   await page.getByLabel("Dolori muscolari").selectOption("6");

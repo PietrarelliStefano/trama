@@ -90,6 +90,7 @@ import {
   toWeekEvents,
   type TemplateOptions,
   type WeekData,
+  cardTitle,
 } from "./week";
 
 const t = it.modules.train;
@@ -551,7 +552,7 @@ export default function TrainPage() {
   // As TrainMind: what is planned against what was done the week before, with a warning beyond ±15%.
   const change = loads && prevLoads ? weekChange(loads.plannedWeek.load, prevLoads.realWeek.load) : null;
   const changeWarn = change !== null && Math.abs(change) > 15;
-  const changeLabel = change === null ? "—" : `${change > 0 ? "+" : ""}${change}%`;
+  const changeLabel = change === null ? t.noData : `${change > 0 ? "+" : ""}${change}%`;
   const print = /^#\/settimana\/stampa\/([\w-]+)/.exec(location.hash)?.[1];
   if (print && team) return <PrintSession team={team} eventId={print} />;
   const field = /^#\/settimana\/campo\/([\w-]+)/.exec(location.hash)?.[1];
@@ -808,7 +809,7 @@ export default function TrainPage() {
                                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                                   />
                                 )}
-                                <b>{i.event.title ?? t.session}</b>
+                                <b>{cardTitle(i.event.title ?? t.session, i.session?.md ?? week.md[i.day])}</b>
                                 {week.compressed &&
                                   overCompressedCap(
                                     (i.session?.md ?? null) as MdLabel | null,
@@ -831,7 +832,9 @@ export default function TrainPage() {
                                   return items.length ? (
                                     <ul>
                                       {items.slice(0, 4).map((e, k) => (
-                                        <li key={e.id ?? k}>{e.name}</li>
+                                        <li key={e.id ?? k}>
+                                          <span>{e.name}</span>
+                                        </li>
                                       ))}
                                       {items.length > 4 && (
                                         <li className="muted">{t.moreExercises(items.length - 4)}</li>
