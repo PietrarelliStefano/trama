@@ -17,6 +17,7 @@ import {
   WeekSwitch,
   WeekSwitchLabel,
   AddCard,
+  AiButton,
   Button,
   Card,
   CardGrid,
@@ -222,12 +223,13 @@ export function Catalog() {
         />
 
         <h2 className="cat-group">{c.groups.base}</h2>
-        <Block name="Button">
+        <Block name="Button · AiButton">
           <FieldRow>
             <Button variant="primary">{c.primary}</Button>
             <Button>{c.secondary}</Button>
             <Button variant="quiet">{c.quiet}</Button>
             <Button variant="danger">{c.danger}</Button>
+            <AiButton>{c.ai}</AiButton>
             <Button icon={Plus}>{c.add}</Button>
             <Button size="sm">{c.small}</Button>
             <Button disabled>{c.disabled}</Button>

@@ -619,18 +619,6 @@ export default function TrainPage() {
               }
               actions={
                 <>
-                  {week && (
-                    <Button
-                      aria-expanded={planOpen}
-                      onClick={() => {
-                        setOpen(null);
-                        setPlanOpen(!planOpen);
-                      }}
-                    >
-                      {it.modules.train.plan.title}
-                    </Button>
-                  )}
-                  {canEdit && week && <Button onClick={() => setCopying(true)}>{t.copyOpen}</Button>}
                   {canEdit && aiOn.train && (
                     <WeekDraftButton team={team} monday={monday} onApplied={() => void reload()} />
                   )}
@@ -642,8 +630,26 @@ export default function TrainPage() {
                       options={[{ value: monday, label: "" }]}
                     />
                   )}
-                  {/* The less frequent actions of the week («si sposta, non si toglie»). */}
-                  {canEdit && week && <Menu items={[{ label: t.template, onSelect: () => setTemplating(true) }]} />}
+                  {/* The less frequent actions of the week («si sposta, non si toglie»): two actions in view (E2). */}
+                  {week && (
+                    <Menu
+                      items={[
+                        {
+                          label: it.modules.train.plan.title,
+                          onSelect: () => {
+                            setOpen(null);
+                            setPlanOpen(!planOpen);
+                          },
+                        },
+                        ...(canEdit
+                          ? [
+                              { label: t.copyOpen, onSelect: () => setCopying(true) },
+                              { label: t.template, onSelect: () => setTemplating(true) },
+                            ]
+                          : []),
+                      ]}
+                    />
+                  )}
                 </>
               }
             />

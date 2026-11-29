@@ -5,7 +5,7 @@
  * the state («Svolta»), attendance and RPE, how each exercise went, «Salva in libreria», notes, quick ratings
  * and guests. Saving a session as held puts its exercises in the library (TrainMind's `saveToLibrary`).
  */
-import { Chip, Tabs, useConfirm, useConflict, type DayKind } from "@trama/ui";
+import { Chip, Tabs, useConfirm, useConflict, type DayKind, AiButton } from "@trama/ui";
 import { AttendancePanel } from "../../team/Calendar";
 import {
   outOn,
@@ -1026,8 +1026,7 @@ export function SessionPanel({
         <div className="row">
           <button onClick={() => setPicking(true)}>+ {s.add}</button>
           {aiOn.train && (
-            <button
-              className="ai-button"
+            <AiButton
               disabled={generating}
               onClick={async () => {
                 setError("");
@@ -1056,7 +1055,7 @@ export function SessionPanel({
               }}
             >
               {generating ? ai.thinking : ai.generateSession}
-            </button>
+            </AiButton>
           )}
           {aiOn.train && items.length > 0 && (
             <button disabled={aiWork !== null} onClick={() => void runGroupAi("adapt")}>
@@ -1077,9 +1076,9 @@ export function SessionPanel({
             <span>{ai.askExercise}</span>
             <input value={ask} placeholder={ai.askExerciseHint} onChange={(x) => setAsk(x.target.value)} />
           </label>
-          <button type="submit" className="ai-button" disabled={aiWork !== null}>
+          <AiButton type="submit" disabled={aiWork !== null}>
             {aiWork === "new" ? ai.thinking : ai.newExercise}
-          </button>
+          </AiButton>
         </form>
       )}
       <div className="row end edit-actions">

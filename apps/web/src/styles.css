@@ -1209,9 +1209,6 @@ ul.field-rpe {
 }
 
 /* Trama Train AI: week draft, assistant */
-.ai-button {
-  border-color: var(--focus);
-}
 .ai-days {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

@@ -28,6 +28,33 @@ const check = (ok, label) => {
   if (!ok) failed = true;
 };
 
+/**
+ * E2: the visible controls with the amber background of the suite (buttons, links, summaries), also inside the
+ * board's Web Components; the page shows at most one.
+ */
+const amberControls = (page) =>
+  page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.background = "var(--trama-accent)";
+    document.body.append(probe);
+    const amber = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const found = [];
+    const walk = (root) => {
+      for (const el of root.querySelectorAll("*")) {
+        if (el.shadowRoot) walk(el.shadowRoot);
+        if (!el.matches("button, a, summary, [role=button]")) continue;
+        const r = el.getBoundingClientRect();
+        const st = getComputedStyle(el);
+        if (!r.width || !r.height || st.visibility === "hidden" || el.closest("[hidden], dialog:not([open])")) continue;
+        if (st.backgroundColor === amber) found.push((el.textContent || el.getAttribute("aria-label") || "").trim());
+      }
+    };
+    walk(document);
+    return found;
+  });
+/** The less frequent actions of the week sit in its «Altre azioni» menu (E2: two actions in view). */
+let weekMenu;
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
@@ -49,6 +76,10 @@ try {
     void d.dismiss();
   });
   await page.goto(`http://localhost:${PORT}/`);
+  weekMenu = async (item) => {
+    await page.locator(".tu-page-head").getByRole("button", { name: "Altre azioni", exact: true }).click();
+    await page.getByRole("menuitem", { name: item }).click();
+  };
 
   const google = page.getByRole("button", { name: "Continua con Google" });
   if (
@@ -102,15 +133,17 @@ try {
   check(true, "salvataggio automatico dopo la modifica");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-board.png` });
 
-  await page.locator(".tu-segment", { hasText: "Riproduci" }).click();
-  check(await page.locator("trama-board-player").isVisible(), "modalità Riproduci con il player");
+  {
+    const amber = await amberControls(page);
+    check(
+      amber.length === 1 && /Riproduci/.test(amber[0]),
+      `lavagna: l'unica azione ambra è «Riproduci» sul campo (${amber.join(" · ")})`,
+    );
+  }
+  await page.locator(".tu-segment", { hasText: "Anteprima" }).click();
+  check(await page.locator("trama-board-player").isVisible(), "«Anteprima» riproduce la lavagna con il player");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-player.png` });
   await page.locator(".tu-segment", { hasText: "Modifica" }).click();
-  check(
-    (await page.locator(".board-page .bar .tu-btn--primary").count()) === 1,
-    "una sola azione ambra nella barra della lavagna",
-  );
-
   // Phase camera (board/3): chosen in the phase's panel, saved in the board, followed in «Riproduci» and videos.
   await page.locator("trama-board-editor").getByLabel("Telecamera (Riproduci e video)").selectOption("ball2");
   await page.waitForSelector(".tu-save.is-saved", { timeout: 5000 });
@@ -448,8 +481,7 @@ try {
     await page.getByRole("link", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
   await nav.getByRole("link", { name: "Train" }).click();
-  await page.getByRole("button", { name: "Altre azioni" }).click();
-  await page.getByRole("menuitem", { name: "Settimana tipo" }).click();
+  await weekMenu("Settimana tipo");
   await page.getByRole("button", { name: "Crea le sedute" }).click();
   await page.locator(".tu-day-card").first().waitFor({ timeout: 5000 });
   const cards = await page.locator("button.tu-day-card").count();
@@ -468,7 +500,7 @@ try {
     { timeout: 5000 },
   );
   check(true, "obiettivo della settimana in vista, salvato da solo");
-  await page.getByRole("button", { name: "Partita della settimana" }).click();
+  await weekMenu("Partita della settimana");
   await page.getByLabel("Giorno della partita").selectOption({ label: "sabato" });
   await page.waitForFunction(
     () => document.querySelectorAll(".tu-week-day")[5]?.querySelector(".tu-chip")?.textContent === "MD",
@@ -998,8 +1030,7 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".tu-week").length === 1);
   const chips = await page.locator(".tu-week-day-head .tu-chip").allTextContents();
   check(chips.join(" ") === "MD+2 MD-1 MD MD+1 MD-1 MD MD+1", `settimana compressa rietichettata (${chips.join(" ")})`);
-  await page.getByRole("button", { name: "Altre azioni" }).click();
-  await page.getByRole("menuitem", { name: "Settimana tipo" }).click();
+  await weekMenu("Settimana tipo");
   await page.getByRole("button", { name: "Crea le sedute" }).click();
   await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
   const titles = await page.locator("button.tu-day-card b").allTextContents();
@@ -1476,7 +1507,7 @@ try {
   check(true, "uscendo subito dal Metodo l'ultima modifica è salvata comunque");
   await page.getByRole("tab", { name: "Settimana" }).click();
   // «Partita della settimana» lives in a side panel (plan 2.0, T5).
-  await page.getByRole("button", { name: "Partita della settimana" }).click();
+  await weekMenu("Partita della settimana");
   await page.getByLabel("Sistema per la partita").selectOption("1-4-3-3");
   await page.getByLabel("Idea tattica della partita").fill("Pressione alta sul loro terzino");
   if (SHOTS) {
@@ -1696,7 +1727,7 @@ try {
   await page.getByRole("button", { name: "Questa settimana" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
-  await page.getByRole("button", { name: "Partita della settimana" }).click();
+  await weekMenu("Partita della settimana");
   await page.getByRole("button", { name: "Com'è andata?" }).click();
   await page.getByLabel("Gol fatti", { exact: true }).fill("1");
   await page.getByLabel("Gol subiti", { exact: true }).fill("3");
@@ -1758,7 +1789,7 @@ try {
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.locator("button.tu-day-card", { hasText: "Ripresa staff" }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Settimana successiva" }).click();
-  await page.getByRole("button", { name: "Copia e modelli" }).click();
+  await weekMenu("Copia e modelli");
   await page.getByRole("button", { name: "Riempi la settimana" }).click();
   await page.getByText(/sedute? creat/).waitFor({ timeout: 10_000 });
   await page.getByLabel("Nome del modello").fill("Settimana di prova");
@@ -2132,6 +2163,7 @@ try {
   const a11yPages = phonePages.filter(([name]) => name !== "squalifiche");
   const lowContrast = new Set();
   const smallTargets = new Set();
+  const loudActions = [];
   const scrolls = [];
   let textsChecked = 0;
   for (const width of [390, 820, 1280]) {
@@ -2144,6 +2176,10 @@ try {
       if (SHOTS) {
         mkdirSync(`${SHOTS}/t11`, { recursive: true });
         await page.screenshot({ path: `${SHOTS}/t11/${name}-${width}.png`, fullPage: true });
+      }
+      if (width === 1280) {
+        const amber = await amberControls(page);
+        if (amber.length > 1) loudActions.push(`${name}: ${amber.join(" · ")}`);
       }
       const report = await page.evaluate((touch) => {
         // «rgb(r g b / a)» or, from color-mix(), «color(srgb r g b / a)» with channels from 0 to 1.
@@ -2228,6 +2264,7 @@ try {
     `contrasto del testo ≥ 4,5:1 (3:1 per il testo grande) ${[...lowContrast].slice(0, 15).join(" | ")}`,
   );
   check(smallTargets.size === 0, `bersagli ≥ 44 px su telefono e iPad ${[...smallTargets].slice(0, 15).join(" | ")}`);
+  check(loudActions.length === 0, `al massimo un pulsante ambra per schermata ${loudActions.join(" | ")}`);
   await page.evaluate(() => {
     localStorage.removeItem("trama.theme");
     document.documentElement.dataset.theme = "dark";

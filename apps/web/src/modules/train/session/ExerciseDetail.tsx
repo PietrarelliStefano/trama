@@ -1,4 +1,5 @@
 /** One exercise of the session, edited in a dialog: name, phase, minutes, players, text, drawing, AI. */
+import { AiButton } from "@trama/ui";
 import { type Drill } from "@trama/core-data";
 import { type Exercise } from "@trama/method";
 import { useState } from "react";
@@ -263,14 +264,14 @@ export function ExerciseDialog({
               <span>{ai.change}</span>
               <input value={change} placeholder={ai.changeHint} onChange={(x) => setChange(x.target.value)} />
             </label>
-            <button
+            <AiButton
               type="button"
-              className="ai-button"
+
               disabled={aiBusy}
               onClick={() => void runAi(() => aiTools.replace(e, change))}
             >
               {aiBusy ? ai.thinking : ai.replace}
-            </button>
+            </AiButton>
             <button type="button" disabled={aiBusy} onClick={() => void runAi(() => aiTools.draw(e))}>
               {ai.drawAi}
             </button>

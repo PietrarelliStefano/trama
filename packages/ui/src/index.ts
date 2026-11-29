@@ -3,7 +3,7 @@
  * `@trama/tokens/tokens.css`. Same specification as Trama Match's own `components/` (decision of 23/11).
  */
 export {
-  Button,
+  AiButton, Button,
   ButtonLink,
   cx,
   Field,

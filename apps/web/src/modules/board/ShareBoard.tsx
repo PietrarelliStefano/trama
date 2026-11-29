@@ -46,7 +46,6 @@ export function ShareBoard({
         {store.kind === "local" && <p className="muted small">{it.shareLocal}</p>}
         {slug === null && (
           <button
-            className="primary"
             onClick={() =>
               run(async () => {
                 // The link shows what is stored: write the latest edit first.

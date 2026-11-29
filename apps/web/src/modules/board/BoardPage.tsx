@@ -146,13 +146,11 @@ export function BoardPage({ id }: { id: string }) {
           onChange={setMode}
           options={[
             { value: "edit", label: it.edit },
-            { value: "play", label: it.play },
+            { value: "play", label: it.preview },
           ]}
         />
-        {/* The one amber action of the page (BRAND §10): showing the board to the team. */}
-        <Button variant="primary" onClick={() => setPresenting(true)}>
-          {it.present}
-        </Button>
+        {/* Neutral: the one amber action of the page is «Riproduci» on the pitch (decision of Stefano, 27/11). */}
+        <Button onClick={() => setPresenting(true)}>{it.present}</Button>
         <ShareBoard store={store} boardId={doc.id} flush={flush} />
         <details className="export" name="board-menu">
           <summary>{it.export}</summary>

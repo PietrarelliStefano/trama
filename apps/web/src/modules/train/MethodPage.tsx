@@ -3,7 +3,7 @@
  * model in the coach's words, session structure, style of the days, per phase what the coach wants and what
  * the team does today, space per player, staff, warm-up and final game, the coach's switches for the AI.
  */
-import { Button, Drawer, EmptyState, Notice, Section, TimeField, useToast } from "@trama/ui";
+import { Button, Drawer, EmptyState, Notice, Section, TimeField, useToast, AiButton } from "@trama/ui";
 import type { Team } from "@trama/core-data";
 import {
   addDays,
@@ -298,9 +298,9 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
         <>
           {canEdit && aiOn.train && (
             <div className="row">
-              <button className="ai-button" disabled={reading} onClick={() => void fillToday()}>
+              <AiButton disabled={reading} onClick={() => void fillToday()}>
                 {reading ? t.todayReading : t.todayFill}
-              </button>
+              </AiButton>
             </div>
           )}
           {GAME_PHASES.map((ph) => {

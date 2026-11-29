@@ -3,7 +3,19 @@
  * ones beside them, filters by origin («I miei», «Base») and category, new exercises and changes with the drawing,
  * «Crea con l'assistente», tags for the suggestions (principles, objective, load, players, MD days, categories).
  */
-import { Button, EmptyState, Field, FieldRow, IconButton, Input, Notice, Select, useConfirm, Section } from "@trama/ui";
+import {
+  Button,
+  EmptyState,
+  Field,
+  FieldRow,
+  IconButton,
+  Input,
+  Notice,
+  Select,
+  useConfirm,
+  Section,
+  AiButton,
+} from "@trama/ui";
 import { X } from "lucide-react";
 import type { Drill, DrillTags, DrillUsage, Principle, Team } from "@trama/core-data";
 import { GAME_PHASES, mondayOf, type Exercise } from "@trama/method";
@@ -382,9 +394,9 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
             <span>{t.askAi}</span>
             <input value={ask} placeholder={t.askAiHint} onChange={(x) => setAsk(x.target.value)} />
           </label>
-          <button type="submit" className="ai-button" disabled={asking || !ask.trim()}>
+          <AiButton type="submit" disabled={asking || !ask.trim()}>
             {asking ? it.modules.train.ai.thinking : t.createWithAi}
-          </button>
+          </AiButton>
         </form>
       )}
       {!drills.length && !base.length && <EmptyState title={t.empty} />}
