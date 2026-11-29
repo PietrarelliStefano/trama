@@ -399,4 +399,3 @@ describe("assistant actions (E2)", () => {
     expect(out).toContain("<svg");
   });
 });
-
