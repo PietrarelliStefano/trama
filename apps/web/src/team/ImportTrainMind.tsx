@@ -2,7 +2,7 @@
  * Import of a TrainMind classic backup into a new team (block 4 of docs/ARCHITETTURA.md §6): summary
  * before writing, then the comparison with TrainMind's own numbers read back from the core.
  */
-import { DataTable } from "@trama/ui";
+import { DataTable, Section } from "@trama/ui";
 import { FilePick } from "../FilePick";
 import {
   applyContent,
@@ -67,8 +67,7 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
   };
 
   return (
-    <section className="panel stack" aria-label={it.importTm.title}>
-      <h2>{it.importTm.title}</h2>
+    <Section title={it.importTm.title} label={it.importTm.title}>
       {!result && <p className="muted">{it.importTm.intro}</p>}
       {!result && (
         <FilePick
@@ -222,6 +221,6 @@ export function ImportTrainMind({ onClose, onStart }: { onClose?: () => void; on
           </div>
         </>
       )}
-    </section>
+    </Section>
   );
 }

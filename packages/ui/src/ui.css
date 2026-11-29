@@ -622,9 +622,21 @@
   min-width: 0;
 }
 .tu-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--trama-space-2);
   margin-bottom: 6px;
   color: var(--trama-text-muted);
   font: 600 var(--trama-type-label-size) / 1 var(--trama-font-text);
+}
+/* The product's colour only in the slanted mark beside the breadcrumb (plan E1), as beside the section titles. */
+.tu-eyebrow::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 10px;
+  background: var(--prod, var(--trama-text-muted));
+  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
 }
 .tu-page-title {
   margin: 0;

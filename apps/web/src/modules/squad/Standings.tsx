@@ -1,6 +1,6 @@
 /** The league table (parity with TrainMind's «Classifica»): copied by the coach, read by the AI. */
 import type { StandingRow, Standings as Table, Team } from "@trama/core-data";
-import { DataTable } from "@trama/ui";
+import { DataTable, Section } from "@trama/ui";
 import { useEffect, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -48,8 +48,7 @@ export function Standings({ team, canEdit }: { team: Team; canEdit: boolean }) {
         rows: draft.rows.map((r, k) => (k === i ? { ...r, ...patch } : patch.ours ? { ...r, ours: false } : r)),
       });
     return (
-      <section className="panel stack" aria-label={t.title}>
-        <h2>{t.title}</h2>
+      <Section title={t.title} label={t.title}>
         <div className="row">
           <label className="field">
             <span>{t.updated}</span>
@@ -153,16 +152,16 @@ export function Standings({ team, canEdit }: { team: Team; canEdit: boolean }) {
             {t.save}
           </button>
         </div>
-      </section>
+      </Section>
     );
   }
 
   return (
-    <section className="panel stack" aria-label={t.title}>
-      <div className="row between">
-        <h2>{t.title}</h2>
-        {table?.updated && <span className="muted small">{table.updated}</span>}
-      </div>
+    <Section
+      title={t.title}
+      label={t.title}
+      actions={<>{table?.updated && <span className="muted small">{table.updated}</span>}</>}
+    >
       {!table?.rows.length ? (
         <p className="muted">{t.empty}</p>
       ) : (
@@ -207,6 +206,6 @@ export function Standings({ team, canEdit }: { team: Team; canEdit: boolean }) {
           </button>
         </div>
       )}
-    </section>
+    </Section>
   );
 }

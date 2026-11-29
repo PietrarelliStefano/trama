@@ -62,7 +62,8 @@ export const ui = {
     accentVeil: "rgba(230, 173, 70, 0.16)",
     select: "#1D6A46",
     focus: "#2A62C9",
-    danger: "#C93C37",
+    // Text and marks in red: ≥ 4.5:1 also on the page background (plan E1: sections sit on it, no panel behind).
+    danger: "#B8352F",
     dangerFill: "#C93C37",
     dangerInk: "#FFFFFF",
     warning: "#A14E0E",

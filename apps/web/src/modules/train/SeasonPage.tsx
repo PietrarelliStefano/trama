@@ -290,9 +290,7 @@ function Coverage({ team, cycle, data, canEdit }: { team: Team; cycle: Cycle; da
   const max = Math.max(1, ...shown.map((r) => r.total));
   return (
     <>
-      <section className="panel stack" aria-label={t.coverage}>
-        <h2>{t.coverage}</h2>
-        <p className="muted">{t.coverageIntro(Math.round(result.total))}</p>
+      <Section title={t.coverage} label={t.coverage} intro={t.coverageIntro(Math.round(result.total))}>
         {!shown.length && <p className="muted">{t.noCoverage}</p>}
         <ul className="coverage">
           {shown.map((r) => (
@@ -309,7 +307,7 @@ function Coverage({ team, cycle, data, canEdit }: { team: Team; cycle: Cycle; da
           ))}
         </ul>
         {result.unmatched > 0 && <p className="muted small">{t.unmatched(Math.round(result.unmatched))}</p>}
-      </section>
+      </Section>
       <SeenInMatches
         team={team}
         principles={data.principles}
@@ -385,15 +383,21 @@ export function SeasonPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
   const nextStart = last ? addDays(last.endsOn, 1) : mondayOf(season.startsOn);
   return (
     <>
-      <section className="panel stack" aria-label={t.title}>
-        <div className="row between">
-          <h2>
+      <Section
+        title={
+          <>
             {t.title} {season.name}
-          </h2>
-          <span className="muted">
-            {shortDate(season.startsOn)} – {shortDate(season.endsOn)}
-          </span>
-        </div>
+          </>
+        }
+        label={t.title}
+        actions={
+          <>
+            <span className="muted">
+              {shortDate(season.startsOn)} – {shortDate(season.endsOn)}
+            </span>
+          </>
+        }
+      >
         <div className="row">
           <button
             onClick={() => {
@@ -465,7 +469,7 @@ export function SeasonPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
             </button>
           </div>
         )}
-      </section>
+      </Section>
       {cycle && (
         <>
           <CycleEditor key={cycle.id} cycle={cycle} data={data} canEdit={canEdit} onChange={reload} />

@@ -27,6 +27,8 @@ describe("contrast (BRAND §3: WCAG AA)", () => {
     expect(contrast(t.textMuted, t.panel)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.accentText, t.panel)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.dangerInk, t.dangerFill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.danger, t.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.danger, t.panel)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.fieldBorder, t.panel)).toBeGreaterThanOrEqual(3);
     expect(contrast(t.focus, t.panel)).toBeGreaterThanOrEqual(3);
     expect(contrast(t.select, t.panel)).toBeGreaterThanOrEqual(3);

@@ -3,7 +3,7 @@
  * ones beside them, filters by origin («I miei», «Base») and category, new exercises and changes with the drawing,
  * «Crea con l'assistente», tags for the suggestions (principles, objective, load, players, MD days, categories).
  */
-import { Button, EmptyState, Field, FieldRow, IconButton, Input, Notice, Select, useConfirm } from "@trama/ui";
+import { Button, EmptyState, Field, FieldRow, IconButton, Input, Notice, Select, useConfirm, Section } from "@trama/ui";
 import { X } from "lucide-react";
 import type { Drill, DrillTags, DrillUsage, Principle, Team } from "@trama/core-data";
 import { GAME_PHASES, mondayOf, type Exercise } from "@trama/method";
@@ -325,9 +325,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
       withDrawing(e, await drawExercise(team.id, await aiContext(team, mondayOf(today())), describeExercise(e))),
   };
   return (
-    <section className="panel stack" aria-label={t.title}>
-      <h2>{t.title}</h2>
-      <p className="muted">{t.intro}</p>
+    <Section title={t.title} label={t.title} intro={t.intro}>
       {error && <Notice tone="error">{error}</Notice>}
       {canEdit && (
         <div className="row">
@@ -527,6 +525,6 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
         <TagsDialog drill={editing} principles={principles} onDone={reload} onClose={() => setEditing(null)} />
       )}
       {confirmDialog}
-    </section>
+    </Section>
   );
 }
