@@ -40,7 +40,7 @@ export function TeamsPanel({
     <div className="team-side">
       <p className="small">
         <b>{title}</b>
-        {here.side !== "goalkeepers" && ids.length > 0 && (
+        {here.side !== "goalkeepers" && ids.length > 0 && s.sideStats(sideStats(ids, players)) && (
           <span className="muted"> · {s.sideStats(sideStats(ids, players))}</span>
         )}
       </p>
@@ -57,7 +57,7 @@ export function TeamsPanel({
                   if (to) onChange(moveInTeams(teams, id, to));
                 }}
               >
-                <option value="">↔</option>
+                <option value="">{s.moveTo}</option>
                 {slots.map((x, n) =>
                   x.team === here.team && x.side === here.side ? null : (
                     <option key={n} value={n}>

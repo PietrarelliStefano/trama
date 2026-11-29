@@ -1038,13 +1038,22 @@ export const it = {
         teamName: (k: number) => ["Rossi", "Blu", "Gialli", "Verdi"][k] ?? `Squadra ${k + 1}`,
         goalkeepers: "Portieri",
         movePlayer: (name: string) => `Sposta ${name}`,
-        moveTo: "Sposta a…",
+        moveTo: "Sposta in…",
         duplicateTo: "Duplica su…",
+        duplicateOn: (day: string, md: string) => `Duplica su ${day}${md ? ` ${md}` : ""}`,
         duplicated: (day: string) => `Seduta duplicata su ${day}.`,
         done: "Svolto",
         ratings: { good: "✓ Funzionato", review: "↻ Da rivedere" },
+        // E3/E4: the roles of a side in words, the zeros left out («1 difensore · 2 attaccanti · 1 mancino»).
         sideStats: (x: { DEF: number; MID: number; FWD: number; left: number }) =>
-          `D ${x.DEF} · C ${x.MID} · A ${x.FWD}${x.left ? ` · mancini ${x.left}` : ""}`,
+          [
+            x.DEF ? `${x.DEF} ${x.DEF === 1 ? "difensore" : "difensori"}` : "",
+            x.MID ? `${x.MID} ${x.MID === 1 ? "centrocampista" : "centrocampisti"}` : "",
+            x.FWD ? `${x.FWD} ${x.FWD === 1 ? "attaccante" : "attaccanti"}` : "",
+            x.left ? `${x.left} ${x.left === 1 ? "mancino" : "mancini"}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
         startersVsReserves: "Titolari contro riserve",
         startersNeedLineup: "Vigilia della partita: prepara la distinta in Squad per dividere titolari e riserve.",
         starters: "Titolari",
