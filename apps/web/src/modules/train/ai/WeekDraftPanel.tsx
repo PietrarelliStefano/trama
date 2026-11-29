@@ -5,7 +5,7 @@
  * with a confirmation, never over a session already done, at the team's times, with activation and final game.
  * The assistant can ask for it with what was agreed in the chat (event `trama:week-draft`, TrainMind's applyPlan).
  */
-import { Button, Dialog, useConfirm, Section } from "@trama/ui";
+import { Button, Dialog, useConfirm, Section, AiButton } from "@trama/ui";
 import type { Drill, Team } from "@trama/core-data";
 import {
   addDays,
@@ -431,9 +431,9 @@ export function WeekDraftButton({ team, monday, onApplied }: { team: Team; monda
 
   return (
     <>
-      <button className="ai-button" onClick={() => setDesigning(true)} disabled={busy}>
+      <AiButton onClick={() => setDesigning(true)} disabled={busy}>
         {busy ? t.thinkingFor(elapsed) : t.proposeWeek}
-      </button>
+      </AiButton>
       {designing && <DesignDialog team={team} monday={monday} onClose={() => setDesigning(false)} />}
       {busy && <p className="muted small">{t.thinkingNote}</p>}
       {(error || (mine && job.status === "error" && job.error)) && (

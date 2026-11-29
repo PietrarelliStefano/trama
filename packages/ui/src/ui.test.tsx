@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  AiButton,
   Chip,
   DayCard,
   DayStrip,
@@ -386,5 +387,15 @@ describe("ui.css (BRAND §10, plan 2.0)", () => {
   it("every class is ours (tu-) so the apps' styles never collide", () => {
     const classes = [...code.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]!);
     expect(classes.filter((c) => !c.startsWith("tu-") && !c.startsWith("is-"))).toEqual([]);
+  });
+});
+
+describe("assistant actions (E2)", () => {
+  it("carry the assistant's icon on a neutral button, never the amber one", () => {
+    const out = renderToStaticMarkup(<AiButton>Crea con l'assistente</AiButton>);
+    expect(out).toContain("tu-btn--secondary");
+    expect(out).toContain("tu-btn--ai");
+    expect(out).not.toContain("tu-btn--primary");
+    expect(out).toContain("<svg");
   });
 });

@@ -3,7 +3,7 @@
  * and the look lives in `ui.css`, which reads only the `--trama-*` variables of @trama/tokens.
  */
 import type { LucideIcon } from "lucide-react";
-import { Minus, Plus } from "lucide-react";
+import { MessagesSquare, Minus, Plus } from "lucide-react";
 import {
   useId,
   type AnchorHTMLAttributes,
@@ -26,6 +26,14 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: "md" | "sm";
   icon?: LucideIcon;
 };
+
+/**
+ * An action done by the assistant (plan E2): neutral border and the assistant's icon, never amber nor blue (blue is
+ * only the focus ring).
+ */
+export function AiButton({ className, ...rest }: Omit<ButtonProps, "icon" | "variant">) {
+  return <Button {...rest} icon={MessagesSquare} className={cx("tu-btn--ai", className)} />;
+}
 
 export function Button({ variant = "secondary", size = "md", icon: Icon, className, children, ...rest }: ButtonProps) {
   return (

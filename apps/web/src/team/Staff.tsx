@@ -139,7 +139,6 @@ export function Staff({ team }: { team: Team }) {
               />
             </Field>
             <Button
-              variant="primary"
               onClick={() =>
                 void run(async () => setLink(inviteUrl(await core.createInvite(team.id, role, fn || null))))
               }

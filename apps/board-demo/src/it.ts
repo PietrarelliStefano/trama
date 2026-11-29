@@ -50,6 +50,7 @@ export const it = {
     primary: "Salva la convocazione",
     secondary: "Annulla",
     quiet: "Dettagli",
+    ai: "Crea con l'assistente",
     danger: "Elimina",
     small: "Piccolo",
     add: "Aggiungi",

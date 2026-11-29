@@ -1670,6 +1670,8 @@ export const it = {
   back: "Lavagne",
   edit: "Modifica",
   play: "Riproduci",
+  /** The board as the team will see it, played (the editor's «Modifica» beside it). */
+  preview: "Anteprima",
   export: "Esporta",
   exportVideo: "Video",
   exportPng: "PNG della fase",
