@@ -219,6 +219,26 @@ describe("components", () => {
     expect(out).toContain('<td class="is-actions">x</td>');
   });
 
+  it("data table with details: the summary stays on the closed phone row, a button opens the rest", () => {
+    const out = html(
+      <DataTable
+        label="Rosa"
+        rows={[{ id: "a", name: "Giocatore Uno", role: "Portiere", today: "Disponibile" }]}
+        rowKey={(r) => r.id}
+        details={(r) => r.name}
+        columns={[
+          { key: "name", header: "Cognome", cell: (r) => r.name, primary: true },
+          { key: "role", header: "Ruolo", cell: (r) => r.role },
+          { key: "today", header: "Oggi", cell: (r) => r.today, summary: true },
+        ]}
+      />,
+    );
+    expect(out).toContain('class="tu-table tu-table--details"');
+    expect(out).toContain('<td data-label="Oggi" class="is-summary">Disponibile</td>');
+    expect(out).toContain('aria-expanded="false" aria-label="Dettagli: Giocatore Uno"');
+    expect(out).not.toContain("is-open");
+  });
+
   it("data table: a row can stand out or step back", () => {
     const out = html(
       <DataTable

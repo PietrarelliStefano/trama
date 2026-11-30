@@ -11,6 +11,7 @@ export const it = {
   save: "Salva",
   close: "Chiudi",
   more: "Altre azioni",
+  rowDetails: (name: string) => `Dettagli: ${name}`,
   datePlaceholder: "gg/mm/aaaa",
   dateInvalid: "Scrivi la data come gg/mm/aaaa.",
   dateMin: (day: string) => `La data non può essere prima del ${day}.`,

@@ -1,6 +1,16 @@
 /** Page structure: header, sections, rows, tables that become lists on a phone, stats and empty states. */
-import type { ButtonHTMLAttributes, FormHTMLAttributes, InputHTMLAttributes, LiHTMLAttributes, ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import type {
+  ButtonHTMLAttributes,
+  FormHTMLAttributes,
+  InputHTMLAttributes,
+  LiHTMLAttributes,
+  MouseEvent,
+  ReactNode,
+} from "react";
+import { useState } from "react";
 import { cx } from "./base";
+import { it } from "./it";
 
 /** Line above (product · context), title, facts under it and the actions of the page on the right. */
 export function PageHeader({
@@ -120,6 +130,11 @@ export interface Column<T> {
   numeric?: boolean;
   /** Actions: on a phone at the bottom of the block, without label. */
   actions?: boolean;
+  /**
+   * In a table with `details`, stays on the closed row of a phone (beside the name), without label: the state or
+   * the one control the coach touches every day.
+   */
+  summary?: boolean;
 }
 
 /**
@@ -133,6 +148,7 @@ export function DataTable<T>({
   label,
   empty,
   rowTone,
+  details,
 }: {
   columns: readonly Column<T>[];
   rows: readonly T[];
@@ -144,10 +160,26 @@ export function DataTable<T>({
    * principle to train, a number that does not match).
    */
   rowTone?: (row: T) => "highlight" | "muted" | "warn" | undefined;
+  /**
+   * On a phone each row is one compact line (number, name, the `summary` columns) that opens on a tap for the
+   * rest; the name of the row for the button that opens it («Dettagli: …»). Wide screens show every column.
+   */
+  details?: (row: T) => string;
 }) {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   if (!rows.length && empty) return <>{empty}</>;
+  const toggle = (key: string) =>
+    setOpen((now) => {
+      const next = new Set(now);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  // A tap on the row itself opens it too, unless it lands on a control of its own (link, field, button).
+  const onRow = (key: string) => (e: MouseEvent<HTMLTableRowElement>) => {
+    if (!(e.target as Element).closest("a, button, input, select, textarea, label")) toggle(key);
+  };
   return (
-    <table className="tu-table" aria-label={label}>
+    <table className={cx("tu-table", details && "tu-table--details")} aria-label={label}>
       <thead>
         <tr>
           {columns.map((c) => (
@@ -155,27 +187,50 @@ export function DataTable<T>({
               {c.header}
             </th>
           ))}
+          {details && <td className="is-toggle" />}
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
-          <tr key={rowKey(row)} className={rowTone?.(row) ? `is-${rowTone(row)}` : undefined}>
-            {columns.map((c) => (
-              <td
-                key={c.key}
-                data-label={c.primary || c.actions ? undefined : c.header}
-                className={cx(
-                  c.numeric && "is-num",
-                  c.align === "end" && "is-end",
-                  c.primary && "is-primary",
-                  c.actions && "is-actions",
-                )}
-              >
-                {c.cell(row)}
-              </td>
-            ))}
-          </tr>
-        ))}
+        {rows.map((row) => {
+          const key = rowKey(row);
+          const isOpen = open.has(key);
+          return (
+            <tr
+              key={key}
+              className={cx(rowTone?.(row) && `is-${rowTone(row)}`, details && isOpen && "is-open") || undefined}
+              onClick={details ? onRow(key) : undefined}
+            >
+              {columns.map((c) => (
+                <td
+                  key={c.key}
+                  data-label={c.primary || c.actions ? undefined : c.header}
+                  className={cx(
+                    c.numeric && "is-num",
+                    c.align === "end" && "is-end",
+                    c.primary && "is-primary",
+                    c.actions && "is-actions",
+                    c.summary && "is-summary",
+                  )}
+                >
+                  {c.cell(row)}
+                </td>
+              ))}
+              {details && (
+                <td className="is-toggle">
+                  <button
+                    type="button"
+                    className="tu-btn tu-btn--quiet tu-icon-btn"
+                    aria-expanded={isOpen}
+                    aria-label={it.rowDetails(details(row))}
+                    onClick={() => toggle(key)}
+                  >
+                    <ChevronDown className="tu-icon" aria-hidden="true" />
+                  </button>
+                </td>
+              )}
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

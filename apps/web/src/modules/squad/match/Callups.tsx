@@ -62,11 +62,13 @@ export function Callups({
         label={t.callupTable}
         rows={data.players}
         rowKey={(p) => p.id}
+        details={playerName}
         rowTone={(p) => (outForMatch.has(p.id) ? "muted" : undefined)}
         columns={[
           {
             key: "called",
             header: t.called,
+            summary: true,
             cell: (p) => (
               <input
                 type="checkbox"

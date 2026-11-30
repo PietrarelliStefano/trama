@@ -499,6 +499,11 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
+/* Typing in a field low on the screen: the toast goes to the top instead of covering it. */
+.tu-toasts--top {
+  top: calc(var(--trama-space-6) + env(safe-area-inset-top));
+  bottom: auto;
+}
 .tu-toast {
   margin: 0;
   padding: var(--trama-space-3) var(--trama-space-4);
@@ -799,6 +804,10 @@
   color: var(--trama-danger);
   font-weight: 700;
 }
+/* The button that opens a row exists only on a phone. */
+.tu-table .is-toggle {
+  display: none;
+}
 @media (max-width: 640px) {
   /* On a phone every row is a block: the name (with the shirt number) on top, the facts two by two with their
      label above the value, the actions on a line of their own at the bottom. */
@@ -868,6 +877,46 @@
   }
   .tu-table td.is-actions > * + * {
     margin-left: 0;
+  }
+  /* With details: one line (number, name, the summary, the button), at most 56 px; the rest under it once open. */
+  .tu-table--details tr {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--trama-space-2) var(--trama-space-3);
+    padding: var(--trama-space-1) 0;
+  }
+  .tu-table--details td.is-primary,
+  .tu-table--details td.is-num:first-child {
+    order: 0;
+  }
+  .tu-table--details td.is-primary {
+    flex: 1 1 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tu-table--details td.is-summary,
+  .tu-table--details td.is-toggle {
+    display: block;
+    flex: none;
+  }
+  .tu-table--details td.is-summary::before {
+    content: none;
+  }
+  .tu-table--details td.is-summary select {
+    width: auto;
+  }
+  .tu-table--details td:not(.is-primary, .is-summary, .is-toggle, .is-num:first-child) {
+    order: 1;
+  }
+  .tu-table--details tr:not(.is-open) > td:not(.is-primary, .is-summary, .is-toggle, .is-num:first-child) {
+    display: none;
+  }
+  .tu-table--details tr.is-open {
+    padding-bottom: var(--trama-space-3);
+  }
+  .tu-table--details tr.is-open .is-toggle .tu-icon {
+    transform: rotate(180deg);
   }
 }
 
@@ -1622,6 +1671,22 @@
   .tu-strip-tabs a.is-active {
     color: var(--trama-bg);
     background: var(--trama-text);
+  }
+  /* More tabs past an edge: that edge fades out (the mask only reads the alpha of the colour). */
+  .tu-strip-tabs[data-more="end"] {
+    mask-image: linear-gradient(to left, transparent, var(--trama-text) var(--trama-space-8));
+  }
+  .tu-strip-tabs[data-more="start"] {
+    mask-image: linear-gradient(to right, transparent, var(--trama-text) var(--trama-space-8));
+  }
+  .tu-strip-tabs[data-more="start end"] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--trama-text) var(--trama-space-8),
+      var(--trama-text) calc(100% - var(--trama-space-8)),
+      transparent
+    );
   }
 }
 @media print {
