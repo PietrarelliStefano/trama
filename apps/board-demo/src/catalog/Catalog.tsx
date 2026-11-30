@@ -184,6 +184,7 @@ export function Catalog() {
     {
       key: "today",
       header: c.columns.today,
+      summary: true,
       cell: (p) => <StatusDot status={p.status as Status} label={c.statusLabel[p.status as Status]} />,
     },
     {
@@ -331,7 +332,13 @@ export function Catalog() {
           </Section>
         </Block>
         <Block name="DataTable">
-          <DataTable label={c.tableLabel} rows={c.players} rowKey={(p) => p.id} columns={columns} />
+          <DataTable
+            label={c.tableLabel}
+            rows={c.players}
+            rowKey={(p) => p.id}
+            columns={columns}
+            details={(p) => p.name}
+          />
         </Block>
         <Block name="Stat">
           <div className="cat-stats">

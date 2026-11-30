@@ -258,25 +258,57 @@ interface ToastItem {
 }
 const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => undefined);
 
-/** One place for «Salvato», «Copiato» and errors that are not tied to a field: read aloud, gone after 4 s. */
+/** Whether the field being typed in sits in the lower half of the screen, where the toasts normally go. */
+function typingLow(): boolean {
+  const el = document.activeElement;
+  if (
+    !(el instanceof HTMLElement) ||
+    !el.matches("input:not([type=checkbox], [type=radio], [type=range]), textarea, [contenteditable]")
+  )
+    return false;
+  const r = el.getBoundingClientRect();
+  return r.top + r.height / 2 > window.innerHeight / 2;
+}
+
+/**
+ * One place for «Salvato», «Copiato» and errors that are not tied to a field: read aloud, gone after 4 s. One at
+ * a time (a new one takes the place of the one on screen), above the bottom bar, and never over the field being
+ * typed in: with a field low on the screen it moves to the top.
+ */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<ToastItem[]>([]);
+  const [item, setItem] = useState<ToastItem | null>(null);
+  const [top, setTop] = useState(false);
   const next = useRef(0);
   const show = useCallback((text: string, tone: Tone = "info") => {
     const id = next.current++;
-    // The same message again replaces the one on screen instead of piling up.
-    setItems((list) => [...list.filter((x) => x.text !== text).slice(-2), { id, text, tone }]);
-    setTimeout(() => setItems((list) => list.filter((x) => x.id !== id)), 4000);
+    setTop(typingLow());
+    setItem({ id, text, tone });
+    setTimeout(() => setItem((now) => (now?.id === id ? null : now)), 4000);
   }, []);
+  useEffect(() => {
+    if (!item) return;
+    const place = () => setTop(typingLow());
+    document.addEventListener("focusin", place);
+    document.addEventListener("focusout", place);
+    return () => {
+      document.removeEventListener("focusin", place);
+      document.removeEventListener("focusout", place);
+    };
+  }, [item]);
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="tu-toasts" role="status" aria-live="polite" aria-label={it.notifications}>
-        {items.map((x) => (
-          <p key={x.id} className={cx("tu-toast", `tu-toast--${x.tone}`)}>
-            {x.text}
+      <div
+        className={cx("tu-toasts", top && "tu-toasts--top")}
+        role="status"
+        aria-live="polite"
+        aria-label={it.notifications}
+      >
+        {item && (
+          <p key={item.id} className={cx("tu-toast", `tu-toast--${item.tone}`)}>
+            {item.text}
           </p>
-        ))}
+        )}
       </div>
     </ToastContext.Provider>
   );

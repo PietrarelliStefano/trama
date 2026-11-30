@@ -5,6 +5,7 @@
  * from the tokens (docs/BRAND.md §1).
  */
 import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Whose colour an item takes: a product, the team (chalk) or the assistant. */
 export type RailColor = "today" | "train" | "squad" | "board" | "team" | "assistant";
@@ -185,10 +186,30 @@ export function PhoneStrip({
   activeId?: string | undefined;
   children: ReactNode;
 }) {
+  const tabs = useRef<HTMLDivElement>(null);
+  // Which edges hide more tabs: they fade there, so a cut word always says «there is more».
+  const [more, setMore] = useState("");
+  useEffect(() => {
+    const el = tabs.current;
+    if (!el) return;
+    const measure = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setMore([start && "start", end && "end"].filter(Boolean).join(" "));
+    };
+    measure();
+    el.querySelector(".is-active")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [pages, activeId]);
   return (
     <div className="tu-strip">
       {pages.length > 1 && (
-        <div className="tu-strip-tabs" aria-hidden="true">
+        <div ref={tabs} className="tu-strip-tabs" data-more={more || undefined} aria-hidden="true">
           {pages.map((p) => (
             <a key={p.id} href={p.href} tabIndex={-1} className={activeId === p.id ? "is-active" : undefined}>
               {p.label}

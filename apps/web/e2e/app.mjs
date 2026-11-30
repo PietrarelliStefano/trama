@@ -2156,6 +2156,49 @@ try {
     loudTitles.length === 0,
     `ogni pagina ha l'intestazione della suite con il titolo in minuscolo ${loudTitles.join(", ")}`,
   );
+  // E5: with 24 players the roster on a phone is a list of compact rows (number, name, today), ≤ 56 px each, that
+  // open on a tap; the page stays under 4,000 px. The extra players go away afterwards.
+  const extraPlayers = await page.evaluate(async () => {
+    const c = window.tramaTestCore;
+    const team = (await c.listTeams()).find((t) => t.name === "U19 Prova");
+    const have = (await c.listPlayers(team.id)).length;
+    const ids = [];
+    for (let n = have; n < 24; n++)
+      ids.push(
+        (await c.createPlayer(team.id, { lastName: `Riserva ${n + 1}`, number: n + 1, positions: ["Centrocampista"] }))
+          .id,
+      );
+    return ids;
+  });
+  await page.evaluate(() => (location.hash = "#/oggi"));
+  await page.waitForTimeout(300);
+  await page.evaluate(() => (location.hash = "#/squadra"));
+  await page.getByRole("table", { name: "Rosa" }).getByText("Riserva 24").waitFor({ timeout: 5000 });
+  const rosterPhone = await page.evaluate(() => ({
+    height: document.documentElement.scrollHeight,
+    rows: [...document.querySelectorAll(".tu-table--details tbody tr")].map((r) => r.getBoundingClientRect().height),
+  }));
+  check(
+    rosterPhone.rows.length === 24 && Math.max(...rosterPhone.rows) <= 56 && rosterPhone.height < 4000,
+    `a 390 px la rosa di 24 giocatori sta in righe da ≤ 56 px e la pagina è sotto i 4.000 px (${rosterPhone.height} px, riga più alta ${Math.max(...rosterPhone.rows)} px)`,
+  );
+  const openRow = page.getByRole("button", { name: "Dettagli: Riserva 24" });
+  await openRow.click();
+  const roleShown = await page
+    .getByRole("table", { name: "Rosa" })
+    .locator("tr.is-open td[data-label='Ruolo']")
+    .isVisible();
+  check(
+    (await openRow.getAttribute("aria-expanded")) === "true" && roleShown,
+    "un tocco apre la riga del giocatore con ruolo, presenze e azioni",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-rosa-24.png`, fullPage: true });
+  await openRow.click();
+  await page.evaluate(async (ids) => {
+    for (const id of ids) await window.tramaTestCore.deletePlayer(id);
+  }, extraPlayers);
+  await page.evaluate(() => (location.hash = "#/oggi"));
+  await page.waitForTimeout(300);
   if (SHOTS) {
     await page.locator(".tu-strip").getByRole("button", { name: "Assistente" }).click();
     await page.locator(".assistant").waitFor({ timeout: 5000 });

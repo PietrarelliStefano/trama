@@ -266,6 +266,7 @@ export function Roster({ team }: { team: Team }) {
     {
       key: "today",
       header: it.roster.today,
+      summary: true,
       cell: ({ player, status }) =>
         status === "suspended" ? (
           <StatusDot status={dotOf(status)} label={it.team.player.statuses[status]} />
@@ -346,6 +347,7 @@ export function Roster({ team }: { team: Team }) {
           rows={rows}
           rowKey={(r) => r.player.id}
           columns={columns}
+          details={(r) => playerName(r.player)}
           empty={<EmptyState title={it.roster.empty} />}
         />
       )}
