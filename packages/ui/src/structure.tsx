@@ -279,6 +279,18 @@ export function FormGrid({ children, ...rest }: FormHTMLAttributes<HTMLFormEleme
   );
 }
 
+/**
+ * A one-line form: the first control takes the room left, the others (a date, the button) keep their size; the
+ * line wraps only when the first one would get narrower than 12 rem. Fields go without visible label (aria-label).
+ */
+export function InlineForm({ children, ...rest }: FormHTMLAttributes<HTMLFormElement> & { children: ReactNode }) {
+  return (
+    <form {...rest} className="tu-inline-form">
+      {children}
+    </form>
+  );
+}
+
 /** Fields side by side outside a form (filters, a row of settings). */
 export function FieldRow({ children }: { children: ReactNode }) {
   return <div className="tu-field-row">{children}</div>;

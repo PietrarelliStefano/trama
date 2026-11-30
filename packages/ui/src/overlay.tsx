@@ -84,7 +84,16 @@ export interface MenuItem {
 }
 
 /** «…» with the less frequent actions of a row or a page («si sposta, non si toglie»). */
-export function Menu({ items, label = it.more }: { items: readonly MenuItem[]; label?: string }) {
+export function Menu({
+  items,
+  label = it.more,
+  size = "md",
+}: {
+  items: readonly MenuItem[];
+  label?: string;
+  /** «sm» beside small buttons (the actions of a card). */
+  size?: "sm" | "md";
+}) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -115,7 +124,7 @@ export function Menu({ items, label = it.more }: { items: readonly MenuItem[]; l
       <button
         ref={button}
         type="button"
-        className="tu-btn tu-btn--quiet tu-icon-btn"
+        className={cx("tu-btn tu-btn--quiet tu-icon-btn", size === "sm" && "tu-btn--sm")}
         aria-label={label}
         title={label}
         aria-haspopup="menu"

@@ -53,6 +53,7 @@ import {
   EmptyState,
   Field,
   FieldRow,
+  InlineForm,
   FormGrid,
   IconButton,
   Input,
@@ -259,6 +260,13 @@ export function Catalog() {
               <Input defaultValue="?" />
             </Field>
           </FormGrid>
+        </Block>
+        <Block name="InlineForm">
+          <InlineForm onSubmit={(e) => e.preventDefault()}>
+            <Input aria-label={c.todoPlaceholder} placeholder={c.todoPlaceholder} />
+            <DateField aria-label={c.day} value={day} onChange={setDay} />
+            <Button type="submit">{c.todoAdd}</Button>
+          </InlineForm>
         </Block>
         <Block name="DateField">
           <FieldRow>

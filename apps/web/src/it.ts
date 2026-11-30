@@ -700,7 +700,7 @@ export const it = {
         categoriesHint: "per esempio U17, U19",
         principles: "Principi allenati",
         saveTags: "Salva le etichette",
-        remove: (name: string) => `Elimina ${name}`,
+        moreOf: (name: string) => `Altre azioni: ${name}`,
         confirmRemove: (name: string) => `Eliminare «${name}» dalla libreria? Le sedute che lo usano restano.`,
       },
       cycleChip: (name: string) => `Ciclo: ${name}`,

@@ -8,7 +8,7 @@ import {
   EmptyState,
   Field,
   FieldRow,
-  IconButton,
+  Menu,
   Input,
   Notice,
   Select,
@@ -16,7 +16,6 @@ import {
   Section,
   AiButton,
 } from "@trama/ui";
-import { X } from "lucide-react";
 import type { Drill, DrillTags, DrillUsage, Principle, Team } from "@trama/core-data";
 import { GAME_PHASES, mondayOf, type Exercise } from "@trama/method";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -279,7 +278,8 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
   const name = (id: string) => principles.find((p) => p.id === id)?.name;
   const summary = (d: Drill) => {
     const g = d.tags;
-    if (!g) return t.untagged;
+    // Untagged drills are counted once in the notice above the grid, not on every card.
+    if (!g) return "";
     return [
       g.objective && t.objectives[g.objective],
       g.loadLevel && `${t.load} ${t.loads[g.loadLevel - 1]}`,
@@ -369,7 +369,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
       {canEdit && aiOn.train && (
         // TrainMind's «Crea con l'assistente»: the AI drafts it, the coach checks it in the editor and saves it.
         <form
-          className="row ai-tools"
+          className="ai-tools"
           onSubmit={async (x) => {
             x.preventDefault();
             setError("");
@@ -390,13 +390,15 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
             }
           }}
         >
-          <label className="field grow">
-            <span>{t.askAi}</span>
-            <input value={ask} placeholder={t.askAiHint} onChange={(x) => setAsk(x.target.value)} />
-          </label>
-          <AiButton type="submit" disabled={asking || !ask.trim()}>
-            {asking ? it.modules.train.ai.thinking : t.createWithAi}
-          </AiButton>
+          {/* FieldRow lines the button up with the field, not with its label. */}
+          <FieldRow>
+            <Field label={t.askAi} grow>
+              <Input value={ask} placeholder={t.askAiHint} onChange={(x) => setAsk(x.target.value)} />
+            </Field>
+            <AiButton type="submit" disabled={asking || !ask.trim()}>
+              {asking ? it.modules.train.ai.thinking : t.createWithAi}
+            </AiButton>
+          </FieldRow>
         </form>
       )}
       {!drills.length && !base.length && <EmptyState title={t.empty} />}
@@ -455,7 +457,7 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
                 <b>
                   {d.name} {d.minutes ? <span className="muted">{d.minutes}′</span> : null}
                 </b>
-                <span className="small muted">{summary(d)}</span>
+                {d.tags && <span className="small muted">{summary(d)}</span>}
                 {u && (
                   <span className="small drill-usage">
                     {t.usage(u.uses, u.lastUsed)}
@@ -475,15 +477,21 @@ export function LibraryPage({ team, canEdit }: { team: Team; canEdit: boolean })
                   <Button size="sm" onClick={() => setEditing(d)}>
                     {t.tags}
                   </Button>
-                  <IconButton
+                  <Menu
                     size="sm"
-                    icon={X}
-                    label={t.remove(d.name)}
-                    onClick={async () => {
-                      if (!(await askConfirm(t.confirmRemove(d.name), { action: it.ui.remove, danger: true }))) return;
-                      await core.deleteDrill(d.id);
-                      await reload();
-                    }}
+                    label={t.moreOf(d.name)}
+                    items={[
+                      {
+                        label: it.ui.remove,
+                        danger: true,
+                        onSelect: async () => {
+                          if (!(await askConfirm(t.confirmRemove(d.name), { action: it.ui.remove, danger: true })))
+                            return;
+                          await core.deleteDrill(d.id);
+                          await reload();
+                        },
+                      },
+                    ]}
                   />
                 </div>
               )}
