@@ -5,7 +5,19 @@
  * the state («Svolta»), attendance and RPE, how each exercise went, «Salva in libreria», notes, quick ratings
  * and guests. Saving a session as held puts its exercises in the library (TrainMind's `saveToLibrary`).
  */
-import { Chip, Tabs, useConfirm, useConflict, type DayKind, AiButton } from "@trama/ui";
+import {
+  AiButton,
+  ButtonLink,
+  Chip,
+  Menu,
+  SaveIndicator,
+  Section,
+  Tabs,
+  useConfirm,
+  useConflict,
+  useToast,
+  type DayKind,
+} from "@trama/ui";
 import { AttendancePanel } from "../../team/Calendar";
 import {
   outOn,
@@ -179,6 +191,9 @@ export function SessionPanel({
   const [replacing, setReplacing] = useState<number | null>(null);
   const [gid, setGid] = useState("main");
   const [notice, setNotice] = useState("");
+  // E4: a save is told by the dot «Salvato alle…» (as in the board), what else happened by a toast.
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const toast = useToast();
   const [error, setError] = useState("");
   const [drills, setDrills] = useState<Drill[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
@@ -437,7 +452,7 @@ export function SessionPanel({
       setSaved(doc);
       setSavedMeta(meta);
       setEverSaved(true);
-      setNotice(s.sessionSaved);
+      setSavedAt(new Date());
       setTab("sheet");
       onChange();
     } catch (err) {
@@ -520,7 +535,8 @@ export function SessionPanel({
       setOutcome(next);
       setAfter(next);
       setToLibrary(libraryKeys(nextDoc));
-      setNotice(next.status === "done" ? s.savedHeld(added) : s.savedAfter);
+      setSavedAt(new Date());
+      if (next.status === "done") toast(s.savedHeld(added), "ok");
       if (added) void loadDrills();
       onChange();
     } catch (err) {
@@ -655,11 +671,12 @@ export function SessionPanel({
         </div>
       )}
       <div className="row sheet-actions">
-        {!page && (
-          <a className="button" href={`#/settimana/seduta/${item.event.id}`}>
-            {s.openPage}
-          </a>
-        )}
+        {/* E4: one main action (to the pitch; in «Modifica» and «Dopo» it is their «Salva»), the others in a neutral
+            row, «Duplica su…» in the menu. */}
+        <ButtonLink variant={tab === "sheet" ? "primary" : "secondary"} href={`#/settimana/campo/${item.event.id}`}>
+          {it.modules.train.field.open}
+        </ButtonLink>
+        {!page && <ButtonLink href={`#/settimana/seduta/${item.event.id}`}>{s.openPage}</ButtonLink>}
         {canPlanAll && (
           <ShareButton
             kind="session"
@@ -671,36 +688,23 @@ export function SessionPanel({
             ]}
           />
         )}
-        <a className="button" href={`#/settimana/campo/${item.event.id}`}>
-          {it.modules.train.field.open}
-        </a>
-        <a className="button" href={`#/settimana/stampa/${item.event.id}`}>
-          {s.print}
-        </a>
-        {canPlanAll && week && (
-          <select
-            aria-label={s.duplicateTo}
-            value=""
-            onChange={(e) => {
-              if (e.target.value === "") return;
-              const day = Number(e.target.value) as Weekday;
-              void duplicateSession(team, item, week, day).then(
-                () => {
-                  setNotice(s.duplicated(t.days[day] ?? ""));
-                  onChange();
-                },
-                (err: Error) => setError(err.message),
-              );
-            }}
-          >
-            <option value="">{s.duplicateTo}</option>
-            {freeDays(week, item.day, true).map((d) => (
-              <option key={d} value={d}>
-                {t.days[d]} {week.md[d] ?? ""}
-              </option>
-            ))}
-          </select>
+        <ButtonLink href={`#/settimana/stampa/${item.event.id}`}>{s.print}</ButtonLink>
+        {canPlanAll && week && freeDays(week, item.day, true).length > 0 && (
+          <Menu
+            items={freeDays(week, item.day, true).map((d) => ({
+              label: s.duplicateOn(t.days[d] ?? "", week.md[d] ?? ""),
+              onSelect: () =>
+                void duplicateSession(team, item, week, d as Weekday).then(
+                  () => {
+                    toast(s.duplicated(t.days[d] ?? ""), "ok");
+                    onChange();
+                  },
+                  (err: Error) => setError(err.message),
+                ),
+            }))}
+          />
         )}
+        {savedAt && <SaveIndicator state={{ kind: "saved", at: savedAt }} />}
       </div>
       <Tabs
         label={t.session}
@@ -755,9 +759,7 @@ export function SessionPanel({
 
   // The teams of the day (TrainMind's «Squadre della seduta», in the sheet): saved at once.
   const teamsBlock = (
-    <>
-      <h3>{s.teams}</h3>
-      <p className="muted">{s.teamsHint(mainPlayers.length)}</p>
+    <Section title={s.teams} label={s.teams} intro={s.teamsHint(mainPlayers.length)}>
       {canPlanAll && (
         <div className="row">
           <label className="field small">
@@ -808,7 +810,7 @@ export function SessionPanel({
           {...(canPlanAll ? { onChange: (teams: SessionTeam[]) => void saveTeams(teams) } : {})}
         />
       )}
-    </>
+    </Section>
   );
 
   const sheet = (
@@ -829,39 +831,40 @@ export function SessionPanel({
       )}
       {teamsBlock}
       {saved.groups.length > 1 && groupTabs}
-      <h3>{t.exercises}</h3>
-      {!savedItems.length && <p className="muted">{s.empty}</p>}
-      <ol className="exercise-list sheet-exercises">
-        {savedItems.map((e, k) => (
-          <li key={e.id ?? k} className="exercise-row tu-wrap">
-            <span className="grow">
-              <span className="muted">{t.phases[String(e.phase) as keyof typeof t.phases] ?? e.phase}</span>{" "}
-              <b>{e.name}</b> <span className="muted">{t.minutes(e.minutes)}</span>
-              {(() => {
-                const c = spaceCheck(e, savedMeta.md, spaces);
-                return c ? (
-                  <span
-                    className={`badge${c.verdict === "ok" ? "" : " warn"}`}
-                    title={s.spaceRange(c.range[0], c.range[1])}
-                  >
-                    {s.spacePerPlayer(c.perPlayer, c.verdict)}
-                  </span>
-                ) : null;
-              })()}
-              {e.id && timed.has(`${gid}:${e.id}`) && (
-                <span className="badge">{s.realTime(Math.round(timed.get(`${gid}:${e.id}`)! / 60))}</span>
-              )}
-            </span>
-            {(e.teams || isTeamGame(e)) && teamsMode(e) !== "none" && (
-              <span className="small sheet-teams">
-                <span className="muted">{s.teamsMode}:</span>{" "}
-                {saved.teams?.length ? teamsLine(teamsMode(e), saved.teams.length) : s.teamsNeeded}
+      <Section title={t.exercises} label={t.exercises}>
+        {!savedItems.length && <p className="muted">{s.empty}</p>}
+        <ol className="exercise-list sheet-exercises">
+          {savedItems.map((e, k) => (
+            <li key={e.id ?? k} className="exercise-row tu-wrap">
+              <span className="grow">
+                <span className="muted">{t.phases[String(e.phase) as keyof typeof t.phases] ?? e.phase}</span>{" "}
+                <b>{e.name}</b> <span className="muted">{t.minutes(e.minutes)}</span>
+                {(() => {
+                  const c = spaceCheck(e, savedMeta.md, spaces);
+                  return c ? (
+                    <span
+                      className={`badge${c.verdict === "ok" ? "" : " warn"}`}
+                      title={s.spaceRange(c.range[0], c.range[1])}
+                    >
+                      {s.spacePerPlayer(c.perPlayer, c.verdict)}
+                    </span>
+                  ) : null;
+                })()}
+                {e.id && timed.has(`${gid}:${e.id}`) && (
+                  <span className="badge">{s.realTime(Math.round(timed.get(`${gid}:${e.id}`)! / 60))}</span>
+                )}
               </span>
-            )}
-            <ExerciseDetails exercise={e} onFullscreen={() => setFull(k)} />
-          </li>
-        ))}
-      </ol>
+              {(e.teams || isTeamGame(e)) && teamsMode(e) !== "none" && (
+                <span className="small sheet-teams">
+                  <span className="muted">{s.teamsMode}:</span>{" "}
+                  {saved.teams?.length ? teamsLine(teamsMode(e), saved.teams.length) : s.teamsNeeded}
+                </span>
+              )}
+              <ExerciseDetails exercise={e} onFullscreen={() => setFull(k)} />
+            </li>
+          ))}
+        </ol>
+      </Section>
       {full !== null && savedItems[full] && (
         <ExerciseFullscreen exercises={savedItems} start={full} onClose={() => setFull(null)} />
       )}
@@ -1005,23 +1008,24 @@ export function SessionPanel({
           </fieldset>
         </div>
       )}
-      <h3>{t.exercises}</h3>
-      {!items.length && <p className="muted">{s.empty}</p>}
-      <ExerciseList
-        items={items}
-        groupId={group.id}
-        timed={timed}
-        drills={drills}
-        held={false}
-        outcome={outcome}
-        canRate={false}
-        canEdit={canEditGroup}
-        onRate={() => undefined}
-        onMove={move}
-        onEdit={(k) => setEditing(k)}
-        onReplace={(k) => setReplacing(k)}
-        onRemove={(k) => void save(withItems(items.filter((_, i) => i !== k)))}
-      />
+      <Section title={t.exercises} label={t.exercises}>
+        {!items.length && <p className="muted">{s.empty}</p>}
+        <ExerciseList
+          items={items}
+          groupId={group.id}
+          timed={timed}
+          drills={drills}
+          held={false}
+          outcome={outcome}
+          canRate={false}
+          canEdit={canEditGroup}
+          onRate={() => undefined}
+          onMove={move}
+          onEdit={(k) => setEditing(k)}
+          onReplace={(k) => setReplacing(k)}
+          onRemove={(k) => void save(withItems(items.filter((_, i) => i !== k)))}
+        />
+      </Section>
       {canEditGroup && (
         <div className="row">
           <button onClick={() => setPicking(true)}>+ {s.add}</button>

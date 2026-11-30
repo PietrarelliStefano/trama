@@ -1858,7 +1858,6 @@ th {
 .team-list select {
   min-height: 28px;
   padding: 2px 4px;
-  width: auto;
   flex: 0 0 auto;
-  width: 4.25em;
+  width: auto;
 }

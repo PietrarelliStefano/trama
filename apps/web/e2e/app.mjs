@@ -595,7 +595,7 @@ try {
   const sheet = page.locator(".session-sheet");
   await sheet.getByRole("combobox", { name: /^Stato/ }).selectOption({ label: "Svolta" });
   await sheet.getByRole("button", { name: "Salva", exact: true }).click();
-  await sheet.getByText(/Seduta salvata, \d+ esercizi in libreria\./).waitFor({ timeout: 5000 });
+  await page.locator(".tu-toast", { hasText: /Seduta salvata, \d+ esercizi in libreria\./ }).waitFor({ timeout: 5000 });
   await page.locator("button.tu-day-card .badge", { hasText: "Svolta" }).first().waitFor({ timeout: 5000 });
   check(true, "seduta salvata come «Svolta»: esercizi in libreria e «Svolta» nella settimana");
   // «Modifica» works on a copy: «Annulla» drops the changes.
@@ -650,7 +650,7 @@ try {
   await saveElsewhere("Secondo salvataggio altrove");
   await sheet.getByRole("button", { name: "Salva", exact: true }).click();
   await conflict.getByRole("button", { name: "Tieni la mia" }).click();
-  await sheet.getByText("Seduta salvata.").waitFor({ timeout: 5000 });
+  await sheet.locator(".tu-save", { hasText: "Salvato alle" }).waitFor({ timeout: 5000 });
   check(
     (await storedFocus()) === "Obiettivo da questo dispositivo",
     "«Tieni la mia» salva sopra l'altra versione, scegliendolo",
@@ -745,7 +745,7 @@ try {
     inFirst,
   );
   check(
-    /D \d+ · C \d+ · A \d+/.test(await page.locator(".teams").textContent()),
+    /\d+ (difensor|centrocampist|attaccant)[ei]/.test(await page.locator(".teams").textContent()),
     "un giocatore spostato a mano nell'altra squadra, con ruoli contati per lato",
   );
   // As TrainMind: each exercise says how the teams of the day play it (session/3).
@@ -1831,7 +1831,12 @@ try {
     copiedDay,
   );
   const cardsBefore = await page.locator("button.tu-day-card").count();
-  await page.getByLabel("Duplica su…").selectOption({ index: 1 });
+  // E4: «Duplica su…» lives in the menu of the session's actions.
+  await page.locator(".sheet-actions").getByRole("button", { name: "Altre azioni", exact: true }).click();
+  await page
+    .getByRole("menuitem", { name: /^Duplica su / })
+    .first()
+    .click();
   await page.getByText(/Seduta duplicata su/).waitFor({ timeout: 5000 });
   await page.waitForFunction((n) => document.querySelectorAll("button.tu-day-card").length === n + 1, cardsBefore);
   check(true, "seduta spostata su un altro giorno e duplicata dalla seduta aperta");
