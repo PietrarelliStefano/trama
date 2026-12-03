@@ -1,41 +1,115 @@
 /** The fixed pages (home, products, plans, contacts, privacy, terms, 404), written at build time. */
+import { LIMITS as PLAN_LIMITS, type LimitValue } from "@trama/plans";
+import { boardView, type BoardView } from "../board";
 import { it } from "../it";
 import { renderDocument, type Assets } from "../html";
+import { showcaseBoard } from "../showcase";
+import { BoardFrame } from "./BoardFrame";
 import { absolute, APP_URL, PRODUCT_KEYS, SITE_URL, type ProductKey, type StaticPage } from "../site";
 
-function Home() {
+/** The product's icon (copied from @trama/tokens by the build). */
+const iconOf = (k: ProductKey) => `/brand/${k}-icon.svg`;
+
+function Home({ hero }: { hero: BoardView }) {
+  const h = it.home;
   return (
     <>
       <section className="hero">
-        <p className="eyebrow">{it.home.eyebrow}</p>
-        <h1>{it.home.heading}</h1>
-        <p className="lead">{it.home.lead}</p>
-        <p>
-          <a className="button primary" href={APP_URL}>
-            {it.cta.start}
-          </a>
-        </p>
-        <p className="muted">{it.cta.noCard}</p>
+        <div className="hero-text">
+          <p className="eyebrow">{h.eyebrow}</p>
+          <h1>
+            {h.heading.map((line, i) => (
+              <span key={line} className={i === h.accentLine ? "accent" : undefined}>
+                {line}
+              </span>
+            ))}
+          </h1>
+          <p className="lead">{h.lead}</p>
+          <p className="actions">
+            <a className="button primary" href={APP_URL}>
+              {it.cta.start}
+            </a>
+            <span className="muted">{it.cta.noCard}</span>
+          </p>
+        </div>
+        <div className="hero-board">
+          <BoardFrame view={hero} id="hero-doc" loop label={h.where} />
+        </div>
       </section>
-      <section aria-labelledby="prodotti">
-        <h2 id="prodotti">{it.home.productsHeading}</h2>
-        <ul className="cards">
-          {PRODUCT_KEYS.map((k) => (
-            <li key={k}>
-              <h3>
-                <a href={it.products[k].path}>{it.products[k].name}</a>
-              </h3>
-              <p>{it.products[k].payoff}</p>
+
+      <section className="rows" aria-label={h.rowsLabel}>
+        {PRODUCT_KEYS.map((k) => {
+          const p = it.products[k];
+          return (
+            <article key={k} className={`row product-${k}`}>
+              <div className="row-text">
+                <p className="pill">
+                  <img src={iconOf(k)} alt="" width={28} height={28} />
+                  {p.pill}
+                </p>
+                <h2>{p.payoff}</h2>
+                <p>{p.description}</p>
+                <p>
+                  <a href={p.path}>
+                    {it.cta.discover} {p.name}
+                  </a>
+                </p>
+              </div>
+              <ul className="row-points">
+                {p.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </article>
+          );
+        })}
+      </section>
+
+      <section className="steps" aria-labelledby="passi">
+        <h2 id="passi">
+          {h.stepsHeading[0]} <span className="accent">{h.stepsHeading[1]}</span>
+        </h2>
+        <ol>
+          {h.steps.map((step) => (
+            <li key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
-      <section aria-labelledby="libreria">
-        <h2 id="libreria">{it.home.libraryHeading}</h2>
-        <p>{it.home.libraryText}</p>
-        <p>
-          <a href="/libreria">{it.home.libraryLink}</a>
-        </p>
+
+      <section className="faq" aria-labelledby="domande">
+        <h2 id="domande">{h.faqHeading}</h2>
+        {h.faq.map((item) => (
+          <details key={item.q}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </section>
+
+      <section className="closing" aria-labelledby="piani">
+        <div>
+          <h2 id="piani">{h.plansHeading}</h2>
+          <p>{h.plansText}</p>
+          <p>
+            <a href="/piani">{h.plansLink}</a>
+          </p>
+        </div>
+        <div>
+          <h2>{h.libraryHeading}</h2>
+          <p>{h.libraryText}</p>
+          <p>
+            <a href="/libreria">{h.libraryLink}</a>
+          </p>
+        </div>
+      </section>
+      <section className="final">
+        <p>{h.closing}</p>
+        <a className="button primary" href={APP_URL}>
+          {it.cta.start}
+        </a>
       </section>
     </>
   );
@@ -44,38 +118,88 @@ function Home() {
 function Product({ product }: { product: ProductKey }) {
   const p = it.products[product];
   return (
-    <section className="product">
-      <p className="eyebrow">{p.name}</p>
+    <section className={`product product-${product}`}>
+      <p className="pill">
+        <img src={iconOf(product)} alt="" width={28} height={28} />
+        {p.name}
+      </p>
       <h1>{p.payoff}</h1>
       <p className="lead">{p.description}</p>
-      <ul>
+      <ul className="row-points">
         {p.points.map((point) => (
           <li key={point}>{point}</li>
         ))}
       </ul>
-      <p>
+      <p className="actions">
         <a className="button primary" href={APP_URL}>
           {it.cta.start}
         </a>
+        <span className="muted">{it.cta.noCard}</span>
       </p>
     </section>
   );
 }
 
+/** A cell of the comparison: the value of a limit of Trama Board, in words. */
+export function limitText(key: keyof typeof it.plans.limits, value: LimitValue): string {
+  const t = it.plans;
+  if (typeof value === "boolean") return (t.inverted as readonly string[]).includes(key) !== value ? t.yes : t.no;
+  if (value === -1) return t.unlimited;
+  return key === "export_max_height" ? t.height(value) : String(value);
+}
+
 function Plans() {
+  const t = it.plans;
+  const board = PLAN_LIMITS.board;
+  const keys = Object.keys(t.limits) as (keyof typeof t.limits)[];
+  const tierOf = (col: string) => (col === "free" ? board.free : board.pro) ?? {};
   return (
-    <section>
-      <h1>{it.plans.heading}</h1>
-      <p className="lead">{it.plans.lead}</p>
+    <section className="plans">
+      <h1>{t.heading}</h1>
+      <p className="lead">{t.lead}</p>
+      <table aria-label={t.tableLabel}>
+        <thead>
+          <tr>
+            <th scope="col">{t.feature}</th>
+            {t.columns.map((c) => (
+              <th key={c.key} scope="col" className={c.key === "monthly" ? "chosen" : undefined}>
+                <span className="plan-name">{c.name}</span>
+                <span className="plan-note">{c.note}</span>
+                <span className={c.key === "free" ? "plan-price" : "plan-price soon"}>
+                  {c.key === "free" ? t.free : t.price}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((k) => (
+            <tr key={k}>
+              <th scope="row">{t.limits[k]}</th>
+              {t.columns.map((c) => {
+                const v = tierOf(c.key)[k];
+                return <td key={c.key}>{v === undefined ? "" : limitText(k, v)}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="actions">
+        <a className="button primary" href={APP_URL}>
+          {t.start}
+        </a>
+        <span className="muted">{it.cta.noCard}</span>
+      </p>
+      <h2>{t.othersHeading}</h2>
       <ul className="cards">
-        {it.plans.tiers.map((t) => (
-          <li key={t.name}>
-            <h2>{t.name}</h2>
-            <p>{t.text}</p>
+        {t.others.map((o) => (
+          <li key={o.name}>
+            <h3>{o.name}</h3>
+            <p>{o.text}</p>
+            <p className="muted">{t.soon}</p>
           </li>
         ))}
       </ul>
-      <p className="muted">{it.plans.soon}</p>
     </section>
   );
 }
@@ -123,9 +247,9 @@ export function renderStaticPage(page: StaticPage, assets: Assets, year?: number
           path: page.path,
           jsonLd: [organization, application(it.brand, it.home.description, page.path)],
         },
-        <Home />,
+        <Home hero={boardView(showcaseBoard(), it.home.heroLabel)!} />,
         assets,
-        opts,
+        { ...opts, scripts: [assets.player] },
       );
     case "product": {
       const p = it.products[page.product];

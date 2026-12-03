@@ -1,6 +1,6 @@
 # Trama: piano del sito (corsia 5)
 
-> Stato: **S0–S4 fatti** (3 dicembre 2026); approvato per la parte senza aspetto (3 dicembre 2026, corsia 5 di `docs/ROADMAP.md` v3 §0). Riferimenti:
+> Stato: **S0–S5 fatti** (3 dicembre 2026); approvato per la parte senza aspetto (3 dicembre 2026, corsia 5 di `docs/ROADMAP.md` v3 §0). Riferimenti:
 > `BOARDMIND_PROGETTAZIONE.md` §16.4 (sezioni del sito), §9 (lavagne condivise), `ROADMAP.md` §5.4 (libreria pubblica),
 > `BRAND.md` (nomi, payoff, domini), `ARCHITETTURA.md` A4 (`apps/site` separato).
 > Ordine: S0–S4 subito (struttura, rotte, lavagne condivise, libreria pubblica, pagine indicizzabili, sitemap); S5–S6 (aspetto)
@@ -147,6 +147,28 @@ Il sito usa `@trama/board-core`, `board-render`, `board-player`, `plans`, `token
 3. Prima di aprire il sito al pubblico: l'indirizzo email dei contatti (oggi `ciao@tramafootball.com` in `it.ts`, da creare o cambiare), ragione sociale e sede per il piè di pagina, testo di privacy e termini del sito rivisto
    (il sito non usa cookie né misure finché non si decide S6), ricerca del marchio (`BRAND.md` §9).
 4. Scegliere i primi esercizi della libreria (una decina, due per categoria) e pubblicarli dall'account amministratore.
+
+## 7b. Aspetto (S5, 03/12/2026)
+
+§16.4 di `BOARDMIND_PROGETTAZIONE.md` letta con l'identità 3.0 (`BRAND.md` §13), che dove le due differiscono prevale:
+
+- **Atmosfera:** grafite predefinito, carta dal pulsante del tema (mezzo disco nella testata, scelta salvata nel browser da
+  `public/theme.js`, script classico nella testa così la pagina non lampeggia); i colori solo dai token.
+- **Titoli:** Archivo a larghezza piena, peso 680, mai in maiuscolo; nella home il titolo su tre righe è il payoff della suite
+  («La settimana. *La lavagna.* La partita.»), con una sola riga in ambra. Condensato solo per le cifre (numeri dei passi e dei punti,
+  prezzo «0 €»); «Prezzo in arrivo» è testo e resta in Inter.
+- **Niente alone ambra** dietro l'apertura (§16.4 lo prevedeva, §13 vieta le sfumature colorate in testa alle pagine).
+- **Al posto del video dell'editor** l'apertura mostra un'azione vera di Trama Board (`src/showcase.ts`, campo Trama in prospettiva,
+  ammessa sul sito da §10) che gira in ciclo senza comandi solo mentre è sullo schermo; con «riduci movimento» resta ferma alla prima
+  fase. I video brevi delle righe restano per S6.
+- **Righe alternate** per i quattro prodotti (pastiglia con icona e filetto nel colore dell'app, payoff come titolo, tre punti
+  numerati), poi i **quattro passi** su una linea verticale, le **domande frequenti** con `<details>` (niente JavaScript), piani e
+  libreria affiancati, chiusura con «Inizia gratis». Una sola azione ambra grande per schermata.
+- **Piani:** tabella Gratuito / Pro mensile («Consigliato») / Pro annuale con le righe prese da `LIMITS.board` di `@trama/plans`
+  (un test controlla che ogni limite abbia la sua etichetta); prezzi «in arrivo» finché non ci sono in Paddle (S7). Coach e Club «in arrivo».
+- **Telefono:** sotto i 640 px la testata tiene libreria, piani, tema e «Accedi»; i prodotti sono nel piè di pagina e nelle righe della home.
+- **Lettore:** i comandi di `<trama-board-player>` seguono il tema del sito.
+- Ragione sociale nel piè di pagina: `it.footer.company`, vuota finché Stefano non la dà.
 
 ## 8. Cosa non fare
 
