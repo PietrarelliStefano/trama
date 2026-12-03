@@ -6,3 +6,14 @@ export { IndexedDbBackend, MemoryBackend } from "./backend";
 export type { Collection, KeyValueBackend } from "./backend";
 export { copyArchive, SupabaseBoardStore } from "./supabase";
 export type { SupabaseStoreOptions } from "./supabase";
+export {
+  decodePhoto,
+  IndexedDbPhotoStore,
+  MemoryPhotoStore,
+  PHOTO_BUCKET,
+  PHOTO_MAX_BYTES,
+  PHOTO_SIDE,
+  preparePhoto,
+  SupabasePhotoStore,
+} from "./photos";
+export type { PhotoStore } from "./photos";

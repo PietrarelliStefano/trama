@@ -77,7 +77,13 @@ export async function exportVideoInWorker(doc: BoardDoc, options: VideoExportOpt
         else resolve({ kind: "error", error: Object.assign(new Error(msg.message), { name: msg.name }) });
       }
     });
-    worker.postMessage({ type: "start", doc, options: workerOptions, fonts: pageFontSources() } satisfies ToWorker);
+    try {
+      worker.postMessage({ type: "start", doc, options: workerOptions, fonts: pageFontSources() } satisfies ToWorker);
+    } catch {
+      // Something in the options cannot cross (a photo this engine cannot clone): the page does it instead.
+      stop();
+      resolve({ kind: "fallback", why: "worker-failed" });
+    }
   });
 
   if (outcome.kind === "done") return { ...outcome.result, fallback: null };
