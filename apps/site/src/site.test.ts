@@ -79,6 +79,7 @@ describe("fixed pages", () => {
     const html = renderStaticPage(STATIC_PAGES[0]!, assets);
     expect(html.match(/<span class="accent">/g)).toHaveLength(2);
     expect(html).toContain('data-loop=""');
+    expect(html).toContain(`<p class="beta-note"><strong>${it.home.beta.label}</strong>`);
     expect(html).toContain("<details>");
     expect(html.match(/class="button primary"/g)).toHaveLength(2);
   });
