@@ -10,6 +10,7 @@ Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, error
 - `docs/SQUAD_BASE.md` (Trama Squad base: convocazioni, distinta, risultati, squalifiche)
 - `docs/BETA_ADMIN.md` (beta e dashboard amministratore: eventi a elenco chiuso, «Segnala», errori, schermate dell'admin; mai contenuti dei tester)
 - `docs/PIANO_SITO.md` (sito `tramafootball.com`, corsia 5: rotte, lavagne condivise, libreria pubblica con RLS, sitemap; aspetto dopo I2)
+- `docs/PIANO_BETA_PUBBLICA.md` (beta pubblica gratuita come stato dell'app: termini, link via email, provenienza `?da=`, suite completa ai nuovi con diritti `beta`, sito senza prezzi)
 - `docs/BRAND.md` (marchio e design system: nomi, colori per ruolo, caratteri Inter + Barlow Condensed, regole del campo, domini)
 
 Rispettale e aggiornale quando una decisione cambia.
