@@ -15,6 +15,7 @@ import { TeamProvider, useTeam } from "./team/team";
 import { BetaProvider, CrashBoundary } from "./beta/beta";
 import { AcceptPlayerInvite } from "./players/AcceptPlayerInvite";
 import { players } from "./store";
+import { TermsGate } from "./terms/TermsGate";
 
 const TodayPage = lazy(() => import("./today/TodayPage"));
 const Assistant = lazy(() => import("./modules/train/ai/Assistant"));
@@ -305,8 +306,19 @@ function Gate() {
         <PlayerApp />
       </Suspense>
     );
-  // Signed in with no page asked for: «Oggi», or the player's app for players and guardians.
+  // Signed in with no page asked for: «Oggi», or the player's app for players and guardians (before the terms: players have
+  // their own consents).
   if (accounts && user && (hash === "" || hash === "#")) return <Home />;
+  // Everything below is the staff's suite: it opens only after the beta's terms (docs/PIANO_BETA_PUBBLICA.md, block 1).
+  return (
+    <TermsGate>
+      <Suite setHash={setHash} />
+    </TermsGate>
+  );
+}
+
+/** The staff's suite, behind the terms: a pending staff invitation, then the pages. */
+function Suite({ setHash }: { setHash: (h: string) => void }) {
   let pendingInvite: string | null = null;
   try {
     pendingInvite = localStorage.getItem("trama.invite");

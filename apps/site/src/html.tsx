@@ -107,6 +107,9 @@ function SiteFooter({ year }: { year: number }) {
           <a href="/privacy">{it.footer.privacy}</a>
         </li>
         <li>
+          <a href="/termini-beta">{it.footer.betaTerms}</a>
+        </li>
+        <li>
           <a href="/termini">{it.footer.terms}</a>
         </li>
       </ul>

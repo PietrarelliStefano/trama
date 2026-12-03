@@ -31,7 +31,8 @@ export type StaticPage =
   | { kind: "plans"; path: "/piani" }
   | { kind: "contacts"; path: "/contatti" }
   | { kind: "privacy"; path: "/privacy" }
-  | { kind: "terms"; path: "/termini" };
+  | { kind: "terms"; path: "/termini" }
+  | { kind: "betaTerms"; path: "/termini-beta" };
 
 /** Every fixed page, in the order of the sitemap. */
 export const STATIC_PAGES: readonly StaticPage[] = [
@@ -41,6 +42,7 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   { kind: "contacts", path: "/contatti" },
   { kind: "privacy", path: "/privacy" },
   { kind: "terms", path: "/termini" },
+  { kind: "betaTerms", path: "/termini-beta" },
 ];
 
 /** The file a fixed page is written to: `/` → `index.html`, `/piani` → `piani.html` (served at `/piani`). */

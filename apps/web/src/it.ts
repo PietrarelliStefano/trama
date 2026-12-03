@@ -1894,6 +1894,19 @@ export const it = {
     copied: "Link copiato: incollalo in Safari o Chrome",
     tryAnyway: "Prova comunque con Google",
   },
+  /** Terms of the public beta, at the first sign-in (docs/PIANO_BETA_PUBBLICA.md, block 1). */
+  terms: {
+    title: "Prima di entrare",
+    intro:
+      "Trama è in beta: si usa gratis, con tutta la suite. Leggi i termini della beta e l'informativa privacy: dicono cosa puoi aspettarti e come trattiamo i dati.",
+    termsLink: "Termini della beta",
+    privacyLink: "Informativa privacy",
+    check: "Ho letto e accetto i termini della beta e l'informativa privacy",
+    accept: "Accetto ed entro",
+    loadError: "Non riusciamo a verificare i termini accettati. Controlla la connessione e riprova.",
+    retry: "Riprova",
+    saveError: (msg: string) => `Non siamo riusciti a salvare l'accettazione: ${msg}`,
+  },
   signInError: (msg: string) => `Accesso non riuscito: ${signInReason(msg)}`,
   importLocal: (n: number) =>
     n === 1

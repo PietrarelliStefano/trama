@@ -41,6 +41,23 @@ describe("fixed pages", () => {
     });
   }
 
+  test("privacy and the beta's terms: linked from every footer, with their sections (PIANO_BETA_PUBBLICA block 1)", () => {
+    for (const page of STATIC_PAGES) {
+      const footer = renderStaticPage(page, assets).split("<footer")[1]!;
+      expect(footer, page.path).toContain('href="/privacy"');
+      expect(footer, page.path).toContain('href="/termini-beta"');
+    }
+    for (const kind of ["privacy", "betaTerms"] as const) {
+      const html = renderStaticPage(
+        STATIC_PAGES.find((p) => p.kind === kind)!,
+        assets,
+      );
+      expect(html.match(/<h2>/g)!.length).toBeGreaterThanOrEqual(6);
+      expect(html).toMatch(/bozza/i);
+    }
+    expect(it.betaTerms.updated).toContain("2026-12-03");
+  });
+
   test("titles and descriptions are all different", () => {
     const heads = STATIC_PAGES.map((p) => renderStaticPage(p, assets));
     const titles = heads.map((h) => attr(h, /<title>([^<]+)</));
