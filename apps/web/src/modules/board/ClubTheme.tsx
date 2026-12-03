@@ -13,7 +13,7 @@ type Brand = NonNullable<BoardSettings["brand"]>;
 const LOGO_SIZE = 256;
 
 /** The image as a PNG data URL of at most LOGO_SIZE px, with its strongest colour. */
-async function shrink(file: File): Promise<{ url: string; color: string | null }> {
+export async function shrinkCrest(file: File): Promise<{ url: string; color: string | null }> {
   // An <img> also reads SVG, which createImageBitmap refuses in Chromium.
   const bitmap = new Image();
   const src = URL.createObjectURL(file);
@@ -74,7 +74,7 @@ export function ClubTheme({ doc, onChange }: { doc: BoardDoc; onChange: (brand: 
               e.target.value = "";
               if (!file) return;
               try {
-                const { url, color } = await shrink(file);
+                const { url, color } = await shrinkCrest(file);
                 setError("");
                 // A new crest brings its own colour (it can then be changed by hand).
                 set(color ? { logo: url, color } : { logo: url });

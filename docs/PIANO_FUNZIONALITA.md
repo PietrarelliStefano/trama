@@ -15,13 +15,13 @@ Aggiungere le otto funzioni che mancano e non dipendono da ciò che è in attesa
 
 | PR | Funzione | Dipende da | Sessioni |
 |---|---|---|---|
-| F1 | Convocazione come immagine | — | 1–2 |
+| F1 | Convocazione come immagine ✅ 03/12 | — | 1–2 |
 | F2 | Rosa da CSV o incollata da Excel ✅ 03/12 | — | 1 |
 | F3 | Statistiche di stagione | — | 2 |
 | ~~F4~~ | ~~Promemoria per lo staff~~ rimandato (Stefano, 27/11) | — | — |
 | F5 | Stato della connessione e dei salvataggi in coda | C2 di `PIANO_CRITICITA.md` | 1 |
 
-### F1 — Convocazione come immagine
+### F1 — Convocazione come immagine (fatto il 03/12, vedi `docs/STATO.md`)
 - **Obiettivo:** mandare la convocazione su WhatsApp in dieci secondi, senza account dei giocatori.
 - **Requisiti:** da Partite › Convocazione, «Condividi»: immagine PNG 1:1 e 9:16 nella grafica «Regia» (avversario, data, ora e luogo del ritrovo, elenco dei convocati, stemma e colore del club da `BoardSettings.brand`), con condivisione di sistema dove c'è e scaricamento altrove. Nessun link pubblico (decisione di Stefano, 27/11).
 - **Modello dati:** nessuna tabella e nessuna migrazione: l'immagine nasce sul dispositivo dai dati che lo staff già vede e non passa dal server.

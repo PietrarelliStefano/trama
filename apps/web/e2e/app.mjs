@@ -1988,6 +1988,42 @@ try {
   await guestsBox.getByRole("button", { name: "+ Aggiungi l'aggregato" }).click();
   await guestsBox.locator("li", { hasText: "Aggregato Uno" }).waitFor({ timeout: 5000 });
   check(true, "aggregato aggiunto alla partita");
+  // F1: the call-up as an image, square and tall, made on the device (no request while it is drawn and shared).
+  const callupRequests = [];
+  const onRequest = (r) => {
+    if (!/^(data|blob):/.test(r.url())) callupRequests.push(r.url());
+  };
+  page.on("request", onRequest);
+  await page.getByRole("button", { name: "Condividi come immagine" }).click();
+  const callupDialog = page.getByRole("dialog", { name: "Convocazione come immagine" });
+  await callupDialog.getByLabel("Ora del ritrovo").fill("14:15");
+  const pngSize = (path) => {
+    const b = readFileSync(path);
+    return b.subarray(1, 4).toString() === "PNG" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : [0, 0];
+  };
+  const callupShots = [];
+  for (const format of ["Quadrata", "Verticale (storia)"]) {
+    await callupDialog.getByText(format, { exact: true }).click();
+    await page.waitForTimeout(300);
+    const [file] = await Promise.all([
+      page.waitForEvent("download", { timeout: 15_000 }),
+      callupDialog.getByRole("button", { name: "Condividi" }).click(),
+    ]);
+    callupShots.push({ name: file.suggestedFilename(), size: pngSize(await file.path()) });
+  }
+  page.off("request", onRequest);
+  check(
+    callupShots[0].size.join("x") === "1080x1080" &&
+      callupShots[1].size.join("x") === "1080x1920" &&
+      callupShots.every((x) => /^Convocazione .+ \d{2}-\d{2}-\d{4}\.png$/.test(x.name)),
+    `convocazione come immagine nei due formati (${callupShots.map((x) => `${x.name} ${x.size.join("x")}`).join(", ")})`,
+  );
+  check(
+    callupRequests.length === 0,
+    `convocazione come immagine senza richieste di rete (${callupRequests.join(", ")})`,
+  );
+  if (SHOTS) await callupDialog.screenshot({ path: `${SHOTS}/convocazione-immagine.png` });
+  await callupDialog.getByRole("button", { name: "Chiudi" }).last().click();
   await page.getByRole("button", { name: /^Distinta/ }).click();
   await page.locator("option", { hasText: "Aggregato Uno" }).first().waitFor({ state: "attached", timeout: 5000 });
   check(true, "l'aggregato si può mettere in distinta");

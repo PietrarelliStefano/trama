@@ -71,6 +71,33 @@ solo dove la seduta non ne ha).
 
 La Rosa ha in ogni riga «Modifica» (dati), «Stato e scheda» (disponibilità e scheda) e ✕ (togli dalla rosa).
 
+## 4.2 Convocazione come immagine (F1, aggiunto il 03/12/2026)
+
+Obiettivo: mandare la convocazione su WhatsApp in dieci secondi, senza account dei giocatori (`docs/PIANO_FUNZIONALITA.md` F1).
+
+- **Dove:** Partite › partita › Convocazione, «Condividi come immagine» (anche senza permesso di modifica: chi vede la
+  convocazione può mandarla). Apre una finestra con l'anteprima e le scelte; «Condividi» usa la condivisione di sistema
+  con il file (telefono, Safari, Edge), altrimenti scarica il PNG.
+- **Formati:** quadrato 1080×1080 e verticale 1080×1920 (storia, stato di WhatsApp).
+- **Contenuto, grafica «Regia» (BRAND §10):** nome della squadra e «Convocazione» in alto, l'avversario grande, data e ora
+  della partita nel colore del club, ritrovo (ora e luogo, scritti nella finestra), luogo della partita, competizione,
+  l'elenco dei convocati (risposta diversa da «No») con numero di maglia, ordinati per numero e cognome, poi gli aggregati;
+  in fondo «Creata il gg/mm alle hh:mm» (la convocazione può cambiare dopo l'invio).
+- **Nomi:** «Cognome e iniziale» (predefinito, «Rossi M.») o «Nome completo». L'immagine porta nomi di minorenni e una volta
+  inviata non si ritira: per questo **nessun link pubblico** (decisione di Stefano, 27/11) e l'iniziale come scelta di partenza.
+- **Stemma e colore:** oggi esistono solo dentro le lavagne (`BoardSettings.brand`), non sulla squadra. Senza tabelle nuove
+  si scelgono nella finestra (colore, stemma da file, ridotto a 256 px) e si ricordano **su questo dispositivo** per squadra
+  (`localStorage`); senza scelta: ambra del marchio, nessuno stemma. Uno stemma della squadra nel database è un blocco a sé.
+- **Disegno:** funzione pura in `board-export` (`callup.ts`, accanto a `cards.ts`): `drawCallupCard(ctx, info, w, h, look)`
+  con gli stessi caratteri, token e `ExportLook` dei cartelli. L'elenco sceglie da sé colonne (1–3) e corpo del testo per
+  stare nel riquadro: oltre 25 nomi due colonne, poi testo più piccolo; un nome troppo lungo si taglia con «…».
+- **Dati:** nessuna tabella, nessuna migrazione, nessuna richiesta di rete: l'immagine nasce sul dispositivo dai dati che lo
+  staff già vede.
+- **Casi limite:** più di 25 convocati; nomi lunghi; partita senza luogo, senza avversario o senza ora; nessun convocato
+  (il pulsante resta, l'immagine dice «Convocati da definire»); convocazione non ancora salvata (si usa ciò che si vede).
+- **Accettazione:** test del disegno (con 30 nomi nessun testo esce dal riquadro né si sovrappone, nei due formati); e2e:
+  immagine scaricata nei due formati (PNG 1080×1080 e 1080×1920), nessuna richiesta di rete durante la creazione.
+
 ## 5. Fuori da questo blocco
 
 Risposta dei giocatori dall'app e notifiche (fase C), classifica e report partita (Squad completa, fase E), statistiche di
