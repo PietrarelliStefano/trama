@@ -169,6 +169,8 @@ export type {
 export { canOwnAccount, isAdult, MemoryPlayers, minAge, romeYear, SupabasePlayers } from "./players";
 export type {
   ActiveConsent,
+  ClubEvent,
+  ClubTeam,
   MyPlayer,
   OrgFeature,
   PlayerAccounts,

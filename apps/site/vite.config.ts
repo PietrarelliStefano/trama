@@ -11,7 +11,7 @@ export default defineConfig({
     emptyOutDir: true,
     manifest: true,
     rollupOptions: {
-      input: { site: "src/client/site.css", player: "src/client/player.ts" },
+      input: { site: "src/client/site.css", player: "src/client/player.ts", video: "src/client/video.ts" },
     },
   },
 });

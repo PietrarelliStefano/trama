@@ -20,6 +20,7 @@ const TodayPage = lazy(() => import("./today/TodayPage"));
 const Assistant = lazy(() => import("./modules/train/ai/Assistant"));
 const AdminPage = lazy(() => import("./modules/admin/AdminPage"));
 const PlansPage = lazy(() => import("./billing/PlansPage"));
+const ClubPage = lazy(() => import("./club/ClubPage"));
 const BoardPage = lazy(() => import("./modules/board/BoardPage").then((m) => ({ default: m.BoardPage })));
 
 type Route =
@@ -28,6 +29,7 @@ type Route =
   | { page: "today" }
   | { page: "admin" }
   | { page: "plans" }
+  | { page: "club" }
   | { page: "module"; entry: ModuleEntry }
   | { page: "unknown" };
 
@@ -43,6 +45,7 @@ function useRoute(): Route {
     if (h.startsWith("#/oggi")) return { page: "today" };
     if (/^#\/admin(\/|$)/.test(h)) return { page: "admin" };
     if (/^#\/piani\/?$/.test(h)) return { page: "plans" };
+    if (/^#\/societa\/?$/.test(h)) return { page: "club" };
     const card = /^#\/(?:squadra\/giocatore|settimana\/giocatori)\/([\w-]+)$/.exec(h);
     if (card) return { page: "team", tab: "player", player: card[1]! };
     if (/^#\/settimana\/giocatori\/?$/.test(h)) return { page: "team", tab: "roster" };
@@ -135,6 +138,12 @@ function Pages() {
       </Suspense>
     ) : (
       <PlansOff />
+    );
+  if (route.page === "club")
+    return (
+      <Suspense fallback={<Loading />}>
+        <ClubPage />
+      </Suspense>
     );
   if (route.page === "today")
     return (

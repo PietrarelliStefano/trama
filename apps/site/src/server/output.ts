@@ -11,7 +11,12 @@ export const SECURITY_HEADERS: Record<string, string> = {
 };
 
 /** Paths answered by the function (`render.func`), as route sources. */
-export const FUNCTION_ROUTES = ["/b/[^/]+", "/sitemap\\.xml", "/libreria", "/libreria/[a-z0-9-]+(?:\\.svg)?"] as const;
+export const FUNCTION_ROUTES = [
+  "/b/[^/]+",
+  "/sitemap\\.xml",
+  "/libreria",
+  "/libreria/[a-z0-9-]+(?:\\.svg|\\.png)?",
+] as const;
 
 /** `pages`: the fixed pages other than the home and 404 (`piani.html`…), served without `.html`. */
 export function outputConfig(pages: readonly string[]) {

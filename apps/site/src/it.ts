@@ -1,6 +1,8 @@
 /** All the text of the site (docs/PIANO_SITO.md). Only Italian; the app names are proper names. */
 export const it = {
   brand: "Trama Football",
+  /** Shown on the Open Graph pictures. */
+  domain: "tramafootball.com",
   suitePayoff: "La settimana, la lavagna, la partita. Una trama sola.",
   support: "Undici in campo. Uno che pensa.",
   skip: "Vai al contenuto",
@@ -261,6 +263,17 @@ export const it = {
     phases: (n: number) => (n === 1 ? "1 fase" : `${n} fasi`),
     seconds: (s: number) => `${Math.round(s)} secondi`,
     noScript: "Per vedere l'animazione serve JavaScript: qui sopra c'è la prima fase.",
+  },
+  /** What each video of the app shows (the caption under it). */
+  videos: {
+    board: "Trama Board: una nuova fase, i difensori che si allargano, poi «Riproduci».",
+    train: "Trama Train: la settimana tipo e una seduta aperta con gli esercizi disegnati.",
+    squad: "Trama Squad: un allenamento in calendario, tutti presenti con un tocco e l'RPE.",
+  },
+  og: {
+    siteAlt: "Trama Football: la settimana, la lavagna, la partita.",
+    sharedEyebrow: "Lavagna condivisa",
+    boardAlt: (title: string) => `${title}: la prima fase della lavagna`,
   },
   shared: {
     titleSuffix: "Trama Board",

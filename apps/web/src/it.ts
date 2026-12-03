@@ -2241,6 +2241,33 @@ export const it = {
     surveyOf: (name: string) => `Risposta di ${name}`,
   },
   // Corsia 6 (docs/PIANO_GIOCATORI.md): accounts of players and guardians, the player's app.
+  // G5: view of the sporting director (docs/PIANO_CLUB.md §3)
+  club: {
+    link: "Vista della società",
+    eyebrow: "Società",
+    title: "Tutte le squadre",
+    intro:
+      "Presenze agli allenamenti, carichi settimanali e valutazioni di ogni squadra. Nessun dato di benessere dei singoli giocatori.",
+    period: "Periodo",
+    periods: { "4": "Ultime 4 settimane", "8": "Ultime 8 settimane", "12": "Ultime 12 settimane" } as Record<
+      string,
+      string
+    >,
+    table: "Squadre della società",
+    team: "Squadra",
+    players: "Giocatori",
+    attendance: "Presenze",
+    trainings: "Allenamenti",
+    matches: "Partite",
+    meanLoad: "Carico medio (UA)",
+    lastLoad: "Ultima settimana (UA)",
+    evaluations: "Valutazioni",
+    none: "Nessuna squadra nella società.",
+    noData: "—",
+    percent: (n: number) => `${n}%`,
+    loadHint:
+      "Carico reale = RPE medio dei presenti × minuti dell'evento, come nella settimana della squadra; la media conta solo le settimane con almeno un RPE.",
+  },
   players: {
     // Staff, in the player's card
     section: "Account del giocatore",

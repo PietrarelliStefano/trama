@@ -29,6 +29,7 @@ import { useSession } from "../session";
 import { SuiteNav } from "../SuiteNav";
 import { dayLabel, localParts, today } from "../team/dates";
 import { useTeam } from "../team/team";
+import { useOrgFeatures } from "../players/features";
 import { loadToday, type TodayData } from "./today";
 import { TodoSection } from "./TodoSection";
 
@@ -36,6 +37,7 @@ const t = it.home;
 
 export default function TodayPage() {
   const { team, loading } = useTeam();
+  const club = useOrgFeatures(team?.orgId).includes("club");
   const { store } = useSession();
   const train = useEntitlement("train");
   const squad = useEntitlement("squad");
@@ -79,6 +81,15 @@ export default function TodayPage() {
               eyebrow={t.eyebrow(dayLabel(`${today()}T12:00:00`))}
               title={data ? t.headline(!!data.session, data.nextMatch?.days ?? null) : t.title}
               meta={team.name}
+              {...(club
+                ? {
+                    actions: (
+                      <ButtonLink variant="quiet" href="#/societa">
+                        {it.club.link}
+                      </ButtonLink>
+                    ),
+                  }
+                : {})}
             />
             {error && <Notice tone="error">{error}</Notice>}
             {!data && !error && <Notice>{it.modules.loading}</Notice>}

@@ -9,7 +9,7 @@ import { it } from "./it";
 import { coreError } from "./supabase";
 import type { ConsentKind } from "./types";
 
-export type OrgFeature = "players" | "clips";
+export type OrgFeature = "players" | "clips" | "club";
 export type PlayerRole = "player" | "guardian";
 
 export interface ActiveConsent {
@@ -124,6 +124,27 @@ export interface MySessions {
   }[];
 }
 
+/** G5, view of the sporting director: per team the ingredients of the loads, never wellness or names. */
+export interface ClubEvent {
+  kind: "training" | "match";
+  startsAt: string;
+  minutes: number | null;
+  plannedRpe: number | null;
+  /** RPE of who was there, without player ids. */
+  rpes: number[];
+  present: number;
+  recorded: number;
+}
+export interface ClubTeam {
+  teamId: string;
+  name: string;
+  category: string | null;
+  matchWeekday: number | null;
+  players: number;
+  evaluations: number;
+  events: ClubEvent[];
+}
+
 export interface PlayersApi {
   orgFeatures(orgId: string): Promise<OrgFeature[]>;
   createInvite(playerId: string, role: PlayerRole): Promise<string>;
@@ -158,6 +179,8 @@ export interface PlayersApi {
   deleteSessionClip(id: string): Promise<void>;
   mySessionClips(playerId: string): Promise<MySessions>;
   clipUrl(path: string): Promise<string>;
+  /** G5: the teams of the organisation between two days (owner or coach of the whole club, `club` switch on). */
+  clubOverview(orgId: string, from: string, to: string): Promise<ClubTeam[]>;
   /** Whether the signed-in user is staff (owner, coach, staff, viewer) somewhere: then the suite opens, not the player's app. */
   staffSomewhere(): Promise<boolean>;
 }
@@ -190,7 +213,7 @@ interface DbError {
 
 /** The functions of the migration raise messages written for people, also with the «forbidden» code. */
 const OWN =
-  /account dei giocatori|14 anni|genitore|informativa|staff di questa squadra|già collegato|invito|finiti|Trama Train|RPE|consenso|promemoria|allenamento|convocat|già iniziata|risposta|nota della convocazione|video/;
+  /account dei giocatori|14 anni|genitore|informativa|staff di questa squadra|già collegato|invito|finiti|Trama Train|RPE|consenso|promemoria|allenamento|convocat|già iniziata|risposta|nota della convocazione|video|vista della società|periodo non valido/;
 function playersError(error: DbError): Error {
   return OWN.test(error.message ?? "") ? new Error(error.message) : coreError(error);
 }
@@ -312,6 +335,9 @@ export class SupabasePlayers implements PlayersApi {
   }
   notifyCallup(eventId: string) {
     return this.rpc<number>("notify_callup", { p_event: eventId });
+  }
+  async clubOverview(orgId: string, from: string, to: string) {
+    return (await this.rpc<ClubTeam[] | null>("club_overview", { p_org: orgId, p_from: from, p_to: to })) ?? [];
   }
   async videoRelease(orgId: string) {
     const r = await this.rpc<{ confirmedAt: string | null } | null>("video_release", { p_org: orgId });
@@ -449,6 +475,9 @@ export class MemoryPlayers implements PlayersApi {
   }
   async notifyCallup(): Promise<number> {
     throw new Error(it.players.off);
+  }
+  async clubOverview(): Promise<ClubTeam[]> {
+    return [];
   }
   async videoRelease() {
     return null;

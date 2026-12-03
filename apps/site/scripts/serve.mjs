@@ -5,6 +5,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
+import { gzipSync } from "node:zlib";
 import { extname, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -19,6 +20,10 @@ const types = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".png": "image/png",
   ".txt": "text/plain; charset=utf-8",
   ".woff2": "font/woff2",
   ".woff": "font/woff",
@@ -31,7 +36,13 @@ createServer(async (req, res) => {
   if (/^\/accedi\/?$/.test(path)) return res.writeHead(302, { Location: "https://tramafootball.app" }).end();
   const file = normalize(join(out, "static", path === "/" ? "index.html" : (byPath[path] ?? path)));
   if (file.startsWith(join(out, "static")) && existsSync(file) && statSync(file).isFile()) {
-    res.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream" });
+    const type = types[extname(file)] ?? "application/octet-stream";
+    // Compressed like Vercel does, so a Lighthouse run on the preview is close to the real site.
+    if (/text|javascript|svg/.test(type) && /gzip/.test(req.headers["accept-encoding"] ?? "")) {
+      res.writeHead(200, { "Content-Type": type, "Content-Encoding": "gzip" });
+      return res.end(gzipSync(readFileSync(file)));
+    }
+    res.writeHead(200, { "Content-Type": type });
     return res.end(readFileSync(file));
   }
   await server.handle(req, res, source);

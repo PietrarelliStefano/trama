@@ -7,17 +7,20 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
+    "videos": "node scripts/record-videos.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
     "@trama/board-core": "workspace:*",
     "@trama/board-player": "workspace:*",
     "@trama/board-render": "workspace:*",
     "@trama/plans": "workspace:*",
     "@trama/tokens": "workspace:*",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

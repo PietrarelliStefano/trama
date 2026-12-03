@@ -379,3 +379,16 @@ describe("Trama pitch (board/4, identity 3.0)", () => {
     );
   });
 });
+
+describe("SVG arcs", () => {
+  // The right penalty arc goes anticlockwise from −2.21 to 2.21 rad across ±π: the short way, not round the circle.
+  it("takes the canvas direction across ±π (small arc, not a near-full circle)", () => {
+    const a = 0.93;
+    const ccw = pathData([{ c: "A", cx: 0, cy: 0, r: 9.15, a0: a - Math.PI, a1: Math.PI - a, ccw: true }]);
+    expect(ccw).toMatch(/A9\.15 9\.15 0 0 0 /);
+    const cw = pathData([{ c: "A", cx: 0, cy: 0, r: 9.15, a0: -a, a1: a }]);
+    expect(cw).toMatch(/A9\.15 9\.15 0 0 1 /);
+    const long = pathData([{ c: "A", cx: 0, cy: 0, r: 1, a0: a, a1: -a }]);
+    expect(long).toMatch(/A1 1 0 1 1 /);
+  });
+});

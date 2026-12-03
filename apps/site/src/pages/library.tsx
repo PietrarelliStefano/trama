@@ -8,6 +8,8 @@ import { BoardFrame } from "./BoardFrame";
 
 export const libraryPath = (slug: string) => `/libreria/${slug}`;
 export const previewPath = (slug: string) => `/libreria/${slug}.svg`;
+/** The Open Graph picture of an exercise (PNG, written on request by the function). */
+export const ogImagePath = (slug: string) => `/libreria/${slug}.png`;
 
 function ItemCard({ row }: { row: LibraryRow }) {
   return (
@@ -72,6 +74,7 @@ export function renderLibraryItem(row: LibraryRow, all: readonly LibraryRow[], a
       description: row.summary,
       path: libraryPath(row.slug),
       ogType: "article",
+      image: { path: ogImagePath(row.slug), alt: it.og.boardAlt(row.title) },
       jsonLd: [
         {
           "@context": "https://schema.org",
