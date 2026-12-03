@@ -16,7 +16,6 @@
     "@trama/board-core": "workspace:*",
     "@trama/board-player": "workspace:*",
     "@trama/board-render": "workspace:*",
-    "@trama/plans": "workspace:*",
     "@trama/tokens": "workspace:*",
     "react": "18.3.1",
     "react-dom": "18.3.1",

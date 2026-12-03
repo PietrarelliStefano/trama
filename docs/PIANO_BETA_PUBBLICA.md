@@ -1,6 +1,6 @@
 # Trama: beta pubblica gratuita (versione semplice)
 
-> Stato: **approvato** il 3 dicembre 2026 (testo di Stefano, blocchi 1–5 qui sotto). Corsia 7 di `ROADMAP.md` §0.
+> Stato: **approvato** il 3 dicembre 2026 (testo di Stefano, blocchi 1–5 qui sotto); **blocchi 1–5 fatti il 03/12/2026**. Corsia 7 di `ROADMAP.md` §0.
 > Riferimenti: `BETA_ADMIN.md` (tester, eventi, dashboard, email del lunedì), `PIANO_SITO.md` (sito `tramafootball.com`),
 > `STATO.md` 03/12 (sito online, accesso dal browser di Instagram, PR #215), `TRAINMIND_SCORPORO.md` §12 (diritti).
 
@@ -94,7 +94,7 @@ entro» (più «Esci»). Senza accettazione l'app non si apre.
 - Dashboard: in Panoramica «Beta pubblica» con aperta/chiusa, scadenza, crediti AI al mese e organizzazioni nella beta;
   `admin_beta_settings()` e `admin_beta_set(open, until, credits)` (cambiare la scadenza aggiorna subito tutti i diritti `beta`).
 - Tutto nel database (trigger, `refresh_entitlements`, RLS esistenti): il client legge solo `my_entitlements`. Test SQL in
-  `supabase/tests/zz_beta_public.sql`.
+  `supabase/tests/zz_beta_rights.sql` (`00_beta_closed.sql` chiude la beta per i test delle altre aree).
 
 ### Blocco 5 — Sito senza prezzi
 
@@ -106,7 +106,7 @@ entro» (più «Esci»). Senza accettazione l'app non si apre.
 
 ### Prova di tutto il percorso (e2e)
 
-`apps/web/e2e/beta.mjs` (Playwright, nella CI): dal sito con `?da=ig-bio` → «Entra gratis» → pagina d'accesso → link via email
+`apps/web/e2e/beta.mjs` (Playwright, `pnpm --filter trama-web e2e:beta`, nel job `e2e` della CI): dal sito con `?da=ig-bio` → «Entra gratis» → pagina d'accesso → link via email
 (Supabase simulato con `page.route`: `otp`, `verify`, RPC) → termini → app aperta; controlla che il tester abbia provenienza
 `ig-bio` e la suite attiva (Train, Squad e Board nella colonna). Gira con lo user agent vero di Instagram su iOS e su Android, dove
 il link via email deve essere la prima scelta.
