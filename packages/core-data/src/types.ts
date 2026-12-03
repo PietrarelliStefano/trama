@@ -105,6 +105,8 @@ export interface Attendance {
   status: AttendanceStatus;
   rpe: number | null;
   minutes: number | null;
+  /** Who wrote the RPE last (players' app, docs/PIANO_GIOCATORI.md G2): present only when the database says it. */
+  rpeSource?: "player" | "staff";
 }
 
 export interface Availability {
@@ -179,6 +181,7 @@ export const attendanceFromRow = (r: Row): Attendance => ({
   status: r.status as AttendanceStatus,
   rpe: (r.rpe as number | null) ?? null,
   minutes: (r.minutes as number | null) ?? null,
+  ...(r.rpe_source ? { rpeSource: r.rpe_source as "player" | "staff" } : {}),
 });
 
 export const availabilityFromRow = (r: Row): Availability => ({

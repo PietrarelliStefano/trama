@@ -52,6 +52,37 @@ export interface MyPlayer {
   policyVersion: string;
 }
 
+/** What the player's app shows today (`my_day`): never the values of past days. */
+export interface MyDay {
+  day: string;
+  wellnessConsent: boolean;
+  wellnessDone: boolean;
+  events: {
+    id: string;
+    kind: "match" | "training" | "other";
+    title: string | null;
+    startsAt: string;
+    endsAt: string;
+    status: string | null;
+    rpe: number | null;
+    rpeSource: "player" | "staff" | null;
+    rpeOpen: boolean;
+  }[];
+}
+
+export interface WellnessAnswers {
+  sleep: number;
+  stress: number;
+  fatigue: number;
+  soreness: number;
+}
+
+export interface PushKeys {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
 export interface PlayersApi {
   orgFeatures(orgId: string): Promise<OrgFeature[]>;
   createInvite(playerId: string, role: PlayerRole): Promise<string>;
@@ -63,6 +94,11 @@ export interface PlayersApi {
   myPlayers(): Promise<MyPlayer[]>;
   grantConsent(playerId: string, kind: ConsentKind, policyVersion: string): Promise<void>;
   revokeConsent(playerId: string, kind: ConsentKind): Promise<void>;
+  myDay(playerId: string): Promise<MyDay | null>;
+  submitRpe(eventId: string, playerId: string, rpe: number): Promise<void>;
+  submitWellness(playerId: string, day: string, answers: WellnessAnswers): Promise<void>;
+  savePushSubscription(keys: PushKeys): Promise<void>;
+  deletePushSubscription(endpoint: string): Promise<void>;
   /** Whether the signed-in user is staff (owner, coach, staff, viewer) somewhere: then the suite opens, not the player's app. */
   staffSomewhere(): Promise<boolean>;
 }
@@ -167,6 +203,28 @@ export class SupabasePlayers implements PlayersApi {
   async revokeConsent(playerId: string, kind: ConsentKind) {
     await this.rpc("revoke_consent", { p_player: playerId, p_kind: kind });
   }
+  async myDay(playerId: string) {
+    return (await this.rpc<MyDay | null>("my_day", { p_player: playerId })) ?? null;
+  }
+  async submitRpe(eventId: string, playerId: string, rpe: number) {
+    await this.rpc("submit_rpe", { p_event: eventId, p_player: playerId, p_rpe: rpe });
+  }
+  async submitWellness(playerId: string, day: string, a: WellnessAnswers) {
+    await this.rpc("submit_wellness", {
+      p_player: playerId,
+      p_day: day,
+      p_sleep: a.sleep,
+      p_stress: a.stress,
+      p_fatigue: a.fatigue,
+      p_soreness: a.soreness,
+    });
+  }
+  async savePushSubscription(k: PushKeys) {
+    await this.rpc("save_push_subscription", { p_endpoint: k.endpoint, p_p256dh: k.p256dh, p_auth: k.auth });
+  }
+  async deletePushSubscription(endpoint: string) {
+    await this.rpc("delete_push_subscription", { p_endpoint: endpoint });
+  }
   async staffSomewhere() {
     const { data: auth } = await this.db.auth.getUser();
     if (!auth.user) return false;
@@ -226,6 +284,19 @@ export class MemoryPlayers implements PlayersApi {
     if (!p || (p.role === "player" && !p.adult)) throw new Error(it.errors.forbidden);
     p.consents = p.consents.filter((c) => c.kind !== kind);
   }
+  async myDay() {
+    return null;
+  }
+  async submitRpe() {
+    throw new Error(it.players.off);
+  }
+  async submitWellness() {
+    throw new Error(it.players.off);
+  }
+  async savePushSubscription() {
+    throw new Error(it.players.off);
+  }
+  async deletePushSubscription() {}
   async staffSomewhere() {
     return true;
   }

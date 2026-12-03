@@ -143,6 +143,27 @@ self.addEventListener("activate", (e) => {
     caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
   );
 });
+// Reminders of the players' app (docs/PIANO_GIOCATORI.md §4.3): fixed texts, never values; the tap opens the app.
+self.addEventListener("push", (e) => {
+  let m = {};
+  try {
+    m = e.data ? e.data.json() : {};
+  } catch {
+    m = {};
+  }
+  if (!m.body) return;
+  e.waitUntil(self.registration.showNotification(m.title || "Trama", { body: m.body, tag: m.tag, data: { url: m.url }, icon: "icon-192.png" }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./#/io";
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => new URL(c.url).origin === location.origin);
+      return open ? open.navigate(url).then((c) => c && c.focus()) : self.clients.openWindow(url);
+    }),
+  );
+});
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;

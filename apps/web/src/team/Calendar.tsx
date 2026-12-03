@@ -153,7 +153,7 @@ function EventDialog({ onSave, onClose }: { onSave: (e: EventInput) => Promise<v
   );
 }
 
-type Row = { status: AttendanceStatus | ""; rpe: string; minutes: string };
+type Row = { status: AttendanceStatus | ""; rpe: string; minutes: string; fromPlayer?: string };
 
 /**
  * Attendance, RPE and minutes of one event. Also inside Train's session (`embedded`): same data, no frame of its own
@@ -208,7 +208,13 @@ export function AttendancePanel({
           Object.fromEntries(
             list.map((a) => [
               a.playerId,
-              { status: a.status, rpe: a.rpe?.toString() ?? "", minutes: a.minutes?.toString() ?? "" },
+              {
+                status: a.status,
+                rpe: a.rpe?.toString() ?? "",
+                minutes: a.minutes?.toString() ?? "",
+                // The RPE the player wrote in their app: marked until the staff changes it.
+                ...(a.rpeSource === "player" && a.rpe != null ? { fromPlayer: a.rpe.toString() } : {}),
+              },
             ]),
           ),
         );
@@ -289,14 +295,19 @@ export function AttendancePanel({
                 key: "rpe",
                 header: it.calendar.rpe,
                 cell: (p) => (
-                  <input
-                    className="tiny"
-                    inputMode="numeric"
-                    aria-label={`${it.calendar.rpe}: ${playerName(p)}`}
-                    placeholder={it.calendar.rpe}
-                    value={rows[p.id]?.rpe ?? ""}
-                    onChange={(e) => set(p.id, { rpe: e.target.value.replace(/\D/g, "").slice(0, 2) })}
-                  />
+                  <span className="row tight">
+                    <input
+                      className="tiny"
+                      inputMode="numeric"
+                      aria-label={`${it.calendar.rpe}: ${playerName(p)}`}
+                      placeholder={it.calendar.rpe}
+                      value={rows[p.id]?.rpe ?? ""}
+                      onChange={(e) => set(p.id, { rpe: e.target.value.replace(/\D/g, "").slice(0, 2) })}
+                    />
+                    {rows[p.id]?.fromPlayer && rows[p.id]?.fromPlayer === rows[p.id]?.rpe && (
+                      <span className="muted">{it.calendar.rpeFromPlayer}</span>
+                    )}
+                  </span>
                 ),
               },
               ...(match

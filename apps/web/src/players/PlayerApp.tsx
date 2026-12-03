@@ -9,6 +9,8 @@ import { useCallback, useEffect, useState } from "react";
 import { it } from "../it";
 import { useSession } from "../session";
 import { players } from "../store";
+import { disablePush } from "./push";
+import { Today } from "./Today";
 
 const t = it.players;
 type Tab = "today" | "sessions" | "matches" | "privacy";
@@ -98,7 +100,14 @@ export function PlayerApp() {
         eyebrow={player?.teamName}
         title={player ? nameOf(player) : t.appTitle}
         actions={
-          <Button variant="quiet" onClick={() => void signOut()}>
+          <Button
+            variant="quiet"
+            onClick={() =>
+              void disablePush()
+                .catch(() => undefined)
+                .then(signOut)
+            }
+          >
             {t.signOut}
           </Button>
         }
@@ -135,7 +144,13 @@ export function PlayerApp() {
             onChange={setTab}
             tabs={(Object.keys(t.tabs) as Tab[]).map((v) => ({ value: v, label: t.tabs[v] }))}
           />
-          {tab === "privacy" ? <Privacy player={player} onChange={reload} /> : <p className="muted">{t.soon}</p>}
+          {tab === "privacy" ? (
+            <Privacy player={player} onChange={reload} />
+          ) : tab === "today" ? (
+            <Today key={player.playerId} player={player} />
+          ) : (
+            <p className="muted">{t.soon}</p>
+          )}
         </>
       )}
     </main>
