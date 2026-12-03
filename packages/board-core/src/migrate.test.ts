@@ -16,9 +16,9 @@ import {
 import { BoardValidationError } from "./validate";
 
 describe("migration registry", () => {
-  it("is at board/3, with the board/1 → board/2 and board/2 → board/3 steps", () => {
-    expect(CURRENT_VERSION).toBe(3);
-    expect(Object.keys(MIGRATIONS)).toEqual(["1", "2"]);
+  it("is at board/4, with the 1 → 2, 2 → 3 and 3 → 4 steps", () => {
+    expect(CURRENT_VERSION).toBe(4);
+    expect(Object.keys(MIGRATIONS)).toEqual(["1", "2", "3"]);
     expect(Object.isFrozen(MIGRATIONS)).toBe(true);
   });
 
@@ -53,7 +53,7 @@ describe("migrate", () => {
   });
 
   it("rejects a newer version with a recognisable error", () => {
-    const newer = { ...richBoard(), schema: "board/4" };
+    const newer = { ...richBoard(), schema: "board/5" };
     try {
       migrate(newer);
       expect.unreachable();
@@ -61,8 +61,8 @@ describe("migrate", () => {
       expect(isVersionTooNewError(e)).toBe(true);
       const err = e as BoardVersionTooNewError;
       expect(err.code).toBe("BOARD_VERSION_TOO_NEW");
-      expect(err.version).toBe(4);
-      expect(err.supported).toBe(3);
+      expect(err.version).toBe(5);
+      expect(err.supported).toBe(4);
       expect(err.message).toContain("aggiorna l'app");
     }
   });
@@ -71,17 +71,28 @@ describe("migrate", () => {
     expect(() => migrate({ schema: "board/7", whatever: true })).toThrow(BoardVersionTooNewError);
   });
 
-  it("opens a board/1 document as board/3, content unchanged", () => {
+  it("opens a board/1 document as board/4, content unchanged", () => {
     const current = richBoard();
     const old = { ...JSON.parse(JSON.stringify(current)), schema: "board/1" };
     expect(migrate(old)).toEqual(current);
-    expect(parseBoard(JSON.stringify(old)).schema).toBe("board/3");
+    expect(parseBoard(JSON.stringify(old)).schema).toBe("board/4");
   });
 
-  it("opens a board/2 document (as Trama Match writes them) as board/3, content unchanged", () => {
+  it("opens a board/2 document (as Trama Match writes them) as board/4, content unchanged", () => {
     const current = richBoard();
     const old = { ...JSON.parse(JSON.stringify(current)), schema: "board/2" };
     expect(migrate(old)).toEqual(current);
+  });
+
+  it("opens a board/3 document as board/4 keeping its surface (saved boards keep their look)", () => {
+    for (const surface of ["grass", "stripes", "checker", "plain", "print"] as const) {
+      const current = richBoard();
+      current.pitch.surface = surface;
+      const old = { ...JSON.parse(JSON.stringify(current)), schema: "board/3" };
+      const out = migrate(old);
+      expect(out).toEqual(current);
+      expect(out.pitch.surface).toBe(surface);
+    }
   });
 
   it("a board/1 document with board/2 fields is still checked after migrating", () => {
@@ -142,6 +153,6 @@ describe("parseBoard / serializeBoard", () => {
   });
 
   it("rejects a newer version", () => {
-    expect(() => parseBoard('{"schema":"board/4"}')).toThrow(BoardVersionTooNewError);
+    expect(() => parseBoard('{"schema":"board/5"}')).toThrow(BoardVersionTooNewError);
   });
 });

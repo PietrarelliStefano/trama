@@ -1,6 +1,6 @@
 # Trama Football: marchio e design system v2
 
-> Stato: **approvato**. Design system del 19 novembre 2026; nome, payoff e domini decisi il 20 novembre 2026 (§1, §9); linguaggio visivo «Regia» deciso il 20 novembre 2026 (§10).
+> Stato: **approvato**. Identità 3.0 (atmosfera grafite e carta, campo Trama, Archivo) decisa il 3 dicembre 2026 (§13). Design system del 19 novembre 2026; nome, payoff e domini decisi il 20 novembre 2026 (§1, §9); linguaggio visivo «Regia» deciso il 20 novembre 2026 (§10).
 > Fonte unica per tutte le app della suite: sostituisce come riferimento `brand/BRAND.md` del repo TrainMind
 > (che resta per le icone di TrainMind classic). I valori diventano codice nel pacchetto `@trama/tokens` (vedi `docs/STATO.md`).
 > Storia dei nomi: Mind → Mind XI (20/11 mattina) → **Trama** (20/11). «Mind» abbandonato perché nelle ricerche e sugli store
@@ -61,20 +61,20 @@ Perché l'ambra (decisione del 19/11/2026):
 | Ruolo | Tema scuro | Tema chiaro | Note |
 |---|---|---|---|
 | Marca e azione principale (pieno) | `#E6AD46`, testo sopra `#1D1503` | `#E6AD46`, testo sopra `#1D1503` | **mai** testo bianco sull'ambra |
-| Ambra come testo o link | `#E6AD46` | `#8A5E0E` | sul chiaro l'ambra pieno non regge il contrasto del testo |
+| Ambra come testo o link | `#E6AD46` | `#76500A` (era `#8A5E0E`, 3.0) | sul chiaro l'ambra pieno non regge il contrasto del testo |
 | Ambra al passaggio del mouse | `#F0BE60` | `#D49A30` | |
 | Selezione sul campo, conferme | `#4DB582` | `#1D6A46` | anelli di selezione, «salvato» |
 | Anello di focus (tastiera) | `#5B97FF` | `#2A62C9` | solo accessibilità, mai per azioni |
 | Elimina, errori | `#F2615C` (pieno `#C93C37`, testo bianco) | `#C93C37` | |
 | Avvisi | `#F08A3C` **con icona** | `#A14E0E` **con icona** | arancio, per non confondersi con l'ambra |
-| Fondo | Notte `#0F1215` | Gesso `#ECEFE9` | |
-| Pannelli | Lavagna `#161A1F` | `#FFFFFF` | pannelli flottanti al 92% con sfocatura dove supportata |
-| Pannello rialzato | `#232931` | `#F4F5F2` | |
-| Superfici 1 / 2 / 3 (token 2.0, 23/11) | `#151A1F` / `#1B2127` / `#222930` | `#FFFFFF` / `#F6F7F4` / `#EDEFEA` | sezioni della pagina, righe rialzate, menu; `--trama-surface1…3` |
-| Righe tra elementi (`rule`) | `#262D35` | `#DDE1DA` | più quieta di `line`, che resta per i bordi |
-| Linee e bordi | `#2A3139` (bordi dei campi `#646E7A`, ≥ 3:1) | `#D9DDD6` | |
-| Testo | `#E5E8EC` | `#1B1F1C` | |
-| Testo secondario | `#A6AFB9` (8,5:1 sul fondo; era `#8B95A1`, 6,2:1) | `#5D665F` | ≥ 4,5:1 su fondo e su tutte le superfici, verificato da un test |
+| Fondo | Grafite `#111213` (era Notte `#0F1215`) | Carta `#F2EFE7` (era Gesso `#ECEFE9`) | identità 3.0 (§13): neutro, senza la tinta blu |
+| Pannelli | `#18191B` | `#FBFAF6` | pannelli flottanti al 92% con sfocatura dove supportata |
+| Pannello rialzato | `#26272A` | `#ECE8DE` | |
+| Superfici 1 / 2 / 3 (token 2.0, valori 3.0) | `#18191B` / `#1F2023` / `#26272A` | `#FBFAF6` / `#F3F0E8` / `#E9E5DA` | sezioni della pagina, righe rialzate, menu; `--trama-surface1…3` |
+| Righe tra elementi (`rule`) | `#2B2C2F` | `#D9D3C5` | più quieta di `line`, che resta per i bordi |
+| Linee e bordi | `#333539` (bordi dei campi `#6E7074`, ≥ 3:1) | `#CFC8B8` (bordi dei campi `#8A8473`) | |
+| Testo | gesso `#ECEBE6` | inchiostro `#1D1C19` | |
+| Testo secondario | `#B2B1AB` (≥ 8,5:1 sul fondo) | `#5B574E` | ≥ 4,5:1 su fondo e su tutte le superfici, verificato da un test |
 | Recupero, informazione (`slate`) | `#8FA3B8` | `#4F6478` | mai per un'azione |
 | Giorno partita (`match`) | `#E6AD46` | `#E6AD46` | alias dell'ambra di `accent`, per i segni dei giorni partita |
 
@@ -84,8 +84,9 @@ Perché l'ambra (decisione del 19/11/2026):
 |---|---|
 | Prato (disegno della lavagna) | `#3D8A4B`, strisce/scacchi `#44934F` / `#46964F` |
 | Prato (sfondo di Trama Match) | `#14281A` |
+| **Campo Trama** (3.0, §13: superficie `trama` di `board/4`, predefinita delle lavagne nuove e dei modelli dal 03/12) | prato `#14281A` senza strisce, linee gesso `#899589` (gesso al 55% sul prato, reso opaco perché gli incroci non si sommino) al 70% dello spessore, dischi piatti con anello gesso `#E8EEE4`: A azzurro `#7FB2F5`, B rosso `#D9502C`, jolly giallo pallido `#F5DF6E`, numeri `#0F1215` (`field.trama`, `TRAMA_TEAMS` in `board-core`); anche il campo del PDF del piano gara |
 | Linee del campo | bianco gesso al 88–90% |
-| Squadra A / B / jolly (predefiniti) | blu `#2F6FDB` / rosso `#E4572E` / giallo `#F2C230` |
+| Squadra A / B / jolly dello stile «erba» (lavagne salvate prima del 03/12; una squadra aggiunta a una lavagna non Trama prende questi) | blu `#2F6FDB` / rosso `#E4572E` / giallo `#F2C230` |
 | Pastiglia dell'etichetta sopra il giocatore | `#F2C230`, testo scuro |
 | Cartellino giallo / rosso | `#F5C518` / `#E5484D`, solo negli eventi di gara |
 
@@ -96,19 +97,21 @@ Regole: **mai l'ambra come colore di una squadra**; numeri ed etichette sui disc
 
 | Uso | Carattere | Pesi |
 |---|---|---|
-| Titoli, nomi delle app, cartelli video, intestazioni dei pannelli | **Barlow Condensed** | 700, 800 (maiuscolo per nomi e intestazioni) |
+| Titoli di pagina e di sezione, navigazione, finestre (3.0, §13) | **Archivo** a larghezza piena (asse `wdth` 100%) | 680 |
+| Cifre grandi, giorni MD, banner, numeri di fase (3.0, §13) | **Archivo** al 62% di larghezza, cifre tabellari | 700–800 |
+| Marchio, barre di regia; canvas, export e numeri sul campo finché I4/I8 non li spostano | **Barlow Condensed** | 700, 800 (maiuscolo per nomi e intestazioni) |
 | Tutto il resto dell'interfaccia, documenti, PDF | **Inter** | 400, 500, 600, 700 |
 | Numeri tabellari, dati, codice | Inter con `font-variant-numeric: tabular-nums` (JetBrains Mono solo per codice) | |
 
-Scala (token 2.0, 23/11, oggetto `type` e variabili `--trama-type-<livello>-size/-font/-weight/-line`):
+Scala (token 2.0, 23/11; caratteri 3.0, 03/12; oggetto `type` e variabili `--trama-type-<livello>-size/-font/-weight/-line/-stretch/-tracking`):
 
 | Livello | Dimensione | Carattere e peso |
 |---|---|---|
-| Titolo della pagina (`page`) | 40 px | Barlow Condensed 800 |
-| Titolo di sezione (`section`) | 16 px | Barlow Condensed 800 |
+| Titolo della pagina (`page`) | 40 px | Archivo 680, larghezza 100%, spaziatura −0,01em |
+| Titolo di sezione (`section`) | 16 px | Archivo 680, larghezza 100% |
 | Testo (`text`) | 14 px | Inter 400 |
 | Etichetta (`label`) | 13 px | Inter 600 |
-| Dati (`dataSm` / `dataMd` / `dataLg`) | 24 / 36 / 120 px | Barlow Condensed 700 / 800 / 800, cifre tabellari |
+| Dati (`dataSm` / `dataMd` / `dataLg`) | 24 / 36 / 120 px | Archivo 700 / 750 / 800 al 62%, cifre tabellari |
 
 Sempre inclusi nei pacchetti (`@fontsource`), **mai da CDN**. Negli export (video, PNG, PDF) si aspetta che i font siano
 caricati prima di disegnare.
@@ -120,7 +123,7 @@ caricati prima di disegnare.
 - Spaziatura su base 4 px (4, 8, 12, 16, 24, 32).
 - Ombre: pannelli flottanti `0 10px 30px rgba(0,0,0,.35)`; modali `0 24px 60px rgba(0,0,0,.5)`.
 - Bersagli di tocco ≥ 44 px su iPad.
-- Tema scuro predefinito ovunque (dal 21/11 anche nell'app della suite: scelta di Stefano); chiaro disponibile dal pulsante in fondo alla colonna dei prodotti (resta salvato nel browser), automatico in modalità campo e sempre sulla carta (`@media print` in `tokens.css`). La profondità del tema scuro viene dal colore del prodotto (`color-mix` sui token), mai da colori nuovi.
+- Tema scuro predefinito ovunque (dal 21/11 anche nell'app della suite: scelta di Stefano; confermato il 03/12 con l'identità 3.0, fondo grafite, §13); chiaro disponibile dal pulsante in fondo alla colonna dei prodotti (resta salvato nel browser), automatico in modalità campo e sempre sulla carta (`@media print` in `tokens.css`). La profondità del tema scuro viene dal colore del prodotto (`color-mix` sui token), mai da colori nuovi.
 
 ## 6. Icone e marchio
 
@@ -145,7 +148,8 @@ Il filetto ambra della v2 è abbandonato: a metà altezza sembrava un testo barr
 ## 7. Video e social
 
 - Cartello iniziale: nome della lavagna in Barlow Condensed 800 maiuscolo su fondo Lavagna, filetto ambra, stemma del club
-  (Pro) o marchio Trama.
+  (Pro) o marchio Trama. Da I8 (§13): titolo in Archivo su fondo grafite, campo Trama.
+- Social 9:16 (3.0, scelta e1): campo Trama, cartello in Archivo, banner numerato, Faro, marchio piccolo; mai fondo verde con l'arancio.
 - Sottotitolo della fase in pillola scura, Inter 600.
 - Banner numerato (da Trama Match): blocco del colore della squadra con il logo, numero a due cifre.
 - Marchio piccolo in basso a destra nel piano gratuito.
@@ -203,7 +207,7 @@ Trama parla come la grafica di una partita in TV, ma ogni elemento di regia corr
 | Linea del tempo | barra unica tagliata, fasi come segmenti; la fase corrente chiara con una riga ambra in basso; tempo in Barlow Condensed con cifre tabellari |
 | Campo | nelle app sempre visto dall'alto. **In prospettiva solo** per sito, social, pagina d'accesso e cartelli dei video, con oscuramento verso il bordo per la leggibilità |
 | Effetti | Faro (cono di luce, resto scurito), Focus (anello ambra, anche pulsante), scie tratteggiate: sono il linguaggio del marchio anche nel marketing |
-| Tipografia | Barlow Condensed 800 corsivo solo per il marchio e i blocchi ambra; titoli in Barlow Condensed 800 dritto maiuscolo; corpo Inter; dimensioni dalla scala di §4 |
+| Tipografia | Barlow Condensed 800 corsivo solo per il marchio e i blocchi ambra; titoli in Archivo (dal 03/12, §13; prima Barlow Condensed 800 dritto); cifre, giorni MD e banner in Archivo al 62%; corpo Inter; dimensioni dalla scala di §4 |
 | Pagina d'accesso | (23/11, scelta di Stefano) sotto i testi solo la «G» di Google sul suo disco bianco, senza pulsante ambra; «Continua con Google» resta come nome per i lettori di schermo e come suggerimento |
 | Sfumature | solo per oscurare il campo sotto i testi o per il Faro; mai come decorazione |
 
@@ -244,3 +248,23 @@ Guscio (T4): colonna con la squadra attiva in cima (icona e segno in gesso, non 
 
 Regole: stili solo dalle variabili `--trama-*` e classi con il prefisso `tu-` (test in `packages/ui`); icone `lucide-react` (tratto 2); nessuna etichetta in maiuscolo tranne marchio e giorni MD; selezioni in gesso/inchiostro, mai ambra; Esc chiude ogni livello e il fuoco torna dove era.
 
+## 13. Identità 3.0
+
+> Decisa il 3 dicembre 2026 da Stefano sulla tavola I1 (`apps/board-demo/identita.html`, schermate in `docs/identita/tavola/`,
+> piano `docs/PIANO_IDENTITA.md`; il piano la chiamava §11, numero già usato). Combinazione K1 «Notte». Obiettivo: una schermata di
+> Trama si riconosce **senza logo** accanto a Cutback, iTaktiki e a una dashboard qualunque.
+
+| Scelta | Decisione | Perché |
+|---|---|---|
+| Atmosfera | **grafite** scuro predefinito (`#111213`, testo gesso `#ECEBE6`); chiaro **carta** (`#F2EFE7`, inchiostro `#1D1C19`) dal pulsante del tema, sulla stampa e nei PDF | neutro: niente tinta blu né verde d'ambiente, così l'ambra resta l'unico colore che parla; la carta è il foglio dell'analista |
+| Campo (a1 «notte») | prato `#14281A` (lo stesso di Trama Match), niente strisce, linee gesso sottili, dischi piatti con anello; A chiara, B scura (`field.trama`). Predefinito delle lavagne nuove da I3; quello di oggi resta come stile «erba» | lega app, lavagna e video della partita in un'immagine sola; il campo verde a strisce con dischi blu e rossi è di tutti. Misurato il 03/12: il campo di oggi ha i numeri sul blu a 4,0:1 e A/B dello stesso grigio, il nuovo passa (≥ 4,6:1, A/B 1,9:1 in grigio) |
+| Titoli (b3) | **Archivo** (OFL, `@fontsource-variable/archivo`, asse della larghezza): titoli, sezioni, navigazione e finestre a larghezza piena, peso 680, mai in maiuscolo; cifre grandi, giorni MD, banner e numeri di fase al 62% | una famiglia sola per testo e numeri: toglie l'aria da «grafica sportiva» ai titoli senza perdere il condensato dove lo usa la TV. Barlow Condensed resta solo per il marchio, le barre di regia e, finché I4/I8 non li spostano, canvas ed export |
+| Oggi (c1 «il filo») | la settimana come una linea continua da lunedì alla partita: sedute come nodi, carico come altezza del filo (previsto tratteggiato, svolto pieno), partita come nodo ambra; sotto solo le cose da fare (I5) | «Trama» è il filo che lega settimana, lavagna e partita; i dati si disegnano, niente tessere col numerone |
+| Navigazione (d1) | colonna sottile solo testo, nomi in minuscolo, il colore dell'app come filetto accanto alla voce attiva; telefono: barra in basso senza riquadri attorno alle icone (I6) | la colonna con icone in riquadri è la cornice di ogni gestionale |
+| Social (e1) | export 9:16 di Board su fondo grafite con il campo Trama, cartello in Archivo, banner numerato, Faro, marchio piccolo (I8) | «quello che vedi lo fai tu»; lontano dal verde con l'arancio dei concorrenti |
+
+Regole che si aggiungono:
+- Il condensato (Archivo al 62% o Barlow) solo nei posti ammessi: cifre grandi, giorni MD, banner, numeri di fase, cartelli video, marchio. L'elenco chiuso diventa un controllo e2e in I4.
+- Nessuna sfumatura colorata in testa alle pagine e nessun segno obliquo davanti ai titoli (inventario I0, N3 e D6): il segno resta dove marca una fase, la partita o il ciclo corrente.
+- Lavagne già salvate: tengono il loro aspetto (`surface` e colori delle squadre). Fatto in I3 il 03/12: superficie `trama` in `board/4`, migrazione 3 → 4 che cambia solo la versione, test; nell'editor «Trama» è la prima superficie e quella di prima resta «erba». Le importazioni da TrainMind restano a strisce.
+- I candidati non scelti restano solo nella tavola (`packages/tokens/src/identity-draft.ts`, che nessuna app legge).

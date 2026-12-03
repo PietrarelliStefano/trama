@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { contrast } from "./contrast";
 import { tokensCss } from "./css";
-import { app, field, motion, type, ui } from "./tokens";
+import { app, field, font, motion, type, ui } from "./tokens";
 
 describe("tokens.css", () => {
   it("is exactly what the constants generate (run build:css after changing tokens.ts)", () => {
@@ -73,5 +73,26 @@ describe("type and motion (tokens 2.0)", () => {
   it("has the panel and tick durations", () => {
     expect([motion.panel, motion.tick]).toEqual([240, 180]);
     expect(tokensCss()).toContain("--trama-motion-panel: 240ms;");
+  });
+});
+
+describe("identity 3.0 (BRAND §13)", () => {
+  it("Trama pitch: numbers ≥ 4.5:1 on both teams, teams apart in grey, never amber", () => {
+    const t = field.trama;
+    expect(contrast(t.teamAText, t.teamA)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.teamBText, t.teamB)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.teamNText, t.teamN)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.teamA, t.teamB)).toBeGreaterThanOrEqual(1.5);
+    expect(contrast(t.teamN, t.teamA)).toBeGreaterThanOrEqual(1.5);
+    expect(contrast(t.teamN, t.teamB)).toBeGreaterThanOrEqual(1.5);
+    for (const c of [t.teamA, t.teamB, t.teamN]) expect(c).not.toBe(ui.dark.accent);
+    expect(tokensCss()).toContain("--trama-field-trama-grass: #14281A;");
+  });
+
+  it("titles in Archivo at full width, figures in Archivo at 62 %, body in Inter", () => {
+    expect([type.page.font, type.section.font]).toEqual([font.title, font.title]);
+    for (const d of [type.dataSm, type.dataMd, type.dataLg]) expect([d.font, d.stretch]).toEqual([font.figures, "62%"]);
+    expect(type.text.font).toBe(font.text);
+    expect(tokensCss()).toContain("--trama-type-data-md-stretch: 62%;");
   });
 });

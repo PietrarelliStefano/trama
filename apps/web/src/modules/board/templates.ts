@@ -28,7 +28,7 @@ export function fromTemplate(t: Template, title: string): BoardDoc {
       // §2: delimited spaces from 5×4 to 110×75 m; the long side runs along x.
       const w = Math.min(110, Math.max(5, Math.max(t.w, t.h)));
       const h = Math.min(75, Math.max(4, Math.min(t.w, t.h)));
-      return setPitch(createBoard({ title }), { kind: "rect", w, h, marks: "none", surface: "stripes" });
+      return setPitch(createBoard({ title }), { kind: "rect", w, h, marks: "none" });
     }
     case "import": {
       const doc = parseBoard(t.json);

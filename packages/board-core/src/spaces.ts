@@ -5,7 +5,7 @@
  * alike. Pure, no DOM.
  */
 import { autoSchema, type ExerciseText } from "./autoSchema";
-import { DEFAULT_TEAMS } from "./create";
+import { defaultTeam } from "./create";
 import { it } from "./it";
 import { fromTrainMind } from "./trainmind";
 import type { BoardDoc, Team } from "./types";
@@ -31,7 +31,8 @@ export function spaceLabel(key: SpaceKey): { name: string; detail: string } {
 /** A new board drawn from a template, with the template's name as title. */
 export function spaceBoard(key: SpaceKey, options: { id?: string; now?: string } = {}): BoardDoc {
   const doc = fromTrainMind(autoSchema(TEXTS[key]), { ...options, title: it.spaces[key].name });
-  return withSuiteTeams(doc, []);
+  // A template makes a new board: the Trama pitch, like createBoard (TrainMind imports keep their stripes).
+  return withSuiteTeams({ ...doc, pitch: { ...doc.pitch, surface: "trama" } }, []);
 }
 
 /**
@@ -51,8 +52,10 @@ export function applySpace(doc: BoardDoc, key: SpaceKey): BoardDoc {
 
 /** Keeps the board's own teams, adding the jollies (team N) when the template has them. */
 function withSuiteTeams(doc: BoardDoc, own: Team[]): BoardDoc {
-  const base: Team[] = (["A", "B"] as const).map((id) => own.find((t) => t.id === id) ?? { id, ...DEFAULT_TEAMS[id] });
+  const base: Team[] = (["A", "B"] as const).map(
+    (id) => own.find((t) => t.id === id) ?? defaultTeam(id, doc.pitch.surface),
+  );
   const needsN = doc.entities.some((e) => e.team === "N");
-  if (needsN) base.push(own.find((t) => t.id === "N") ?? { id: "N", ...DEFAULT_TEAMS.N });
+  if (needsN) base.push(own.find((t) => t.id === "N") ?? defaultTeam("N", doc.pitch.surface));
   return { ...doc, teams: base };
 }

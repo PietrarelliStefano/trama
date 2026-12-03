@@ -7,7 +7,7 @@ import { describe, expectTypeOf, it } from "vitest";
 import type * as T from "./types";
 
 interface BoardDoc {
-  schema: "board/3";
+  schema: "board/4";
   id: string;
   title: string;
   pitch: Pitch;
@@ -22,7 +22,7 @@ interface Pitch {
   kind: "full" | "half" | "box" | "rect";
   w: number;
   h: number;
-  surface: "grass" | "stripes" | "checker" | "plain" | "print";
+  surface: "grass" | "stripes" | "checker" | "plain" | "print" | "trama";
   marks: "standard" | "none";
   view: "top" | "tilted";
 }

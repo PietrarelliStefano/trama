@@ -137,7 +137,7 @@ interface BoardDoc {
 interface Pitch {
   kind: "full" | "half" | "box" | "rect";
   w: number; h: number;            // metri; full = 105×68, half = 52.5×68, box = 36×44
-  surface: "grass" | "stripes" | "checker" | "plain" | "print";  // checker = taglio a scacchi; print = per PDF su carta bianca
+  surface: "trama" | "grass" | "stripes" | "checker" | "plain" | "print";  // trama (board/4) = campo Trama, predefinito delle lavagne nuove; checker = taglio a scacchi; print = per PDF su carta bianca
   marks: "standard" | "none";      // linee del campo regolamentari o nessuna (spazi delimitati)
   view: "top" | "tilted";          // tilted dalla v0.3
 }
@@ -250,6 +250,9 @@ interface BoardSettings {
 - `board-core/validate.ts`: schema con Zod; un documento non valido non si salva e l'errore dice quale campo.
 - `board-core/migrate.ts`: `migrate(doc) → BoardDoc` passa da `board/n` all'ultima versione. Le migrazioni si **aggiungono**, non si modificano (stessa regola di MatchMind).
 - Limiti: 60 entità, 40 fasi, 80 annotazioni per fase, durata totale 5 minuti, documento ≤ 512 KB.
+- Versioni: `board/2` (campi di stile facoltativi, 19/11), `board/3` (telecamera della fase, 23/11), `board/4` (superficie `trama`,
+  03/12, identità 3.0 I3, `docs/BRAND.md` §13). Ogni passo è un cambio di versione senza toccare il contenuto: le lavagne salvate
+  tengono la loro superficie e i loro colori. Trama Match scrive `board/2` senza `trama` (`boardDocSchemaV2`).
 
 ---
 

@@ -199,8 +199,8 @@ try {
   check(download.suggestedFilename() === "uscita-dal-basso.json", `export JSON: ${download.suggestedFilename()}`);
   const exported = JSON.parse((await import("node:fs")).readFileSync(await download.path(), "utf8"));
   check(
-    exported.schema === "board/3" && exported.phases.some((p) => p.camera?.mode === "ball" && p.camera.zoom === 2),
-    "telecamera della fase salvata nella lavagna (board/3)",
+    exported.schema === "board/4" && exported.phases.some((p) => p.camera?.mode === "ball" && p.camera.zoom === 2),
+    "telecamera della fase salvata nella lavagna (board/4)",
   );
   // A4 PDF (Board v0.2): phases in sequence on a white pitch, the free plan's mark.
   await page.getByLabel("Campo bianco (per stampare)").check();
@@ -2432,6 +2432,17 @@ try {
     await page.locator(".assistant").waitFor({ timeout: 5000 });
     await page.screenshot({ path: `${SHOTS}/phone-assistente.png` });
     await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
+  }
+
+  // Identity 3.0 (I0): the same pages at 1280 px in the dark theme, next to phone-*.png (390, dark) and t11/ (light).
+  if (SHOTS) {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    for (const [name, hash] of phonePages) {
+      await page.evaluate((h) => (location.hash = h), hash);
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `${SHOTS}/desk-${name}.png`, fullPage: true });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
   }
 
   // ── Phone, iPad and desk in the light theme (plan 2.0, T11): no sideways scroll, text contrast ≥ 4.5:1

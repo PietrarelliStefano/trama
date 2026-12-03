@@ -60,14 +60,15 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
       family === "text" ? style : "bold",
     );
 
-  /** A shirt: disc in the team's colour with the number, as on Trama Board. */
+  /** A shirt: disc in the team's colour with the number, as on Trama Board's Trama pitch (BRAND §13). */
   const shirt = (
     x: number,
     y: number,
     r: number,
     n: number | null,
-    fill: string = field.teamA,
-    border: string = field.teamABorder,
+    fill: string = field.trama.teamA,
+    border: string = field.trama.ring,
+    ink: string = field.trama.teamAText,
   ) => {
     doc.setFillColor(fill);
     doc.setDrawColor(border);
@@ -75,7 +76,7 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
     doc.circle(x, y, r, "FD");
     if (n === null) return;
     font("extra");
-    doc.setTextColor(field.paper);
+    doc.setTextColor(ink);
     doc.setFontSize(r * 4.6);
     doc.text(String(n), x, y + r * 0.42, { align: "center" });
   };
@@ -127,12 +128,10 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
   const pw = 112;
   const ph = 146;
   const py = y;
-  doc.setFillColor(field.grass);
+  doc.setFillColor(field.trama.grass);
   doc.roundedRect(px, py, pw, ph, 2, 2, "F");
-  doc.setFillColor(field.grassStripe);
-  for (let i = 0; i < 8; i += 2) doc.rect(px + 4, py + 4 + (i * (ph - 8)) / 8, pw - 8, (ph - 8) / 8, "F");
-  doc.setDrawColor(field.paper);
-  doc.setLineWidth(0.5);
+  doc.setDrawColor(field.trama.line);
+  doc.setLineWidth(0.5 * field.trama.lineWeight);
   const ix = px + 4;
   const iy = py + 4;
   const iw = pw - 8;
@@ -186,13 +185,7 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
   doc.rect(rx, ry + 1.6, 14, 1, "F");
   ry += 9;
   for (const id of input.bench) {
-    shirt(rx + 3.2, ry - 1.3, 3.2, num(id), ui.light.panelRaised, ui.light.fieldBorder);
-    if (num(id) !== null) {
-      font("extra");
-      doc.setFontSize(3.2 * 4.6);
-      doc.setTextColor(ui.light.text);
-      doc.text(String(num(id)), rx + 3.2, ry - 1.3 + 3.2 * 0.42, { align: "center" });
-    }
+    shirt(rx + 3.2, ry - 1.3, 3.2, num(id), ui.light.panelRaised, ui.light.fieldBorder, ui.light.text);
     font("text");
     doc.setFontSize(10);
     doc.setTextColor(ui.light.text);
@@ -220,7 +213,8 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
       doc.setFontSize(9);
       doc.setTextColor(ui.light.textMuted);
       doc.text(`${i + 1}°`, rx, ry);
-      shirt(rx + 10, ry - 1.3, 3.2, num(id));
+      // On the paper the chalk ring would vanish: the border of the page's fields instead.
+      shirt(rx + 10, ry - 1.3, 3.2, num(id), field.trama.teamA, ui.light.fieldBorder);
       font("text");
       doc.setFontSize(10);
       doc.setTextColor(ui.light.text);

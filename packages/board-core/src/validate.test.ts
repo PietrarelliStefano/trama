@@ -107,7 +107,7 @@ describe("schema errors name the wrong field in Italian", () => {
   });
 
   it("wrong schema version literal", () => {
-    expectError({ ...loose(), schema: "board/1" }, "schema", 'atteso "board/3"');
+    expectError({ ...loose(), schema: "board/1" }, "schema", 'atteso "board/4"');
   });
 
   it("enum out of range", () => {

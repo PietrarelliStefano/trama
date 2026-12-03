@@ -3,7 +3,7 @@
  */
 
 /** Current version of the BoardDoc format. */
-export const BOARD_SCHEMA = "board/3" as const;
+export const BOARD_SCHEMA = "board/4" as const;
 
 /** Standard full pitch, in metres. */
 export const FULL_PITCH = { w: 105, h: 68 } as const;
@@ -26,7 +26,7 @@ export {
   serializeBoard,
 } from "./migrate";
 export type { Migration, RawBoard } from "./migrate";
-export { createBoard, DEFAULT_HOLD, DEFAULT_TEAMS } from "./create";
+export { createBoard, DEFAULT_HOLD, DEFAULT_TEAMS, defaultTeam, TRAMA_TEAMS } from "./create";
 export type { CreateBoardOptions } from "./create";
 export { locate, moveDuration, phaseStart, totalDuration } from "./timeline";
 export type { TimelinePoint } from "./timeline";

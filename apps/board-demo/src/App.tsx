@@ -218,7 +218,7 @@ export function App() {
                 value={surface ?? base.pitch.surface}
                 onChange={(e) => setSurface(e.target.value as Pitch["surface"])}
               >
-                {(["grass", "stripes", "plain", "print"] as const).map((s) => (
+                {(["trama", "grass", "stripes", "plain", "print"] as const).map((s) => (
                   <option key={s} value={s}>
                     {it.surfaces[s]}
                   </option>

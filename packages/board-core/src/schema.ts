@@ -1,7 +1,7 @@
 /**
- * Zod schema of the BoardDoc format `board/3` (docs/BOARDMIND_PROGETTAZIONE.md §4, §16).
+ * Zod schema of the BoardDoc format `board/4` (docs/BOARDMIND_PROGETTAZIONE.md §4, §16).
  * board/2 = board/1 plus optional style fields (labels, photo, size, connect, stripes…); board/3 = board/2 plus the
- * phase camera: see migrate.ts.
+ * phase camera; board/4 = board/3 plus the `trama` surface (identity 3.0, docs/BRAND.md §13): see migrate.ts.
  * The TypeScript types in `types.ts` are inferred from here: the schema is the single source of truth.
  * Objects are strict: an unknown field is an error, so typos do not slip through silently.
  * Cross-field rules (unique ids, references, total duration…) live in `validate.ts`.
@@ -19,11 +19,14 @@ const point = z.strictObject({ x: finite, y: finite });
 
 // ── Document parts (§4.1) ──────────────────────────────────────────────────
 
+/** Surfaces up to board/3; board/4 adds `trama`, the default of new boards. */
+const SURFACES_V3 = ["grass", "stripes", "checker", "plain", "print"] as const;
+
 export const pitchSchema = z.strictObject({
   kind: z.enum(["full", "half", "box", "rect"]),
   w: z.number().positive(),
   h: z.number().positive(),
-  surface: z.enum(["grass", "stripes", "checker", "plain", "print"]),
+  surface: z.enum([...SURFACES_V3, "trama"]),
   marks: z.enum(["standard", "none"]),
   view: z.enum(["top", "tilted"]),
 });
@@ -239,7 +242,7 @@ export const boardSettingsSchema = z.strictObject({
 // ── Document ───────────────────────────────────────────────────────────────
 
 export const boardDocSchema = z.strictObject({
-  schema: z.literal("board/3"),
+  schema: z.literal("board/4"),
   id,
   title: z.string(),
   pitch: pitchSchema,
@@ -260,10 +263,12 @@ export const boardDocSchema = z.strictObject({
 
 /**
  * `board/2` as Trama Match writes it («Apri in Trama Board»): the same document without cameras. Exported to
- * the Match repo as JSON Schema (`pnpm sync:match`); the suite opens it through the 2 → 3 migration.
+ * the Match repo as JSON Schema (`pnpm sync:match`); the suite opens it through the 2 → 3 → 4 migrations.
+ * Without the `trama` surface, which only board/4 knows.
  */
 export const boardDocSchemaV2 = boardDocSchema.extend({
   schema: z.literal("board/2"),
+  pitch: pitchSchema.extend({ surface: z.enum(SURFACES_V3) }),
   phases: z
     .array(phaseSchema.omit({ camera: true }))
     .min(1)

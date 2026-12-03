@@ -749,6 +749,8 @@
   margin: 0;
   font: var(--trama-type-page-weight) var(--trama-type-page-size) / var(--trama-type-page-line)
     var(--trama-type-page-font);
+  font-stretch: var(--trama-type-page-stretch);
+  letter-spacing: var(--trama-type-page-tracking);
 }
 .tu-meta {
   margin-top: 6px;
@@ -780,6 +782,8 @@
   margin: 0;
   font: var(--trama-type-section-weight) var(--trama-type-section-size) / var(--trama-type-section-line)
     var(--trama-type-section-font);
+  font-stretch: var(--trama-type-section-stretch);
+  letter-spacing: var(--trama-type-section-tracking);
 }
 .tu-section-intro {
   margin: 0;
@@ -1045,6 +1049,8 @@
 .tu-stat-value {
   font: var(--trama-type-data-md-weight) var(--trama-type-data-md-size) / var(--trama-type-data-md-line)
     var(--trama-type-data-md-font);
+  font-stretch: var(--trama-type-data-md-stretch);
+  letter-spacing: var(--trama-type-data-md-tracking);
   font-variant-numeric: tabular-nums;
 }
 .tu-stat-unit {
@@ -1906,6 +1912,8 @@ button.tu-card--add {
   border-bottom: 2px solid var(--prod, var(--trama-line));
   font: var(--trama-type-section-weight) var(--trama-type-section-size) / var(--trama-type-section-line)
     var(--trama-type-section-font);
+  font-stretch: var(--trama-type-section-stretch);
+  letter-spacing: var(--trama-type-section-tracking);
 }
 .tu-card-media {
   padding: 0;
@@ -1930,6 +1938,8 @@ button.tu-card--add {
   color: var(--trama-text);
   font: var(--trama-type-section-weight) var(--trama-type-section-size) / var(--trama-type-section-line)
     var(--trama-type-section-font);
+  font-stretch: var(--trama-type-section-stretch);
+  letter-spacing: var(--trama-type-section-tracking);
 }
 .tu-title-input:hover,
 .tu-title-input:focus {

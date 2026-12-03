@@ -40,7 +40,7 @@ const draft: BoardDraft = {
 describe("board from the AI's draft (lavagna da testo)", () => {
   it("makes a valid board/2: unique ids, one ball, positions kept inside, the unplaced dropped", () => {
     const doc = boardFromDraft(draft, { id: "b1", now: "2026-11-23T10:00:00.000Z" });
-    expect(doc.schema).toBe("board/3");
+    expect(doc.schema).toBe("board/4");
     expect(doc.pitch).toMatchObject({ kind: "half", w: 52.5, h: 68 });
     expect(doc.entities.map((e) => e.id)).toEqual(["a1", "a2", "a2x", "b9", "ball"]);
     expect(doc.entities.filter((e) => e.kind === "ball")).toHaveLength(1);

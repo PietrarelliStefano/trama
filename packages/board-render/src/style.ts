@@ -9,13 +9,20 @@ import { field, font, pitchObjects } from "@trama/tokens";
 /** Numbers and labels on the pitch: Barlow Condensed (BRAND §4), condensed so numbers fit the discs. */
 export const FONT_FAMILY = font.display;
 
-/** `checker`: the grass mown in both directions (§16.2), squares in two tones. */
-export const SURFACES: Record<Pitch["surface"], { base: string; stripe?: string; checker?: boolean; line: string }> = {
+/**
+ * `checker`: the grass mown in both directions (§16.2), squares in two tones. `trama` (board/4, identity 3.0,
+ * docs/BRAND.md §13): dark grass without stripes and thinner chalk lines (`lineWeight`, share of the base width).
+ */
+export const SURFACES: Record<
+  Pitch["surface"],
+  { base: string; stripe?: string; checker?: boolean; line: string; lineWeight?: number }
+> = {
   grass: { base: field.grass, line: field.line },
   stripes: { base: field.grass, stripe: field.grassStripe, line: field.line },
   checker: { base: field.grass, stripe: field.grassChecker, checker: true, line: field.line },
   plain: { base: field.plain, line: field.linePlain },
   print: { base: field.paper, line: field.paperLine },
+  trama: { base: field.trama.grass, line: field.trama.line, lineWeight: field.trama.lineWeight },
 };
 
 /** Colours of objects and effects on the pitch (from @trama/tokens, docs/BRAND.md). */

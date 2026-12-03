@@ -6,6 +6,7 @@
   "description": "Design system di Trama (docs/BRAND.md): colori per ruolo, colori del campo, caratteri, forme; variabili CSS e costanti TS",
   "exports": {
     ".": "./src/index.ts",
+    "./identity-draft": "./src/identity-draft.ts",
     "./tokens.css": "./tokens.css",
     "./fonts.css": "./fonts.css",
     "./icons/*": "./icons/*",
@@ -17,6 +18,7 @@
     "build:css": "vite-node scripts/write-css.ts"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/inter": "^5.3.0"
   },
