@@ -7,7 +7,9 @@ import { useState } from "react";
 import { it } from "../../../it";
 import { core } from "../../../store";
 import { localParts } from "../../../team/dates";
+import { CallupImage } from "./CallupImage";
 import { type MatchData } from "./data";
+import { useTeam } from "../../../team/team";
 
 const t = it.modules.squad;
 
@@ -29,6 +31,7 @@ export function Callups({
     () => new Map(data.callups.map((c) => [c.playerId, { response: c.response, note: c.note ?? "" }])),
   );
   const toast = useToast();
+  const { team } = useTeam();
   const [error, setError] = useState("");
   const set = (id: string, v: { response: CallupResponse; note: string } | null) => {
     const next = new Map(rows);
@@ -43,8 +46,8 @@ export function Callups({
   return (
     <div className="stack">
       <p className="muted">{t.callupSummary(rows.size, counts.yes ?? 0, counts.no ?? 0, counts.pending ?? 0)}</p>
-      {canEdit && (
-        <div className="row">
+      <div className="row">
+        {canEdit && (
           <button
             onClick={() => {
               const next = new Map(rows);
@@ -56,8 +59,18 @@ export function Callups({
           >
             {t.callAvailable}
           </button>
-        </div>
-      )}
+        )}
+        {team && (
+          <CallupImage
+            teamId={team.id}
+            teamName={team.name}
+            match={match}
+            players={data.players}
+            rows={rows}
+            guests={data.guests}
+          />
+        )}
+      </div>
       <DataTable
         label={t.callupTable}
         rows={data.players}
