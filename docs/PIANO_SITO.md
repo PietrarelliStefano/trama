@@ -142,9 +142,9 @@ Il sito usa `@trama/board-core`, `board-render`, `board-player`, `plans`, `token
 
 ### Restano a Stefano
 
-1. Creare su Vercel il progetto del sito (Root Directory `apps/site`) con `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
+1. Creare su Vercel il progetto del sito: Root Directory `apps/site`, Framework Preset «Other», comando di build quello del pacchetto (`pnpm build`, che scrive `.vercel/output` con la Build Output API), variabili `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
 2. Spostare `tramafootball.com` dal redirect verso l'app al nuovo progetto (Cloudflare, CNAME verso Vercel senza proxy, come l'app).
-3. Prima di aprire il sito al pubblico: ragione sociale e sede per il piè di pagina, testo di privacy e termini del sito rivisto
+3. Prima di aprire il sito al pubblico: l'indirizzo email dei contatti (oggi `ciao@tramafootball.com` in `it.ts`, da creare o cambiare), ragione sociale e sede per il piè di pagina, testo di privacy e termini del sito rivisto
    (il sito non usa cookie né misure finché non si decide S6), ricerca del marchio (`BRAND.md` §9).
 4. Scegliere i primi esercizi della libreria (una decina, due per categoria) e pubblicarli dall'account amministratore.
 

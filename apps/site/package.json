@@ -1,0 +1,27 @@
+{
+  "name": "trama-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sito di Trama Football (tramafootball.com): presentazione, lavagne condivise, libreria pubblica",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@trama/board-core": "workspace:*",
+    "@trama/board-player": "workspace:*",
+    "@trama/board-render": "workspace:*",
+    "@trama/tokens": "workspace:*",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "vite": "^6.4.6"
+  }
+}

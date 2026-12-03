@@ -26,6 +26,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm test:db
+      # The site in Vercel's Build Output API layout (docs/PIANO_SITO.md): fixed pages and the render function.
+      - run: pnpm --filter trama-site build
 
   # The walk-through of the app in Chromium (apps/web/e2e/app.mjs), on a build without Supabase: the core in memory,
   # as in development. Screenshots and PDFs of the run as an artifact (docs/PIANO_CRITICITA.md, C5).
