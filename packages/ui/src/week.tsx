@@ -1,16 +1,9 @@
 /**
- * The week (Trama Train) and the strip of the coming days (Oggi): MD chip, RPE meter, the week switch, the board
- * of seven days with its cards, and the strip. No animation here: the app wraps the pieces that move with
+ * The week (Trama Train): MD chip, RPE meter, the week switch, the board of seven days with its cards. No animation here: the app wraps the pieces that move with
  * `motion` (they forward their ref), so this package stays without it.
  */
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import {
-  forwardRef,
-  type AnchorHTMLAttributes,
-  type ButtonHTMLAttributes,
-  type HTMLAttributes,
-  type ReactNode,
-} from "react";
+import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "./base";
 
 /** The kind of a training day (from its MD label) or the match: it sets the colour of the edge and meters. */
@@ -170,62 +163,4 @@ export const DayCardMark = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEl
 /** «+ Aggiungi seduta» on a free day: faint until the day is hovered (always visible on a phone). */
 export function DayAdd(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={cx("tu-day-add", props.className)} />;
-}
-
-/** The coming days at a glance (Oggi): each day a link; scrolls sideways under 900 px. */
-export function DayStrip({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <nav className="tu-days" aria-label={label}>
-      {children}
-    </nav>
-  );
-}
-
-/** One day of the strip: day and MD chip, the number, then what the day is (`StripWhat`). */
-export const StripDay = forwardRef<
-  HTMLAnchorElement,
-  AnchorHTMLAttributes<HTMLAnchorElement> & {
-    weekday: string;
-    day: number;
-    chip?: ReactNode;
-    today?: boolean;
-    past?: boolean;
-    match?: boolean;
-  }
->(function StripDay({ weekday, day, chip, today, past, match, children, className, ...rest }, ref) {
-  return (
-    <a
-      ref={ref}
-      aria-current={today ? "date" : undefined}
-      {...rest}
-      className={cx("tu-days-day", today && "is-today", past && "is-past", match && "is-match", className)}
-    >
-      <span className="tu-days-head">
-        <span className="tu-week-day-wd">{weekday}</span>
-        {chip}
-      </span>
-      <span className="tu-week-day-num">{day}</span>
-      {children}
-    </a>
-  );
-});
-
-/** What a day of the strip is: the session (with the MD colour) or the match, or rest. */
-export function StripWhat({
-  kind,
-  rest,
-  title,
-  meta,
-}: {
-  kind?: DayKind | null;
-  rest?: boolean;
-  title?: ReactNode;
-  meta?: ReactNode;
-}) {
-  return (
-    <span className={cx("tu-days-what", kindClass(kind), rest && "is-rest")}>
-      {title && <b>{title}</b>}
-      {meta && <small>{meta}</small>}
-    </span>
-  );
 }

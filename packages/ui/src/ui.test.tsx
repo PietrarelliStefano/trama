@@ -7,10 +7,7 @@ import {
   AiButton,
   Chip,
   DayCard,
-  DayStrip,
   RpeMeter,
-  StripDay,
-  StripWhat,
   WeekDay,
   WeekSwitch,
   WeekSwitchLabel,
@@ -72,23 +69,6 @@ describe("components", () => {
     );
     expect(sw).toContain('role="group" aria-label="Settimane"');
     expect(sw).toContain("<b>Settimana 48</b><span>23 nov – 29 nov</span>");
-  });
-
-  it("strip: each day a link, the session with its colour, rest without edge", () => {
-    const out = html(
-      <DayStrip label="Prossimi giorni">
-        <StripDay href="#/s/1" weekday="Oggi" day={24} today>
-          <StripWhat kind="vel" title="Velocità" />
-        </StripDay>
-        <StripDay href="#/settimana" weekday="Mer" day={25} past>
-          <StripWhat rest meta="Riposo" />
-        </StripDay>
-      </DayStrip>,
-    );
-    expect(out).toContain('<nav class="tu-days" aria-label="Prossimi giorni">');
-    expect(out).toContain('<a aria-current="date" href="#/s/1" class="tu-days-day is-today">');
-    expect(out).toContain('class="tu-days-what tu-kind--vel"');
-    expect(out).toContain('class="tu-days-what is-rest"><small>Riposo</small>');
   });
 
   it("side layout: the list of places marks the chosen one and the one being dragged over", () => {
@@ -331,7 +311,7 @@ describe("components", () => {
     expect(out).toContain("45 minuti in tutto");
   });
 
-  it("microcycle profile: planned outline, real bar with its value, match as an amber column, described for screen readers", () => {
+  it("microcycle profile as the thread: planned and done lines, knots with their number, the match knot, links, described for screen readers", () => {
     const out = html(
       <MicrocycleProfile
         days={[
@@ -341,15 +321,32 @@ describe("components", () => {
         ]}
       />,
     );
-    expect(out.match(/tu-profile-planned/g)).toHaveLength(2);
-    expect(out.match(/class="tu-profile-real"/g)).toHaveLength(1);
-    expect(out).toContain("tu-profile-match");
+    // One thread: the planned line through every day; the done line needs two lived days (here only one).
+    expect(out.match(/class="tu-profile-planned"/g)).toHaveLength(1);
+    expect(out).not.toContain('class="tu-profile-real"');
+    expect(out).toContain("tu-profile-knot is-match");
+    expect(out).toContain("tu-profile-knot is-done");
+    expect(out).toContain("tu-profile-knot is-today");
     expect(out).toContain("MD+1: previsto 200, svolto 180");
-    // The value on top of each bar: the done one once there is one, else the planned; none for an empty day.
+    // The number next to each knot: the done one once there is one, else the planned; none for an empty day.
     expect(out.match(/class="tu-profile-value"[^>]*>(\d+)</g)?.map((m) => m.split(">")[1]?.slice(0, -1))).toEqual([
       "180",
       "300",
     ]);
+    // A day with an address is a link with its own name; the figures stand beside the drawing.
+    const linked = html(
+      <MicrocycleProfile
+        days={[
+          { label: "MD+2", planned: 400, real: 380, date: "mar 1", name: "Ripresa", href: "#/s", linkLabel: "Apri" },
+          { label: "MD+3", planned: 0, real: 0 },
+        ]}
+        note="644 UA"
+      />,
+    );
+    expect(linked).toContain('<a class="tu-profile-link" href="#/s" aria-label="Apri">');
+    expect(linked).toContain('<span class="tu-profile-date">mar 1</span>');
+    expect(linked).toContain('class="tu-profile-real"');
+    expect(linked).toContain('<span class="tu-profile-note">644 UA</span>');
   });
 
   it("small pieces say their state in words too", () => {

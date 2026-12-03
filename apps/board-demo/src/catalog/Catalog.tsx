@@ -8,10 +8,7 @@ import {
   DayCard,
   DayCardMeta,
   DayMatch,
-  DayStrip,
   RpeMeter,
-  StripDay,
-  StripWhat,
   WeekDay,
   WeekGrid,
   WeekSwitch,
@@ -458,7 +455,7 @@ export function Catalog() {
 
         <h2 className="cat-group">{c.groups.football}</h2>
         <Block name="MicrocycleProfile">
-          <MicrocycleProfile days={c.profileDays} />
+          <MicrocycleProfile days={c.profileDays} note={c.profileNote} />
         </Block>
         <Block name="PitchThumb">
           <div className="cat-pitch">
@@ -537,30 +534,6 @@ export function Catalog() {
               </WeekDay>
             ))}
           </WeekGrid>
-        </Block>
-        <Block name="DayStrip · StripDay · StripWhat">
-          <DayStrip label={c.week.strip}>
-            {c.week.days.map((d, i) => (
-              <StripDay
-                key={d.weekday}
-                href="#catalog"
-                weekday={d.weekday}
-                day={23 + i}
-                today={i === 1}
-                past={i === 0}
-                match={d.md === "MD"}
-                chip={<Chip kind={d.kind}>{d.md}</Chip>}
-              >
-                {d.md === "MD" ? (
-                  <StripWhat kind="match" title={c.week.match} />
-                ) : d.title ? (
-                  <StripWhat kind={d.kind} title={d.title} meta={<RpeMeter value={d.rpe} />} />
-                ) : (
-                  <StripWhat rest meta={c.week.rest} />
-                )}
-              </StripDay>
-            ))}
-          </DayStrip>
         </Block>
         <Block name="MatchSteps">
           <MatchSteps steps={c.steps} />

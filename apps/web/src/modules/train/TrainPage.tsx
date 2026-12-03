@@ -47,7 +47,7 @@ import { MethodPage } from "./MethodPage";
 import { WeekCopyDialog } from "./WeekCopy";
 import { moveSession } from "./weekTools";
 import { WeekPlanPanel } from "./WeekPlan";
-import { weekProfile } from "./profile";
+import { threadDays, weekProfile } from "./profile";
 import {
   Button,
   Chip,
@@ -65,8 +65,7 @@ import {
   RpeMeter,
   Section,
   Split,
-  Stat,
-  StatGrid,
+  StatusDot,
   TimeField,
   WeekDay,
   WeekGrid,
@@ -78,7 +77,7 @@ import {
 } from "@trama/ui";
 import { trainTabOf } from "./TrainTabs";
 import { localParts, today } from "../../team/dates";
-import { readReviewHref, readSessionHref } from "../../links";
+import { matchHref, readReviewHref, readSessionHref, sessionHref } from "../../links";
 import { useTeam } from "../../team/team";
 import {
   addBlankSession,
@@ -954,27 +953,38 @@ export default function TrainPage() {
                     </p>
                     {/* The suite's signature: planned as the outline, done as the bar, the match in amber. */}
                     <MicrocycleProfile
-                      days={weekProfile(week.md, loads.planned, loads.real, week.monday, today(), t.days)}
+                      days={threadDays(
+                        weekProfile(week.md, loads.planned, loads.real, week.monday, today(), t.days),
+                        week.items,
+                        week.monday,
+                        {
+                          dayNames: t.days,
+                          session: t.session,
+                          match: it.home.stripMatch,
+                          openSession: it.home.stripOpenSession,
+                          sessionHref: (e) => sessionHref(week.monday, e.id),
+                          matchHref: (e) => matchHref(e.id, "piano"),
+                        },
+                      )}
+                      note={
+                        // On the planned load (TrainMind): it helps while planning, not only once the week is done.
+                        <>
+                          {changeWarn ? (
+                            <StatusDot status="warn" label={`${changeLabel}: ${t.changeWarn}`} />
+                          ) : change === null ? (
+                            t.figNoChange
+                          ) : (
+                            t.figChange(changeLabel)
+                          )}
+                          {" · "}
+                          {t.figMonotony(
+                            loads.plannedWeek.monotony ? loads.plannedWeek.monotony.toFixed(1).replace(".", ",") : "—",
+                          )}
+                          {" · "}
+                          {t.figStrain(loads.plannedWeek.strain ? String(Math.round(loads.plannedWeek.strain)) : "—")}
+                        </>
+                      }
                     />
-                    <StatGrid>
-                      {/* On the planned load (TrainMind): it helps while planning, not only once the week is done. */}
-                      <Stat
-                        tone={changeWarn ? "warn" : "neutral"}
-                        value={changeWarn ? `⚠ ${changeLabel}` : changeLabel}
-                        label={changeWarn ? t.changeWarn : t.kpiChange}
-                      />
-                      <Stat
-                        tone={(loads.plannedWeek.monotony ?? 0) > 2 ? "warn" : "neutral"}
-                        value={
-                          loads.plannedWeek.monotony ? loads.plannedWeek.monotony.toFixed(1).replace(".", ",") : "—"
-                        }
-                        label={t.kpiMonotony}
-                      />
-                      <Stat
-                        value={loads.plannedWeek.strain ? Math.round(loads.plannedWeek.strain) : "—"}
-                        label={t.strain}
-                      />
-                    </StatGrid>
                   </Section>
                 )}
                 <LoadTrend team={team} monday={monday} />

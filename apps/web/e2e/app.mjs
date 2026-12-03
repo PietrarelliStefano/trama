@@ -2355,8 +2355,17 @@ try {
     await nav.getByRole("link", { name: "Oggi" }).click();
     await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
   }
-  // One click from Oggi to a session (plan 2.0, T5): the day of the strip opens it.
-  const stripSession = page.locator('a.tu-days-day[href^="#/settimana/seduta/"]').first();
+  // Identity 3.0 (I5, «il filo»): the week as one thread with its seven days, no stat tiles in Oggi.
+  const thread = page.getByRole("region", { name: "La settimana" });
+  check(
+    (await thread.locator(".tu-profile-day").count()) === 7 &&
+      (await thread.locator(".tu-profile-knot").count()) === 7 &&
+      (await page.locator(".today .tu-stat").count()) === 0 &&
+      (await thread.textContent()).includes("UA su"),
+    "Oggi: la settimana come filo di sette giorni con i numeri accanto, nessuna tessera",
+  );
+  // One click from Oggi to a session (plan 2.0, T5): the day of the thread opens it.
+  const stripSession = page.locator('a.tu-profile-link[href^="#/settimana/seduta/"]').first();
   check((await stripSession.count()) === 1, "Oggi: i giorni con una seduta portano alla seduta");
   if (await stripSession.count()) {
     await stripSession.click();
@@ -2365,7 +2374,9 @@ try {
     await page.keyboard.press("Escape");
     // The address of a session on «Dopo» (24/11, from «Da fare»): the panel opens on attendance and RPE.
     await nav.getByRole("link", { name: "Oggi" }).click();
-    const stripHref = await page.locator('a.tu-days-day[href^="#/settimana/seduta/"]').first().getAttribute("href");
+    // Settimana has the thread's links too: read the address once Oggi is on screen.
+    await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
+    const stripHref = await page.locator('a.tu-profile-link[href^="#/settimana/seduta/"]').first().getAttribute("href");
     await page.evaluate((h) => (location.hash = h), `${stripHref}/dopo`);
     await page.locator(".session-sheet").getByText("Presenze e RPE").first().waitFor({ timeout: 5000 });
     check(true, "un collegamento a una seduta apre direttamente presenze e RPE");
@@ -2429,6 +2440,7 @@ try {
   // E1: one page header in every page, and its title never in capitals (the 2.0 rule: lower case).
   const loudTitles = [];
   const condensedPages = new Set();
+  const threadPages = [];
   for (const [name, hash] of phonePages) {
     await page.evaluate((h) => (location.hash = h), hash);
     await page.waitForTimeout(600);
@@ -2442,8 +2454,16 @@ try {
     });
     if (title.missing || title.loud) loudTitles.push(`${name}: ${title.missing ? "senza PageHeader" : title.text}`);
     for (const c of await condensedOutside(page)) condensedPages.add(`${name}: ${c}`);
+    if (name === "oggi" || name === "settimana") {
+      const shape = await page.evaluate(() => ({
+        tiles: document.querySelectorAll(".tu-stat").length,
+        thread: document.querySelectorAll(".tu-profile-knot").length,
+      }));
+      if (shape.tiles || !shape.thread) threadPages.push(`${name}: ${shape.tiles} tessere, ${shape.thread} nodi`);
+    }
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-${name}.png`, fullPage: true });
   }
+  check(threadPages.length === 0, `a 390 px Oggi e Settimana col filo e senza tessere ${threadPages.join(", ")}`);
   check(
     condensedPages.size === 0,
     `a 390 px condensato solo nei posti ammessi (cifre, giorni MD, banner, marchio) ${[...condensedPages].slice(0, 12).join(" | ")}`,

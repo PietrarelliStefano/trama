@@ -1081,63 +1081,162 @@
 }
 
 /* ── Football ───────────────────────────────────────────────────────────────────────────────── */
+/* The week's thread (identity 3.0, «il filo»): the line stretches, knots and texts are HTML on top of it. */
 .tu-profile {
   margin: 0;
+  min-width: 0;
 }
-.tu-profile svg {
-  display: block;
+.tu-profile-plot {
+  position: relative;
+  margin-top: var(--trama-space-4);
+}
+.tu-profile-plot svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 480px;
-  height: auto;
+  height: 100%;
   overflow: visible;
 }
-.tu-profile-planned {
+.tu-profile-plot svg * {
+  vector-effect: non-scaling-stroke;
   fill: none;
-  stroke: var(--trama-field-border);
+}
+.tu-profile-base {
+  stroke: var(--trama-rule);
+  stroke-width: 1;
+}
+.tu-profile-planned {
+  stroke: var(--trama-text-muted);
   stroke-width: 1.5;
+  stroke-dasharray: 4 4;
 }
 .tu-profile-real {
-  fill: var(--prod, var(--trama-select));
+  stroke: var(--trama-text);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
-.tu-profile-match {
-  fill: var(--trama-match);
-  fill-opacity: 0.18;
+.tu-profile-knot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--trama-bg);
+  border: 1.5px solid var(--trama-text-muted);
+}
+.tu-profile-knot.is-empty {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+}
+.tu-profile-knot.is-done {
+  background: var(--trama-text);
+  border-color: var(--trama-text);
+}
+.tu-profile-knot.is-today {
+  border: 2.5px solid var(--trama-text);
+}
+.tu-profile-knot.is-match {
+  width: 17px;
+  height: 17px;
+  margin: -8.5px 0 0 -8.5px;
+  background: var(--trama-match);
+  border-color: var(--trama-match);
 }
 .tu-profile-value {
-  fill: var(--trama-text);
-  font: 700 11px var(--trama-font-figures);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--trama-text);
+  font: 700 13px / 1 var(--trama-font-figures);
   font-stretch: 62%;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tu-profile-days {
+  display: grid;
+  margin: var(--trama-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tu-profile-day {
+  min-width: 0;
+  text-align: center;
+}
+.tu-profile-day > *,
+.tu-profile-link {
+  display: block;
+}
+.tu-profile-link {
+  min-height: 44px;
+  padding: 2px 2px var(--trama-space-1);
+  border-radius: var(--trama-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.tu-profile-link:hover .tu-profile-name {
+  color: var(--trama-text);
+  text-decoration: underline;
+}
+.tu-profile-link:focus-visible {
+  outline: 2px solid var(--trama-focus);
+  outline-offset: 1px;
+}
+.tu-profile-link > * {
+  display: block;
 }
 .tu-profile-label {
-  fill: var(--trama-text-muted);
-  font: 700 11px var(--trama-font-figures);
+  color: var(--trama-text-muted);
+  font: 700 12px / 1.2 var(--trama-font-figures);
   font-stretch: 62%;
   text-transform: uppercase; /* MD days: allowed (BRAND §10) */
 }
-.tu-profile-day.is-today .tu-profile-label {
-  fill: var(--trama-text);
+.tu-profile-day.is-today .tu-profile-label,
+.tu-profile-day.is-match .tu-profile-label {
+  color: var(--trama-text);
+}
+.tu-profile-date {
+  color: var(--trama-text-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.tu-profile-name {
+  margin-top: 2px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--trama-text-muted);
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .tu-profile-legend {
   display: flex;
-  gap: var(--trama-space-4);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--trama-space-1) var(--trama-space-4);
   margin-top: var(--trama-space-2);
   color: var(--trama-text-muted);
   font-size: var(--trama-type-label-size);
 }
+.tu-profile-note {
+  color: var(--trama-text);
+}
 .tu-key::before {
   content: "";
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 0;
   margin-right: 6px;
-  vertical-align: -1px;
+  vertical-align: 3px;
 }
 .tu-key--planned::before {
-  border: 1.5px solid var(--trama-field-border);
+  border-top: 1.5px dashed var(--trama-text-muted);
 }
 .tu-key--real::before {
-  background: var(--prod, var(--trama-select));
+  border-top: 3px solid var(--trama-text);
 }
 /* Board thumbnails (PitchThumb, MediaLink, MediaCard): a fixed 16:9 frame, the pitch centred in it whatever
    part of it the board shows (whole pitch, half, an area), so a grid of boards lines up. */
@@ -2263,11 +2362,10 @@ button.tu-card--add {
   min-width: 0;
 }
 
-/* ── The week (Train) and the strip of the coming days (Oggi) ─────────────────────────────────── */
+/* ── The week (Train) ─────────────────────────────────── */
 /* The colour of a training day, from its MD label (the left edge of cards and chips, the RPE meter). */
 .tu-chip,
-.tu-day-card,
-.tu-days-what {
+.tu-day-card {
   --tu-k: var(--trama-line);
 }
 .tu-kind--dur {
@@ -2560,106 +2658,6 @@ button.tu-day-card:hover {
     align-items: center;
     gap: 2px;
     padding: 0 4px;
-  }
-}
-
-/* The strip of the coming days (Oggi): the match is the amber moment of the week (BRAND §2). */
-.tu-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
-  border: 1px solid var(--trama-line);
-  background: var(--trama-line);
-}
-.tu-days-day {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 124px;
-  padding: 12px;
-  background: var(--trama-panel);
-  color: var(--trama-text);
-  text-decoration: none;
-  transition: background-color var(--trama-motion-tick) var(--trama-motion-ease);
-  animation: tu-days-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes tu-days-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tu-days-day {
-    animation: none;
-  }
-}
-.tu-days-day:hover {
-  background: var(--trama-panel-raised);
-}
-.tu-days-day:focus-visible {
-  outline-offset: -2px;
-}
-.tu-days-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.tu-days-what {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  margin-top: auto;
-  padding-left: 8px;
-  box-shadow: inset 2px 0 0 var(--tu-k);
-}
-.tu-days-what b {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.25;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.tu-days-what small {
-  overflow: hidden;
-  color: var(--trama-text-muted);
-  font-size: 0.75rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tu-days-what.is-rest {
-  padding-left: 0;
-  box-shadow: none;
-}
-.tu-days-day.is-match {
-  background: color-mix(in srgb, var(--trama-accent) 10%, var(--trama-panel));
-  box-shadow: inset 0 3px 0 var(--trama-accent);
-}
-.tu-days-day.is-today {
-  background: var(--trama-panel-raised);
-  box-shadow: inset 0 3px 0 var(--trama-text);
-}
-.tu-days-day.is-past {
-  color: var(--trama-text-muted);
-}
-.tu-days-day.is-past .tu-days-what {
-  opacity: 0.6;
-}
-@media (max-width: 900px) {
-  .tu-days {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .tu-days-day {
-    flex: 0 0 104px;
-    min-height: 116px;
-    scroll-snap-align: start;
   }
 }
 

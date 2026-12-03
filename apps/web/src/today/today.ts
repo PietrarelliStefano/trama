@@ -13,11 +13,11 @@ import type {
   TrainSession,
 } from "@trama/core-data";
 import { outOn, recentlyBack, unavailableOn } from "@trama/core-data";
-import { addDays, MD_INFO, mondayOf, seenInMatches, weekLoads, type MdLabel, type PrincipleSeen } from "@trama/method";
+import { addDays, mondayOf, seenInMatches, weekLoads, type PrincipleSeen } from "@trama/method";
 import { core } from "../store";
 import { localIso, localParts, today } from "../team/dates";
 import type { ProfileDay } from "@trama/ui";
-import { weekProfile } from "../modules/train/profile";
+import { threadDays, weekProfile } from "../modules/train/profile";
 import { loadWeek, toWeekEvents } from "../modules/train/week";
 import { it } from "../it";
 import { matchHref, reviewHref, sessionHref } from "../links";
@@ -190,15 +190,6 @@ export function todoBoard(items: readonly Todo[], rows: readonly TeamTodo[], day
   return { open, later };
 }
 
-export interface TodayDay {
-  date: string;
-  md: string | null;
-  /** Title and planned RPE of the training of the day, if any; `href` opens it in one click. */
-  session: { title: string | null; rpe: number | null; kind: string | null; href: string } | null;
-  /** Opponent of the match of the day, "" when unknown, null when there is no match. */
-  match: string | null;
-}
-
 export interface TodayData {
   todos: Todo[];
   /** What the staff wrote or did with the items (`team_todos`). */
@@ -210,8 +201,6 @@ export interface TodayData {
   week: { planned: number; real: number; monotony: number | null } | null;
   /** This week (Monday to Sunday) day by day, for the profile: planned outline, done bar, match mark. */
   profile: ProfileDay[] | null;
-  /** Today and the six days after it, for the strip at the top (Train only): MD label, session, match. */
-  days: TodayDay[] | null;
   position: { pos: number; points: number } | null;
   toTrain: PrincipleSeen[];
   principleNames: Map<string, string>;
@@ -249,7 +238,7 @@ export async function loadToday(
       .sort((a, b) => b.startsAt.localeCompare(a.startsAt))[0] ?? null;
 
   const quiet = <T>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
-  const [sessions, callups, lineup, plan, todoRows, weeks, week, nextWeek, standings, analyses, principles, boards] =
+  const [sessions, callups, lineup, plan, todoRows, weeks, week, standings, analyses, principles, boards] =
     await Promise.all([
       rights.train && todayTraining ? quiet(core.listSessions([todayTraining.id]), []) : [],
       rights.squad && nextMatchEvent ? quiet(core.listCallups([nextMatchEvent.id]), []) : [],
@@ -261,8 +250,6 @@ export async function loadToday(
         ? quiet(core.listTrainWeeks(team.id, mondayOf(dateOf(lastMatchEvent)), mondayOf(dateOf(lastMatchEvent))), [])
         : [],
       rights.train ? quiet(loadWeek(team, mondayOf(day)), null) : null,
-      // The strip runs from today for seven days: it reaches into next week from Tuesday on.
-      rights.train && mondayOf(day) !== day ? quiet(loadWeek(team, addDays(mondayOf(day), 7)), null) : null,
       quiet(core.getStandings(team.id), null),
       rights.train ? quiet(core.listMatchAnalyses(team.id, 6), [] as MatchAnalysis[]) : [],
       rights.train ? quiet(core.listPrinciples(team.orgId), []) : [],
@@ -358,31 +345,21 @@ export async function loadToday(
         }
       : null,
     profile:
-      week && loads ? weekProfile(week.md, loads.planned, loads.real, week.monday, day, it.modules.train.days) : null,
-    days: week
-      ? Array.from({ length: 7 }, (_, k): TodayDay | null => {
-          const date = addDays(day, k);
-          const wk = date < addDays(week.monday, 7) ? week : nextWeek;
-          if (!wk) return null;
-          const d = daysBetween(wk.monday, date);
-          const items = wk.items.filter((i) => i.day === d);
-          const training = items.find((i) => i.event.kind === "training");
-          const match = items.find((i) => i.event.kind === "match");
-          return {
-            date,
-            md: wk.md[d] ?? null,
-            session: training
-              ? {
-                  title: training.event.title ?? null,
-                  rpe: training.session?.plannedRpe ?? null,
-                  kind: training.session?.md ? (MD_INFO[training.session.md as MdLabel]?.kind ?? null) : null,
-                  href: hrefOf(training.event),
-                }
-              : null,
-            match: match ? (match.event.match?.opponent ?? "") : null,
-          };
-        }).filter((x): x is TodayDay => x !== null)
-      : null,
+      week && loads
+        ? threadDays(
+            weekProfile(week.md, loads.planned, loads.real, week.monday, day, it.modules.train.days),
+            week.items,
+            week.monday,
+            {
+              dayNames: it.modules.train.days,
+              session: it.modules.train.session,
+              match: it.home.stripMatch,
+              openSession: it.home.stripOpenSession,
+              sessionHref: hrefOf,
+              matchHref: (e) => matchHref(e.id, "piano"),
+            },
+          )
+        : null,
     position: standings && mine >= 0 ? { pos: mine + 1, points: standings.rows[mine]!.points } : null,
     toTrain: seenInMatches(analyses, 3)
       .filter((s) => s.toTrain)
