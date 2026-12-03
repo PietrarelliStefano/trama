@@ -224,6 +224,10 @@ input[type="checkbox"] { accent-color: var(--_select); width: 16px; height: 16px
 .thumb.on { border-color: var(--_ink); box-shadow: inset 0 -4px 0 var(--_accent); }
 .thumb.on .meta { color: var(--_ink); font-weight: 700; }
 .thumb.playing { border-color: var(--_select); }
+.thumb { touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.thumb.dragging { opacity: 0.45; }
+.thumb.drop-before { box-shadow: -3px 0 0 var(--_select); }
+.thumb.drop-after { box-shadow: 3px 0 0 var(--_select); }
 .strip-actions { display: flex; gap: 2px; flex: none; }
 
 .menu {
