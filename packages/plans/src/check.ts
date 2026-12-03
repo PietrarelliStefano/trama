@@ -2,6 +2,8 @@
 import { FREE_GRANTS, LIMITS, MODULES, PRODUCTS, TIERS, type Grant, type Module, type Tier } from "./catalog";
 
 const KEY = /^[a-z][a-z0-9_]*$/;
+/** A Paddle price id. */
+const PRICE = /^pri_[a-z0-9]+$/;
 
 /** Problems of the catalog, in Italian; empty when it is consistent. */
 export function catalogProblems(catalog = { freeGrants: FREE_GRANTS, products: PRODUCTS, limits: LIMITS }): string[] {
@@ -19,6 +21,7 @@ export function catalogProblems(catalog = { freeGrants: FREE_GRANTS, products: P
     grant(g, "diritti gratuiti");
   }
   const ids = new Set<string>();
+  const prices = new Map<string, string>();
   for (const p of catalog.products) {
     if (ids.has(p.id)) out.push(`prodotto «${p.id}» due volte`);
     ids.add(p.id);
@@ -29,6 +32,14 @@ export function catalogProblems(catalog = { freeGrants: FREE_GRANTS, products: P
       grant(g, `prodotto «${p.id}»`);
     }
     if (!p.grants.length) out.push(`prodotto «${p.id}»: non concede nulla`);
+    for (const [env, list] of Object.entries(p.paddle ?? {}))
+      for (const price of list ?? []) {
+        if (!PRICE.test(price)) out.push(`prodotto «${p.id}»: prezzo ${env} non valido «${price}»`);
+        const owner = prices.get(price);
+        if (owner && owner !== p.id) out.push(`prezzo «${price}» in due prodotti («${owner}», «${p.id}»)`);
+        if (owner === p.id) out.push(`prodotto «${p.id}»: prezzo «${price}» due volte`);
+        prices.set(price, p.id);
+      }
   }
   for (const m of MODULES)
     for (const t of TIERS) {
