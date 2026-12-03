@@ -12,6 +12,7 @@ import {
   Menu,
   SaveIndicator,
   Section,
+  Select,
   Tabs,
   useConfirm,
   useConflict,
@@ -739,7 +740,7 @@ export function SessionPanel({
         <div className="row tight">
           <button onClick={() => void propose()}>{s.proposeGroups}</button>
           {doc.groups.length <= MAX_EXTRA_GROUPS && (
-            <select
+            <Select
               aria-label={s.addGroup}
               value=""
               onChange={(e) => e.target.value && addGroup(e.target.value as GroupKind)}
@@ -750,7 +751,7 @@ export function SessionPanel({
                   {s.groupKinds[k]}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </div>
       )}
@@ -764,13 +765,13 @@ export function SessionPanel({
         <div className="row">
           <label className="field small">
             <span>{s.groups}</span>
-            <select value={groups} onChange={(e) => setGroups(Number(e.target.value))}>
+            <Select value={groups} onChange={(e) => setGroups(Number(e.target.value))}>
               {[2, 3, 4].map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <button
             disabled={mainPlayers.length < 2}
@@ -882,7 +883,7 @@ export function SessionPanel({
         {week && (
           <label className="field small">
             <span>{s.day}</span>
-            <select
+            <Select
               value={meta.day}
               disabled={!canPlanAll}
               onChange={(e) => {
@@ -898,12 +899,12 @@ export function SessionPanel({
                     {t.daysLong[d]} {week.md[d] ?? ""}
                   </option>
                 ))}
-            </select>
+            </Select>
           </label>
         )}
         <label className="field small">
           <span>{s.type}</span>
-          <select
+          <Select
             value={meta.md ?? ""}
             disabled={!canPlanAll}
             onChange={(e) => setMeta((m) => ({ ...m, md: e.target.value || null }))}
@@ -914,7 +915,7 @@ export function SessionPanel({
                 {md} · {MD_INFO[md].type}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="field small">
           <span>{s.length}</span>
@@ -929,7 +930,7 @@ export function SessionPanel({
         </label>
         <label className="field small">
           <span>{t.plannedRpe}</span>
-          <select
+          <Select
             value={meta.plannedRpe ?? ""}
             disabled={!canPlanRpe}
             onChange={(e) => setMeta((m) => ({ ...m, plannedRpe: e.target.value ? Number(e.target.value) : null }))}
@@ -940,7 +941,7 @@ export function SessionPanel({
                 {n}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <label className="field">
@@ -1119,7 +1120,7 @@ export function SessionPanel({
     <>
       <label className="field small">
         <span>{s.state}</span>
-        <select
+        <Select
           value={after.status ?? ""}
           disabled={!canRate}
           onChange={(e) =>
@@ -1131,7 +1132,7 @@ export function SessionPanel({
         >
           <option value="">{s.toDo}</option>
           <option value="done">{s.held}</option>
-        </select>
+        </Select>
       </label>
       {/* Attendance and RPE (TrainMind's «Presenze e RPE»): saved with its own button, as the calendar. */}
       <h3>
@@ -1161,7 +1162,7 @@ export function SessionPanel({
                 />
                 {s.done}
               </label>
-              <select
+              <Select
                 value={o.rating ?? ""}
                 disabled={!canRate || !e.id}
                 aria-label={`${s.rating} · ${e.name}`}
@@ -1173,7 +1174,7 @@ export function SessionPanel({
                 <option value="">{s.rating}</option>
                 <option value="good">{s.ratings.good}</option>
                 <option value="review">{s.ratings.review}</option>
-              </select>
+              </Select>
               {e.drillId ? (
                 <span className="muted small">{s.inLibrary}</span>
               ) : (
@@ -1256,7 +1257,7 @@ export function SessionPanel({
                   </button>
                 ))}
                 {mine && suggestBase && suggestBase.names.size > 0 && (
-                  <select
+                  <Select
                     aria-label={s.ratePrinciple(playerName(p))}
                     disabled={!canEdit}
                     value={mine.principleId ?? ""}
@@ -1271,7 +1272,7 @@ export function SessionPanel({
                         {name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </li>
             );
@@ -1334,14 +1335,14 @@ export function SessionPanel({
           </label>
           <label className="field small">
             <span>{s.guestPosition}</span>
-            <select value={guestPos} onChange={(e) => setGuestPos(e.target.value)}>
+            <Select value={guestPos} onChange={(e) => setGuestPos(e.target.value)}>
               <option value="">—</option>
               {ALL_POSITIONS.map((x) => (
                 <option key={x} value={x}>
                   {x}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <button type="submit" disabled={!guestName.trim()}>
             + {s.addGuest}

@@ -1,5 +1,5 @@
 /** One exercise of the session, edited in a dialog: name, phase, minutes, players, text, drawing, AI. */
-import { AiButton } from "@trama/ui";
+import { AiButton, Select } from "@trama/ui";
 import { type Drill } from "@trama/core-data";
 import { type Exercise } from "@trama/method";
 import { useState } from "react";
@@ -130,13 +130,13 @@ export function ExerciseDialog({
             <div className="row">
               <label className="field small">
                 <span>{s.phase}</span>
-                <select value={String(e.phase)} onChange={(x) => set({ phase: x.target.value })}>
+                <Select value={String(e.phase)} onChange={(x) => set({ phase: x.target.value })}>
                   {PHASES.map((p) => (
                     <option key={p} value={p}>
                       {phaseName(p)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label className="field small">
                 <span>{s.minutes}</span>
@@ -153,7 +153,7 @@ export function ExerciseDialog({
               {/* TrainMind's «Squadre / Sottogruppi A/B / Nessuna divisione» for this exercise (session/3). */}
               <label className="field small">
                 <span>{s.teamsMode}</span>
-                <select
+                <Select
                   value={e.teams ?? "auto"}
                   onChange={(x) => {
                     const { teams: _t, ...rest } = e;
@@ -167,7 +167,7 @@ export function ExerciseDialog({
                       {s.teamsModes[m]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             </div>
             {text("principle", s.principle)}

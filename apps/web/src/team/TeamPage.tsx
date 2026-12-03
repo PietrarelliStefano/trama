@@ -1,5 +1,5 @@
 /** Squadra: create the team, then its squad and calendar (the first pages of Trama Train and Squad). */
-import { Button, PageHeader } from "@trama/ui";
+import { Button, PageHeader, Select } from "@trama/ui";
 import { useState } from "react";
 import { it } from "../it";
 import { useSession } from "../session";
@@ -57,14 +57,14 @@ function CreateTeam() {
         </label>
         <label className="field">
           <span>{it.team.matchDay}</span>
-          <select value={matchDay} onChange={(e) => setMatchDay(e.target.value)}>
+          <Select value={matchDay} onChange={(e) => setMatchDay(e.target.value)}>
             <option value="">{it.team.none}</option>
             {it.weekdays.map((d, i) => (
               <option key={d} value={i + 1}>
                 {d}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <label className="field">

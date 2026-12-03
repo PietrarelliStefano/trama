@@ -3,7 +3,7 @@
  * model in the coach's words, session structure, style of the days, per phase what the coach wants and what
  * the team does today, space per player, staff, warm-up and final game, the coach's switches for the AI.
  */
-import { Button, Drawer, EmptyState, Notice, Section, TimeField, useToast, AiButton } from "@trama/ui";
+import { AiButton, Button, Drawer, EmptyState, Notice, Section, Select, TimeField, useToast } from "@trama/ui";
 import type { Team } from "@trama/core-data";
 import {
   addDays,
@@ -206,7 +206,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
               </label>
               <label className="field small">
                 <span>{t.systemStage}</span>
-                <select
+                <Select
                   value={s.stage}
                   disabled={ro}
                   onChange={(e) =>
@@ -222,7 +222,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
                       {t.stages[st]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               {canEdit && (
                 <button
@@ -326,7 +326,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
                   />
                   <label className="field small">
                     <span>{t.priority}</span>
-                    <select
+                    <Select
                       value={x.priority}
                       disabled={ro}
                       aria-label={`${t.priority} · ${phaseLabel[ph]}`}
@@ -337,7 +337,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
                           {t.priorities[pr]}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 </div>
               </fieldset>
@@ -409,7 +409,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
           <div className="row">
             <label className="field small">
               <span>{t.goalkeeperCoach}</span>
-              <select
+              <Select
                 value={p.goalkeeperCoach}
                 disabled={ro}
                 onChange={(e) => set({ goalkeeperCoach: e.target.value as TrainProfile["goalkeeperCoach"] })}
@@ -419,7 +419,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
                     {t.goalkeeperCoaches[g]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="field small">
               <span>{t.activation}</span>
@@ -448,7 +448,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
               the calendar come from it; a single week changes it in «Partita della settimana». */}
           <label className="field small">
             <span>{t.matchDay}</span>
-            <select
+            <Select
               value={team.matchWeekday ?? ""}
               disabled={ro}
               onChange={async (e) => {
@@ -472,7 +472,7 @@ export function MethodPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
                   {d}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           {/* The team's usual week (TrainMind's settings): the template week and the AI start from it. */}
           <fieldset className="stack tight">

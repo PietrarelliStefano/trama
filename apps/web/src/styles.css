@@ -166,6 +166,7 @@ label.button.primary {
   flex: 1;
   min-width: 140px;
 }
+.field .tu-select-button,
 .field select,
 .field input {
   color: var(--ink);
@@ -1102,6 +1103,7 @@ ul.evaluations {
   font-size: 1rem;
 }
 .field-mode button,
+.field-mode .tu-select-button,
 .field-mode select,
 .field-mode a.button {
   min-height: 56px;
@@ -1853,10 +1855,11 @@ th {
   }
 }
 /* Session teams: the move menu stays a small ↔ button, the names keep the width (23/11). */
-.team-list li > span {
+.team-list li > span:not(.tu-select-wrap) {
   flex: 1;
   min-width: 0;
 }
+.team-list .tu-select-button,
 .team-list select {
   min-height: 28px;
   padding: 2px 4px;

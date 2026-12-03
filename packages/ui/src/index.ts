@@ -12,12 +12,12 @@ export {
   Input,
   NumberStepper,
   Segmented,
-  Select,
   Switch,
   TextArea,
   TextLink,
 } from "./base";
 export type { ButtonProps, ButtonVariant, Option } from "./base";
+export { Select } from "./Select";
 export { DateField } from "./DateField";
 export { TimeField } from "./TimeField";
 export { dmyToIso, isoToDmy, maskDmy } from "./date";

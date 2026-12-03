@@ -1,4 +1,5 @@
 /** Creates a read-only link (Train F5) and shows it with copy and revoke. */
+import { Select } from "@trama/ui";
 import { useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
@@ -32,13 +33,13 @@ export function ShareButton({
           {options.length > 1 && (
             <label className="field small">
               <span>{t.forWhom}</span>
-              <select value={ref} onChange={(e) => setRef(e.target.value)}>
+              <Select value={ref} onChange={(e) => setRef(e.target.value)}>
                 {options.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           <button

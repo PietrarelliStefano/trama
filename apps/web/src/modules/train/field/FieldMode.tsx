@@ -13,7 +13,7 @@ import { core } from "../../../store";
 import { PlayerHost } from "../../board/hosts";
 import { exerciseBoard } from "../exercises";
 import { DetailText } from "../ExerciseView";
-import { Tabs } from "@trama/ui";
+import { Select, Tabs } from "@trama/ui";
 import { ArrowLeft } from "lucide-react";
 import { enqueue, flush, getCache, pending, setCache } from "./queue";
 
@@ -244,7 +244,7 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
                   <span className="tile-status">{s ? t.status[s] : t.notTaken}</span>
                 </button>
                 {data.doc.groups.length > 1 && (s === "present" || s === "late") && (
-                  <select
+                  <Select
                     aria-label={t.groupOf(p.name)}
                     value={groupOf.get(p.id) ?? "main"}
                     onChange={(e) => {
@@ -274,7 +274,7 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
                         {g.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </div>
             );

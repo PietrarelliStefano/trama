@@ -272,7 +272,7 @@ export function Roster({ team }: { team: Team }) {
           <StatusDot status={dotOf(status)} label={it.team.player.statuses[status]} />
         ) : (
           <span className="row tight">
-            <select
+            <Select
               aria-label={it.roster.statusOf(playerName(player))}
               value={status ?? "available"}
               onChange={(e) => void setStatus(player, e.target.value)}
@@ -283,7 +283,7 @@ export function Roster({ team }: { team: Team }) {
                   {it.team.player.statuses[q]}
                 </option>
               ))}
-            </select>
+            </Select>
           </span>
         ),
     },

@@ -1,5 +1,5 @@
 /** Step 2: the line-up, proposed from the call-up and the players' condition. */
-import { useToast } from "@trama/ui";
+import { Select, useToast } from "@trama/ui";
 import type { CalendarEvent, LineupDoc } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { conditionFactor, lineupPlayer, proposeFormation, slotsOf, type PlayerCondition } from "@trama/lineup";
@@ -54,7 +54,7 @@ export function Lineup({
       <div className="row">
         <label className="field small">
           <span>{t.system}</span>
-          <select
+          <Select
             disabled={!canEdit}
             value={doc.system}
             onChange={(e) => setDoc({ ...doc, system: e.target.value, slots: slotsOf(e.target.value).map(() => "") })}
@@ -64,7 +64,7 @@ export function Lineup({
                 {x}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         {canEdit && (
           <button
@@ -91,7 +91,7 @@ export function Lineup({
         {slots.map((slot, k) => (
           <label key={k} className="field small">
             <span>{t.slots[slot as keyof typeof t.slots] ?? slot}</span>
-            <select
+            <Select
               disabled={!canEdit}
               value={doc.slots[k] ?? ""}
               onChange={(e) => {
@@ -109,7 +109,7 @@ export function Lineup({
                   {name(p.id)}
                 </option>
               ))}
-            </select>
+            </Select>
             {doc.slots[k] && conditionNote(data.condition.get(doc.slots[k]!)) && (
               <small className="warn-text">{conditionNote(data.condition.get(doc.slots[k]!))}</small>
             )}
@@ -121,7 +121,7 @@ export function Lineup({
       </p>
       <label className="field small">
         <span>{t.captain}</span>
-        <select
+        <Select
           disabled={!canEdit}
           value={doc.captain ?? ""}
           onChange={(e) =>
@@ -134,7 +134,7 @@ export function Lineup({
               {name(id)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {error && (
         <p className="error" role="alert">

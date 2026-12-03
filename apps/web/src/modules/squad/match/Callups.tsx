@@ -1,5 +1,5 @@
 /** Step 1: the call-up with the players' responses and the guests of this match only. */
-import { DataTable, useToast } from "@trama/ui";
+import { DataTable, Select, useToast } from "@trama/ui";
 import type { CalendarEvent, CallupResponse, Player } from "@trama/core-data";
 import { outForMatchOn, playerName, unavailableOn } from "@trama/core-data";
 import { ALL_POSITIONS } from "@trama/lineup";
@@ -110,7 +110,7 @@ export function Callups({
               const r = rows.get(p.id);
               return (
                 r && (
-                  <select
+                  <Select
                     aria-label={t.responseOf(playerName(p))}
                     disabled={!canEdit}
                     value={r.response}
@@ -121,7 +121,7 @@ export function Callups({
                         {t.responses[x]}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )
               );
             },
@@ -253,14 +253,14 @@ function MatchGuests({
           </label>
           <label className="field">
             <span>{t.guestPosition}</span>
-            <select value={position} onChange={(e) => setPosition(e.target.value)}>
+            <Select value={position} onChange={(e) => setPosition(e.target.value)}>
               <option value="">—</option>
               {ALL_POSITIONS.map((x) => (
                 <option key={x} value={x}>
                   {x}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <button type="submit" className="align-end">
             + {t.addGuest}

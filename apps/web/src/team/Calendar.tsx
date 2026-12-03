@@ -5,10 +5,11 @@
 import {
   DataTable,
   DateField,
-  MonthGrid,
-  TimeField,
   monthDays,
+  MonthGrid,
   Segmented,
+  Select,
+  TimeField,
   useConfirm,
   type MonthEntry,
 } from "@trama/ui";
@@ -270,7 +271,7 @@ export function AttendancePanel({
                 key: "status",
                 header: it.calendar.attendance,
                 cell: (p) => (
-                  <select
+                  <Select
                     aria-label={`${it.calendar.attendance}: ${playerName(p)}`}
                     value={rows[p.id]?.status ?? ""}
                     onChange={(e) => set(p.id, { status: e.target.value as AttendanceStatus | "" })}
@@ -281,7 +282,7 @@ export function AttendancePanel({
                         {it.calendar.statuses[s]}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 ),
               },
               {

@@ -4,7 +4,7 @@
  * match by match and the minutes trained on the principle in the cycle. No cause and effect is claimed. Until
  * Match is linked the summary of a match can be loaded from a file (`match-analysis/1`).
  */
-import { DataTable, useConfirm, Section } from "@trama/ui";
+import { DataTable, Section, Select, useConfirm } from "@trama/ui";
 import type { MatchAnalysis, Principle, Team } from "@trama/core-data";
 import { principleTrend, seenInMatches } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
@@ -109,13 +109,13 @@ export function SeenInMatches({
           {analyses.length > 0 && (
             <label className="field small">
               <span>{t.lastN}</span>
-              <select value={lastN} onChange={(e) => setLastN(Number(e.target.value))}>
+              <Select value={lastN} onChange={(e) => setLastN(Number(e.target.value))}>
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
         </>

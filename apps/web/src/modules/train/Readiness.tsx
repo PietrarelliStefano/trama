@@ -2,7 +2,7 @@
  * Today's readiness of the squad (F3): traffic light with reasons, wellness and consent entered by the
  * coach. Health data: shown only to who the database lets see it, never in links, PDFs or AI requests.
  */
-import { Button, DateField, ListRow, RowList, StatusDot, useConfirm, Section } from "@trama/ui";
+import { Button, DateField, ListRow, RowList, Section, Select, StatusDot, useConfirm } from "@trama/ui";
 import type { Player, Team, Wellness } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { hooper, type ReadinessColor, type ReadinessReason } from "@trama/method";
@@ -145,13 +145,13 @@ function WellnessDialog({ row, onDone, onClose }: { row: PlayerReadiness; onDone
           {ITEMS.map((k) => (
             <label key={k} className="field small">
               <span>{t.items[k]}</span>
-              <select value={values[k]} onChange={(e) => setValues({ ...values, [k]: Number(e.target.value) })}>
+              <Select value={values[k]} onChange={(e) => setValues({ ...values, [k]: Number(e.target.value) })}>
                 {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           ))}
         </div>

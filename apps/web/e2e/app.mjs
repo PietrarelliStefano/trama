@@ -53,6 +53,39 @@ const amberControls = (page) =>
     walk(document);
     return found;
   });
+/**
+ * E8: the suite's Select. On a computer a button opens the suite's list (click on the option); on a phone, or for a
+ * native select of the board's Web Components, `selectOption`. `choice` as for `selectOption`: a value or a label,
+ * `{ label }`, `{ index }`. `loc` may be the button or the native select beside it; a label finds the button, the list
+ * and the native select (Playwright's `getByLabel` keeps hidden elements), the button comes first.
+ */
+const nativeOf = (all) => {
+  const loc = all.first();
+  return loc
+    .evaluate((e) => e.tagName)
+    .then((tag) => (tag === "SELECT" ? loc : loc.locator("xpath=following-sibling::select[1]")));
+};
+const pick = async (all, choice) => {
+  const loc = all.first();
+  const tag = await loc.evaluate((e) => (e.getClientRects().length ? e.tagName : `hidden-${e.tagName}`));
+  if (tag === "SELECT") return loc.selectOption(choice);
+  const button = tag === "hidden-SELECT" ? loc.locator("xpath=preceding-sibling::button[1]") : loc;
+  await button.click();
+  const list = loc.page().locator(`[id="${await button.getAttribute("aria-controls")}"]`);
+  const options = list.locator('[role="option"]');
+  const exact = (text) => options.filter({ hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) });
+  let target;
+  if (typeof choice === "string") {
+    const byValue = list.locator(`[role="option"][data-value="${choice}"]`);
+    target = (await byValue.count()) ? byValue : exact(choice);
+  } else target = "label" in choice ? exact(choice.label) : options.nth(choice.index);
+  await target.first().click();
+  await list.waitFor({ state: "hidden", timeout: 5000 });
+};
+/** Value of a Select (button or native select). */
+const valueOf = async (loc) => (await nativeOf(loc)).inputValue();
+/** Values of a Select's options. */
+const optionValues = async (loc) => (await nativeOf(loc)).locator("option").evaluateAll((os) => os.map((o) => o.value));
 /** The less frequent actions of the week sit in its «Altre azioni» menu (E2: two actions in view). */
 let weekMenu;
 const browser = await chromium.launch();
@@ -264,7 +297,7 @@ try {
   await page.waitForSelector(".tu-nav-list button:has-text('Uscite')");
   check(await page.getByText("Nessuna lavagna qui").isVisible(), "nuova cartella vuota e selezionata");
   await page.getByRole("button", { name: "Tutte le lavagne" }).click();
-  await page.locator(".tu-media-card").first().getByLabel("Sposta in").selectOption({ label: "Uscite" });
+  await pick(page.locator(".tu-media-card").first().getByLabel("Sposta in"), { label: "Uscite" });
   // Plan 2.0, T10: the folders in a column, a board dragged onto one moves there.
   await page
     .locator(".tu-media-card")
@@ -330,7 +363,7 @@ try {
     await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
     await page.getByLabel("Cognome").fill(surname);
     await page.getByLabel("N.", { exact: true }).fill(number);
-    await page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }).selectOption(position);
+    await pick(page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }), position);
     await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByRole("link", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
@@ -357,7 +390,7 @@ try {
   await page.locator(".event-main").first().click();
   await page.getByRole("button", { name: "Tutti presenti" }).click();
   await page.getByLabel("RPE: Giocatore Uno").fill("7");
-  await page.getByLabel("Presenze: Giocatore Due").selectOption("late");
+  await pick(page.getByLabel("Presenze: Giocatore Due"), "late");
   await page.getByRole("button", { name: "Salva presenze" }).click();
   await page.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(await page.getByText("2 presenti su 2").isVisible(), "presenze e RPE salvati");
@@ -476,7 +509,7 @@ try {
   ]) {
     await page.getByRole("button", { name: "Aggiungi giocatore" }).click();
     await page.getByLabel("Cognome").fill(surname);
-    await page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }).selectOption(position);
+    await pick(page.getByRole("combobox", { name: /^Ruolo(?! alternativo)/ }), position);
     await page.getByRole("button", { name: "Salva", exact: true }).click();
     await page.getByRole("link", { name: surname, exact: true }).waitFor({ timeout: 5000 });
   }
@@ -501,7 +534,7 @@ try {
   );
   check(true, "obiettivo della settimana in vista, salvato da solo");
   await weekMenu("Partita della settimana");
-  await page.getByLabel("Giorno della partita").selectOption({ label: "sabato" });
+  await pick(page.getByLabel("Giorno della partita"), { label: "sabato" });
   await page.waitForFunction(
     () => document.querySelectorAll(".tu-week-day")[5]?.querySelector(".tu-chip")?.textContent === "MD",
     null,
@@ -513,14 +546,14 @@ try {
       (await page.locator(".tu-week-day").nth(5).getByText("Non ancora in calendario").count()) === 1,
     "partita spostata a sabato in questa settimana: giorni e sedute rietichettati, scheda della partita",
   );
-  await page.getByLabel("Giorno della partita").selectOption({ label: "Nessuna (sosta)" });
+  await pick(page.getByLabel("Giorno della partita"), { label: "Nessuna (sosta)" });
   await page.waitForFunction(
     () => ![...document.querySelectorAll(".tu-week-day .tu-chip")].some((c) => c.textContent === "MD"),
     null,
     { timeout: 5000 },
   );
   check(true, "settimana di sosta: nessun giorno partita");
-  await page.getByLabel("Giorno della partita").selectOption({ index: 0 });
+  await pick(page.getByLabel("Giorno della partita"), { index: 0 });
   await page.waitForFunction(
     () => document.querySelectorAll(".tu-week-day")[6]?.querySelector(".tu-chip")?.textContent === "MD",
     null,
@@ -593,7 +626,7 @@ try {
   check(true, "presenze e RPE segnati dentro la seduta di Train");
   // As TrainMind's «Dopo la seduta»: saved as «Svolta», its exercises go in the library and the week shows it.
   const sheet = page.locator(".session-sheet");
-  await sheet.getByRole("combobox", { name: /^Stato/ }).selectOption({ label: "Svolta" });
+  await pick(sheet.getByRole("combobox", { name: /^Stato/ }), { label: "Svolta" });
   await sheet.getByRole("button", { name: "Salva", exact: true }).click();
   await page.locator(".tu-toast", { hasText: /Seduta salvata, \d+ esercizi in libreria\./ }).waitFor({ timeout: 5000 });
   await page.locator("button.tu-day-card .badge", { hasText: "Svolta" }).first().waitFor({ timeout: 5000 });
@@ -674,7 +707,7 @@ try {
   await consents.getByRole("button", { name: "Registra 1 consenso" }).click();
   await ready.getByRole("button", { name: "Benessere" }).waitFor({ timeout: 5000 });
   await ready.getByRole("button", { name: "Benessere" }).click();
-  await page.getByLabel("Dolori muscolari").selectOption("6");
+  await pick(page.getByLabel("Dolori muscolari"), "6");
   await page.getByLabel("Nota sullo stato fisico (facoltativa)").fill("Fastidio al polpaccio");
   await page.getByRole("button", { name: "Salva", exact: true }).click();
   await ready.getByText("Fastidio al polpaccio").waitFor({ timeout: 5000 });
@@ -739,7 +772,7 @@ try {
   check((await page.locator(".team-box").count()) === 2, "squadre della seduta proposte tra i giocatori disponibili");
   // As in TrainMind the teams can be changed by hand: a player moved to the other team; each side shows its roles.
   const inFirst = await page.locator(".team-box").first().locator("li").count();
-  await page.locator(".team-box").first().locator("select").first().selectOption({ label: "Blu · A" });
+  await pick(page.locator(".team-box").first().locator("select").first(), { label: "Blu · A" });
   await page.waitForFunction(
     (n) => document.querySelectorAll(".team-box")[0]?.querySelectorAll("li").length === n - 1,
     inFirst,
@@ -893,7 +926,7 @@ try {
   // Train F2: tags in the library and suggested exercises in the session.
   await page.getByRole("tab", { name: "Libreria" }).click();
   // As TrainMind: the base exercises beside the club's, with a filter by origin.
-  await page.getByRole("combobox", { name: "Esercizi" }).selectOption("base");
+  await pick(page.getByRole("combobox", { name: "Esercizi" }), "base");
   await page
     .locator(".library-card", { has: page.getByRole("button", { name: "Aggiungi ai miei" }) })
     .first()
@@ -904,7 +937,7 @@ try {
         (await page.getByRole("button", { name: "Aggiungi ai miei" }).count()),
     "in libreria gli esercizi base accanto ai propri, con il filtro «Base»",
   );
-  await page.getByRole("combobox", { name: "Esercizi" }).selectOption("all");
+  await pick(page.getByRole("combobox", { name: "Esercizi" }), "all");
   await page.getByRole("button", { name: "Copia in libreria gli esercizi base" }).click();
   const rondo = page.locator(".library-card", { hasText: "Rondo 5c2 a due tocchi" });
   await rondo.waitFor({ timeout: 10000 });
@@ -920,7 +953,7 @@ try {
   await page.getByLabel("Cerca nella libreria").fill("");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-libreria.png` });
   await rondo.getByRole("button", { name: "Etichette" }).click();
-  await page.getByLabel("Obiettivo").selectOption("tactical");
+  await pick(page.getByLabel("Obiettivo"), "tactical");
   await page.getByLabel("MD+2").check();
   await page.locator("dialog.wide").getByLabel("Riaggressione", { exact: true }).check();
   await page.getByRole("button", { name: "Salva le etichette" }).click();
@@ -1046,7 +1079,7 @@ try {
   // Train F7: a recovery group with its own player and exercise; the main group keeps the others.
   await page.locator("button.tu-day-card").first().click();
   await page.getByRole("tab", { name: "Modifica" }).click();
-  await page.getByLabel("Gruppo", { exact: true }).selectOption("recovery");
+  await pick(page.getByLabel("Gruppo", { exact: true }), "recovery");
   await page.getByRole("tab", { name: /^Recupero/ }).waitFor({ timeout: 5000 });
   await page.locator(".group-edit").getByLabel("Giocatore Tre").check();
   await page.getByRole("tab", { name: "Recupero 1" }).waitFor({ timeout: 5000 });
@@ -1078,10 +1111,7 @@ try {
   check(true, "voto rapido dato in seduta");
   // Parity with TrainMind: a guest for this session only, counted in the teams, not in the squad.
   await page.getByLabel("Nome dell'ospite").fill("Ospite Under");
-  await page
-    .locator("form", { has: page.getByLabel("Nome dell'ospite") })
-    .locator("select")
-    .selectOption("Terzino destro");
+  await pick(page.locator("form", { has: page.getByLabel("Nome dell'ospite") }).locator("select"), "Terzino destro");
   await page.getByRole("button", { name: "Aggiungi l'ospite" }).click();
   await page.locator("ul.guests li", { hasText: "Ospite Under" }).waitFor({ timeout: 5000 });
   check(
@@ -1102,7 +1132,7 @@ try {
   await rowTre.getByRole("link", { name: "Giocatore Tre", exact: true }).waitFor({ timeout: 5000 });
   await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
   await page.getByRole("heading", { name: "Disponibilità" }).waitFor({ timeout: 5000 });
-  await page.getByLabel("Stato").selectOption("injured");
+  await pick(page.getByLabel("Stato"), "injured");
   await page.getByLabel("Rientro previsto (facoltativo)").fill(dmy(at(10)));
   await page.getByLabel("Nota").fill("caviglia");
   await page.getByRole("button", { name: "Segna" }).click();
@@ -1125,13 +1155,13 @@ try {
   );
   // As TrainMind: the status changes in the table; the attendance % and the filter by role are there.
   const quattroStatus = page.getByRole("combobox", { name: "Stato di oggi: Giocatore Quattro" });
-  await quattroStatus.selectOption("doubtful");
+  await pick(quattroStatus, "doubtful");
   await page.waitForFunction(
     () => document.querySelector('select[aria-label="Stato di oggi: Giocatore Quattro"]')?.value === "doubtful",
     null,
     { timeout: 5000 },
   );
-  await quattroStatus.selectOption("available");
+  await pick(quattroStatus, "available");
   await page.waitForFunction(
     () => document.querySelector('select[aria-label="Stato di oggi: Giocatore Quattro"]')?.value === "available",
     null,
@@ -1142,7 +1172,57 @@ try {
     (await page.locator("table.tu-table th", { hasText: "Presenze" }).count()) === 1,
     "colonna delle presenze in percentuale",
   );
-  await page.getByRole("combobox", { name: "Reparto" }).selectOption("GK");
+  // E8: on a computer no native select in view (the suite's list), the keyboard of a select; on a phone the system's.
+  const visibleNative = () =>
+    page.evaluate(() => [...document.querySelectorAll("select")].filter((x) => x.getClientRects().length).length);
+  check((await visibleNative()) === 0, "E8: a 1280 px nessun menu nativo in vista");
+  const reparto = page.getByRole("combobox", { name: "Reparto" });
+  const repartoValues = await optionValues(reparto);
+  const repartoLabels = await (
+    await nativeOf(reparto)
+  )
+    .locator("option")
+    .evaluateAll((os) => os.map((o) => o.textContent.trim().toLowerCase()));
+  await reparto.focus();
+  await page.keyboard.press("ArrowDown");
+  const opened =
+    (await reparto.getAttribute("aria-expanded")) === "true" &&
+    (await page.getByRole("listbox", { name: "Reparto" }).isVisible());
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  const afterEnd = await valueOf(reparto);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  const closedByEsc =
+    (await reparto.getAttribute("aria-expanded")) === "false" && (await valueOf(reparto)) === afterEnd;
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  const afterHome = await valueOf(reparto);
+  await page.keyboard.press("Escape");
+  const letter = repartoLabels[2][0];
+  await page.keyboard.press(letter);
+  const typed = await valueOf(reparto);
+  const expected = repartoValues[repartoLabels.findIndex((l, i) => i > 0 && l.startsWith(letter))];
+  check(
+    opened &&
+      afterEnd === repartoValues.at(-1) &&
+      closedByEsc &&
+      afterHome === repartoValues[0] &&
+      typed === expected &&
+      (await page.evaluate(() => document.activeElement?.getAttribute("role"))) === "combobox",
+    "E8: menu della suite da tastiera (↓ apre, Fine, Invio, Esc, Inizio, lettera)",
+  );
+  await pick(reparto, "all");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  check(
+    (await page.getByRole("combobox", { name: "Reparto" }).evaluate((e) => e.tagName)) === "SELECT" &&
+      (await visibleNative()) > 0,
+    "E8: sul telefono il menu nativo",
+  );
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.waitForTimeout(200);
+  await pick(page.getByRole("combobox", { name: "Reparto" }), "GK");
   await page.waitForFunction(() => document.querySelectorAll("table.tu-table tbody tr").length === 1);
   check(
     (await page.locator("table.tu-table tbody tr").textContent()).includes("Giocatore Cinque"),
@@ -1164,7 +1244,7 @@ try {
       !("wellness" in backupJson),
     `backup della squadra scaricato (${backup.suggestedFilename()})`,
   );
-  await page.getByRole("combobox", { name: "Reparto" }).selectOption("all");
+  await pick(page.getByRole("combobox", { name: "Reparto" }), "all");
   await treStatus.waitFor({ timeout: 5000 });
   await page.getByRole("link", { name: "Giocatore Tre", exact: true }).click();
   await page.getByRole("button", { name: "È rientrato" }).click();
@@ -1188,8 +1268,8 @@ try {
   check(facts.includes("su 1 voti rapidi"), `il riepilogo conta i voti rapidi (${facts})`);
   for (const score of ["3", "4"]) {
     await page.getByRole("button", { name: "+ Nuova valutazione" }).click();
-    await page.getByLabel("Passaggio", { exact: true }).selectOption(score);
-    await page.getByLabel("Impegno").selectOption("4");
+    await pick(page.getByLabel("Passaggio", { exact: true }), score);
+    await pick(page.getByLabel("Impegno"), "4");
     await page.getByRole("button", { name: "Salva la valutazione" }).click();
     await page.getByRole("button", { name: "+ Nuova valutazione" }).waitFor({ timeout: 5000 });
   }
@@ -1275,7 +1355,7 @@ try {
   // Train F5: link of the session for the recovery group and of the week, readable without an account.
   await page.locator("button.tu-day-card").first().click();
   await page.getByRole("button", { name: "Condividi", exact: true }).click();
-  await page.locator(".share-box select").selectOption({ label: "Recupero" });
+  await pick(page.locator(".share-box select"), { label: "Recupero" });
   await page.getByRole("button", { name: "Crea il link" }).click();
   const link = await page.getByLabel("Link in sola lettura (30 giorni)").inputValue();
   check(/#\/condivisa\/[\w-]{10,}$/.test(link), "link della seduta creato");
@@ -1317,9 +1397,9 @@ try {
   await page.locator("table.tu-table tr", { hasText: "staff1@example.test" }).waitFor({ timeout: 5000 });
   check(true, "accettato l'invito il nuovo membro è nello staff");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-staff.png` });
-  await page.getByLabel("Funzione di staff1@example.test").selectOption("fitness");
+  await pick(page.getByLabel("Funzione di staff1@example.test"), "fitness");
   check(
-    (await page.getByLabel("Funzione di staff1@example.test").inputValue()) === "fitness",
+    (await valueOf(page.getByLabel("Funzione di staff1@example.test"))) === "fitness",
     "funzione dello staff cambiata",
   );
   // C7: «Il tuo account» — the user's data in one file, and the deletion asks for ELIMINA written out.
@@ -1540,7 +1620,7 @@ try {
   await page.getByRole("tab", { name: "Settimana" }).click();
   // «Partita della settimana» lives in a side panel (plan 2.0, T5).
   await weekMenu("Partita della settimana");
-  await page.getByLabel("Sistema per la partita").selectOption("1-4-3-3");
+  await pick(page.getByLabel("Sistema per la partita"), "1-4-3-3");
   await page.getByLabel("Idea tattica della partita").fill("Pressione alta sul loro terzino");
   if (SHOTS) {
     await page.waitForTimeout(400); // the side panel has finished sliding in
@@ -1555,7 +1635,7 @@ try {
   const designWeek = async (request) => {
     await page.getByRole("button", { name: "Proponi la settimana con l'AI" }).click();
     const design = page.getByRole("dialog", { name: "Progetta il microciclo" });
-    await design.getByLabel("Settimana da proporre").selectOption("next");
+    await pick(design.getByLabel("Settimana da proporre"), "next");
     for (const day of ["martedì", "giovedì"]) {
       const box = design.getByRole("checkbox", { name: new RegExp(`^${day} MD`) });
       await box.waitFor({ timeout: 5000 });
@@ -1763,8 +1843,8 @@ try {
   await page.getByRole("button", { name: "Com'è andata?" }).click();
   await page.getByLabel("Gol fatti", { exact: true }).fill("1");
   await page.getByLabel("Gol subiti", { exact: true }).fill("3");
-  await page.getByLabel("L'idea tattica ha funzionato?").selectOption("partly");
-  await page.getByLabel("Voto: Transizione negativa").selectOption("2");
+  await pick(page.getByLabel("L'idea tattica ha funzionato?"), "partly");
+  await pick(page.getByLabel("Voto: Transizione negativa"), "2");
   await page.getByLabel("Cosa hai visto: Transizione negativa").fill("gol presi in ripartenza");
   await page.getByRole("button", { name: "Analizza con l'AI" }).click();
   await page.getByText("Riaggressione nei 5 secondi").waitFor({ timeout: 5000 });
@@ -1843,11 +1923,9 @@ try {
   // As TrainMind: the day changes in «Modifica», with «Salva».
   await page.getByRole("tab", { name: "Modifica" }).click();
   const daySelect = page.locator(".session-sheet").getByRole("combobox", { name: /^Giorno/ });
-  const current = await daySelect.inputValue();
-  const other = (await daySelect.locator("option").evaluateAll((os) => os.map((o) => o.value))).find(
-    (v) => v !== current,
-  );
-  await daySelect.selectOption(other);
+  const current = await valueOf(daySelect);
+  const other = (await optionValues(daySelect)).find((v) => v !== current);
+  await pick(daySelect, other);
   await page.locator(".edit-actions").getByRole("button", { name: "Salva", exact: true }).click();
   await page.waitForFunction(
     (d) =>
@@ -1895,8 +1973,8 @@ try {
   check((await page.locator(".library-item").count()) === 3, "le partite del calendario in Partite");
   await page.locator(".library-item").first().click();
   await page.getByRole("button", { name: "Convoca tutti i disponibili" }).click();
-  await page.getByLabel("Risposta di Giocatore Tre").selectOption("yes");
-  await page.getByLabel("Risposta di Giocatore Quattro").selectOption("no");
+  await pick(page.getByLabel("Risposta di Giocatore Tre"), "yes");
+  await pick(page.getByLabel("Risposta di Giocatore Quattro"), "no");
   await page.getByRole("button", { name: "Salva la convocazione" }).click();
   await page.locator(".tu-toast", { hasText: "Salvato." }).first().waitFor({ timeout: 5000 });
   check(
@@ -1906,7 +1984,7 @@ try {
   // Extra players of this match only (22/11): called up, in the line-up, never in the roster.
   const guestsBox = page.locator("section[aria-label='Aggregati per questa partita']");
   await guestsBox.getByLabel("Nome dell'aggregato").fill("Aggregato Uno");
-  await guestsBox.getByLabel("Ruolo").selectOption("Ala");
+  await pick(guestsBox.getByLabel("Ruolo"), "Ala");
   await guestsBox.getByRole("button", { name: "+ Aggiungi l'aggregato" }).click();
   await guestsBox.locator("li", { hasText: "Aggregato Uno" }).waitFor({ timeout: 5000 });
   check(true, "aggregato aggiunto alla partita");
@@ -1914,7 +1992,7 @@ try {
   await page.locator("option", { hasText: "Aggregato Uno" }).first().waitFor({ state: "attached", timeout: 5000 });
   check(true, "l'aggregato si può mettere in distinta");
   await page.getByRole("button", { name: "Proponi i titolari" }).click();
-  check((await page.getByLabel("Portiere").inputValue()) !== "", "titolari proposti: il portiere in porta");
+  check((await valueOf(page.getByLabel("Portiere"))) !== "", "titolari proposti: il portiere in porta");
   await page.getByRole("button", { name: "Salva la distinta" }).click();
   await page.locator(".tu-toast", { hasText: "Salvato." }).first().waitFor({ timeout: 5000 });
   await page.getByRole("link", { name: "Stampa la distinta" }).click();
@@ -2401,8 +2479,8 @@ try {
   await page.getByRole("button", { name: "Aggiungi 20 giocatori" }).waitFor({ timeout: 5000 });
   check(
     (await page.getByText("Delle date di nascita si tiene solo l'anno.").count()) === 1 &&
-      (await page.getByRole("combobox", { name: /Colonna 1/ }).inputValue()) === "lastName" &&
-      (await page.getByRole("combobox", { name: /Colonna 4/ }).inputValue()) === "role",
+      (await valueOf(page.getByRole("combobox", { name: /Colonna 1/ }))) === "lastName" &&
+      (await valueOf(page.getByRole("combobox", { name: /Colonna 4/ }))) === "role",
     "rosa incollata: colonne riconosciute senza intestazione, solo l'anno delle date",
   );
   check((await amberControls(page)).length === 1, "importazione della rosa: una sola azione ambra");

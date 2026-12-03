@@ -22,7 +22,7 @@ Chiudere le incoerenze rimaste dopo il piano 2.0 e portare Trama Match alla stes
 | E5 | Telefono: elenchi compatti, schede, avvisi | rosa di 24 giocatori in meno di 5 schermate | 1–2 |
 | E6 | Libreria, miniature, grafico del carico | schede allineate, miniature uguali | 1 |
 | E7 | Modalità campo leggibile all'aperto | testo ≥ 16 px, comandi a tutta larghezza | 1 |
-| E8 | `Select` della suite su computer, menu nativi sul telefono | nessun `<select>` nativo sopra il punto di rottura del telefono | 1–2 |
+| E8 | `Select` della suite su computer, menu nativi sul telefono ✅ 03/12 | nessun `<select>` nativo sopra il punto di rottura del telefono (fuori dai Web Component della lavagna) | 1–2 |
 
 ### E1 — Intestazioni
 - Oggi convivono due forme: «Settimana», «Lavagne» (minuscolo, briciola grigia «Train · U19 Prova») e «PARTITE», «ROSA», «LIBRERIA» (maiuscolo, briciola colorata). La regola 2.0 è il minuscolo: tutte le pagine passano a `PageHeader` con la prima forma; il colore del prodotto resta solo nel segno accanto alla briciola.
@@ -60,7 +60,7 @@ Chiudere le incoerenze rimaste dopo il piano 2.0 e portare Trama Match alla stes
 ### E7 — Modalità campo
 - Etichette da 11–12 a 16 px, testo dell'esercizio 18 px, cronometro dominante, «Pausa» e «Da capo» a tutta larghezza, velocità nel menu. Offline invariato.
 
-### E8 — `Select`
+### E8 — `Select` (fatto il 03/12, vedi `docs/STATO.md`)
 - Deciso (Stefano, 27/11): componente della suite su computer, menu nativo sotto il punto di rottura del telefono, dove il selettore di sistema è più comodo. Un solo componente in `@trama/ui` che sceglie da sé; tastiera completa (frecce, Invio, Esc, ricerca per lettera) e voce nel catalogo.
 
 ## Blocchi del repo `trama-match`

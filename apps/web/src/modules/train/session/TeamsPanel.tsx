@@ -1,4 +1,5 @@
 /** The teams of the session (plan 2.0, T6: own file). */
+import { Select } from "@trama/ui";
 import { type Player } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { type SessionTeam } from "@trama/method";
@@ -49,7 +50,7 @@ export function TeamsPanel({
           {ids.map((id) => (
             <li key={id}>
               <span>{name(id)}</span>
-              <select
+              <Select
                 aria-label={s.movePlayer(name(id))}
                 value=""
                 onChange={(e) => {
@@ -65,7 +66,7 @@ export function TeamsPanel({
                     </option>
                   ),
                 )}
-              </select>
+              </Select>
             </li>
           ))}
         </ul>
