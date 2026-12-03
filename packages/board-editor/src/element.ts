@@ -39,6 +39,8 @@ import {
   renderSvg,
   toMetres,
   type Camera,
+  type PhotoLookup,
+  type PhotoSource,
   type Primitive,
   type Viewport,
 } from "@trama/board-render";
@@ -52,6 +54,17 @@ import { TOOLS } from "./tools";
 
 export interface BoardChangeDetail {
   doc: BoardDoc;
+}
+
+/**
+ * Where the player photos come from (§4.1, §16.1 «Foto»): given by the host (board-store). Without it the
+ * editor has no «Foto» section and shows the number in every disc.
+ */
+export interface EditorPhotos {
+  /** Stores a picture chosen by the user (already reduced by the host if needed); returns the asset id. */
+  add(file: Blob): Promise<string>;
+  /** The decoded photo, or null when it cannot be read (deleted, another account's). */
+  load(asset: string): Promise<PhotoSource | null>;
 }
 
 const LONG_PRESS_MS = 550;
@@ -146,6 +159,12 @@ export class BoardEditorElement extends HTMLElement {
     slot: number;
     hold: number;
   } | null = null;
+  private photoHost: EditorPhotos | null = null;
+  /** Photos already decoded, by asset; assets being loaded or that failed are remembered so they load once. */
+  private photoCache = new Map<string, PhotoSource>();
+  private photoTried = new Set<string>();
+  private photoError = "";
+  private photoBusy = false;
   /** The click that follows a tile drag must not also select the phase. */
   private swallowTileClick = false;
 
@@ -487,7 +506,143 @@ export class BoardEditorElement extends HTMLElement {
 
   // ── reacting to changes ──────────────────────────────────────────────────
 
+  // ── player photos ────────────────────────────────────────────────────────
+
+  /** The host's photo store; null (default) turns photos off. */
+  get photos(): EditorPhotos | null {
+    return this.photoHost;
+  }
+
+  set photos(host: EditorPhotos | null) {
+    this.photoHost = host;
+    this.photoTried.clear();
+    this.loadPhotos();
+    this.inspectorKey = "";
+    this.onChange();
+  }
+
+  /** Decoded photos of the board, for the host's exports (video, PNG) and player. */
+  get photoLookup(): PhotoLookup {
+    return this.photoCache;
+  }
+
+  /** Loads the photos of the board not loaded yet; each one redraws the pitch and the strip when ready. */
+  private loadPhotos(): void {
+    const host = this.photoHost;
+    if (!host) return;
+    for (const e of this.ctrl.doc.entities) {
+      const asset = e.photo?.asset;
+      if (!asset || this.photoCache.has(asset) || this.photoTried.has(asset)) continue;
+      this.photoTried.add(asset);
+      host
+        .load(asset)
+        .then((src) => {
+          if (!src || this.photoHost !== host) return;
+          this.photoCache.set(asset, src);
+          this.stripDoc = null;
+          this.renderStrip();
+          this.schedule();
+        })
+        .catch(() => {});
+    }
+  }
+
+  private async addPhoto(id: string, file: Blob): Promise<void> {
+    const host = this.photoHost;
+    if (!host) return;
+    this.photoBusy = true;
+    this.photoError = "";
+    this.refreshInspector();
+    try {
+      const asset = await host.add(file);
+      this.photoTried.delete(asset);
+      this.ctrl.updateEntity(id, { photo: { asset, crop: { x: 0.5, y: 0.5, scale: 1 } } });
+    } catch (err) {
+      this.photoError = (err as Error).message || it.inspector.photoFailed;
+    } finally {
+      this.photoBusy = false;
+      this.refreshInspector();
+    }
+  }
+
+  /** «Foto» (§16.1): change, adjust the crop, remove. Only when the host gives a photo store. */
+  private photoSection(e: Entity): HTMLElement[] | null {
+    if (!this.photoHost) return null;
+    const c = this.ctrl;
+    const input = h("input", {
+      type: "file",
+      accept: "image/jpeg,image/png,image/webp",
+      class: "visually-hidden",
+      tabIndex: -1,
+      "aria-hidden": "true",
+      onchange: (ev: Event) => {
+        const file = (ev.target as HTMLInputElement).files?.[0];
+        if (file) void this.addPhoto(e.id, file);
+      },
+    });
+    const photo = e.photo;
+    const crop = photo?.crop ?? { x: 0.5, y: 0.5, scale: 1 };
+    const setCrop = (patch: Partial<typeof crop>) =>
+      photo && c.updateEntity(e.id, { photo: { ...photo, crop: { ...crop, ...patch } } });
+    const section = this.section(
+      it.inspector.photo,
+      input,
+      h(
+        "div",
+        { class: "row" },
+        h("button", {
+          type: "button",
+          class: "seg",
+          disabled: this.photoBusy,
+          textContent: this.photoBusy
+            ? it.inspector.photoBusy
+            : photo
+              ? it.inspector.photoChange
+              : it.inspector.photoAdd,
+          onclick: () => input.click(),
+        }),
+        photo
+          ? h("button", {
+              type: "button",
+              class: "seg",
+              textContent: it.inspector.photoRemove,
+              onclick: () => c.updateEntity(e.id, { photo: undefined }),
+            })
+          : null,
+      ),
+      photo
+        ? h(
+            "div",
+            { class: "row" },
+            this.field(
+              it.inspector.photoZoom,
+              this.number(crop.scale, 1, 4, 0.1, (v) => setCrop({ scale: v })),
+            ),
+            this.field(
+              it.inspector.photoX,
+              this.range(Math.round(crop.x * 100), (v) => setCrop({ x: v })),
+            ),
+            this.field(
+              it.inspector.photoY,
+              this.range(Math.round(crop.y * 100), (v) => setCrop({ y: v })),
+            ),
+          )
+        : null,
+      photo && !this.photoCache.has(photo.asset)
+        ? h("p", { class: "hint", textContent: it.inspector.photoMissing })
+        : null,
+      this.photoError ? h("p", { class: "hint error", role: "alert", textContent: this.photoError }) : null,
+    );
+    return [section];
+  }
+
+  private refreshInspector(): void {
+    this.inspectorKey = "";
+    this.renderInspector();
+  }
+
   private onChange(): void {
+    this.loadPhotos();
     const doc = this.ctrl.doc;
     if (doc !== this.emitted && !this.ctrl.gestureActive) {
       this.emitted = doc;
@@ -557,7 +712,13 @@ export class BoardEditorElement extends HTMLElement {
       }
       const scene = sceneAt(doc, this.t);
       this.caption.textContent = scene.caption ?? "";
-      this.viewport = this.paint(ctx, buildDrawList(scene, liveEffects(now)), width, height, dpr);
+      this.viewport = this.paint(
+        ctx,
+        buildDrawList(scene, { ...liveEffects(now), photos: this.photoCache }),
+        width,
+        height,
+        dpr,
+      );
       this.updateTime(scene.phaseIndex);
       if (this.playing) this.schedule();
       return;
@@ -569,6 +730,7 @@ export class BoardEditorElement extends HTMLElement {
     this.caption.textContent = doc.phases[this.ctrl.phase]!.caption ?? "";
     // Editing: always the whole pitch (the phase camera is seen in «Riproduci» and in the exports).
     const list = buildDrawList(scene, {
+      photos: this.photoCache,
       selected: this.ctrl.selection.entities,
       ghost: this.ctrl.ghosts(),
       followCamera: false,
@@ -1020,7 +1182,10 @@ export class BoardEditorElement extends HTMLElement {
             onpointercancel: (e: PointerEvent) => this.endTileDrag(e, false),
             onlostpointercapture: (e: PointerEvent) => this.endTileDrag(e, false),
           },
-          h("span", { class: "img", html: renderSvg(stillScene(doc, i), { label: it.phase(i) }) }),
+          h("span", {
+            class: "img",
+            html: renderSvg(stillScene(doc, i), { label: it.phase(i), photos: this.photoCache }),
+          }),
           h("span", {
             class: "meta",
             textContent: i === 0 ? it.phase(0) : `${it.phase(i)} · ${it.seconds(ph.duration)}`,
@@ -1496,6 +1661,7 @@ export class BoardEditorElement extends HTMLElement {
             ),
           ),
         ),
+        ...(this.photoSection(e) ?? []),
         this.section(
           it.inspector.appearance,
           this.field(

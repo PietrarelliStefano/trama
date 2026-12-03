@@ -87,6 +87,9 @@ export function rotatePrimitives(list: readonly Primitive[], W: number): Primiti
         return { ...p, d: p.d.map((c) => rotateCmd(c, W)) };
       case "text":
         return { ...p, x: p.y, y: W - p.x };
+      case "image":
+        // Photos stay upright, like texts.
+        return { ...p, cx: p.cy, cy: W - p.cx };
     }
   });
 }

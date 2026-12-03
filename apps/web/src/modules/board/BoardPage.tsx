@@ -5,6 +5,7 @@ import { Button, SaveIndicator, Segmented } from "@trama/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { goHome } from "../../App";
 import { ClubTheme } from "./ClubTheme";
+import { editorPhotos } from "./photos";
 import { EditorHost, PlayerHost } from "./hosts";
 import { Presentation } from "./Presentation";
 import { download } from "./download";
@@ -21,7 +22,7 @@ type SaveState =
 const SAVE_DELAY_MS = 700;
 
 export function BoardPage({ id }: { id: string }) {
-  const { store, loading } = useSession();
+  const { store, loading, user } = useSession();
   const [doc, setDoc] = useState<BoardDoc | null | undefined>(undefined);
   const [mode, setMode] = useState<"edit" | "play">("edit");
   const [save, setSave] = useState<SaveState>({ kind: "saved", at: new Date() });
@@ -46,6 +47,12 @@ export function BoardPage({ id }: { id: string }) {
   useEffect(() => {
     if (!loading) store.getBoard(id).then(setDoc, () => setDoc(null));
   }, [id, store, loading]);
+
+  // Player photos: off until Stefano decides (VITE_BOARD_PHOTOS, docs/STATO.md); then the editor shows «Foto».
+  const hasEditor = doc != null;
+  useEffect(() => {
+    if (editor.current) editor.current.photos = editorPhotos(user != null);
+  }, [user, hasEditor, mode]);
 
   /** Writes the latest edit, if any (debounced autosave, and on leaving). */
   const flush = useCallback(async () => {
@@ -85,6 +92,11 @@ export function BoardPage({ id }: { id: string }) {
     };
   }, [flush]);
 
+  const photoOptions = () => {
+    const photos = editor.current?.photoLookup;
+    return photos?.size ? { photos } : {};
+  };
+
   if (doc === undefined) return <p className="muted pad">{it.loading}</p>;
   if (doc === null)
     return (
@@ -109,6 +121,7 @@ export function BoardPage({ id }: { id: string }) {
         onProgress: setProgress,
         watermark: features.videoWatermark ? exportStrings.watermark : null,
         resolution: hd4k && features.maxHeight >= 2160 ? 2160 : 1080,
+        ...photoOptions(),
         // The banner already carries the title.
         title: !cards.banner,
         intro: cards.intro,
@@ -172,7 +185,7 @@ export function BoardPage({ id }: { id: string }) {
             <button
               onClick={async () => {
                 download(
-                  await exportPng(doc, phase, { title: !cards.banner, banner: cards.banner }),
+                  await exportPng(doc, phase, { title: !cards.banner, banner: cards.banner, ...photoOptions() }),
                   fileName(doc, "png", phase),
                 );
                 track("board.exported", { format: "png" });

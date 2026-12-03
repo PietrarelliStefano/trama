@@ -255,3 +255,66 @@ describe("<trama-board-editor> reordering phases by dragging (§16.1)", () => {
     expect(captions(el.doc)).toEqual(["due", undefined, "uno"]);
   });
 });
+
+describe("<trama-board-editor> player photos (§4.1, §16.1)", () => {
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  const fakeHost = () => {
+    const loaded: string[] = [];
+    return {
+      loaded,
+      host: {
+        add: async () => "ph-1",
+        load: async (asset: string) => (loaded.push(asset), { width: 100, height: 100, href: `blob:test/${asset}` }),
+      },
+    };
+  };
+
+  it("has no photo section without a photo store", () => {
+    const { el, $$ } = mount();
+    el.controller.select({ entities: ["a9"] });
+    expect($$(".inspector h4").map((x) => x.textContent)).not.toContain("Foto");
+  });
+
+  it("adds a photo, shows it in the strip, adjusts the crop and removes it", async () => {
+    const { el, $, $$ } = mount();
+    const { host, loaded } = fakeHost();
+    el.photos = host;
+    el.controller.select({ entities: ["a9"] });
+    const section = () => $$(".inspector .section").find((s) => s.querySelector("h4")?.textContent === "Foto")!;
+    expect(section()).toBeDefined();
+    const input = section().querySelector<HTMLInputElement>("input[type=file]")!;
+    Object.defineProperty(input, "files", { value: [new Blob(["x"], { type: "image/jpeg" })] });
+    input.dispatchEvent(new Event("change"));
+    await flush();
+    await flush();
+    const a9 = () => el.doc.entities.find((e) => e.id === "a9")!;
+    expect(a9().photo).toEqual({ asset: "ph-1", crop: { x: 0.5, y: 0.5, scale: 1 } });
+    expect(loaded).toEqual(["ph-1"]);
+    expect($(".thumb .img")!.innerHTML).toContain("blob:test/ph-1");
+    expect(el.photoLookup.get("ph-1")).toBeDefined();
+
+    const zoom = section().querySelector<HTMLInputElement>("input[type=number]")!;
+    zoom.value = "2";
+    zoom.dispatchEvent(new Event("change"));
+    expect(a9().photo!.crop.scale).toBe(2);
+
+    const remove = [...section().querySelectorAll("button")].find((b) => b.textContent === "Togli")!;
+    remove.click();
+    expect(a9().photo).toBeUndefined();
+    el.controller.undo();
+    expect(a9().photo?.asset).toBe("ph-1");
+  });
+
+  it("shows the store's error and keeps the board as it was", async () => {
+    const { el, $$ } = mount();
+    el.photos = { add: async () => Promise.reject(new Error("Foto troppo pesante")), load: async () => null };
+    el.controller.select({ entities: ["a9"] });
+    const input = $$(".inspector input[type=file]")[0] as HTMLInputElement;
+    Object.defineProperty(input, "files", { value: [new Blob(["x"])] });
+    input.dispatchEvent(new Event("change"));
+    await flush();
+    await flush();
+    expect($$(".inspector .hint.error")[0]?.textContent).toBe("Foto troppo pesante");
+    expect(el.doc.entities.find((e) => e.id === "a9")!.photo).toBeUndefined();
+  });
+});
