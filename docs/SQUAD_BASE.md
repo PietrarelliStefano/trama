@@ -37,7 +37,7 @@ ammonizioni sommate nella stagione, o un'espulsione), con il motivo; le squalifi
 
 ## 4. Piano gara (aggiunto il 21/11/2026)
 
-Richiesto da Stefano sul modello del suo «Piano gara Cosov» (3 pagine: formazione con panchina e concetti chiave, schemi
+Richiesto da Stefano sul modello del suo «Piano gara» (3 pagine: formazione con panchina e concetti chiave, schemi
 della fase di non possesso, palle inattive con i rigoristi), da rendere graficamente migliore.
 
 | Parte | Come |

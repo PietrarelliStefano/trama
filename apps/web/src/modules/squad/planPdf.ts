@@ -20,7 +20,7 @@ export interface PlanPdfPlayer {
 }
 
 export interface PlanPdfInput {
-  /** «COSOV – CAVENAGO». */
+  /** e.g. «HOME – AWAY». */
   title: string;
   /** «sabato 21 novembre 2026 · ore 15:30 · Campionato · in casa». */
   subtitle: string;
