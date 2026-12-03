@@ -10,6 +10,13 @@ export interface Assets {
   player: string;
 }
 
+/** Files copied at build time from @trama/tokens (scripts/build.mjs) and the theme script of `public/`. */
+export const BRAND_FILES = {
+  wordmarkDark: "/brand/trama-wordmark-dark.svg",
+  wordmarkLight: "/brand/trama-wordmark-light.svg",
+  theme: "/theme.js",
+} as const;
+
 export interface Head {
   title: string;
   description: string;
@@ -29,13 +36,14 @@ export const scriptJson = (value: unknown): string => JSON.stringify(value).repl
 function SiteHeader() {
   return (
     <header className="site-header">
-      <a className="brand" href="/">
-        {it.brand}
+      <a className="brand" href="/" aria-label={it.brand}>
+        <img className="on-dark" src={BRAND_FILES.wordmarkDark} alt="" width={94} height={40} />
+        <img className="on-light" src={BRAND_FILES.wordmarkLight} alt="" width={94} height={40} />
       </a>
       <nav aria-label={it.nav.label}>
         <ul>
           {PRODUCT_KEYS.map((k) => (
-            <li key={k}>
+            <li key={k} className="nav-product">
               <a href={it.products[k].path}>{it.products[k].name}</a>
             </li>
           ))}
@@ -44,6 +52,17 @@ function SiteHeader() {
           </li>
           <li>
             <a href="/piani">{it.nav.plans}</a>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="theme-toggle"
+              data-theme-toggle
+              aria-label={it.nav.theme}
+              title={it.nav.theme}
+            >
+              <span aria-hidden="true" />
+            </button>
           </li>
           <li>
             <a className="primary" href={APP_URL}>
@@ -60,6 +79,11 @@ function SiteFooter({ year }: { year: number }) {
   return (
     <footer className="site-footer" aria-label={it.footer.label}>
       <ul>
+        {PRODUCT_KEYS.map((k) => (
+          <li key={k}>
+            <a href={it.products[k].path}>{it.products[k].name}</a>
+          </li>
+        ))}
         <li>
           <a href="/piani">{it.nav.plans}</a>
         </li>
@@ -76,7 +100,10 @@ function SiteFooter({ year }: { year: number }) {
           <a href="/termini">{it.footer.terms}</a>
         </li>
       </ul>
-      <p>{it.footer.rights(year)}</p>
+      <p>
+        {it.footer.rights(year)}
+        {it.footer.company && ` · ${it.footer.company}`}
+      </p>
     </footer>
   );
 }
@@ -91,10 +118,11 @@ export function renderDocument(
   const year = options.year ?? new Date().getFullYear();
   const url = head.path === undefined ? undefined : absolute(head.path);
   const page = renderToStaticMarkup(
-    <html lang="it">
+    <html lang="it" data-theme="dark">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script src={BRAND_FILES.theme} />
         <title>{head.title}</title>
         <meta name="description" content={head.description} />
         {head.noindex && <meta name="robots" content="noindex" />}

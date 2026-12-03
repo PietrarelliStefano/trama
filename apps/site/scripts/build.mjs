@@ -5,7 +5,7 @@
  *   config.json          routes: security headers, /accedi, clean addresses of the fixed pages, the function, 404
  * The fixed pages are rendered by the same server bundle the function uses.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
@@ -26,6 +26,17 @@ const assets = {
   player: `/${manifest["src/client/player.ts"].file}`,
 };
 rmSync(join(staticDir, ".vite"), { recursive: true });
+// The brand's files from @trama/tokens (one source, not copied into the repo).
+mkdirSync(join(staticDir, "brand"), { recursive: true });
+for (const name of [
+  "trama-wordmark-dark.svg",
+  "trama-wordmark-light.svg",
+  "board-icon.svg",
+  "train-icon.svg",
+  "squad-icon.svg",
+  "match-icon.svg",
+])
+  copyFileSync(join(root, "../../packages/tokens/icons", name), join(staticDir, "brand", name));
 
 // 2. Server bundle: everything inside (no node_modules in the function).
 await build({

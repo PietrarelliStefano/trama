@@ -82,4 +82,9 @@ export default tseslint.config(
     files: ["apps/*/e2e/**"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
+  {
+    // The site's classic scripts, served as they are (apps/site/public).
+    files: ["apps/site/public/**/*.js"],
+    languageOptions: { sourceType: "script", globals: globals.browser },
+  },
 );

@@ -6,6 +6,8 @@ export const it = {
   skip: "Vai al contenuto",
   nav: {
     label: "Navigazione principale",
+    menu: "Menu",
+    theme: "Cambia tema chiaro o scuro",
     products: "Prodotti",
     library: "Libreria",
     plans: "Piani",
@@ -17,6 +19,8 @@ export const it = {
     privacy: "Privacy",
     terms: "Termini",
     rights: (year: number) => `© ${year} Trama Football`,
+    /** Company name and seat (BOARDMIND_PROGETTAZIONE §16.4): shown when Stefano gives them. */
+    company: "",
   },
   cta: {
     start: "Inizia gratis",
@@ -28,15 +32,71 @@ export const it = {
     description:
       "Lavagna tattica animata, programmazione della settimana, gestione della squadra e analisi video: Trama Board, Trama Train, Trama Squad e Trama Match in una suite sola.",
     eyebrow: "Per chi allena e analizza il calcio",
-    heading: "La settimana, la lavagna, la partita.",
+    heading: ["La settimana.", "La lavagna.", "La partita."],
+    /** Index of the heading line in the accent colour. */
+    accentLine: 1,
     lead: "Una trama sola: programmi la settimana, disegni l'esercizio, prepari la partita e la rivedi.",
-    productsHeading: "Quattro app, una squadra",
+    where: "Nel browser, su computer, iPad e telefono. Trama Match sul Mac.",
+    heroLabel: "Un'azione disegnata con Trama Board",
+    rowsLabel: "Le app della suite",
+    stepsHeading: ["Dall'idea al campo,", "in quattro passi"],
+    steps: [
+      {
+        title: "Parti da un modulo",
+        text: "Scegli lo spazio e il sistema: giocatori e attrezzi sono già al loro posto.",
+      },
+      {
+        title: "Metti la tua squadra",
+        text: "Numeri, ruoli e colori della tua squadra, uguali nella seduta e nella partita.",
+      },
+      {
+        title: "Collega l'idea",
+        text: "Ogni esercizio porta un principio di gioco: la settimana mostra cosa stai allenando.",
+      },
+      {
+        title: "Mostra cosa succede",
+        text: "Fase per fase, con frecce, Faro e Focus: in campo, in video o in spogliatoio.",
+      },
+    ],
+    faqHeading: "Domande frequenti",
+    faq: [
+      {
+        q: "Quanto costa?",
+        a: "Si comincia gratis, senza carta: lavagne illimitate, esercizi animati e la settimana di allenamento. I piani a pagamento tolgono il marchio dai video e aggiungono funzioni.",
+      },
+      {
+        q: "Serve installare qualcosa?",
+        a: "No: Trama Board, Trama Train e Trama Squad funzionano nel browser, su computer, iPad e telefono. Trama Match è un'app per Mac, perché analizza il video sul tuo computer.",
+      },
+      {
+        q: "Posso usarlo al campo senza rete?",
+        a: "Sì: la seduta del giorno si apre in modalità campo anche senza connessione, con i tempi degli esercizi e le lavagne.",
+      },
+      {
+        q: "Uso già TrainMind: perdo il mio lavoro?",
+        a: "No: il backup di TrainMind si importa in Trama Train con sedute, esercizi, presenze e carichi.",
+      },
+      {
+        q: "Dove stanno i dati della mia squadra?",
+        a: "Su server nell'Unione europea. Dei giocatori minorenni si registra solo l'anno di nascita, e le partite di Trama Match restano sul tuo Mac.",
+      },
+      {
+        q: "Posso mandare un esercizio ai giocatori?",
+        a: "Sì: un link in sola lettura che si apre senza account, oppure il video, l'immagine o il PDF esportati da Trama Board.",
+      },
+    ],
+    plansHeading: "Si comincia gratis",
+    plansText:
+      "Il piano gratuito resta gratuito. Pro toglie il marchio dai video e aggiunge effetti, presentazione e lavagne dall'AI.",
+    plansLink: "Confronta i piani",
     libraryHeading: "Esercizi animati, gratis",
     libraryText: "Una raccolta di esercizi da guardare e riprodurre senza account, pronti da aprire in Trama Board.",
     libraryLink: "Apri la libreria",
+    closing: "Prova Trama con la tua prossima settimana.",
   },
   products: {
     board: {
+      pill: "Lavagna",
       name: "Trama Board",
       path: "/lavagna-tattica",
       title: "Trama Board: lavagna tattica animata per il calcio",
@@ -50,6 +110,7 @@ export const it = {
       ],
     },
     train: {
+      pill: "Settimana",
       name: "Trama Train",
       path: "/programmazione-allenamento",
       title: "Trama Train: programmazione dell'allenamento e della stagione",
@@ -63,6 +124,7 @@ export const it = {
       ],
     },
     squad: {
+      pill: "Squadra",
       name: "Trama Squad",
       path: "/gestione-squadra",
       title: "Trama Squad: gestione della squadra, convocazioni e distinta",
@@ -76,6 +138,7 @@ export const it = {
       ],
     },
     match: {
+      pill: "Partita",
       name: "Trama Match",
       path: "/analisi-video",
       title: "Trama Match: analisi video della partita",
@@ -90,17 +153,48 @@ export const it = {
     },
   },
   plans: {
-    title: "Piani di Trama Football",
-    description: "Il piano gratuito di Trama e i piani Pro, Coach e Club per allenatori, staff e società.",
+    title: "Piani e prezzi di Trama Football",
+    description:
+      "Trama Board gratuito o Pro, mensile o annuale: cosa cambia tra i piani. Coach per chi allena e prepara la partita, Club per le società.",
     heading: "Piani",
-    lead: "Si comincia gratis. I piani a pagamento arrivano presto.",
-    tiers: [
-      { name: "Free", text: "Per provare la suite: lavagne illimitate e le funzioni di base." },
-      { name: "Pro", text: "Per chi allena: tutte le funzioni di un'app, senza marchio negli export." },
-      { name: "Coach", text: "Per chi allena e prepara la partita: le app della suite insieme." },
-      { name: "Club", text: "Per le società: più squadre, staff e giocatori." },
+    lead: "Si comincia gratis, senza carta. Pro toglie il marchio e aggiunge gli strumenti per presentare.",
+    tableLabel: "Confronto dei piani di Trama Board",
+    feature: "Funzione",
+    columns: [
+      { key: "free", name: "Gratuito", note: "Per sempre" },
+      { key: "monthly", name: "Pro mensile", note: "Consigliato" },
+      { key: "yearly", name: "Pro annuale", note: "Pagato una volta l'anno" },
     ],
-    soon: "Prezzi in arrivo",
+    price: "Prezzo in arrivo",
+    free: "0 €",
+    start: "Inizia gratis",
+    yes: "Sì",
+    no: "No",
+    unlimited: "Illimitate",
+    /** One label per limit of Trama Board in @trama/plans (a test checks they match). */
+    limits: {
+      boards_max: "Lavagne salvate",
+      phases_max: "Fasi per lavagna",
+      export_max_height: "Video ed esportazioni fino a",
+      video_watermark: "Video senza marchio",
+      pdf_watermark: "PDF senza marchio",
+      svg: "Esportazione SVG",
+      effects: "Faro, Focus e disegno progressivo",
+      presentation: "Modalità presentazione",
+      ai_monthly: "Lavagne dall'AI al mese",
+    },
+    /** Limits shown inverted: the plan has «no mark» when the mark is off. */
+    inverted: ["video_watermark", "pdf_watermark"],
+    height: (px: number) => (px >= 2160 ? "4K" : `${px}p`),
+    othersHeading: "Per lo staff e le società",
+    others: [
+      {
+        name: "Coach",
+        text: "Trama Train, Trama Squad e Trama Board Pro insieme, per chi allena e prepara la partita.",
+      },
+      { name: "Club", text: "Più squadre, staff e giocatori della società, con i ruoli e i consensi." },
+    ],
+    soon: "In arrivo",
   },
   contacts: {
     title: "Contatti · Trama Football",

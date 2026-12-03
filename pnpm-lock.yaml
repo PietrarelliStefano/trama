@@ -93,6 +93,9 @@ importers:
       '@trama/board-render':
         specifier: workspace:*
         version: link:../../packages/board-render
+      '@trama/plans':
+        specifier: workspace:*
+        version: link:../../packages/plans
       '@trama/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
