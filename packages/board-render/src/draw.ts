@@ -29,6 +29,17 @@ export interface DrawOptions {
    * passes false while editing (the whole pitch, to place things), and so does whoever measures the full board.
    */
   followCamera?: boolean;
+  /**
+   * Clock of the light effects (Focus, Faro), in seconds; default the scene's own `t`, so videos
+   * stay deterministic. Editor and player pass the wall clock while the board stands still, so a
+   * Focus keeps pulsing on a paused board (§16.2).
+   */
+  effectsTime?: number;
+}
+
+/** True when the scene has light effects that move with time (Focus, Faro): worth redrawing while still. */
+export function hasLightEffects(scene: Scene): boolean {
+  return scene.annotations.some((a) => a.type === "spotlight");
 }
 
 /** Colours of the stands: neutral grey Lavagna tones (§16.2). */
@@ -77,7 +88,7 @@ export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList
       : pitchPrimitives(scene.pitch, m)),
   );
   const byId = new Map(scene.entities.map((e) => [e.id, e]));
-  const ctx: AnnotationContext = { m, view, teams, byId, t: scene.t };
+  const ctx: AnnotationContext = { m, view, teams, byId, t: options.effectsTime ?? scene.t };
 
   const over: SceneAnnotation[] = [];
   for (const a of scene.annotations) {
@@ -576,6 +587,9 @@ interface AnnotationContext {
 }
 
 /** A light that breathes: 0–1 with a period of `period` seconds. */
+/** Seconds between two pulses of the Focus ring (§16.2). */
+export const FOCUS_PULSE = 1.2;
+
 const pulse = (t: number, period: number) => 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / period);
 
 const polyline = (pts: readonly Vec[], close = false): PathCmd[] => {
@@ -847,6 +861,18 @@ function annotation(out: Primitive[], a: SceneAnnotation, ctx: AnnotationContext
       // Focus: a glowing ring in the player's colour that breathes, with two arcs of light turning around it
       // (§16.2, MatchMind's «luce che ruota»).
       push({ t: "circle", cx: a.x, cy: a.y, r: r * (1.12 + 0.08 * pulse(ctx.t, 1.2)), fill: glow, opacity: 0.18 });
+      // The pulse: a ring that leaves the player and fades as it widens, once every 1.2 s.
+      const ping = (((ctx.t / FOCUS_PULSE) % 1) + 1) % 1;
+      push({
+        t: "circle",
+        cx: a.x,
+        cy: a.y,
+        r: r * (1 + 0.55 * ping),
+        fill: "none",
+        stroke: glow,
+        lw: lw * (1.6 - ping),
+        opacity: 0.7 * (1 - ping),
+      });
       const turn = ctx.t * 1.6;
       for (const start of [turn, turn + Math.PI]) {
         const R = r * 1.28;

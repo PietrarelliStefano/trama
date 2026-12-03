@@ -1,5 +1,14 @@
 /** BoardMind rendering: Scene → draw list → SVG or Canvas2D (docs/BOARDMIND_PROGETTAZIONE.md §6). */
-export { arrowHeadAreas, buildDrawList, layoutTags, SELECTION_COLOR, STADIUM, TAG_FILL } from "./draw";
+export {
+  arrowHeadAreas,
+  buildDrawList,
+  FOCUS_PULSE,
+  hasLightEffects,
+  layoutTags,
+  SELECTION_COLOR,
+  STADIUM,
+  TAG_FILL,
+} from "./draw";
 export { contrast, luminance, readableOn } from "./color";
 export { cutAtCircle, ellipsePolygon, hatch, pathLength, rectPolygon, truncate } from "./geometry";
 export { rotatePrimitives, rotateScene } from "./rotate";
