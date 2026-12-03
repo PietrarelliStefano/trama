@@ -2,3 +2,4 @@
 export * from "./tokens";
 export { cssVar, tokensCss } from "./css";
 export { contrast } from "./contrast";
+export { wordmarkPaths } from "./wordmark";

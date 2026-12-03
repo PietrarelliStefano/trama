@@ -7,21 +7,13 @@
  * sections, «Cerca» and the assistant sit in a strip at the top. Routes never change.
  */
 import type { Module } from "@trama/plans";
-import boardIcon from "@trama/tokens/icons/board-icon-mono.svg?raw";
-import squadIcon from "@trama/tokens/icons/squad-icon-mono.svg?raw";
-import trainIcon from "@trama/tokens/icons/train-icon-mono.svg?raw";
+import boardIcon from "@trama/tokens/icons/line/product-board.svg?raw";
+import squadIcon from "@trama/tokens/icons/line/product-squad.svg?raw";
+import trainIcon from "@trama/tokens/icons/line/product-train.svg?raw";
+import rosterIcon from "@trama/tokens/icons/line/roster.svg?raw";
+import todayIcon from "@trama/tokens/icons/line/today.svg?raw";
 import markIcon from "@trama/tokens/icons/trama-mark.svg?raw";
-import {
-  LayoutDashboard,
-  LogOut,
-  MessageSquareWarning,
-  MessagesSquare,
-  Moon,
-  Search,
-  ShieldCheck,
-  Sun,
-  Users,
-} from "lucide-react";
+import { LogOut, MessageSquareWarning, MessagesSquare, Moon, Search, ShieldCheck, Sun } from "lucide-react";
 import {
   PhoneStrip,
   Rail,
@@ -53,7 +45,14 @@ export type Section = "today" | "board" | "train" | "squad" | "match" | "team" |
 type Product = "today" | "board" | "train" | "squad";
 
 const n = it.nav;
-const SVG: Record<Exclude<Product, "today">, string> = { train: trainIcon, squad: squadIcon, board: boardIcon };
+// The suite's drawn icons (packages/tokens/icons/line): shown only in the phone's bar, the column is text.
+const SVG: Record<Product | "team", string> = {
+  today: todayIcon,
+  train: trainIcon,
+  squad: squadIcon,
+  board: boardIcon,
+  team: rosterIcon,
+};
 
 function useHash() {
   const [hash, setHash] = useState(location.hash);
@@ -66,8 +65,6 @@ function useHash() {
 }
 
 function ProductIcon({ id }: { id: Product | "team" }) {
-  if (id === "today") return <LayoutDashboard className="rail-lucide" aria-hidden="true" />;
-  if (id === "team") return <Users className="rail-lucide" aria-hidden="true" />;
   return <span className="rail-svg" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SVG[id] }} />;
 }
 
@@ -88,15 +85,14 @@ export function SuiteNav({ current }: { current: Section }) {
   const beta = useBeta();
   const right = (m: Module) => entitlements.find((x) => x.module === m);
 
-  const products: { id: Product; label: string; hint: string; href: string; readOnly: boolean }[] = [];
-  if (coreActive) products.push({ id: "today", label: n.today, hint: n.hints.today, href: "#/oggi", readOnly: false });
+  const products: { id: Product; label: string; href: string; readOnly: boolean }[] = [];
+  if (coreActive) products.push({ id: "today", label: n.today, href: "#/oggi", readOnly: false });
   for (const id of ["train", "squad", "board"] as const) {
     const r = right(id);
     if (r)
       products.push({
         id,
         label: n.products[id],
-        hint: n.hints[id],
         href: id === "train" ? "#/settimana" : id === "squad" ? "#/partite" : "#/",
         readOnly: !r.active,
       });
@@ -106,12 +102,13 @@ export function SuiteNav({ current }: { current: Section }) {
   const activeTeamTab = product === "team" ? pageOf(hash, TEAM_PAGES) : undefined;
   const ai = useAi();
   const assistant = !!team && trainRight.active && ai.train;
-  const hint = (id: Product, fallback: string): ReactNode =>
+  // d1: a name only, with a line under it when there is something to say (read only, the AI's week).
+  const hint = (id: Product): ReactNode =>
     id === "train" && aiWeek.status === "running"
       ? it.modules.train.ai.weekWorking
       : id === "train" && aiWeek.status === "done"
         ? it.modules.train.ai.weekReady
-        : fallback;
+        : null;
 
   const strip = product === "team" ? TEAM_PAGES : sections;
   const stripActive = product === "team" ? activeTeamTab : activeSection;
@@ -159,7 +156,7 @@ export function SuiteNav({ current }: { current: Section }) {
               active={product === p.id}
               icon={<ProductIcon id={p.id} />}
               title={p.label}
-              hint={p.readOnly ? n.readOnly : hint(p.id, p.hint)}
+              hint={p.readOnly ? n.readOnly : hint(p.id)}
               busy={p.id === "train" && aiWeek.status === "running"}
             />
             {product === p.id && sections.length > 1 && (
@@ -177,7 +174,6 @@ export function SuiteNav({ current }: { current: Section }) {
             active={product === "admin"}
             icon={<ShieldCheck className="rail-lucide" aria-hidden="true" />}
             title={it.admin.nav}
-            hint={it.admin.eyebrow}
           />
         )}
         {session.user && !beta.admin && (
@@ -196,7 +192,7 @@ export function SuiteNav({ current }: { current: Section }) {
             onClick={() => openChat(!chat.open)}
             icon={<MessagesSquare className="rail-lucide" aria-hidden="true" />}
             title={n.assistant}
-            hint={chat.busy ? n.assistantBusy : n.assistantHint}
+            hint={chat.busy ? n.assistantBusy : null}
           />
         )}
         <RailTool

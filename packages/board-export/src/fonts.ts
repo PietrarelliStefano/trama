@@ -3,6 +3,7 @@
  * and sees nothing the page loaded, so the page lists its `@font-face` rules and the worker registers
  * the same files (same origin, bundled from @fontsource: never a CDN).
  */
+import { CARD_FONTS } from "./cards";
 
 /** One `@font-face` rule of the page, with its file as an absolute URL. */
 export interface FontSource {
@@ -13,8 +14,19 @@ export interface FontSource {
   unicodeRange?: string;
 }
 
-/** Families drawn by the exports (BRAND §4): board, captions, cards. */
-export const EXPORT_FAMILIES = ["Inter", "Barlow Condensed"] as const;
+/** Families drawn by the exports (BRAND §4, §13): board, captions, cards; Archivo for the titles from I4. */
+export const EXPORT_FAMILIES = ["Inter", "Barlow Condensed", "Archivo Variable"] as const;
+
+/** Waits for the suite's fonts before the first frame (§12), when the page has any. */
+export async function fontsReady(cards: boolean): Promise<void> {
+  // In a worker `loadWorkerFonts` has already loaded every face it needs (and there `fonts.ready` may never
+  // settle in Chromium): only the page waits here.
+  const fonts = (globalThis as { document?: { fonts?: FontFaceSet } }).document?.fonts;
+  if (!fonts) return;
+  // A canvas uses only fonts already loaded: the weights of the cards are asked for by name.
+  if (cards) await Promise.all(CARD_FONTS.map((f) => fonts.load(f).catch(() => [])));
+  await fonts.ready;
+}
 
 const unquote = (v: string) => v.trim().replace(/^["']|["']$/g, "");
 

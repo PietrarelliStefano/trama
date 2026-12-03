@@ -3,7 +3,7 @@
  * TrainMind: `{ campo, w, h, el: [{ k, x, y, x2?, y2? }] }`, metres, origin top-left: the same
  * convention as BoardDoc, so positions carry over unchanged. A schema becomes a one-phase board.
  */
-import { createBoard, DEFAULT_HOLD } from "./create";
+import { createBoard, DEFAULT_HOLD, defaultTeam } from "./create";
 import { it } from "./it";
 import type { Anchor, Annotation, BoardDoc, Entity, Pitch, Pos, Team } from "./types";
 
@@ -123,6 +123,11 @@ export interface FromTrainMindOptions {
   /** Usually the exercise name. */
   title?: string;
   now?: string;
+  /**
+   * Pitch of the result: TrainMind's striped grass by default (imports stay as they were); "trama" for the
+   * suite's own drawings of the base drills (Identità I7), with the Trama teams.
+   */
+  surface?: "stripes" | "trama";
 }
 
 /**
@@ -136,21 +141,25 @@ export interface FromTrainMindOptions {
 export function fromTrainMind(input: unknown, options: FromTrainMindOptions = {}): BoardDoc {
   const sc = normalizeTrainMindSchema(input);
   if (!sc) throw new TypeError(it.trainmind.notASchema);
+  const { surface = "stripes", ...rest } = options;
   const doc = createBoard({
-    ...options,
-    ...(options.title === undefined ? { title: it.trainmind.defaultTitle } : {}),
+    ...rest,
+    ...(rest.title === undefined ? { title: it.trainmind.defaultTitle } : {}),
   });
   doc.pitch = {
     kind: PITCH_KIND[sc.campo],
     w: sc.w,
     h: sc.h,
-    surface: "stripes",
+    surface,
     marks: sc.campo === "rett" ? "none" : "standard",
     view: "top",
   };
 
   const hasJolly = sc.el.some((e) => e.k === "J");
-  doc.teams = trainMindTeams(hasJolly);
+  doc.teams =
+    surface === "trama"
+      ? (["A", "B", ...(hasJolly ? (["N"] as const) : [])] as const).map((id) => defaultTeam(id, "trama"))
+      : trainMindTeams(hasJolly);
 
   const counters = new Map<string, number>();
   const nextId = (prefix: string) => {

@@ -32,9 +32,10 @@ export const ICONS: Record<string, string> = {
     '<path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   ),
   select: svg('<path d="M6 3 L6 19 L10 15 L13 21 L15.5 20 L12.5 14 L18 14 Z" fill="currentColor"/>'),
-  playerA: disc(field.teamA, field.teamABorder),
-  playerB: disc(field.teamB, field.teamBBorder),
-  jolly: disc(field.teamN, field.teamNBorder),
+  // The discs of the Trama pitch (BRAND §13), the default of new boards.
+  playerA: disc(field.trama.teamA, field.trama.ring),
+  playerB: disc(field.trama.teamB, field.trama.ring),
+  jolly: disc(field.trama.teamN, field.trama.ring),
   goalkeeper: disc(pitchObjects.goalkeeper, pitchObjects.white, "P"),
   ball: svg(
     `<circle cx="12" cy="12" r="6" fill="${pitchObjects.white}" stroke="${pitchObjects.ballBorder}" stroke-width="1.6"/>`,
@@ -69,7 +70,7 @@ export const ICONS: Record<string, string> = {
   press: arrow("", pitchObjects.press),
   long: arrow('stroke-dasharray="6 2.5"'),
   pass: svg(
-    `<circle cx="5" cy="18" r="3.2" fill="${field.teamA}"/><circle cx="19" cy="6" r="3.2" fill="${field.teamA}"/><path d="M7.5 16 L15.5 8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="${pitchObjects.white}" stroke="${pitchObjects.ballBorder}" stroke-width="1"/>`,
+    `<circle cx="5" cy="18" r="3.2" fill="${field.trama.teamA}"/><circle cx="19" cy="6" r="3.2" fill="${field.trama.teamA}"/><path d="M7.5 16 L15.5 8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="${pitchObjects.white}" stroke="${pitchObjects.ballBorder}" stroke-width="1"/>`,
   ),
   zoneRect: svg(
     `<rect x="4" y="6" width="16" height="12" fill="${pitchObjects.zone}" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`,
@@ -85,7 +86,7 @@ export const ICONS: Record<string, string> = {
   ),
   text: svg('<path d="M5 6 H19 M12 6 V19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'),
   spotlight: svg(
-    `<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3.5" fill="${field.teamA}"/>`,
+    `<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3.5" fill="${field.trama.teamA}"/>`,
   ),
   undo: svg(
     '<path d="M9 7 L4 11 L9 15" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 11 H14 A5 5 0 0 1 14 21 H10" stroke="currentColor" stroke-width="2" fill="none"/>',

@@ -3,6 +3,11 @@ export const it = {
   watermark: "Fatto con Trama Board",
   phaseFile: (n: number) => `fase-${n}`,
   defaultName: "lavagna",
+  frame: {
+    /** Eyebrow above the title of the e1 frame when team A has no name. */
+    eyebrow: "Trama Board",
+    phase: (n: number) => `Fase ${n}`,
+  },
   cards: {
     eyebrow: "Lavagna tattica",
     untitled: "Lavagna senza titolo",

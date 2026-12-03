@@ -1,15 +1,12 @@
 /**
- * «Oggi»: the page shared by the products. What is open (with the product's colour and a link to the right
- * place), today's session, the next match, who is there, the week in three numbers, what the matches say to
- * train and the recent boards. Details stay inside each product.
+ * «Oggi»: the page shared by the products. The week as one thread (identity 3.0, choice c1: the days with their
+ * load, sessions and match, the figures beside it), then today's session and what is open, who is there, the next
+ * match, what the matches say to train and the recent boards. No stat tiles. Details stay inside each product.
  */
 import { playerName } from "@trama/core-data";
-import { MD_INFO, type MdLabel } from "@trama/method";
 import {
   ButtonLink,
   CardGrid,
-  Chip,
-  DayStrip,
   EmptyState,
   ListRow,
   MediaLink,
@@ -17,18 +14,13 @@ import {
   Notice,
   PageHeader,
   RowList,
-  RpeMeter,
   Section,
   Split,
-  Stat,
-  StatGrid,
-  StripDay,
-  StripWhat,
+  StatusDot,
   Summary,
   TextLink,
-  type DayKind,
 } from "@trama/ui";
-import { motion, MotionConfig } from "motion/react";
+import { MotionConfig } from "motion/react";
 import { useEffect, useState } from "react";
 import { it } from "../it";
 import { matchHref } from "../links";
@@ -38,63 +30,10 @@ import { SuiteNav } from "../SuiteNav";
 import { dayLabel, localParts, today } from "../team/dates";
 import { useTeam } from "../team/team";
 import { useOrgFeatures } from "../players/features";
-import { loadToday, type TodayData, type TodayDay } from "./today";
+import { loadToday, type TodayData } from "./today";
 import { TodoSection } from "./TodoSection";
 
 const t = it.home;
-
-/**
- * The coming week at a glance, from today: what each day is (MD), the session or the match.
- * The days come in one after the other, left to right, like the week itself.
- */
-const weekdayOf = (date: string) => {
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return (new Date(y, m - 1, d).getDay() + 6) % 7;
-};
-
-const MotionStripDay = motion.create(StripDay);
-const kindOf = (md: string | null | undefined): DayKind | null =>
-  md ? ((MD_INFO[md as MdLabel]?.kind as DayKind | undefined) ?? null) : null;
-
-function WeekStrip({ days }: { days: TodayDay[] }) {
-  const now = today();
-  return (
-    <DayStrip label={t.strip}>
-      {days.map((d, k) => {
-        const past = d.date < now;
-        const isToday = d.date === now;
-        return (
-          <MotionStripDay
-            key={d.date}
-            href={d.session?.href ?? "#/settimana"}
-            weekday={isToday ? t.title : (it.modules.train.days[weekdayOf(d.date)] ?? "")}
-            day={Number(d.date.slice(8))}
-            chip={d.md && <Chip kind={kindOf(d.md)}>{d.md}</Chip>}
-            today={isToday}
-            past={past}
-            match={d.match !== null}
-            title={d.session ? t.stripOpenSession(d.session.title ?? it.modules.train.session) : t.stripToWeek}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, delay: 0.04 * k, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {d.match !== null ? (
-              <StripWhat kind="match" title={t.stripMatch} meta={d.match || undefined} />
-            ) : d.session ? (
-              <StripWhat
-                kind={(d.session.kind as DayKind | null) ?? null}
-                title={d.session.title ?? it.modules.train.session}
-                meta={d.session.rpe ? <RpeMeter value={d.session.rpe} /> : undefined}
-              />
-            ) : (
-              <StripWhat rest meta={t.stripRest} />
-            )}
-          </MotionStripDay>
-        );
-      })}
-    </DayStrip>
-  );
-}
 
 export default function TodayPage() {
   const { team, loading } = useTeam();
@@ -154,26 +93,33 @@ export default function TodayPage() {
             />
             {error && <Notice tone="error">{error}</Notice>}
             {!data && !error && <Notice>{it.modules.loading}</Notice>}
-            {data?.days && <WeekStrip days={data.days} />}
+            {/* Identity 3.0 (c1, «il filo»): the week as one line from Monday to Sunday, its figures beside it. */}
+            {data?.profile && (
+              <Section title={t.strip} label={t.strip}>
+                <MicrocycleProfile
+                  days={data.profile}
+                  height={104}
+                  note={data.week ? t.weekNote(data.week.real, data.week.planned, data.week.monotony) : undefined}
+                />
+              </Section>
+            )}
             {data && (
               <Split
                 wide
                 aside={
                   <>
                     <Section title={t.who} label={t.who} actions={<span>{t.inSquad(data.squad.total)}</span>}>
-                      <StatGrid>
-                        <Stat tone="ok" value={data.squad.available - data.squad.limited} label={t.available} />
-                        <Stat
-                          tone={data.squad.limited ? "warn" : "neutral"}
-                          value={data.squad.limited}
-                          label={t.limited}
+                      <div className="row">
+                        <StatusDot status="ok" label={t.whoOk(data.squad.available - data.squad.limited)} />
+                        <StatusDot
+                          status={data.squad.limited ? "warn" : "none"}
+                          label={t.whoLimited(data.squad.limited)}
                         />
-                        <Stat
-                          tone={data.squad.out.length ? "out" : "neutral"}
-                          value={data.squad.out.length}
-                          label={t.out}
+                        <StatusDot
+                          status={data.squad.out.length ? "out" : "none"}
+                          label={t.whoOut(data.squad.out.length)}
                         />
-                      </StatGrid>
+                      </div>
                       {data.squad.out.length > 0 && (
                         <RowList>
                           {data.squad.out.map((o) => (
@@ -182,25 +128,45 @@ export default function TodayPage() {
                         </RowList>
                       )}
                     </Section>
-                    {(data.profile || data.position) && (
-                      <Section title={t.numbers} label={t.numbers} intro={data.profile ? t.numbersIntro : undefined}>
-                        {data.profile && <MicrocycleProfile days={data.profile} />}
-                        <StatGrid>
-                          {data.week && (
-                            <>
-                              <Stat value={data.week.real} unit="UA" label={t.loadOf(data.week.planned)} />
-                              <Stat
-                                value={data.week.monotony ? data.week.monotony.toFixed(1).replace(".", ",") : "—"}
-                                label={t.monotony}
-                              />
-                            </>
-                          )}
-                          {data.position && (
-                            <Stat value={`${data.position.pos}ª`} label={t.points(data.position.points)} />
-                          )}
-                        </StatGrid>
-                      </Section>
-                    )}
+                    <Section title={t.nextMatch} label={t.nextMatch}>
+                      {match ? (
+                        <>
+                          <Summary
+                            title={
+                              match.event.match?.opponent
+                                ? it.modules.squad.vs(match.event.match.opponent, match.event.match.home !== false)
+                                : it.modules.squad.match
+                            }
+                            meta={[
+                              `${dayLabel(match.event.startsAt)} · ${localParts(match.event.startsAt).time} · ${t.inDays(match.days)}`,
+                              squad.known ? t.matchState(match.hasLineup, match.planReady) : "",
+                              data.position ? t.position(data.position.pos, data.position.points) : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          />
+                          <div className="row">
+                            <ButtonLink
+                              href={
+                                squad.known
+                                  ? // The first step still open for this match, else its plan.
+                                    (data.todos.find(
+                                      (x) => x.product === "squad" && x.key.endsWith(`:${match.event.id}`),
+                                    )?.href ?? matchHref(match.event.id, "piano"))
+                                  : "#/squadra/calendario"
+                              }
+                            >
+                              {t.open}
+                            </ButtonLink>
+                          </div>
+                        </>
+                      ) : (
+                        <EmptyState
+                          title={t.noMatch}
+                          action={<ButtonLink href="#/squadra/calendario">{t.toCalendar}</ButtonLink>}
+                        />
+                      )}
+                    </Section>
                     {data.toTrain.length > 0 && (
                       <Section
                         title={t.toTrain}
@@ -222,7 +188,6 @@ export default function TodayPage() {
                 }
               >
                 <div className="stack">
-                  <TodoSection key={team.id} teamId={team.id} items={data.todos} rows={data.todoRows} />
                   {train.known && (
                     <Section title={t.session} label={t.session}>
                       {data.session ? (
@@ -257,58 +222,27 @@ export default function TodayPage() {
                       )}
                     </Section>
                   )}
-                  <Section title={t.nextMatch} label={t.nextMatch}>
-                    {match ? (
-                      <>
-                        <Summary
-                          title={
-                            match.event.match?.opponent
-                              ? it.modules.squad.vs(match.event.match.opponent, match.event.match.home !== false)
-                              : it.modules.squad.match
-                          }
-                          meta={`${dayLabel(match.event.startsAt)} · ${localParts(match.event.startsAt).time} · ${t.inDays(match.days)}${squad.known ? ` · ${t.matchState(match.hasLineup, match.planReady)}` : ""}`}
-                        />
-                        <div className="row">
-                          <ButtonLink
-                            href={
-                              squad.known
-                                ? // The first step still open for this match, else its plan.
-                                  (data.todos.find((x) => x.product === "squad" && x.key.endsWith(`:${match.event.id}`))
-                                    ?.href ?? matchHref(match.event.id, "piano"))
-                                : "#/squadra/calendario"
-                            }
-                          >
-                            {t.open}
-                          </ButtonLink>
-                        </div>
-                      </>
-                    ) : (
-                      <EmptyState
-                        title={t.noMatch}
-                        action={<ButtonLink href="#/squadra/calendario">{t.toCalendar}</ButtonLink>}
-                      />
-                    )}
-                  </Section>
-                  {board.known && (
-                    <Section title={t.boards} label={t.boards} actions={<TextLink href="#/">{t.allBoards}</TextLink>}>
-                      {data.boards.length ? (
-                        <CardGrid min={150}>
-                          {data.boards.map((b) => (
-                            <MediaLink
-                              key={b.id}
-                              href={`#/b/${encodeURIComponent(b.id)}`}
-                              svg={b.thumbnail}
-                              title={b.title}
-                            />
-                          ))}
-                        </CardGrid>
-                      ) : (
-                        <EmptyState title={t.noBoards} />
-                      )}
-                    </Section>
-                  )}
+                  <TodoSection key={team.id} teamId={team.id} items={data.todos} rows={data.todoRows} />
                 </div>
               </Split>
+            )}
+            {data && board.known && (
+              <Section title={t.boards} label={t.boards} actions={<TextLink href="#/">{t.allBoards}</TextLink>}>
+                {data.boards.length ? (
+                  <CardGrid min={150}>
+                    {data.boards.map((b) => (
+                      <MediaLink
+                        key={b.id}
+                        href={`#/b/${encodeURIComponent(b.id)}`}
+                        svg={b.thumbnail}
+                        title={b.title}
+                      />
+                    ))}
+                  </CardGrid>
+                ) : (
+                  <EmptyState title={t.noBoards} />
+                )}
+              </Section>
             )}
           </div>
         )}

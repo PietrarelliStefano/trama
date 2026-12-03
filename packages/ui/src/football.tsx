@@ -11,73 +11,131 @@ import { cx } from "./base";
 import { it } from "./it";
 
 export interface ProfileDay {
-  /** «MD-2», «Lun»…: what is written under the bar. */
+  /** «MD-2», «Lun»…: the day's name on the thread. */
   label: string;
   planned: number;
   /** null while the day has not been done. */
   real: number | null;
   match?: boolean;
   today?: boolean;
+  /** Short date under the label («gio 3»). */
+  date?: string;
+  /** What the day holds: the session's title, the opponent. */
+  name?: string;
+  /** Where the day leads (its session, the match): the whole column is the link. */
+  href?: string;
+  /** Accessible name of the link, when the visible text is not enough. */
+  linkLabel?: string;
+}
+
+/** A smooth path through the points (Catmull-Rom as cubic Béziers), never under `floor` (a day off stays on it). */
+function threadPath(pts: readonly (readonly [number, number])[], floor: number): string {
+  if (!pts.length) return "";
+  const r = (v: number) => Math.round(v * 100) / 100;
+  let d = `M${r(pts[0]![0])} ${r(pts[0]![1])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i]!;
+    const p1 = pts[i]!;
+    const p2 = pts[i + 1]!;
+    const p3 = pts[i + 2] ?? p2;
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+    const c1y = Math.min(floor, p1[1] + (p2[1] - p0[1]) / 6);
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+    const c2y = Math.min(floor, p2[1] - (p3[1] - p1[1]) / 6);
+    d += ` C${r(c1x)} ${r(c1y)} ${r(c2x)} ${r(c2y)} ${r(p2[0])} ${r(p2[1])}`;
+  }
+  return d;
 }
 
 /**
- * The microcycle as bars: planned as an outlined target, done as the solid bar inside it, each bar as wide as its
- * column with its value on top (the done one once there is one), the match day as a whole amber column behind
- * its bars (BRAND §11). The numbers come from `@trama/method` (`dailyLoads`, `weekMdLabels`).
+ * The microcycle as one thread (identity 3.0, «il filo», BRAND §13): the days as knots from Monday to Sunday, the
+ * load as the height of the thread (planned dashed, done solid), the match as the knot in the match colour, the
+ * numbers next to the knot they belong to. Under each knot the day (MD), its date and what it holds; a day with
+ * `href` is a link. The drawing stretches to the width; knots and texts are HTML, so they stay readable on a
+ * phone. The numbers come from `@trama/method` (`dailyLoads`, `weekMdLabels`). `note`: the week's figures, written
+ * beside the drawing (no stat tiles).
  */
-export function MicrocycleProfile({ days, height = 96 }: { days: readonly ProfileDay[]; height?: number }) {
+export function MicrocycleProfile({
+  days,
+  height = 96,
+  note,
+}: {
+  days: readonly ProfileDay[];
+  height?: number;
+  note?: ReactNode;
+}) {
   const max = Math.max(1, ...days.map((d) => Math.max(d.planned, d.real ?? 0)));
-  const w = 40;
-  const gap = 6;
-  const top = 16;
-  const width = days.length * (w + gap) - gap;
-  const bar = (v: number) => Math.max(v > 0 ? 2 : 0, Math.round((v / max) * (height - 4)));
+  const n = Math.max(1, days.length);
+  // Vertical position as a share of the plot: 100 = base line, 12 = the highest load (room for its number).
+  const yOf = (v: number) => 100 - (v / max) * 88;
+  const at = (i: number, v: number) => [((i + 0.5) / n) * 100, yOf(v)] as const;
+  const todayIdx = days.findIndex((d) => d.today);
+  // Done: the days already lived (before today, and today once its load is in).
+  const done = days.flatMap((d, i) =>
+    d.real !== null && (todayIdx < 0 || i < todayIdx || d.real > 0) ? [at(i, d.real)] : [],
+  );
   return (
     <figure className="tu-profile">
-      <svg
-        viewBox={`0 ${-top} ${width} ${height + top + 22}`}
+      <div
+        className="tu-profile-plot"
+        style={{ height }}
         role="img"
         aria-label={`${it.profile}. ${days.map((d) => it.profileDay(d.label, d.planned, d.real)).join("; ")}`}
       >
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line className="tu-profile-base" x1={50 / n} x2={100 - 50 / n} y1={100} y2={100} />
+          <path
+            className="tu-profile-planned"
+            d={threadPath(
+              days.map((d, i) => at(i, d.planned)),
+              100,
+            )}
+          />
+          {done.length > 1 && <path className="tu-profile-real" d={threadPath(done, 100)} />}
+        </svg>
         {days.map((d, i) => {
-          const x = i * (w + gap);
-          const hp = bar(d.planned);
-          const hr = d.real === null ? 0 : bar(d.real);
-          const value = d.real ?? d.planned;
+          const value = d.real !== null && (d.real > 0 || d.planned === 0) ? d.real : d.planned;
+          const [x, y] = at(i, value);
+          const state = d.match ? "is-match" : d.real !== null && d.real > 0 ? "is-done" : d.today ? "is-today" : "";
           return (
-            <g key={i} className={cx("tu-profile-day", d.match && "is-match", d.today && "is-today")}>
-              {d.match && <rect className="tu-profile-match" x={x} y={-top} width={w} height={height + top} />}
-              {hp > 0 && (
-                <rect
-                  className="tu-profile-planned"
-                  x={x + 0.75}
-                  y={height - hp + 0.75}
-                  width={w - 1.5}
-                  height={Math.max(0, hp - 1.5)}
-                />
-              )}
-              {hr > 0 && <rect className="tu-profile-real" x={x + 4} y={height - hr} width={w - 8} height={hr} />}
-              {value > 0 && (
-                <text
-                  className="tu-profile-value"
-                  x={x + w / 2}
-                  y={height - Math.max(hp, hr) - 4}
-                  textAnchor="middle"
-                  aria-hidden="true"
-                >
-                  {Math.round(value)}
-                </text>
-              )}
-              <text className="tu-profile-label" x={x + w / 2} y={height + 16} textAnchor="middle">
-                {d.label}
-              </text>
-            </g>
+            // The figure beside the knot, not inside it: it reads on the page's background, not the knot's.
+            <span key={i} className="tu-profile-point" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">
+              <span className={cx("tu-profile-knot", state, !value && "is-empty")} />
+              {value > 0 && <span className="tu-profile-value">{Math.round(value)}</span>}
+            </span>
           );
         })}
-      </svg>
+      </div>
+      <ol className="tu-profile-days" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        {days.map((d, i) => {
+          const body = (
+            <>
+              <span className="tu-profile-label">{d.label}</span>
+              {d.date && <span className="tu-profile-date">{d.date}</span>}
+              {d.name && <span className="tu-profile-name">{d.name}</span>}
+            </>
+          );
+          return (
+            <li
+              key={i}
+              className={cx("tu-profile-day", d.match && "is-match", d.today && "is-today")}
+              aria-current={d.today ? "date" : undefined}
+            >
+              {d.href ? (
+                <a className="tu-profile-link" href={d.href} aria-label={d.linkLabel}>
+                  {body}
+                </a>
+              ) : (
+                body
+              )}
+            </li>
+          );
+        })}
+      </ol>
       <figcaption className="tu-profile-legend">
-        <span className="tu-key tu-key--planned">{it.planned}</span>
         <span className="tu-key tu-key--real">{it.real}</span>
+        <span className="tu-key tu-key--planned">{it.planned}</span>
+        {note && <span className="tu-profile-note">{note}</span>}
       </figcaption>
     </figure>
   );

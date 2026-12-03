@@ -96,6 +96,9 @@
   --trama-type-data-lg-tracking: -0.01em;
   --trama-motion-panel: 240ms;
   --trama-motion-tick: 180ms;
+  --trama-frame-rail: 208px;
+  --trama-icon-stroke: 1.75;
+  --trama-icon-size: 20px;
   --trama-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 :root,

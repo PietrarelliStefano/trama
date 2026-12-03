@@ -97,9 +97,10 @@ Regole: **mai l'ambra come colore di una squadra**; numeri ed etichette sui disc
 
 | Uso | Carattere | Pesi |
 |---|---|---|
-| Titoli di pagina e di sezione, navigazione, finestre (3.0, §13) | **Archivo** a larghezza piena (asse `wdth` 100%) | 680 |
+| Titoli di pagina e di sezione, navigazione, finestre, titolo e pannelli dell'editor, schede del player (3.0, §13, I4) | **Archivo** a larghezza piena (asse `wdth` 100%), come scritti, mai in maiuscolo | 680 (600 le schede) |
+| Titoli nei canvas (cartello iniziale, formazione, avversario della convocazione) e nei PDF (seduta, lavagna, piano gara) (I4) | **Archivo** a larghezza piena; nei PDF il TTF statico 700 (`fonts/pdf/Archivo_700Bold.ttf`, jsPDF non legge l'asse) | 700 |
 | Cifre grandi, giorni MD, banner, numeri di fase (3.0, §13) | **Archivo** al 62% di larghezza, cifre tabellari | 700–800 |
-| Marchio, barre di regia; canvas, export e numeri sul campo finché I4/I8 non li spostano | **Barlow Condensed** | 700, 800 (maiuscolo per nomi e intestazioni) |
+| Marchio, barre di regia (occhielli dei cartelli e dei PDF, banner numerato della fase), numeri sui dischi e testi sul campo, numero di fase e tempo nel player, cifre nei canvas e nei PDF, data e ora della convocazione | **Barlow Condensed** | 700, 800 |
 | Tutto il resto dell'interfaccia, documenti, PDF | **Inter** | 400, 500, 600, 700 |
 | Numeri tabellari, dati, codice | Inter con `font-variant-numeric: tabular-nums` (JetBrains Mono solo per codice) | |
 
@@ -119,7 +120,7 @@ caricati prima di disegnare.
 ## 5. Forme e spazi
 
 - Raggi: 6 px campi e pulsanti piccoli · 10 px pulsanti · 14 px pannelli · pillola (999 px) per titolo, velocità, didascalie.
-- Nell'app della suite (dal 21/11, scelta di Stefano: niente «rettangoli con i bordi tondi»): pannelli, schede e voci di menù a spigolo vivo, senza cornice (una riga in alto e il segno obliquo del prodotto accanto al titolo); campi e pulsanti secondari a 3 px; barre e passi con il taglio diagonale di §10. I raggi qui sopra restano per l'editor della lavagna.
+- Nell'app della suite (dal 21/11, scelta di Stefano: niente «rettangoli con i bordi tondi»): pannelli, schede e voci di menù a spigolo vivo, senza cornice (una riga in alto; dal 03/12, I7, niente segno obliquo accanto al titolo); campi e pulsanti secondari a 3 px; barre e passi con il taglio diagonale di §10. I raggi qui sopra restano per l'editor della lavagna.
 - Spaziatura su base 4 px (4, 8, 12, 16, 24, 32).
 - Ombre: pannelli flottanti `0 10px 30px rgba(0,0,0,.35)`; modali `0 24px 60px rgba(0,0,0,.5)`.
 - Bersagli di tocco ≥ 44 px su iPad.
@@ -137,22 +138,45 @@ Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - nome `TRAMA [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app;
 - versione a un colore con `currentColor`.
 
+Icone a tratto (Identità I6, 03/12): `packages/tokens/icons/line/`, griglia 24, tratto `icon.stroke` 1,75 (`--trama-icon-stroke`),
+estremi arrotondati, solo `currentColor` (un test le controlla tutte). Le cinque app (`product-board`, `-train`, `-squad`, `-match`,
+`-scout`) ridisegnano a tratto le forme scelte sopra (lavagnetta con la scia, cerchio a sette spicchi, distinta, campo, lente);
+le ricorrenti sono `session` (il cinesino), `match` (il pallone), `callup`, `board`, `load`, `roster` (la maglia), `calendar`,
+`exercise`, `principle`, `lineup`, `clip`, `rpe`, `today` (il nodo sul filo), `staff` (il fischietto). Tutto il resto resta
+`lucide-react`, con lo stesso spessore dal token. Le icone a colori sopra restano per il sito e le icone delle app; la colonna
+non le usa più.
+
 Marchi di terzi: l'unico è il pulsante «Continua con Google» nella versione standard delle linee guida di Google (dal 24/11): fondo bianco, bordo grigio, testo scuro (`googleButton` in `tokens.ts`, variabili `--trama-google-*`) e la «G» con i suoi colori originali (`packages/tokens/icons/google-g.svg`); non si ricolora e non si usa altrove.
 
 Marchio della suite (deciso il 20/11/2026 con il linguaggio «Regia», §10): `TRAMA` in Barlow Condensed **800 corsivo**
 maiuscolo, testo `#1D1503` su un **blocco ambra** con il lato destro tagliato in diagonale (`cut-lg`); sotto, `FOOTBALL` in
-Barlow Condensed 700 spaziato, su una barra Lavagna (`#161A1F`, testo secondario) tagliata allo stesso modo (`cut-md`). Sul
-tema chiaro la barra di `FOOTBALL` è scura (testo chiaro). Versione corta (favicon, video): solo il blocco ambra con `T`.
+Barlow Condensed 700 spaziato, su una barra tagliata allo stesso modo (`cut-md`): da I9 la grafite rialzata (`ui.dark.surface3`,
+testo `textMuted`; prima Lavagna `#161A1F`, che sul fondo grafite spariva). Sul tema chiaro la barra di `FOOTBALL` è d'inchiostro
+(`ui.light.text`, testo `ui.light.bg`). Versione corta (favicon, video): solo il blocco ambra con `T`, sul fondo grafite
+(`ui.dark.bg`). I colori degli SVG in `packages/tokens/icons/` vengono dai token e un test lo controlla (`brand-svg.test.ts`),
+insieme alle favicon dell'app e del sito, che sono copie del marchio.
 Il filetto ambra della v2 è abbandonato: a metà altezza sembrava un testo barrato.
 
 ## 7. Video e social
 
-- Cartello iniziale: nome della lavagna in Barlow Condensed 800 maiuscolo su fondo Lavagna, filetto ambra, stemma del club
-  (Pro) o marchio Trama. Da I8 (§13): titolo in Archivo su fondo grafite, campo Trama.
-- Social 9:16 (3.0, scelta e1): campo Trama, cartello in Archivo, banner numerato, Faro, marchio piccolo; mai fondo verde con l'arancio.
-- Sottotitolo della fase in pillola scura, Inter 600.
-- Banner numerato (da Trama Match): blocco del colore della squadra con il logo, numero a due cifre.
-- Marchio piccolo in basso a destra nel piano gratuito.
+- Cartello iniziale: nome della lavagna in Archivo 700 come scritto (da I4; prima Barlow Condensed 800 maiuscolo), occhiello di
+  regia in Barlow con il trattino nel colore del club (ambra senza), stemma del club (Pro). Da I8: fondo grafite (`card.base`, appena
+  tinto dal club), niente barra ambra lungo il bordo, marchio TRAMA piccolo in basso a destra. Stesso fondo e marchio per il cartello
+  formazione e per la convocazione come immagine.
+- Cartello formazione (I8): campo Trama (prato scuro senza strisce, linee di gesso). Dischi nel colore del club; senza colore del club
+  i dischi sono quelli della squadra A del campo Trama, mai ambra.
+- **Fotogramma e1** (I8, scelta e1; lavagne sul campo Trama, senza tribune): fondo grafite, campo rientrato con i margini, sopra
+  l'occhiello (nome della squadra A, altrimenti «Trama Board») e il titolo in Archivo a sinistra; sotto il campo la striscia della
+  fase: numero a due cifre in Barlow sul blocco chiaro e barra scura tagliata a destra, lunga quanto il testo, con la prima riga della
+  didascalia in Archivo come scritta; sotto ancora il resto della didascalia in Inter; marchio TRAMA in basso a destra. Una
+  didascalia di una sola riga troppo lunga va sotto intera e la striscia dice «Fase n». Vale per video e PNG, in ogni formato.
+  Le superfici vecchie (erba a strisce, scacchi, carta) e le lavagne con le tribune tengono il fotogramma a tutto campo con la banda
+  in basso «Regia».
+- Social 9:16 (3.0, scelta e1): il fotogramma e1 in verticale; mai fondo verde con l'arancio. I tre modelli di riferimento
+  (esercizio con regole, principio di gioco, azione da partita) escono da Board con `pnpm --filter board-demo social` in
+  `docs/identita/social/` (video e copertina).
+- Il marchio nei canvas è lo stesso dell'SVG (`wordmarkPaths` in `@trama/tokens`, con un test che li tiene uguali).
+- Nel piano gratuito «Fatto con Trama Board» sta a destra dell'occhiello nel fotogramma e1 (in basso a destra in quello a tutto campo).
 - Verticale 9:16 con il campo ruotato (squadra A verso l'alto).
 - Profili social: `@tramafootball` (da verificare su Instagram, TikTok, YouTube prima dell'apertura).
 
@@ -259,12 +283,14 @@ Regole: stili solo dalle variabili `--trama-*` e classi con il prefisso `tu-` (t
 | Atmosfera | **grafite** scuro predefinito (`#111213`, testo gesso `#ECEBE6`); chiaro **carta** (`#F2EFE7`, inchiostro `#1D1C19`) dal pulsante del tema, sulla stampa e nei PDF | neutro: niente tinta blu né verde d'ambiente, così l'ambra resta l'unico colore che parla; la carta è il foglio dell'analista |
 | Campo (a1 «notte») | prato `#14281A` (lo stesso di Trama Match), niente strisce, linee gesso sottili, dischi piatti con anello; A chiara, B scura (`field.trama`). Predefinito delle lavagne nuove da I3; quello di oggi resta come stile «erba» | lega app, lavagna e video della partita in un'immagine sola; il campo verde a strisce con dischi blu e rossi è di tutti. Misurato il 03/12: il campo di oggi ha i numeri sul blu a 4,0:1 e A/B dello stesso grigio, il nuovo passa (≥ 4,6:1, A/B 1,9:1 in grigio) |
 | Titoli (b3) | **Archivo** (OFL, `@fontsource-variable/archivo`, asse della larghezza): titoli, sezioni, navigazione e finestre a larghezza piena, peso 680, mai in maiuscolo; cifre grandi, giorni MD, banner e numeri di fase al 62% | una famiglia sola per testo e numeri: toglie l'aria da «grafica sportiva» ai titoli senza perdere il condensato dove lo usa la TV. Barlow Condensed resta solo per il marchio, le barre di regia e, finché I4/I8 non li spostano, canvas ed export |
-| Oggi (c1 «il filo») | la settimana come una linea continua da lunedì alla partita: sedute come nodi, carico come altezza del filo (previsto tratteggiato, svolto pieno), partita come nodo ambra; sotto solo le cose da fare (I5) | «Trama» è il filo che lega settimana, lavagna e partita; i dati si disegnano, niente tessere col numerone |
-| Navigazione (d1) | colonna sottile solo testo, nomi in minuscolo, il colore dell'app come filetto accanto alla voce attiva; telefono: barra in basso senza riquadri attorno alle icone (I6) | la colonna con icone in riquadri è la cornice di ogni gestionale |
+| Oggi (c1 «il filo») | la settimana come una linea continua da lunedì alla partita: sedute come nodi, carico come altezza del filo (previsto tratteggiato, svolto pieno), partita come nodo ambra; sotto solo le cose da fare (I5, fatto: `MicrocycleProfile` su Oggi e Settimana) | «Trama» è il filo che lega settimana, lavagna e partita; i dati si disegnano, niente tessere col numerone |
+| Navigazione (d1) | colonna sottile solo testo, nomi in minuscolo, il colore dell'app come filetto accanto alla voce attiva; telefono: barra in basso senza riquadri attorno alle icone (I6, fatto: larghezza `frame.rail` 208 px, nessuna icona sul computer, sul telefono le icone a tratto con il filetto in alto) | la colonna con icone in riquadri è la cornice di ogni gestionale |
 | Social (e1) | export 9:16 di Board su fondo grafite con il campo Trama, cartello in Archivo, banner numerato, Faro, marchio piccolo (I8) | «quello che vedi lo fai tu»; lontano dal verde con l'arancio dei concorrenti |
 
 Regole che si aggiungono:
-- Il condensato (Archivo al 62% o Barlow) solo nei posti ammessi: cifre grandi, giorni MD, banner, numeri di fase, cartelli video, marchio. L'elenco chiuso diventa un controllo e2e in I4.
-- Nessuna sfumatura colorata in testa alle pagine e nessun segno obliquo davanti ai titoli (inventario I0, N3 e D6): il segno resta dove marca una fase, la partita o il ciclo corrente.
-- Lavagne già salvate: tengono il loro aspetto (`surface` e colori delle squadre). Fatto in I3 il 03/12: superficie `trama` in `board/4`, migrazione 3 → 4 che cambia solo la versione, test; nell'editor «Trama» è la prima superficie e quella di prima resta «erba». Le importazioni da TrainMind restano a strisce.
+- Il condensato (Archivo al 62% o Barlow) solo nei posti ammessi: cifre grandi, giorni MD, banner, numeri di fase, cartelli video, marchio. L'elenco chiuso è un controllo dell'e2e dell'app dal 03/12 (I4, `CONDENSED_OK` in `apps/web/e2e/app.mjs`: pagine a 390 e 1280 px, editor e player con i loro shadow DOM); un componente fuori elenco fa fallire la prova.
+- Nessuna sfumatura colorata in testa alle pagine e nessun segno obliquo davanti ai titoli (inventario I0, N3 e D6): il segno resta dove marca una fase, la partita o il ciclo corrente. Fatto in I7 il 03/12 (sezioni, occhielli e pannelli senza segno; testata della partita e pannelli senza sfumature né ombre).
+- Le cifre stanno in riga accanto alla loro etichetta (`Stat` e `StatGrid` dal 03/12: numero in Archivo al 62% e 24 px, etichetta a destra, il tono come pallino), mai come tessera col numerone; le informazioni (`Notice` e `.notice`) sono note a margine con un filetto, solo avvisi ed errori hanno il riquadro.
+- Nessun fondo colorato d'ambiente: il giorno di oggi nella settimana ha solo il filetto in alto del colore dell'app.
+- Lavagne già salvate: tengono il loro aspetto (`surface` e colori delle squadre). Fatto in I3 il 03/12: superficie `trama` in `board/4`, migrazione 3 → 4 che cambia solo la versione, test; nell'editor «Trama» è la prima superficie e quella di prima resta «erba». Le importazioni di lavagne da TrainMind restano a strisce; i disegni degli esercizi fatti dagli schemi (esercizi base, schemi di TrainMind, disegni indovinati dal testo) partono dal campo Trama dal 03/12 (I7, `fromTrainMind(…, { surface: "trama" })`).
 - I candidati non scelti restano solo nella tavola (`packages/tokens/src/identity-draft.ts`, che nessuna app legge).

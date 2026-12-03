@@ -6,16 +6,18 @@ export {
   CARD_FONTS,
   drawBanner,
   drawLineupCard,
+  drawPhaseStrip,
   drawTitleCard,
+  drawWordmark,
   formationOf,
   lineupOf,
   lineupPitch,
   teamName,
   titleCardOf,
 } from "./cards";
-export type { BannerInfo, LineupInfo, LineupStarter, TitleCardInfo } from "./cards";
+export type { BannerInfo, LineupInfo, LineupStarter, PhaseStripInfo, TitleCardInfo } from "./cards";
 export type { FittedText, Measure } from "./caption";
-export { drawFrame, layoutFor } from "./frame";
+export { drawFrame, framedFor, layoutFor, splitCaption } from "./frame";
 export type { FrameOptions } from "./frame";
 export { it as exportStrings } from "./it";
 export { frameLayout, frameSize } from "./layout";

@@ -236,7 +236,7 @@ export function DataTable<T>({
   );
 }
 
-/** A figure with its label: drawn big, the label in small text under it. */
+/** A figure with its label beside it, in a line of figures (no tile with a big number: anti-template, I7). */
 export function Stat({
   value,
   label,
@@ -399,7 +399,7 @@ export function Summary({ title, meta }: { title: ReactNode; meta?: ReactNode })
   );
 }
 
-/** Stat side by side, as many as fit. */
+/** A line of figures, wrapping as the width shrinks. */
 export function StatGrid({ children }: { children: ReactNode }) {
   return <div className="tu-stat-grid">{children}</div>;
 }

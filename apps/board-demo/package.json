@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e": "node e2e/export.mjs",
     "catalog": "node e2e/catalog.mjs",
-    "identita": "node e2e/identita.mjs"
+    "identita": "node e2e/identita.mjs",
+    "social": "node e2e/social.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",

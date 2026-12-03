@@ -1,7 +1,8 @@
 /** Still exports (§8): PNG per phase, SVG per phase, JSON, and file names. */
 import { serializeBoard, stillScene, type BoardDoc } from "@trama/board-core";
 import { renderSvg } from "@trama/board-render";
-import { drawFrame, layoutFor, type FrameOptions } from "./frame";
+import { fontsReady } from "./fonts";
+import { drawFrame, framedFor, layoutFor, type FrameOptions } from "./frame";
 import { it } from "./it";
 import { frameSize, type Aspect, type Resolution } from "./layout";
 import { lookOf } from "./theme";
@@ -35,6 +36,7 @@ export async function exportPng(doc: BoardDoc, phaseIndex: number, options: PngO
   const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const branded = options.banner === true || doc.settings.brand?.watermark === true;
+  await fontsReady(branded || framedFor(doc, options));
   const frame = branded && !options.look ? { ...options, look: await lookOf(doc) } : options;
   drawFrame(ctx, doc, stillScene(doc, phaseIndex), layoutFor(doc, width, height, frame), frame);
   return canvas.convertToBlob({ type: "image/png" });

@@ -63,6 +63,65 @@ const amberControls = (page) =>
     return found;
   });
 /**
+ * Identity 3.0 (I4): the condensed letters (Barlow, or Archivo under 100 % width) only in a closed list of
+ * components: figures, shirt and phase numbers, MD days, banners and the mark. Anything else fails. Walks the
+ * board's Web Components too. Returns «selector: text» of the offenders.
+ */
+const CONDENSED_OK = [
+  // Figures and numbers.
+  ".tu-stepper-input",
+  ".tu-profile-value",
+  ".tu-shirt",
+  ".tu-step-num",
+  ".tu-duration-text",
+  ".tu-lineup-num",
+  ".tu-match-hero-count",
+  ".tu-stat-value",
+  ".facts b",
+  ".tile-num",
+  ".field-clock",
+  ".report-score",
+  ".shirt-no",
+  // MD days.
+  ".tu-profile-label",
+  ".tu-week-day-wd",
+  ".tu-week-day-num",
+  ".tu-week-day-today",
+  // The mark.
+  ".tu-rail-mark",
+  ".wordmark",
+  // Numbers and labels drawn on the pitch (SVG of the board and its thumbnails).
+  "svg text",
+  // In the player: phase number and clock.
+  ".caption .num",
+  ".time",
+].join(", ");
+const condensedOutside = (page) =>
+  page.evaluate((allowed) => {
+    const found = [];
+    const width = (v) =>
+      v.endsWith("%")
+        ? parseFloat(v)
+        : ({ "ultra-condensed": 50, "extra-condensed": 62.5, condensed: 75, "semi-condensed": 87.5 }[v] ?? 100);
+    const walk = (root) => {
+      for (const el of root.querySelectorAll("*")) {
+        if (el.shadowRoot) walk(el.shadowRoot);
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const st = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || st.visibility === "hidden") continue;
+        const first = st.fontFamily.split(",")[0].replace(/["']/g, "").trim();
+        const condensed = /Barlow/.test(first) || (/Archivo/.test(first) && width(st.fontStretch) < 100);
+        if (condensed && !el.closest(allowed))
+          found.push(
+            `${el.tagName.toLowerCase()}.${[...el.classList].join(".")}: ${el.textContent.trim().slice(0, 24)}`,
+          );
+      }
+    };
+    walk(document);
+    return [...new Set(found)];
+  }, CONDENSED_OK);
+/**
  * E8: the suite's Select. On a computer a button opens the suite's list (click on the option); on a phone, or for a
  * native select of the board's Web Components, `selectOption`. `choice` as for `selectOption`: a value or a label,
  * `{ label }`, `{ index }`. `loc` may be the button or the native select beside it; a label finds the button, the list
@@ -174,6 +233,8 @@ try {
   await page.waitForSelector(".tu-save.is-saved", { timeout: 5000 });
   check(true, "salvataggio automatico dopo la modifica");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-board.png` });
+  const condensedBoard = await condensedOutside(page);
+  check(condensedBoard.length === 0, `editor: condensato solo nei posti ammessi ${condensedBoard.join(" | ")}`);
 
   {
     const amber = await amberControls(page);
@@ -185,6 +246,8 @@ try {
   await page.locator(".tu-segment", { hasText: "Anteprima" }).click();
   check(await page.locator("trama-board-player").isVisible(), "«Anteprima» riproduce la lavagna con il player");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-player.png` });
+  const condensedPlayer = await condensedOutside(page);
+  check(condensedPlayer.length === 0, `player: condensato solo nei posti ammessi ${condensedPlayer.join(" | ")}`);
   await page.locator(".tu-segment", { hasText: "Modifica" }).click();
   // Phase camera (board/3): chosen in the phase's panel, saved in the board, followed in «Riproduci» and videos.
   await page.locator("trama-board-editor").getByLabel("Telecamera (Riproduci e video)").selectOption("ball2");
@@ -1060,7 +1123,7 @@ try {
     d.setDate(d.getDate() + n);
     return iso(d);
   };
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   await page.getByRole("tab", { name: "Calendario" }).click();
   for (const day of [at(-2), at(2), at(5)]) {
@@ -1144,10 +1207,12 @@ try {
   );
   // One card per player, from Squad › Rosa (22/11): data, availability, and Train's summary and evaluations.
   check(!(await nav.getByRole("tab", { name: "Giocatori" }).count()), "Train non ha più un elenco di giocatori suo");
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   const rowTre = page.locator("table.tu-table tr", { hasText: "Giocatore Tre" });
-  await rowTre.getByRole("button", { name: "Modifica" }).click();
+  // I7: the row's actions sit in one menu.
+  await rowTre.getByRole("button", { name: "Altre azioni: Giocatore Tre" }).click();
+  await page.getByRole("menuitem", { name: "Modifica" }).click();
   check(
     (await page.getByLabel("Cognome").inputValue()) === "Giocatore Tre",
     "dalla rosa «Modifica» apre i dati del giocatore",
@@ -1438,7 +1503,7 @@ try {
   await page.goBack();
   await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
   // F11: staff invitation by link, accepted, then role and function changed.
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   if (SHOTS) {
     await page.waitForTimeout(500);
@@ -1708,7 +1773,7 @@ try {
   await designWeek("Più duelli 1c1");
   await page.getByRole("button", { name: /L'AI prepara la settimana… \d+ s/ }).waitFor({ timeout: 5000 });
   // Changing section does not stop it: the rail says when it is ready, the draft waits in Settimana.
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByText("settimana AI pronta").waitFor({ timeout: 10_000 });
   await nav.getByRole("link", { name: "Train" }).click();
   await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });
@@ -1853,7 +1918,7 @@ try {
   });
   check(docked, "l'assistente si apre dalla colonna e non copre la pagina");
   // The conversation is the app's: another page and back, it is still there; it is also in «Storico».
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   check(
     await page.locator(".bubble.from-assistant", { hasText: "in linea" }).isVisible(),
     "cambiando pagina l'assistente resta aperto con la conversazione",
@@ -2028,7 +2093,7 @@ try {
   check(true, "seduta spostata trascinandola su un altro giorno");
   await page.getByRole("button", { name: "Questa settimana" }).click();
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });
   check((await page.locator(".library-item").count()) === 3, "le partite del calendario in Partite");
@@ -2307,8 +2372,17 @@ try {
     await nav.getByRole("link", { name: "Oggi" }).click();
     await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
   }
-  // One click from Oggi to a session (plan 2.0, T5): the day of the strip opens it.
-  const stripSession = page.locator('a.tu-days-day[href^="#/settimana/seduta/"]').first();
+  // Identity 3.0 (I5, «il filo»): the week as one thread with its seven days, no stat tiles in Oggi.
+  const thread = page.getByRole("region", { name: "La settimana" });
+  check(
+    (await thread.locator(".tu-profile-day").count()) === 7 &&
+      (await thread.locator(".tu-profile-knot").count()) === 7 &&
+      (await page.locator(".today .tu-stat").count()) === 0 &&
+      (await thread.textContent()).includes("UA su"),
+    "Oggi: la settimana come filo di sette giorni con i numeri accanto, nessuna tessera",
+  );
+  // One click from Oggi to a session (plan 2.0, T5): the day of the thread opens it.
+  const stripSession = page.locator('a.tu-profile-link[href^="#/settimana/seduta/"]').first();
   check((await stripSession.count()) === 1, "Oggi: i giorni con una seduta portano alla seduta");
   if (await stripSession.count()) {
     await stripSession.click();
@@ -2317,7 +2391,9 @@ try {
     await page.keyboard.press("Escape");
     // The address of a session on «Dopo» (24/11, from «Da fare»): the panel opens on attendance and RPE.
     await nav.getByRole("link", { name: "Oggi" }).click();
-    const stripHref = await page.locator('a.tu-days-day[href^="#/settimana/seduta/"]').first().getAttribute("href");
+    // Settimana has the thread's links too: read the address once Oggi is on screen.
+    await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
+    const stripHref = await page.locator('a.tu-profile-link[href^="#/settimana/seduta/"]').first().getAttribute("href");
     await page.evaluate((h) => (location.hash = h), `${stripHref}/dopo`);
     await page.locator(".session-sheet").getByText("Presenze e RPE").first().waitFor({ timeout: 5000 });
     check(true, "un collegamento a una seduta apre direttamente presenze e RPE");
@@ -2380,6 +2456,8 @@ try {
   const sideways = [];
   // E1: one page header in every page, and its title never in capitals (the 2.0 rule: lower case).
   const loudTitles = [];
+  const condensedPages = new Set();
+  const threadPages = [];
   for (const [name, hash] of phonePages) {
     await page.evaluate((h) => (location.hash = h), hash);
     await page.waitForTimeout(600);
@@ -2392,8 +2470,21 @@ try {
       return { text: h.textContent, loud: /\p{L}{2}/u.test(shown) && shown === shown.toUpperCase() };
     });
     if (title.missing || title.loud) loudTitles.push(`${name}: ${title.missing ? "senza PageHeader" : title.text}`);
+    for (const c of await condensedOutside(page)) condensedPages.add(`${name}: ${c}`);
+    if (name === "oggi" || name === "settimana") {
+      const shape = await page.evaluate(() => ({
+        tiles: document.querySelectorAll(".tu-stat").length,
+        thread: document.querySelectorAll(".tu-profile-knot").length,
+      }));
+      if (shape.tiles || !shape.thread) threadPages.push(`${name}: ${shape.tiles} tessere, ${shape.thread} nodi`);
+    }
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-${name}.png`, fullPage: true });
   }
+  check(threadPages.length === 0, `a 390 px Oggi e Settimana col filo e senza tessere ${threadPages.join(", ")}`);
+  check(
+    condensedPages.size === 0,
+    `a 390 px condensato solo nei posti ammessi (cifre, giorni MD, banner, marchio) ${[...condensedPages].slice(0, 12).join(" | ")}`,
+  );
   check(sideways.length === 0, `a 390 px nessuna pagina scorre in orizzontale ${sideways.join(", ")}`);
   check(
     loudTitles.length === 0,
@@ -2471,6 +2562,7 @@ try {
   const smallTargets = new Set();
   const loudActions = [];
   const scrolls = [];
+  const condensedDesk = new Set();
   let textsChecked = 0;
   for (const width of [390, 820, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 860 });
@@ -2479,6 +2571,7 @@ try {
       await page.waitForTimeout(600);
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (extra > 0) scrolls.push(`${name}@${width} (+${extra} px)`);
+      if (width === 1280) for (const c of await condensedOutside(page)) condensedDesk.add(`${name}: ${c}`);
       if (SHOTS) {
         mkdirSync(`${SHOTS}/t11`, { recursive: true });
         await page.screenshot({ path: `${SHOTS}/t11/${name}-${width}.png`, fullPage: true });
@@ -2564,6 +2657,10 @@ try {
     }
   }
   check(scrolls.length === 0, `a 390, 820 e 1280 px, tema chiaro, nessuna pagina scorre di lato ${scrolls.join(", ")}`);
+  check(
+    condensedDesk.size === 0,
+    `a 1280 px condensato solo nei posti ammessi ${[...condensedDesk].slice(0, 12).join(" | ")}`,
+  );
   check(textsChecked > 1000, `contrasto misurato su ${textsChecked} testi`);
   check(
     lowContrast.size === 0,

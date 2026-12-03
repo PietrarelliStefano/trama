@@ -29,7 +29,11 @@
   width: 18px;
   height: 18px;
   flex: none;
-  stroke-width: 2;
+}
+/* One stroke for every icon of the suite: lucide's and the drawn ones (icons/line, Identità I6). */
+svg[class~="lucide"],
+.tu-icon {
+  stroke-width: var(--trama-icon-stroke);
 }
 
 /* ── Buttons ────────────────────────────────────────────────────────────────────────────────── */
@@ -307,11 +311,23 @@
   text-decoration-color: currentColor;
 }
 
+/* Plain information is a note in the margin (a thin rule, quiet text); warnings and errors keep their box. */
 .tu-notice {
   margin: 0;
+  max-width: 80ch;
+  padding: 2px 0 2px var(--trama-space-3);
+  border-left: 2px solid var(--trama-line);
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+  line-height: var(--trama-type-text-line);
+}
+.tu-notice--warn,
+.tu-notice--error {
+  max-width: none;
   padding: var(--trama-space-2) var(--trama-space-3);
-  border-left: 3px solid var(--trama-slate);
+  border-left-width: 3px;
   background: var(--trama-surface2);
+  color: var(--trama-text);
   font-size: var(--trama-type-text-size);
 }
 .tu-notice--warn {
@@ -354,7 +370,8 @@
   background: none;
   color: var(--trama-text);
   text-align: center;
-  font: var(--trama-type-data-sm-weight) 1.25rem / 1 var(--trama-font-display);
+  font: var(--trama-type-data-sm-weight) 1.25rem / 1 var(--trama-font-figures);
+  font-stretch: 62%;
   font-variant-numeric: tabular-nums;
 }
 .tu-stepper-input:focus-visible {
@@ -540,7 +557,8 @@
 }
 .tu-dialog-title {
   margin: 0;
-  font: var(--trama-type-section-weight) 1.4rem / 1.1 var(--trama-font-display);
+  font: var(--trama-type-section-weight) 1.4rem / 1.1 var(--trama-font-title);
+  font-stretch: 100%;
 }
 .tu-confirm-text {
   margin: 0;
@@ -736,15 +754,6 @@
   color: var(--trama-text-muted);
   font: 600 var(--trama-type-label-size) / 1 var(--trama-font-text);
 }
-/* The product's colour only in the slanted mark beside the breadcrumb (plan E1), as beside the section titles. */
-.tu-eyebrow::before {
-  content: "";
-  flex: none;
-  width: 12px;
-  height: 10px;
-  background: var(--prod, var(--trama-text-muted));
-  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
-}
 .tu-page-title {
   margin: 0;
   font: var(--trama-type-page-weight) var(--trama-type-page-size) / var(--trama-type-page-line)
@@ -790,14 +799,6 @@
   max-width: 70ch;
   color: var(--trama-text-muted);
   line-height: var(--trama-type-text-line);
-}
-/* The product's slanted mark beside the title (BRAND §5): the page sets --prod. */
-.tu-section-title::before {
-  content: "";
-  width: 12px;
-  height: 10px;
-  background: var(--prod, var(--trama-text-muted));
-  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
 }
 
 /* ── Rows ───────────────────────────────────────────────────────────────────────────────────── */
@@ -1029,29 +1030,38 @@
 }
 
 /* ── Stat and empty state ───────────────────────────────────────────────────────────────────── */
+/* A figure in a line of figures (anti-template, I7): the number and its label side by side, no box; the tone is
+   a dot in front of the label. */
 .tu-stat {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: var(--trama-space-3);
-  border-left: 3px solid var(--trama-line);
-  background: var(--trama-surface2);
-}
-.tu-stat--ok {
-  border-left-color: var(--trama-select);
-}
-.tu-stat--warn {
-  border-left-color: var(--trama-warning);
-}
-.tu-stat--out {
-  border-left-color: var(--trama-danger);
+  align-items: baseline;
+  gap: var(--trama-space-2);
+  min-width: 0;
 }
 .tu-stat-value {
-  font: var(--trama-type-data-md-weight) var(--trama-type-data-md-size) / var(--trama-type-data-md-line)
-    var(--trama-type-data-md-font);
-  font-stretch: var(--trama-type-data-md-stretch);
-  letter-spacing: var(--trama-type-data-md-tracking);
+  font: var(--trama-type-data-sm-weight) var(--trama-type-data-sm-size) / var(--trama-type-data-sm-line)
+    var(--trama-type-data-sm-font);
+  font-stretch: var(--trama-type-data-sm-stretch);
+  letter-spacing: var(--trama-type-data-sm-tracking);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tu-stat--ok .tu-stat-label::before,
+.tu-stat--warn .tu-stat-label::before,
+.tu-stat--out .tu-stat-label::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--trama-select);
+}
+.tu-stat--warn .tu-stat-label::before {
+  background: var(--trama-warning);
+}
+.tu-stat--out .tu-stat-label::before {
+  background: var(--trama-danger);
 }
 .tu-stat-unit {
   margin-left: 4px;
@@ -1079,61 +1089,170 @@
 }
 
 /* ── Football ───────────────────────────────────────────────────────────────────────────────── */
+/* The week's thread (identity 3.0, «il filo»): the line stretches, knots and texts are HTML on top of it. */
 .tu-profile {
   margin: 0;
+  min-width: 0;
 }
-.tu-profile svg {
-  display: block;
+.tu-profile-plot {
+  position: relative;
+  margin-top: var(--trama-space-4);
+}
+.tu-profile-plot svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 480px;
-  height: auto;
+  height: 100%;
   overflow: visible;
 }
-.tu-profile-planned {
+.tu-profile-plot svg * {
+  vector-effect: non-scaling-stroke;
   fill: none;
-  stroke: var(--trama-field-border);
+}
+.tu-profile-base {
+  stroke: var(--trama-rule);
+  stroke-width: 1;
+}
+.tu-profile-planned {
+  stroke: var(--trama-text-muted);
   stroke-width: 1.5;
+  stroke-dasharray: 4 4;
 }
 .tu-profile-real {
-  fill: var(--prod, var(--trama-select));
+  stroke: var(--trama-text);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
-.tu-profile-match {
-  fill: var(--trama-match);
-  fill-opacity: 0.18;
+.tu-profile-point {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.tu-profile-knot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--trama-bg);
+  border: 1.5px solid var(--trama-text-muted);
+}
+.tu-profile-knot.is-empty {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+}
+.tu-profile-knot.is-done {
+  background: var(--trama-text);
+  border-color: var(--trama-text);
+}
+.tu-profile-knot.is-today {
+  border: 2.5px solid var(--trama-text);
+}
+.tu-profile-knot.is-match {
+  width: 17px;
+  height: 17px;
+  margin: -8.5px 0 0 -8.5px;
+  background: var(--trama-match);
+  border-color: var(--trama-match);
 }
 .tu-profile-value {
-  fill: var(--trama-text);
-  font: 700 11px var(--trama-font-display);
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  transform: translateX(-50%);
+  color: var(--trama-text);
+  font: 700 13px / 1 var(--trama-font-figures);
+  font-stretch: 62%;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tu-profile-knot.is-match + .tu-profile-value {
+  bottom: 13px;
+}
+.tu-profile-days {
+  display: grid;
+  margin: var(--trama-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tu-profile-day {
+  min-width: 0;
+  text-align: center;
+}
+.tu-profile-day > *,
+.tu-profile-link {
+  display: block;
+}
+.tu-profile-link {
+  min-height: 44px;
+  padding: 2px 2px var(--trama-space-1);
+  border-radius: var(--trama-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.tu-profile-link:hover .tu-profile-name {
+  color: var(--trama-text);
+  text-decoration: underline;
+}
+.tu-profile-link:focus-visible {
+  outline: 2px solid var(--trama-focus);
+  outline-offset: 1px;
+}
+.tu-profile-link > * {
+  display: block;
 }
 .tu-profile-label {
-  fill: var(--trama-text-muted);
-  font: 700 11px var(--trama-font-display);
+  color: var(--trama-text-muted);
+  font: 700 12px / 1.2 var(--trama-font-figures);
+  font-stretch: 62%;
   text-transform: uppercase; /* MD days: allowed (BRAND §10) */
 }
-.tu-profile-day.is-today .tu-profile-label {
-  fill: var(--trama-text);
+.tu-profile-day.is-today .tu-profile-label,
+.tu-profile-day.is-match .tu-profile-label {
+  color: var(--trama-text);
+}
+.tu-profile-date {
+  color: var(--trama-text-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.tu-profile-name {
+  margin-top: 2px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--trama-text-muted);
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .tu-profile-legend {
   display: flex;
-  gap: var(--trama-space-4);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--trama-space-1) var(--trama-space-4);
   margin-top: var(--trama-space-2);
   color: var(--trama-text-muted);
   font-size: var(--trama-type-label-size);
 }
+.tu-profile-note {
+  color: var(--trama-text);
+}
 .tu-key::before {
   content: "";
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 0;
   margin-right: 6px;
-  vertical-align: -1px;
+  vertical-align: 3px;
 }
 .tu-key--planned::before {
-  border: 1.5px solid var(--trama-field-border);
+  border-top: 1.5px dashed var(--trama-text-muted);
 }
 .tu-key--real::before {
-  background: var(--prod, var(--trama-select));
+  border-top: 3px solid var(--trama-text);
 }
 /* Board thumbnails (PitchThumb, MediaLink, MediaCard): a fixed 16:9 frame, the pitch centred in it whatever
    part of it the board shows (whole pitch, half, an area), so a grid of boards lines up. */
@@ -1157,7 +1276,8 @@
 .tu-shirt {
   display: inline-block;
   min-width: 2ch;
-  font: var(--trama-type-data-sm-weight) 1.25rem / 1 var(--trama-font-display);
+  font: var(--trama-type-data-sm-weight) 1.25rem / 1 var(--trama-font-figures);
+  font-stretch: 62%;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -1229,7 +1349,8 @@
   height: 28px;
   border-radius: 50%;
   border: 1.5px solid var(--trama-field-border);
-  font: 700 0.95rem / 1 var(--trama-font-display);
+  font: 700 0.95rem / 1 var(--trama-font-figures);
+  font-stretch: 62%;
 }
 .tu-step.is-done .tu-step-num {
   border-color: var(--trama-select);
@@ -1281,7 +1402,8 @@
   border-top-color: var(--trama-match);
 }
 .tu-duration-text {
-  font: 700 0.8rem / 1 var(--trama-font-display);
+  font: 700 0.8rem / 1 var(--trama-font-figures);
+  font-stretch: 62%;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1525,19 +1647,19 @@
   }
 }
 
-/* ── Rail (plan 2.0, T4): the column of the suite on a computer, the bar at the bottom on a phone ── */
+/* ── Rail (plan 2.0, T4; Identità d1): a thin column of text on a computer, the bar at the bottom on a phone ── */
 .tu-rail {
   --tu-prod: var(--trama-accent);
   position: fixed;
   inset: 0 auto 0 0;
-  width: 232px;
+  width: var(--trama-frame-rail);
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   padding: 18px 12px 12px max(12px, env(safe-area-inset-left));
-  background: var(--trama-panel);
-  border-right: 1px solid var(--trama-line);
+  background: var(--trama-bg);
+  border-right: 1px solid var(--trama-rule);
   overflow-y: auto;
 }
 /* A tall rail (an open product with its sections) scrolls: nothing shrinks and overlaps its neighbours. */
@@ -1555,9 +1677,6 @@
 .tu-rail[data-product="board"] {
   --tu-prod: var(--trama-product-board);
 }
-[data-theme="dark"] .tu-rail {
-  background: color-mix(in srgb, var(--trama-panel) 70%, var(--trama-bg));
-}
 .tu-rail a {
   text-decoration: none;
   color: var(--trama-text);
@@ -1566,13 +1685,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 2px 8px 14px;
-  font: 800 1.4rem/1 var(--trama-font-display);
+  padding: 2px 12px 16px;
+  font: 800 1.25rem/1 var(--trama-font-display);
   letter-spacing: 0.06em;
 }
 .tu-rail-mark-icon svg {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   display: block;
 }
 .tu-rail-group {
@@ -1580,17 +1699,21 @@
   flex-direction: column;
 }
 .tu-rail-group + .tu-rail-group {
-  margin-top: 4px;
+  margin-top: 2px;
 }
+/* An item is its name; the open one has a rule in its colour beside it (no box, no fill). */
 .tu-rail-item {
   --tu-c: var(--trama-accent);
   position: relative;
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 10px;
+  display: flex;
   align-items: center;
-  padding: 8px;
-  border-radius: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-left: 2px solid transparent;
+  color: var(--trama-text-muted);
+}
+.tu-rail a.tu-rail-item {
+  color: var(--trama-text-muted);
 }
 .tu-rail-item[data-color="train"] {
   --tu-c: var(--trama-product-train);
@@ -1610,104 +1733,110 @@
 }
 .tu-rail-item--button {
   width: 100%;
-  min-height: 0;
-  border: 0;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
   background: none;
   text-align: left;
+  font: inherit;
+}
+.tu-rail-item:hover,
+.tu-rail a.tu-rail-item:hover,
+.tu-rail-item.is-active,
+.tu-rail a.tu-rail-item.is-active {
   color: var(--trama-text);
 }
-.tu-rail-item:hover {
-  background: var(--trama-panel-raised);
-}
 .tu-rail-item.is-active {
-  background: color-mix(in srgb, var(--tu-c) 14%, transparent);
-  font-weight: 600;
+  border-left-color: var(--tu-c);
 }
-.tu-rail-item.is-active::before {
-  content: "";
-  position: absolute;
-  left: -12px;
-  top: 9px;
-  bottom: 9px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--tu-c);
-}
+/* Text only on a computer: the drawn icons are for the phone's bar. */
 .tu-rail-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 2px;
-  display: grid;
+  display: none;
   place-items: center;
-  background: var(--trama-panel-raised);
-  color: var(--tu-c);
-}
-.tu-rail-item.is-active .tu-rail-icon {
-  background: var(--tu-c);
-  color: var(--trama-bg);
+  color: inherit;
 }
 .tu-rail-icon svg {
   width: 24px;
   height: 24px;
   display: block;
 }
+.tu-rail-text {
+  min-width: 0;
+}
+/* The products' names in lower case (d1); the team's name stays as the coach wrote it. */
 .tu-rail-text b {
   display: block;
-  font: 800 1.1rem/1 var(--trama-font-display);
-  letter-spacing: 0.03em;
+  font: 600 1.05rem/1.2 var(--trama-font-title);
+  font-stretch: 100%;
+  text-transform: lowercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tu-rail-item--team .tu-rail-text b {
+  text-transform: none;
 }
 .tu-rail-text small {
+  display: block;
   color: var(--trama-text-muted);
   font-size: 0.75rem;
+}
+.tu-rail-text small:empty {
+  display: none;
 }
 .tu-rail-text small.is-busy {
   color: var(--tu-c);
   font-weight: 600;
 }
-/* Sections of the open item: room to read and to tap; the open one marked in the product's colour. */
+/* Sections of the open item, indented under it: the open one in the text's colour. */
 .tu-rail-tabs {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 6px 0 14px 26px;
-  border-left: 1px solid var(--trama-line);
+  margin: 0 0 10px 14px;
 }
 .tu-rail-tabs a {
   color: var(--trama-text-muted);
-  padding: 9px 14px;
-  border-radius: 0;
+  padding: 8px 12px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
   font-weight: 500;
-  font-size: 1rem;
+  font-size: 0.95rem;
   line-height: 1.25;
 }
-.tu-rail-tabs a:hover {
+.tu-rail-tabs a:hover,
+.tu-rail-tabs a.is-active {
   color: var(--trama-text);
 }
 .tu-rail-tabs a.is-active {
-  color: var(--trama-text);
-  background: none;
   font-weight: 600;
-  margin-left: -1px;
-  box-shadow: inset 2px 0 0 var(--tu-prod);
 }
 .tu-rail-tool {
   align-self: stretch;
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 6px 12px;
   border: 0;
   background: none;
   color: var(--trama-text-muted);
   text-align: left;
 }
+.tu-rail-tool:hover {
+  color: var(--trama-text);
+}
 .tu-rail-tool svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 /* «Cerca» shows its shortcut; the active team's switch sits under its name. */
 .tu-rail-tool kbd,
 .tu-rail-switch {
   margin-left: auto;
+}
+.tu-rail-switch {
+  margin: 0 0 4px 14px;
 }
 .tu-rail-switch .tu-select-button {
   min-height: 32px;
@@ -1726,16 +1855,16 @@
   display: none;
 }
 @media (max-width: 900px) {
+  /* The bar: icon and name, no boxes; the open item has a rule in its colour along the top. */
   .tu-rail {
     inset: auto 0 0 0;
     width: auto;
     flex-direction: row;
     justify-content: space-around;
     gap: 0;
-    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
-      max(8px, env(safe-area-inset-left));
+    padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
     border-right: 0;
-    border-top: 1px solid var(--trama-line);
+    border-top: 1px solid var(--trama-rule);
     overflow: visible;
   }
   .tu-rail-mark,
@@ -1755,28 +1884,49 @@
   :root {
     --tu-toast-offset: 96px;
   }
-  .tu-rail-item--team {
-    order: 9;
-  }
-  .tu-rail-item {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 3px;
-    padding: 5px 6px;
+  .tu-rail-group {
+    flex: 1;
     min-width: 0;
   }
-  .tu-rail-item.is-active::before {
-    display: none;
+  .tu-rail-item--team {
+    order: 9;
+    flex: 1;
+  }
+  .tu-rail-group + .tu-rail-group {
+    margin-top: 0;
+  }
+  .tu-rail-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 60px;
+    padding: 6px 4px;
+    min-width: 0;
+    border-left: 0;
+    border-top: 2px solid transparent;
+  }
+  .tu-rail-item.is-active {
+    border-top-color: var(--tu-c);
+  }
+  .tu-rail-icon {
+    display: grid;
+  }
+  .tu-rail-text {
+    max-width: 100%;
+    text-align: center;
   }
   .tu-rail-text b {
-    font-size: 0.85rem;
+    font: 600 0.75rem/1.1 var(--trama-font-text);
+  }
+  .tu-rail-item--team .tu-rail-text b {
+    text-transform: lowercase;
   }
   .tu-strip {
     display: flex;
     align-items: center;
     gap: 4px;
     padding-bottom: 4px;
-    border-bottom: 1px solid var(--trama-line);
+    border-bottom: 1px solid var(--trama-rule);
   }
   /* The sections of the product on one line that scrolls sideways (never on two lines under the tools). */
   .tu-strip-tabs {
@@ -1804,6 +1954,7 @@
     text-decoration: none;
     font-weight: 600;
     scroll-snap-align: start;
+    box-shadow: inset 0 -2px 0 transparent;
   }
   .tu-strip-tools {
     display: flex;
@@ -1812,8 +1963,8 @@
     gap: 2px;
   }
   .tu-strip-tabs a.is-active {
-    color: var(--trama-bg);
-    background: var(--trama-text);
+    color: var(--trama-text);
+    box-shadow: inset 0 -2px 0 var(--prod, var(--trama-text));
   }
   /* More tabs past an edge: that edge fades out (the mask only reads the alpha of the colour). */
   .tu-strip-tabs[data-more="end"] {
@@ -1981,7 +2132,8 @@ button.tu-card--add {
 }
 .tu-lineup-num {
   fill: var(--trama-field-paper);
-  font-family: var(--trama-font-display);
+  font-family: var(--trama-font-figures);
+  font-stretch: 62%;
   font-weight: 800;
   font-size: 3.6px;
   text-anchor: middle;
@@ -2011,9 +2163,10 @@ button.tu-card--add {
   color: var(--trama-text);
 }
 .tu-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--trama-space-2) var(--trama-space-6);
+  padding: var(--trama-space-2) 0;
 }
 .tu-product-dot {
   display: block;
@@ -2049,14 +2202,12 @@ button.tu-card--add {
   gap: 18px;
   padding: 20px calc(22px + var(--trama-cut-lg)) 20px 22px;
   border-left: 4px solid var(--trama-product-squad);
-  background:
-    linear-gradient(100deg, color-mix(in srgb, var(--trama-product-squad) 14%, transparent), transparent 55%),
-    var(--trama-panel);
-  box-shadow: var(--trama-shadow-panel);
+  background: var(--trama-panel);
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-lg)) 100%, 0 100%);
 }
 .tu-match-hero-vs {
-  font: 800 clamp(1.5rem, 3.4vw, 2.3rem) / 1.05 var(--trama-font-display);
+  font: var(--trama-type-section-weight) clamp(1.5rem, 3.4vw, 2.3rem) / 1.05 var(--trama-font-title);
+  font-stretch: 100%;
 }
 .tu-match-hero-vs em {
   margin: 0 0.25em;
@@ -2077,7 +2228,8 @@ button.tu-card--add {
 }
 .tu-match-hero-count b {
   color: var(--trama-product-squad);
-  font: 800 1.6rem / 1 var(--trama-font-display);
+  font: 800 1.6rem / 1 var(--trama-font-figures);
+  font-stretch: 62%;
 }
 @media (max-width: 640px) {
   /* On a phone the countdown goes under the names, on the left with them. */
@@ -2232,8 +2384,8 @@ button.tu-card--add {
 }
 .tu-media-card-title {
   margin: 0;
-  font: 800 1.1rem / 1.1 var(--trama-font-display);
-  letter-spacing: 0.03em;
+  font: var(--trama-type-section-weight) 1.1rem / 1.1 var(--trama-font-title);
+  font-stretch: 100%;
 }
 .tu-media-card-meta {
   margin: 0;
@@ -2253,11 +2405,10 @@ button.tu-card--add {
   min-width: 0;
 }
 
-/* ── The week (Train) and the strip of the coming days (Oggi) ─────────────────────────────────── */
+/* ── The week (Train) ─────────────────────────────────── */
 /* The colour of a training day, from its MD label (the left edge of cards and chips, the RPE meter). */
 .tu-chip,
-.tu-day-card,
-.tu-days-what {
+.tu-day-card {
   --tu-k: var(--trama-line);
 }
 .tu-kind--dur {
@@ -2339,8 +2490,8 @@ button.tu-card--add {
   white-space: nowrap;
 }
 .tu-week-switch-label b {
-  font: 800 1.1rem / 1 var(--trama-font-display);
-  letter-spacing: 0.02em;
+  font: var(--trama-type-section-weight) 1.1rem / 1 var(--trama-font-title);
+  font-stretch: 100%;
 }
 .tu-week-switch-label span {
   color: var(--trama-text-muted);
@@ -2376,14 +2527,16 @@ button.tu-card--add {
 .tu-week-day-wd {
   grid-column: 1 / 3;
   color: var(--trama-text-muted);
-  font: 700 0.75rem / 1 var(--trama-font-display);
+  font: 700 0.75rem / 1 var(--trama-font-figures);
+  font-stretch: 62%;
   letter-spacing: 0.1em;
   text-transform: uppercase; /* MD days: the days of the week board, allowed (BRAND §10) */
 }
 .tu-week-day-num {
   grid-row: 2;
   grid-column: 1;
-  font: 800 1.6rem / 1 var(--trama-font-display);
+  font: 800 1.6rem / 1 var(--trama-font-figures);
+  font-stretch: 62%;
   font-variant-numeric: tabular-nums;
 }
 .tu-week-day-today {
@@ -2391,7 +2544,8 @@ button.tu-card--add {
   grid-column: 2;
   align-self: center;
   color: color-mix(in srgb, var(--prod, var(--trama-accent)) 62%, var(--trama-text));
-  font: 700 0.75rem / 1 var(--trama-font-display);
+  font: 700 0.75rem / 1 var(--trama-font-figures);
+  font-stretch: 62%;
   letter-spacing: 0.08em;
 }
 .tu-week-day-head .tu-chip {
@@ -2399,8 +2553,8 @@ button.tu-card--add {
   grid-column: 3;
   align-self: start;
 }
+/* Today: a rule in the product's colour along the top, no tinted ground (anti-template: no green ambience). */
 .tu-week-day.is-today {
-  background: color-mix(in srgb, var(--prod, var(--trama-accent)) 7%, var(--trama-panel));
   box-shadow: inset 0 3px 0 var(--prod, var(--trama-accent));
 }
 .tu-week-day.is-today .tu-week-day-num {
@@ -2547,106 +2701,6 @@ button.tu-day-card:hover {
     align-items: center;
     gap: 2px;
     padding: 0 4px;
-  }
-}
-
-/* The strip of the coming days (Oggi): the match is the amber moment of the week (BRAND §2). */
-.tu-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
-  border: 1px solid var(--trama-line);
-  background: var(--trama-line);
-}
-.tu-days-day {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 124px;
-  padding: 12px;
-  background: var(--trama-panel);
-  color: var(--trama-text);
-  text-decoration: none;
-  transition: background-color var(--trama-motion-tick) var(--trama-motion-ease);
-  animation: tu-days-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes tu-days-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tu-days-day {
-    animation: none;
-  }
-}
-.tu-days-day:hover {
-  background: var(--trama-panel-raised);
-}
-.tu-days-day:focus-visible {
-  outline-offset: -2px;
-}
-.tu-days-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.tu-days-what {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  margin-top: auto;
-  padding-left: 8px;
-  box-shadow: inset 2px 0 0 var(--tu-k);
-}
-.tu-days-what b {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.25;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.tu-days-what small {
-  overflow: hidden;
-  color: var(--trama-text-muted);
-  font-size: 0.75rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tu-days-what.is-rest {
-  padding-left: 0;
-  box-shadow: none;
-}
-.tu-days-day.is-match {
-  background: color-mix(in srgb, var(--trama-accent) 10%, var(--trama-panel));
-  box-shadow: inset 0 3px 0 var(--trama-accent);
-}
-.tu-days-day.is-today {
-  background: var(--trama-panel-raised);
-  box-shadow: inset 0 3px 0 var(--trama-text);
-}
-.tu-days-day.is-past {
-  color: var(--trama-text-muted);
-}
-.tu-days-day.is-past .tu-days-what {
-  opacity: 0.6;
-}
-@media (max-width: 900px) {
-  .tu-days {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .tu-days-day {
-    flex: 0 0 104px;
-    min-height: 116px;
-    scroll-snap-align: start;
   }
 }
 

@@ -7,18 +7,20 @@
  * No `ctx.letterSpacing` (missing in Safari/WKWebView): the spaced headings go letter by letter.
  */
 import { luminance, type Ctx2D } from "@trama/board-render";
-import { card, cut, font } from "@trama/tokens";
+import { card, cut, font, wordmarkPaths } from "@trama/tokens";
+import { drawWordmark } from "./cards";
 import { fitText, type Measure } from "./caption";
 import type { Box } from "./layout";
 import { mix, type ExportLook } from "./theme";
 
 const DISPLAY = (size: number) => `700 ${size}px ${font.display}`;
-const HEAVY = (size: number) => `800 ${size}px ${font.display}`;
 const TEXT = (size: number) => `400 ${size}px ${font.text}`;
 const TEXT_BOLD = (size: number) => `600 ${size}px ${font.text}`;
+/** Identity 3.0 (BRAND §13, I4): the opponent in Archivo, as typed; date, time and numbers stay condensed. */
+const TITLE = (size: number) => `700 ${size}px ${font.title}`;
 
 /** Fonts of the call-up card, to load before drawing. */
-export const CALLUP_FONTS = [DISPLAY(40), HEAVY(40), TEXT(40), TEXT_BOLD(40)];
+export const CALLUP_FONTS = [DISPLAY(40), TEXT(40), TEXT_BOLD(40), TITLE(40)];
 
 export interface CallupPlayer {
   /** Shirt number as text, or null. */
@@ -156,8 +158,6 @@ export function drawCallupCard(ctx: Ctx2D, info: CallupCardInfo, w: number, h: n
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = look.background;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = look.accent;
-  cutBar(ctx, 0, h - 10 * s, w * 0.62, 10 * s, cut.lg * s);
 
   // Crest at the top right; the texts above the list keep clear of it.
   const crest = look.logo && look.logoSize ? (tall ? 190 : 150) * s : 0;
@@ -181,10 +181,10 @@ export function drawCallupCard(ctx: Ctx2D, info: CallupCardInfo, w: number, h: n
   fillSpaced(ctx, eyebrow, left + 76 * s, y, gapE);
 
   // Title: the opponent, large, two lines at most, then smaller.
-  const title = fitText(info.title.toUpperCase(), head, (tall ? 130 : 104) * s, measurer(ctx, HEAVY), 2, 0.45);
+  const title = fitText(info.title, head, (tall ? 116 : 92) * s, measurer(ctx, TITLE), 2, 0.45);
   y += 34 * s + title.fontSize * 0.8;
   ctx.fillStyle = card.title;
-  ctx.font = HEAVY(title.fontSize);
+  ctx.font = TITLE(title.fontSize);
   title.lines.forEach((line, k) => ctx.fillText(line, left, y + k * title.fontSize * 0.95));
   y += (title.lines.length - 1) * title.fontSize * 0.95;
 
@@ -248,6 +248,14 @@ export function drawCallupCard(ctx: Ctx2D, info: CallupCardInfo, w: number, h: n
   // Footer: when the image was made (the call-up may change after it is sent).
   ctx.fillStyle = card.faint;
   ctx.font = TEXT(22 * s);
-  ctx.fillText(fitted(ctx, info.footer, right - left), left, footerY);
+  // The wordmark at the bottom right (BRAND e1), on the footer's line.
+  const markH = 34 * s;
+  const markW = drawWordmark(
+    ctx,
+    right - (wordmarkPaths.width / wordmarkPaths.height) * markH,
+    footerY - markH * 0.8,
+    markH,
+  );
+  ctx.fillText(fitted(ctx, info.footer, right - left - markW - 24 * s), left, footerY);
   ctx.restore();
 }

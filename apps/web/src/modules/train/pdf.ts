@@ -138,7 +138,7 @@ export async function sessionPdf(
   doc.setFillColor(ui.dark.bg);
   doc.rect(0, 0, W, band, "F");
   doc.setTextColor(ui.dark.text);
-  doc.setFont(F.displayExtra, "bold");
+  doc.setFont(F.title, "bold");
   const facts = [data.md, `${data.minutes}'`, data.plannedRpe ? `RPE ${data.plannedRpe}` : ""].filter(Boolean);
   if (mode === "full") {
     doc.setFontSize(F.suite ? 19 : 16);

@@ -125,6 +125,13 @@ export const it = {
     loadOf: (planned: number) => `UA su ${planned} previste`,
     monotony: "monotonia",
     points: (p: number) => `in classifica, ${p} punti`,
+    /** Identity 3.0 (I5): the week's figures beside the thread, «Chi c'è» as words with a dot, no tiles. */
+    weekNote: (real: number, planned: number, monotony: number | null) =>
+      `${real} UA su ${planned} previste${monotony ? ` · monotonia ${monotony.toFixed(1).replace(".", ",")}` : ""}`,
+    whoOk: (n: number) => `${n} disponibili`,
+    whoLimited: (n: number) => (n === 1 ? "1 limitato" : `${n} limitati`),
+    whoOut: (n: number) => `${n} fuori`,
+    position: (pos: number, points: number) => `${pos}ª in classifica, ${points} punti`,
     toTrain: "Da allenare",
     details: "Dettagli",
     neg90: (n: number) => `${String(n).replace(".", ",")} negative ogni 90′`,
@@ -137,9 +144,7 @@ export const it = {
     label: "Prodotti della suite",
     products: { board: "Board", train: "Train", squad: "Squad" },
     today: "Oggi",
-    hints: { today: "il punto di oggi", train: "la settimana", squad: "la squadra", board: "la lavagna" },
     assistant: "Assistente",
-    assistantHint: "chiedi all'AI",
     assistantBusy: "sta rispondendo…",
     tabsOf: (product: string) => `Sezioni di ${product}`,
     boards: "Lavagne",
@@ -403,6 +408,11 @@ export const it = {
       changeWarn: "oltre ±15% rispetto alla settimana scorsa: rivedi il carico",
       noData: "nessun dato",
       kpiMonotony: "monotonia prevista (meglio sotto 2)",
+      /** Identity 3.0 (I5): the three figures of the week as a line beside the thread. */
+      figChange: (label: string) => `${label} di carico previsto sulla settimana scorsa`,
+      figNoChange: "nessun confronto con la settimana scorsa",
+      figMonotony: (v: string) => `monotonia ${v} (meglio sotto 2)`,
+      figStrain: (v: string) => `strain ${v}`,
       emptyWeek: "Settimana ancora vuota",
       emptyWeekHint:
         "Usa «Settimana tipo» qui sopra (i giorni si contano dalla partita in calendario), chiedi una proposta all'assistente o aggiungi una seduta nel giorno che vuoi.",
@@ -1417,7 +1427,7 @@ export const it = {
         download: "Scarica",
         close: "Chiudi",
         eyebrow: (team: string) => `${team} · Convocazione`,
-        against: (opponent: string) => `contro ${opponent}`,
+        against: (opponent: string) => `Contro ${opponent}`,
         noOpponent: "Partita",
         at: (time: string) => `ore ${time}`,
         meet: (time: string, place: string) =>
@@ -1714,6 +1724,7 @@ export const it = {
     count: (n: number) => (n === 1 ? "1 giocatore" : `${n} giocatori`),
     today: "Oggi",
     editShort: "Modifica",
+    moreOf: (name: string) => `Altre azioni: ${name}`,
     statusShort: "Stato e scheda",
     roles: { GK: "Portiere", DEF: "Difensore", MID: "Centrocampista", FWD: "Attaccante" },
     rolesPlural: { GK: "Portieri", DEF: "Difensori", MID: "Centrocampisti", FWD: "Attaccanti" },

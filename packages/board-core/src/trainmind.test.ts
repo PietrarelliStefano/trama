@@ -10,6 +10,7 @@ import {
   type TrainMindSchema,
 } from "./trainmind";
 import { validateBoard } from "./validate";
+import { TRAMA_TEAMS } from "./create";
 
 const drills = library.drills as Array<{ id: string; nome: string; auto: boolean; schema: TrainMindSchema }>;
 
@@ -78,6 +79,15 @@ describe("fromTrainMind mapping (§10)", () => {
     expect(fromTrainMind({ campo: "intero" }).pitch).toMatchObject({ kind: "full", w: 105, h: 68, marks: "standard" });
     expect(fromTrainMind({ campo: "meta" }).pitch).toMatchObject({ kind: "half", w: 52.5, h: 68 });
     expect(fromTrainMind({ campo: "area" }).pitch).toMatchObject({ kind: "box", w: 36, h: 44 });
+  });
+
+  it("draws on the Trama pitch with the Trama teams when asked (base drills, I7)", () => {
+    const trama = fromTrainMind(sc, { id: "x", title: "Prova", surface: "trama" });
+    expect(trama.pitch.surface).toBe("trama");
+    expect(trama.teams.map((t) => t.id)).toEqual(["A", "B", "N"]);
+    expect(trama.teams[0]!.primary).toBe(TRAMA_TEAMS.A.primary);
+    expect(validateBoard(trama).ok).toBe(true);
+    expect(trama.phases).toEqual(doc.phases);
   });
 
   it("maps players, goalkeepers and equipment", () => {

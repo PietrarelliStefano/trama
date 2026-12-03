@@ -180,12 +180,14 @@ export const pitchObjects = {
 
 /**
  * Video cards and banner of the export (title card, line-up card, numbered banner per phase),
- * taken from MatchMind's montage: a near-black background tinted by the club colour, texts in
- * cool greys. The club colour itself comes from `BoardSettings.brand` (or the brand amber).
+ * taken from MatchMind's montage and redrawn for identity 3.0 (BRAND e1): the app's graphite, barely tinted by the
+ * club colour, texts in cool greys. The club colour comes from `BoardSettings.brand` (or the brand amber).
  */
 export const card = {
-  /** Near-black mixed with a hint of the club colour to make the background. */
-  base: "#0B0F14",
+  /** Background of cards, frame and banner (identity 3.0, BRAND e1): the graphite of the app, with a hint of the club. */
+  base: "#111213",
+  /** The dark bar of the phase strip, beside the light number block. */
+  bar: "#1F2023",
   /** Large titles and the team name. */
   title: "#F2F6FA",
   /** Small spaced headings above the title. */
@@ -206,9 +208,6 @@ export const card = {
   /** Rim of a disc: light on dark colours, dark on very light ones. */
   rimLight: "rgba(255, 255, 255, 0.92)",
   rimDark: "rgba(8, 12, 16, 0.85)",
-  /** Pitch of the line-up card: quiet markings and mown stripes on dark grass. */
-  pitchLine: "rgba(255, 255, 255, 0.2)",
-  pitchStripe: "rgba(255, 255, 255, 0.022)",
 } as const;
 
 /**
@@ -249,8 +248,9 @@ export const googleButton = {
 /** Fonts (BRAND §4): bundled from @fontsource (`fonts.css`), never from a CDN. */
 export const font = {
   /**
-   * Barlow Condensed: canvas, exports and the shirt numbers on the pitch until I4/I8 move them; in the pages only for
-   * the wordmark and the broadcast bars (identity 3.0, BRAND §13).
+   * Barlow Condensed (identity 3.0, BRAND §4 and §13): the wordmark, the Regia bars (eyebrows, numbered banner),
+   * numbers and texts on the pitch, phase number and clock of the player, figures in canvases and PDFs. Titles are
+   * Archivo (`title`) since I4; the e2e keeps the condensed letters to a closed list.
    */
   display: "'Barlow Condensed', 'Arial Narrow', Arial, sans-serif",
   /** Identity 3.0: titles, sections, navigation and dialogs. Archivo at full width. */
@@ -314,6 +314,15 @@ export const shadow = {
   panel: "0 10px 30px rgba(0, 0, 0, 0.35)",
   modal: "0 24px 60px rgba(0, 0, 0, 0.5)",
 } as const;
+
+/**
+ * Icons (BRAND §6, Identità I6): one stroke for the suite's drawn icons (`icons/line/*.svg`, 24 px grid) and for
+ * `lucide-react`, which takes it from `--trama-icon-stroke`. `size` is the usual size on the page, in px.
+ */
+export const icon = { stroke: 1.75, size: 20, grid: 24 } as const;
+
+/** The suite's frame (Identità d1): width of the column of names on a computer, in px. */
+export const frame = { rail: 208 } as const;
 
 /** Smallest touch target on iPad, in px (BRAND §5). */
 export const touchTarget = 44;

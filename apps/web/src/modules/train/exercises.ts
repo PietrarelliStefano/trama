@@ -37,10 +37,12 @@ export function exerciseBoard(e: Exercise): BoardDoc | null {
   try {
     if (e.board) return migrate(e.board);
     const schema = e.schema ?? BASE_SCHEMAS.get(e.name);
-    if (schema) return fromTrainMind(schema, { title: e.name });
+    // Drawings made from a schema (base drills, TrainMind's, the guessed ones) start on the Trama pitch (I7).
+    if (schema) return fromTrainMind(schema, { title: e.name, surface: "trama" });
     // As TrainMind: without a drawing, one guessed from the text (space, players), when it names the players.
     const auto = autoSchema({ name: e.name, space: e.space, players: e.players, description: e.description });
-    if (auto.el.some((x) => x.k === "A" || x.k === "B")) return fromTrainMind(auto, { title: e.name });
+    if (auto.el.some((x) => x.k === "A" || x.k === "B"))
+      return fromTrainMind(auto, { title: e.name, surface: "trama" });
   } catch {
     return null;
   }

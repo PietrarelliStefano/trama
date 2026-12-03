@@ -16,7 +16,8 @@ body {
 }
 .cat-group {
   margin: var(--trama-space-6) 0 0;
-  font: var(--trama-type-section-weight) 1.5rem / 1 var(--trama-font-display);
+  font: var(--trama-type-section-weight) 1.5rem / 1 var(--trama-font-title);
+  font-stretch: 100%;
 }
 .cat-block {
   padding: var(--trama-space-4);
@@ -40,6 +41,29 @@ body {
 }
 .cat-pitch {
   max-width: 360px;
+}
+.cat-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--trama-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cat-icons li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--trama-space-2);
+  color: var(--trama-text);
+}
+.cat-icons svg {
+  width: var(--trama-icon-size);
+  height: var(--trama-icon-size);
+  display: block;
+}
+.cat-icons small {
+  color: var(--trama-text-muted);
 }
 .cat-rail {
   position: relative;

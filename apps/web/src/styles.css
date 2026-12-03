@@ -199,16 +199,15 @@ label.button.primary {
   background: var(--panel);
   box-shadow: inset 6px 0 0 var(--accent);
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
-  font: 800 1.6rem/1 var(--trama-font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: var(--trama-type-section-weight) 1.6rem/1 var(--trama-font-title);
+  font-stretch: 100%;
 }
+/* Plain information as a note in the margin, as `Notice` in @trama/ui (I7); a warning keeps its box. */
 .notice {
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--panel);
+  max-width: 80ch;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--line);
   color: var(--muted);
   font-size: 0.85rem;
 }
@@ -374,10 +373,9 @@ input[type="checkbox"] {
 }
 .export legend {
   padding: 0;
-  font-family: var(--trama-font-display);
+  font-family: var(--trama-font-title);
+  font-stretch: 100%;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
   font-size: 13px;
 }
@@ -477,7 +475,8 @@ input[type="checkbox"] {
   align-items: center;
   height: 34px;
   padding: 0 calc(var(--trama-cut-md) + 1.2em) 0 0.9em;
-  background: var(--panel);
+  /* Identity 3.0 (I9): the raised graphite, as in the SVG wordmark; the panel vanished on the new background */
+  background: var(--trama-surface3);
   color: var(--muted);
   font: 700 1rem/1 var(--trama-font-display);
   letter-spacing: 0.34em;
@@ -491,9 +490,8 @@ input[type="checkbox"] {
 .payoff {
   margin: 0;
   text-wrap: balance;
-  font: 700 1.6rem/1.08 var(--trama-font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  font: var(--trama-type-section-weight) 1.6rem/1.08 var(--trama-font-title);
+  font-stretch: 100%;
   color: var(--ink);
 }
 /* Sign-in: the standard Google button (Google's branding guidelines, light version; 24/11). */
@@ -544,8 +542,7 @@ input[type="checkbox"] {
 }
 .login-pitch canvas {
   display: block;
-  /* Light on purpose: the pitch stays behind the page, it does not compete with it */
-  opacity: 0.72;
+  /* Identity 3.0 (I9): the Trama pitch is already dark and quiet, at 72 % it vanished into the graphite */
   width: 100%;
   height: 100%;
 }
@@ -945,6 +942,23 @@ label.button {
   aspect-ratio: 4 / 3;
   background: var(--trama-surface2);
 }
+/* Phone (I7): each exercise a compact row, the drawing small on the left (the page was 16.000 px long). */
+@media (max-width: 640px) {
+  .library-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .home:has(> .tu-rail) .library-grid .library-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: start;
+    padding: 12px 0;
+  }
+  .library-card > .library-thumb {
+    grid-row: span 2;
+  }
+}
 .subs {
   margin-left: 14px;
   border-left: 2px solid var(--line);
@@ -953,40 +967,61 @@ label.button {
 .pick.sub {
   margin-left: 16px;
 }
+/* The season as a line (I7): cycles as stretches between ticks, names under the line; the chosen cycle drawn
+   thick in the product's colour; today a knot on the line, above the names so it never covers them. */
 .timeline {
   position: relative;
-  height: 46px;
-  background: var(--raised);
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
+  height: 52px;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--line);
 }
 .timeline .cycle {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: 0;
+  min-height: 44px;
   border: 0;
-  border-right: 2px solid var(--bg);
-  border-bottom: 3px solid transparent;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  padding: 0 6px;
+  padding: 26px 6px 0;
+  color: var(--muted);
   font-size: 0.75rem;
+  text-align: left;
 }
-.timeline .cycle.now {
+.timeline .cycle.now,
+.timeline .cycle.on {
+  color: var(--ink);
   font-weight: 700;
 }
-.timeline .cycle.on {
-  background: var(--ink);
-  color: var(--bg);
-  border-bottom-color: var(--accent);
+.timeline .cycle.on::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--prod, var(--ink));
 }
 .today-mark {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--accent);
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--bg);
   pointer-events: none;
 }
 ul.coverage {
@@ -1070,7 +1105,8 @@ ul.ratings button.on {
   padding-left: 8px;
 }
 .facts b {
-  font: 800 1.6rem/1.1 var(--trama-font-display, sans-serif);
+  font: 800 1.6rem/1.1 var(--trama-font-figures);
+  font-stretch: 62%;
 }
 .facts span {
   color: var(--muted);
@@ -1150,7 +1186,8 @@ ul.evaluations {
 }
 .tile-num {
   grid-row: span 2;
-  font: 800 1.6rem/1 var(--trama-font-display, sans-serif);
+  font: 800 1.6rem/1 var(--trama-font-figures);
+  font-stretch: 62%;
   align-self: center;
 }
 .tile-status {
@@ -1175,7 +1212,8 @@ ul.evaluations {
   font-size: 1.125rem;
 }
 .field-clock {
-  font: 800 4.5rem/1 var(--trama-font-display, sans-serif);
+  font: 800 4.5rem/1 var(--trama-font-figures);
+  font-stretch: 62%;
   font-variant-numeric: tabular-nums;
   min-width: 5ch;
   flex: 1 1 auto;
@@ -1258,7 +1296,8 @@ body:not(:has(.tu-rail)) .assistant {
   justify-content: center;
   gap: 16px;
   margin: 8px 0 16px;
-  font: 800 1.6rem/1.1 var(--trama-font-display);
+  font: 800 1.6rem/1.1 var(--trama-font-figures);
+  font-stretch: 62%;
   text-transform: uppercase;
 }
 .report-score b {
@@ -1439,7 +1478,7 @@ body:not(:has(.tu-rail)) .assistant {
 /* ── The suite's shell: rail with the products, product colour, sections ───────────────────────── */
 .home:has(> .tu-rail) {
   --prod: var(--accent);
-  margin: 0 0 0 232px;
+  margin: 0 0 0 var(--trama-frame-rail);
   max-width: 1220px;
   padding-top: 22px;
   gap: 18px;
@@ -1453,9 +1492,8 @@ body:not(:has(.tu-rail)) .assistant {
 .home:has(> .tu-rail[data-product="board"]) {
   --prod: var(--trama-product-board);
 }
-/* The suite's mark and the product names in capitals (BRAND §10); the rail itself is @trama/ui. */
-.tu-rail-mark,
-.tu-rail-text b {
+/* The suite's mark in capitals (BRAND §10); the rail itself is @trama/ui. */
+.tu-rail-mark {
   text-transform: uppercase;
 }
 .page-in {
@@ -1522,40 +1560,15 @@ label.button,
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
-[data-theme="dark"] .home:has(> .tu-rail)::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto 232px;
-  height: 340px;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 100% at 78% 0%, color-mix(in srgb, var(--prod) 16%, transparent), transparent 72%),
-    radial-gradient(40% 80% at 8% 0%, color-mix(in srgb, var(--prod) 7%, transparent), transparent 70%);
-  z-index: -1;
-}
-[data-theme="dark"] .panel {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
-  box-shadow: var(--trama-shadow-panel);
-}
 
 .library-item:hover {
   border-color: color-mix(in srgb, var(--prod, var(--accent)) 60%, var(--line));
   transform: translateY(-1px);
 }
 
-@media (max-width: 900px) {
-  [data-theme="dark"] .home:has(> .tu-rail)::before {
-    inset: 0 0 auto 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .library-item:hover {
     transform: none;
-  }
-}
-@media print {
-  .home:has(> .tu-rail)::before {
-    display: none;
   }
 }
 
@@ -1570,17 +1583,6 @@ dialog {
   border: 0;
   border-top: 2px solid var(--line);
   padding: 18px 20px 20px;
-}
-.home:has(> .tu-rail) .panel > h2::before,
-.home:has(> .tu-rail) .panel > .row > h2::before,
-.home:has(> .tu-rail) .panel > header h2::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 0.7em;
-  margin-right: 8px;
-  background: var(--prod, var(--accent));
-  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
 }
 
 .modes {
@@ -1610,7 +1612,8 @@ dialog {
 }
 .shirt-no {
   min-width: 2ch;
-  font: 800 1.6rem/1 var(--trama-font-display);
+  font: 800 1.6rem/1 var(--trama-font-figures);
+  font-stretch: 62%;
   color: var(--prod, var(--accent-text));
   text-align: right;
 }
@@ -1809,7 +1812,10 @@ th {
 }
 /* Warnings: orange with an icon, never colour alone (docs/BRAND.md §3) */
 .notice.warn {
+  max-width: none;
+  padding: 10px 12px;
   border-left: 3px solid var(--trama-warning);
+  background: var(--panel);
 }
 .notice.warn::before {
   content: "⚠ ";

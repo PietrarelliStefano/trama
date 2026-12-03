@@ -131,10 +131,10 @@ function drawBoard(
   const { w: W, h: H } = pageSize(options.layout);
   const T = (v: string) => pdfText(v, F.suite);
   const head = (page: number) => {
-    pdf.setFont(F.displayExtra, "bold");
-    pdf.setFontSize(18);
+    pdf.setFont(F.title, "bold");
+    pdf.setFontSize(17);
     pdf.setTextColor(ui.light.text);
-    pdf.text(T(board.title || t.untitled).toUpperCase(), MARGIN, MARGIN + 7);
+    pdf.text(T(board.title || t.untitled), MARGIN, MARGIN + 7);
     pdf.setFont(F.text, "normal");
     pdf.setFontSize(8);
     pdf.setTextColor(ui.light.textMuted);
@@ -207,10 +207,10 @@ export async function collectionPdf(name: string, boards: readonly BoardDoc[], o
   for (let page = 0; page < front; page++) {
     if (page > 0) pdf.addPage();
     if (page === 0) {
-      pdf.setFont(F.displayExtra, "bold");
-      pdf.setFontSize(28);
+      pdf.setFont(F.title, "bold");
+      pdf.setFontSize(26);
       pdf.setTextColor(ui.light.text);
-      pdf.text(T(name.toUpperCase()), MARGIN, MARGIN + 16);
+      pdf.text(T(name), MARGIN, MARGIN + 16);
       pdf.setFont(F.text, "normal");
       pdf.setFontSize(10);
       pdf.setTextColor(ui.light.textMuted);
