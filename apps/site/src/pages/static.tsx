@@ -5,10 +5,54 @@ import { it } from "../it";
 import { renderDocument, type Assets } from "../html";
 import { showcaseBoard } from "../showcase";
 import { BoardFrame } from "./BoardFrame";
-import { absolute, APP_URL, PRODUCT_KEYS, SITE_URL, type ProductKey, type StaticPage } from "../site";
+import {
+  absolute,
+  APP_URL,
+  hasVideo,
+  PRODUCT_KEYS,
+  SITE_URL,
+  VIDEO_SIZE,
+  videoFiles,
+  type ProductKey,
+  type StaticPage,
+  type VideoProduct,
+} from "../site";
 
 /** The product's icon (copied from @trama/tokens by the build). */
 const iconOf = (k: ProductKey) => `/brand/${k}-icon.svg`;
+
+/** A short video of the app: nothing loads before it is on screen (`preload="none"`, src/client/video.ts). */
+function AppVideo({ product }: { product: VideoProduct }) {
+  const files = videoFiles(product);
+  return (
+    <figure className="app-video">
+      <video
+        data-autoplay
+        loop
+        muted
+        playsInline
+        preload="none"
+        poster={files.poster}
+        width={VIDEO_SIZE.width}
+        height={VIDEO_SIZE.height}
+      >
+        <source src={files.webm} type="video/webm" />
+        <source src={files.mp4} type="video/mp4" />
+      </video>
+      <figcaption>{it.videos[product]}</figcaption>
+    </figure>
+  );
+}
+
+function Points({ points }: { points: readonly string[] }) {
+  return (
+    <ul className="row-points">
+      {points.map((point) => (
+        <li key={point}>{point}</li>
+      ))}
+    </ul>
+  );
+}
 
 function Home({ hero }: { hero: BoardView }) {
   const h = it.home;
@@ -54,12 +98,9 @@ function Home({ hero }: { hero: BoardView }) {
                     {it.cta.discover} {p.name}
                   </a>
                 </p>
+                {hasVideo(k) && <Points points={p.points} />}
               </div>
-              <ul className="row-points">
-                {p.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
+              {hasVideo(k) ? <AppVideo product={k} /> : <Points points={p.points} />}
             </article>
           );
         })}
@@ -125,11 +166,8 @@ function Product({ product }: { product: ProductKey }) {
       </p>
       <h1>{p.payoff}</h1>
       <p className="lead">{p.description}</p>
-      <ul className="row-points">
-        {p.points.map((point) => (
-          <li key={point}>{point}</li>
-        ))}
-      </ul>
+      {hasVideo(product) && <AppVideo product={product} />}
+      <Points points={p.points} />
       <p className="actions">
         <a className="button primary" href={APP_URL}>
           {it.cta.start}
@@ -249,7 +287,7 @@ export function renderStaticPage(page: StaticPage, assets: Assets, year?: number
         },
         <Home hero={boardView(showcaseBoard(), it.home.heroLabel)!} />,
         assets,
-        { ...opts, scripts: [assets.player] },
+        { ...opts, scripts: [assets.player, assets.video] },
       );
     case "product": {
       const p = it.products[page.product];
@@ -262,7 +300,7 @@ export function renderStaticPage(page: StaticPage, assets: Assets, year?: number
         },
         <Product product={page.product} />,
         assets,
-        opts,
+        hasVideo(page.product) ? { ...opts, scripts: [assets.video] } : opts,
       );
     }
     case "plans":

@@ -5,12 +5,20 @@ import { it } from "../it";
 import { APP_URL } from "../site";
 import { BoardFrame } from "./BoardFrame";
 
+/** The Open Graph picture of a shared board (written on request by the function). */
+export const sharedImagePath = (slug: string) => `/b/${slug}.png`;
+
 /** The page of a shared board, or `null` when its document cannot be read. */
-export function renderSharedBoard(title: string, raw: unknown, assets: Assets): string | null {
+export function renderSharedBoard(slug: string, title: string, raw: unknown, assets: Assets): string | null {
   const view = boardView(raw, title);
   if (!view) return null;
   return renderDocument(
-    { title: `${title} · ${it.shared.titleSuffix}`, description: it.shared.description, noindex: true },
+    {
+      title: `${title} · ${it.shared.titleSuffix}`,
+      description: it.shared.description,
+      noindex: true,
+      image: { path: sharedImagePath(slug), alt: it.og.boardAlt(title) },
+    },
     <section className="board-page">
       <h1>{title}</h1>
       <BoardFrame view={view} id="board-doc" />

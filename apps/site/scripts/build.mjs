@@ -6,6 +6,7 @@
  * The fixed pages are rendered by the same server bundle the function uses.
  */
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
@@ -24,7 +25,17 @@ const manifest = JSON.parse(readFileSync(join(staticDir, ".vite/manifest.json"),
 const assets = {
   css: `/${manifest["src/client/site.css"].file}`,
   player: `/${manifest["src/client/player.ts"].file}`,
+  video: `/${manifest["src/client/video.ts"].file}`,
 };
+// The two fonts above the fold (S6, Lighthouse): Archivo for the titles, Inter 400 for the text, read from the built CSS.
+{
+  const css = readFileSync(join(staticDir, assets.css), "utf8");
+  assets.fonts = [/archivo-latin-wdth-normal-[\w-]+\.woff2/, /inter-latin-400-normal-[\w-]+\.woff2/].map((re) => {
+    const name = re.exec(css)?.[0];
+    if (!name) throw new Error(`carattere non trovato nel CSS: ${re}`);
+    return `/assets/${name}`;
+  });
+}
 rmSync(join(staticDir, ".vite"), { recursive: true });
 // The brand's files from @trama/tokens (one source, not copied into the repo).
 mkdirSync(join(staticDir, "brand"), { recursive: true });
@@ -63,15 +74,22 @@ writeFileSync(
   ),
 );
 writeFileSync(join(funcDir, "package.json"), JSON.stringify({ type: "module" }));
+const server = await import(pathToFileURL(join(funcDir, "index.mjs")).href);
+// Open Graph pictures (S6): resvg as WebAssembly and the TTF fonts of @trama/tokens, next to the function.
+const require = createRequire(import.meta.url);
+copyFileSync(require.resolve("@resvg/resvg-wasm/index_bg.wasm"), join(funcDir, "resvg.wasm"));
+mkdirSync(join(funcDir, "fonts"));
+for (const name of server.OG_FONTS)
+  copyFileSync(join(root, "../../packages/tokens/fonts/pdf", name), join(funcDir, "fonts", name));
 
 // 3. Fixed pages, from the server bundle.
-const server = await import(pathToFileURL(join(funcDir, "index.mjs")).href);
 const files = server.staticFiles();
 for (const { file, body } of files) {
   mkdirSync(join(staticDir, file, ".."), { recursive: true });
   writeFileSync(join(staticDir, file), body);
 }
 writeFileSync(join(staticDir, "robots.txt"), server.robotsTxt());
+writeFileSync(join(staticDir, "og.png"), await server.ogFromDir(funcDir)(server.siteOgCard()));
 
 // 4. Routes.
 const pages = files.map((f) => f.file).filter((f) => f.endsWith(".html") && f !== "index.html" && f !== "404.html");

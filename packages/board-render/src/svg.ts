@@ -49,7 +49,11 @@ export function pathData(d: readonly PathCmd[]): string {
           parts.push(`M${fmt(sx)} ${fmt(sy)}`);
           start = { x: sx, y: sy };
         } else if (Math.hypot(cur.x - sx, cur.y - sy) > 1e-6) parts.push(`L${fmt(sx)} ${fmt(sy)}`);
-        const sweep = Math.abs(cmd.a1 - cmd.a0);
+        // Canvas sweeps from a0 to a1 in the drawing direction, wrapping around the circle: the angle covered is
+        // (a1 − a0) mod 2π clockwise, (a0 − a1) mod 2π anticlockwise (not |a1 − a0|, which flips arcs across ±π).
+        const TAU = 2 * Math.PI;
+        const raw = cmd.ccw ? cmd.a0 - cmd.a1 : cmd.a1 - cmd.a0;
+        const sweep = raw >= TAU ? TAU : ((raw % TAU) + TAU) % TAU;
         const large = sweep > Math.PI ? 1 : 0;
         parts.push(`A${fmt(cmd.r)} ${fmt(cmd.r)} 0 ${large} ${cmd.ccw ? 0 : 1} ${fmt(ex)} ${fmt(ey)}`);
         cur = { x: ex, y: ey };

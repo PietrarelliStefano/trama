@@ -7,6 +7,22 @@ export const APP_URL = "https://tramafootball.app";
 export type ProductKey = keyof typeof it.products;
 export const PRODUCT_KEYS = ["board", "train", "squad", "match"] as const satisfies readonly ProductKey[];
 
+/**
+ * The products with a short video of the app (S6, recorded by scripts/record-videos.mjs into `public/media/`):
+ * Trama Match is a Mac app in another repository, so it has none here.
+ */
+export const VIDEO_PRODUCTS = ["board", "train", "squad"] as const satisfies readonly ProductKey[];
+export type VideoProduct = (typeof VIDEO_PRODUCTS)[number];
+export const hasVideo = (k: ProductKey): k is VideoProduct => (VIDEO_PRODUCTS as readonly string[]).includes(k);
+/** The files of a video: WebM first (smaller where it plays), MP4 for Safari, the poster shown before it loads. */
+export const videoFiles = (k: VideoProduct) => ({
+  webm: `/media/${k}.webm`,
+  mp4: `/media/${k}.mp4`,
+  poster: `/media/${k}.webp`,
+});
+/** Size of the encoded videos (scripts/record-videos.mjs). */
+export const VIDEO_SIZE = { width: 960, height: 600 } as const;
+
 export type StaticPage =
   | { kind: "home"; path: "/" }
   | { kind: "product"; path: string; product: ProductKey }

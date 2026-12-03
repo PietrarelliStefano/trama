@@ -3,6 +3,7 @@
  * with the document written in the HTML, in place of the SVG of the first frame. The home's action loops without
  * controls, and only while it is on screen; with «reduce motion» it stays on its first frame.
  */
+import "./zodConfig";
 import type { BoardDoc } from "@trama/board-core";
 import { defineBoardPlayer, type BoardPlayerElement } from "@trama/board-player";
 
