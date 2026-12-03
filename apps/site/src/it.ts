@@ -139,6 +139,28 @@ export const it = {
     heading: "Servizio non disponibile",
     text: "Non riusciamo a leggere la pagina in questo momento: riprova tra qualche minuto.",
   },
+  library: {
+    title: "Libreria di esercizi animati per il calcio · Trama Football",
+    description:
+      "Esercizi di calcio animati da guardare e riprodurre senza account: riscaldamento, possesso, costruzione, finalizzazione, transizioni, difesa e palle inattive.",
+    heading: "Libreria di esercizi",
+    lead: "Esercizi animati scelti da Trama: guardali fase per fase, senza account, e aprili in Trama Board per farli tuoi.",
+    empty: "Gli esercizi arrivano presto.",
+    categories: {
+      riscaldamento: "Riscaldamento",
+      possesso: "Possesso palla",
+      costruzione: "Costruzione dal basso",
+      finalizzazione: "Finalizzazione",
+      transizioni: "Transizioni",
+      difesa: "Fase difensiva",
+      "palle-inattive": "Palle inattive",
+    },
+    itemTitle: (title: string) => `${title}: esercizio animato · Trama Football`,
+    open: "Aprila in Trama Board",
+    more: (category: string) => `Altri esercizi: ${category}`,
+    back: "Tutta la libreria",
+    preview: (title: string) => `Anteprima di «${title}»`,
+  },
   board: {
     play: "Riproduci",
     fullscreen: "Schermo intero",

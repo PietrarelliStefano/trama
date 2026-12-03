@@ -1,6 +1,6 @@
 # Trama: piano del sito (corsia 5)
 
-> Stato: **approvato per la parte senza aspetto** (3 dicembre 2026, corsia 5 di `docs/ROADMAP.md` v3 §0). Riferimenti:
+> Stato: **S0–S4 fatti** (3 dicembre 2026); approvato per la parte senza aspetto (3 dicembre 2026, corsia 5 di `docs/ROADMAP.md` v3 §0). Riferimenti:
 > `BOARDMIND_PROGETTAZIONE.md` §16.4 (sezioni del sito), §9 (lavagne condivise), `ROADMAP.md` §5.4 (libreria pubblica),
 > `BRAND.md` (nomi, payoff, domini), `ARCHITETTURA.md` A4 (`apps/site` separato).
 > Ordine: S0–S4 subito (struttura, rotte, lavagne condivise, libreria pubblica, pagine indicizzabili, sitemap); S5–S6 (aspetto)

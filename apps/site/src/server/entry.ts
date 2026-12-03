@@ -4,7 +4,7 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { emptyData, memoryData, supabaseData, supabaseEnv, type SiteData } from "../data";
-import { DEMO_SHARED_SLUG, demoBoard } from "../demo";
+import { DEMO_SHARED_SLUG, demoBoard, demoLibrary } from "../demo";
 import type { Assets } from "../html";
 import { renderNotFound, renderStaticPage } from "../pages/static";
 import { fileOf, STATIC_PAGES } from "../site";
@@ -27,7 +27,7 @@ export function staticFiles(assets: Assets = __SITE_ASSETS__): { file: string; b
 /** The demo data of the local preview (scripts/serve.mjs). */
 export function demoData(): SiteData {
   const doc = demoBoard();
-  return memoryData({ [DEMO_SHARED_SLUG]: { title: doc.title, doc } });
+  return memoryData({ [DEMO_SHARED_SLUG]: { title: doc.title, doc } }, demoLibrary());
 }
 
 /** Supabase when configured, nothing otherwise (previews): the function never fails for a missing variable. */
