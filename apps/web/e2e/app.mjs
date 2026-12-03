@@ -2717,7 +2717,7 @@ try {
       (await shop.evaluate(() => window.__paddle.env)) === "sandbox",
       "vendita accesa: Paddle.js in sandbox, prezzo annuale di Paddle per il paese del cliente",
     );
-    await shop.getByRole("radio", { name: "Mensile" }).click();
+    await shop.getByRole("radiogroup", { name: "Fatturazione" }).getByText("Mensile", { exact: true }).click();
     await shop.getByText("€ 4,99").waitFor({ timeout: 5000 });
     await shop.getByRole("button", { name: "Passa a Trama Board Pro" }).click();
     await shop.waitForFunction(() => window.__paddle.opened.length === 1, null, { timeout: 5000 });
