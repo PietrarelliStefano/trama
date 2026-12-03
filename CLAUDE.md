@@ -9,6 +9,7 @@ Prima di iniziare leggi `docs/STATO.md` (a che punto siamo, lavori aperti, error
 - `docs/MATCH_TRAIN_COLLEGAMENTO.md` (dalla partita all'allenamento: principi in Trama Match, riepilogo per principi, clip nelle sedute; tocca anche il repo `matchmind`)
 - `docs/SQUAD_BASE.md` (Trama Squad base: convocazioni, distinta, risultati, squalifiche)
 - `docs/BETA_ADMIN.md` (beta e dashboard amministratore: eventi a elenco chiuso, «Segnala», errori, schermate dell'admin; mai contenuti dei tester)
+- `docs/PIANO_SITO.md` (sito `tramafootball.com`, corsia 5: rotte, lavagne condivise, libreria pubblica con RLS, sitemap; aspetto dopo I2)
 - `docs/BRAND.md` (marchio e design system: nomi, colori per ruolo, caratteri Inter + Barlow Condensed, regole del campo, domini)
 
 Rispettale e aggiornale quando una decisione cambia.
