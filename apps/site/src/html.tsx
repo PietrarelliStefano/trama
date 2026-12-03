@@ -63,9 +63,6 @@ function SiteHeader() {
             <a href="/libreria">{it.nav.library}</a>
           </li>
           <li>
-            <a href="/piani">{it.nav.plans}</a>
-          </li>
-          <li>
             <button
               type="button"
               className="theme-toggle"
@@ -78,7 +75,7 @@ function SiteHeader() {
           </li>
           <li>
             <a className="primary" href={APP_URL}>
-              {it.nav.signIn}
+              {it.cta.start}
             </a>
           </li>
         </ul>
@@ -96,9 +93,6 @@ function SiteFooter({ year }: { year: number }) {
             <a href={it.products[k].path}>{it.products[k].name}</a>
           </li>
         ))}
-        <li>
-          <a href="/piani">{it.nav.plans}</a>
-        </li>
         <li>
           <a href="/libreria">{it.nav.library}</a>
         </li>

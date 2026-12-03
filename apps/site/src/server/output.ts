@@ -18,7 +18,7 @@ export const FUNCTION_ROUTES = [
   "/libreria/[a-z0-9-]+(?:\\.svg|\\.png)?",
 ] as const;
 
-/** `pages`: the fixed pages other than the home and 404 (`piani.html`…), served without `.html`. */
+/** `pages`: the fixed pages other than the home and 404 (`contatti.html`…), served without `.html`. */
 export function outputConfig(pages: readonly string[]) {
   return {
     version: 3,
@@ -26,6 +26,8 @@ export function outputConfig(pages: readonly string[]) {
       { src: "/(.*)", headers: SECURITY_HEADERS, continue: true },
       { src: "/assets/(.*)", headers: { "Cache-Control": "public, max-age=31536000, immutable" }, continue: true },
       { src: "/accedi/?", status: 302, headers: { Location: APP_URL } },
+      // No prices while the beta is free (docs/PIANO_BETA_PUBBLICA.md, block 5): the old plans page goes to the home.
+      { src: "/piani/?", status: 308, headers: { Location: "/" } },
       // One address per page: no trailing slash, no `.html`.
       { src: "/(.+)/", status: 308, headers: { Location: "/$1" } },
       { src: "/(.+)\\.html", status: 308, headers: { Location: "/$1" } },

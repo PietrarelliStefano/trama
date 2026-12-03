@@ -12,8 +12,6 @@ export const it = {
     theme: "Cambia tema chiaro o scuro",
     products: "Prodotti",
     library: "Libreria",
-    plans: "Piani",
-    signIn: "Accedi",
   },
   footer: {
     label: "Piè di pagina",
@@ -25,8 +23,9 @@ export const it = {
     /** Company name and seat (BOARDMIND_PROGETTAZIONE §16.4): shown when Stefano gives them. */
     company: "",
   },
+  /** «Entra gratis» is the site's only call to action (public beta, docs/PIANO_BETA_PUBBLICA.md block 5). */
   cta: {
-    start: "Inizia gratis",
+    start: "Entra gratis",
     noCard: "Nessuna carta richiesta",
     discover: "Scopri",
   },
@@ -39,8 +38,11 @@ export const it = {
     /** Index of the heading line in the accent colour. */
     accentLine: 1,
     lead: "Una trama sola: programmi la settimana, disegni l'esercizio, prepari la partita e la rivedi.",
-    /** Beta (03/12): who arrives from Instagram knows what they are trying. */
-    beta: { label: "Beta", text: "Si usa gratis, e le segnalazioni dei primi allenatori decidono cosa arriva dopo." },
+    /** The public beta (block 5): above the heading, who arrives from Instagram knows what they are trying. */
+    beta: {
+      label: "Beta gratuita",
+      text: "Tutta la suite gratis, e le segnalazioni dei primi allenatori decidono cosa arriva dopo.",
+    },
     where: "Nel browser, su computer, iPad e telefono. Trama Match sul Mac.",
     heroLabel: "Un'azione disegnata con Trama Board",
     rowsLabel: "Le app della suite",
@@ -67,7 +69,7 @@ export const it = {
     faq: [
       {
         q: "Quanto costa?",
-        a: "Si comincia gratis, senza carta: lavagne illimitate, esercizi animati e la settimana di allenamento. I piani a pagamento tolgono il marchio dai video e aggiungono funzioni.",
+        a: "Niente: durante la beta Trama Board, Trama Train e Trama Squad si usano gratis, senza carta. Quando la beta finirà lo diremo almeno 30 giorni prima, e nessuno passa a qualcosa di diverso senza sceglierlo.",
       },
       {
         q: "Serve installare qualcosa?",
@@ -90,10 +92,9 @@ export const it = {
         a: "Sì: un link in sola lettura che si apre senza account, oppure il video, l'immagine o il PDF esportati da Trama Board.",
       },
     ],
-    plansHeading: "Si comincia gratis",
-    plansText:
-      "Il piano gratuito resta gratuito. Pro toglie il marchio dai video e aggiunge effetti, presentazione e lavagne dall'AI.",
-    plansLink: "Confronta i piani",
+    freeHeading: "Gratis durante la beta",
+    freeText:
+      "Settimana, sedute, lavagne animate, convocazioni e distinta: tutta la suite, gratis, con un account Google o un link via email.",
     libraryHeading: "Esercizi animati, gratis",
     libraryText: "Una raccolta di esercizi da guardare e riprodurre senza account, pronti da aprire in Trama Board.",
     libraryLink: "Apri la libreria",
@@ -156,50 +157,6 @@ export const it = {
         "Dalla partita alla settimana di allenamento",
       ],
     },
-  },
-  plans: {
-    title: "Piani e prezzi di Trama Football",
-    description:
-      "Trama Board gratuito o Pro, mensile o annuale: cosa cambia tra i piani. Coach per chi allena e prepara la partita, Club per le società.",
-    heading: "Piani",
-    lead: "Si comincia gratis, senza carta. Pro toglie il marchio e aggiunge gli strumenti per presentare.",
-    tableLabel: "Confronto dei piani di Trama Board",
-    feature: "Funzione",
-    columns: [
-      { key: "free", name: "Gratuito", note: "Per sempre" },
-      { key: "monthly", name: "Pro mensile", note: "Consigliato" },
-      { key: "yearly", name: "Pro annuale", note: "Pagato una volta l'anno" },
-    ],
-    price: "Prezzo in arrivo",
-    free: "0 €",
-    start: "Inizia gratis",
-    yes: "Sì",
-    no: "No",
-    unlimited: "Illimitate",
-    /** One label per limit of Trama Board in @trama/plans (a test checks they match). */
-    limits: {
-      boards_max: "Lavagne salvate",
-      phases_max: "Fasi per lavagna",
-      export_max_height: "Video ed esportazioni fino a",
-      video_watermark: "Video senza marchio",
-      pdf_watermark: "PDF senza marchio",
-      svg: "Esportazione SVG",
-      effects: "Faro, Focus e disegno progressivo",
-      presentation: "Modalità presentazione",
-      ai_monthly: "Lavagne dall'AI al mese",
-    },
-    /** Limits shown inverted: the plan has «no mark» when the mark is off. */
-    inverted: ["video_watermark", "pdf_watermark"],
-    height: (px: number) => (px >= 2160 ? "4K" : `${px}p`),
-    othersHeading: "Per lo staff e le società",
-    others: [
-      {
-        name: "Coach",
-        text: "Trama Train, Trama Squad e Trama Board Pro insieme, per chi allena e prepara la partita.",
-      },
-      { name: "Club", text: "Più squadre, staff e giocatori della società, con i ruoli e i consensi." },
-    ],
-    soon: "In arrivo",
   },
   contacts: {
     title: "Contatti · Trama Football",
@@ -312,7 +269,7 @@ export const it = {
       {
         heading: "Gratis, senza impegno",
         paragraphs: [
-          "Durante la beta non si paga nulla e non chiediamo carte di pagamento. Quando la beta finirà ti avviseremo almeno 30 giorni prima, nell'app e per email, e ti diremo cosa resta gratuito e cosa no. Non passerai mai a un piano a pagamento senza sceglierlo tu.",
+          "Durante la beta non si paga nulla e non chiediamo carte di pagamento. Quando la beta finirà ti avviseremo almeno 30 giorni prima, nell'app e per email, e ti diremo cosa cambia. Nulla cambierà per il tuo account senza che tu lo scelga.",
         ],
       },
       {

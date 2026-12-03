@@ -6,8 +6,7 @@ import { DataError, LIBRARY_CATEGORIES, memoryData, supabaseData, supabaseEnv, t
 import { DEMO_SHARED_SLUG, demoBoard, demoLibrary } from "./demo";
 import { scriptJson } from "./html";
 import { it } from "./it";
-import { LIMITS as PLAN_LIMITS } from "@trama/plans";
-import { limitText, renderNotFound, renderStaticPage } from "./pages/static";
+import { renderNotFound, renderStaticPage } from "./pages/static";
 import { outputConfig, robotsTxt, SECURITY_HEADERS } from "./server/output";
 import { LIST_CACHE, respond, SHARED_CACHE, sitemapXml } from "./server/respond";
 import { absolute, APP_URL, fileOf, STATIC_PAGES, VIDEO_PRODUCTS, videoFiles } from "./site";
@@ -76,9 +75,9 @@ describe("fixed pages", () => {
 
   test("files: the home is index.html, the others are served without .html", () => {
     expect(STATIC_PAGES.map((p) => fileOf(p.path))).toContain("index.html");
-    expect(fileOf("/piani")).toBe("piani.html");
-    const config = outputConfig(["piani.html"]);
-    expect(config.overrides).toEqual({ "piani.html": { path: "piani" } });
+    expect(fileOf("/contatti")).toBe("contatti.html");
+    const config = outputConfig(["contatti.html"]);
+    expect(config.overrides).toEqual({ "contatti.html": { path: "contatti" } });
   });
 
   test("the 404 page is not indexed and links home", () => {
@@ -101,19 +100,34 @@ describe("fixed pages", () => {
     expect(html.match(/class="button primary"/g)).toHaveLength(2);
   });
 
-  test("plans: a label for every limit of Trama Board, values in words", () => {
-    const keys = new Set([...Object.keys(PLAN_LIMITS.board.free!), ...Object.keys(PLAN_LIMITS.board.pro!)]);
-    expect(new Set(Object.keys(it.plans.limits))).toEqual(keys);
-    expect(limitText("video_watermark", true)).toBe(it.plans.no);
-    expect(limitText("video_watermark", false)).toBe(it.plans.yes);
-    expect(limitText("boards_max", -1)).toBe(it.plans.unlimited);
-    expect(limitText("export_max_height", 2160)).toBe("4K");
-    const html = renderStaticPage(
-      STATIC_PAGES.find((p) => p.kind === "plans")!,
-      assets,
-    );
-    expect(html).toContain(it.plans.limits.effects);
-    expect(html).not.toMatch(/\d+[,.]\d+ €/);
+  test("public beta: «Entra gratis» is the only call to action, «Beta gratuita» above the heading", () => {
+    const home = renderStaticPage(STATIC_PAGES[0]!, assets);
+    const hero = home.slice(home.indexOf('class="hero-text"'), home.indexOf("</h1>"));
+    expect(hero).toContain(`<p class="beta-note"><strong>Beta gratuita</strong>`);
+    for (const page of STATIC_PAGES) {
+      const html = renderStaticPage(page, assets);
+      const ctas = [...html.matchAll(/<a class="(?:button )?primary" href="([^"]+)">([^<]+)<\/a>/g)];
+      expect(ctas.length, page.path).toBeGreaterThan(0);
+      for (const [, href, text] of ctas) {
+        expect(text, page.path).toBe("Entra gratis");
+        expect(href, page.path).toBe(APP_URL);
+      }
+    }
+  });
+
+  test("public beta: no prices, no buying, no paid plans on any page", () => {
+    const pages = [...STATIC_PAGES.map((p) => renderStaticPage(p, assets)), renderNotFound(assets)];
+    for (const html of pages) {
+      const text = html.replace(/<[^>]+>/g, " ");
+      expect(text).not.toMatch(/€|\beuro\b|prezz|acquist|abbonament|a pagamento|\bPro\b|\bpiani\b|Scegli Pro/i);
+      expect(html).not.toContain('href="/piani"');
+    }
+  });
+
+  test("public beta: /piani goes to the home with 308", () => {
+    const route = outputConfig([]).routes.find((r) => "src" in r && r.src === "/piani/?");
+    expect(route).toEqual({ src: "/piani/?", status: 308, headers: { Location: "/" } });
+    expect(STATIC_PAGES.map((p) => p.path)).not.toContain("/piani");
   });
 });
 
