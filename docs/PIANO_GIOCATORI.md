@@ -187,7 +187,7 @@ Come `MATCH_TRAIN_COLLEGAMENTO.md` §3 e §6, con queste scelte:
 ## 7. G5 — Piano Club
 
 Da `TRAIN_STAGIONE_E_GIOCATORI.md` §12, solo con una società pilota (ROADMAP §1 punto 5). In questa corsia:
-1. **Specifica** (sezione nuova di `TRAIN_STAGIONE_E_GIOCATORI.md` o documento a parte), da approvare con Stefano: campi e fasce orarie,
+1. **Specifica** (fatta: `docs/PIANO_CLUB.md`), da approvare con Stefano: campi e fasce orarie,
    identità del club (logo e colori della società usati da PDF, link e video), libreria della società con approvazione, modello di gioco
    comune, vista del DS, registro delle indisponibilità esteso (rimandato: richiede informativa dedicata).
 2. **Primo pezzo senza dati nuovi:** vista del DS (owner o coach di tutta la società): per ogni squadra presenze, carico di squadra e
@@ -199,12 +199,24 @@ Il resto aspetta la società pilota.
 ## 8. Cosa resta a Stefano
 
 - Scegliere il consulente privacy e mandargli `docs/INFORMATIVA_BOZZA.md`.
-- Per provare G1–G4 in produzione su una società sua: `insert into private.org_features (org_id, feature, enabled_by) values
-  ('<id>', 'players', 'stefano')` dall'editor SQL (e `delete` per spegnere).
-- Per le notifiche: generare le chiavi VAPID (`npx web-push generate-vapid-keys`) e metterle su Vercel con `CRON_SECRET` e
-  `SUPABASE_SECRET_KEY` (già usati da `beta-digest`); decidere cron di Vercel o `pg_net`.
-- Per le clip: confermare che le clip si allegano solo con la licenza Match (decisione aperta 3 di `MATCH_TRAIN_COLLEGAMENTO.md`) o anche
-  con Train Pro.
+- Gli interruttori, dall'editor SQL di Supabase (e `delete from private.org_features where ...` per spegnere):
+  `insert into private.org_features (org_id, feature, enabled_by) values ('<id della società>', '<funzione>', 'stefano')`.
+  `<funzione>` può essere:
+  - `players`: account di giocatori e genitori, consensi, F3, convocazione dall'app;
+  - `clips`: video nelle sedute;
+  - `club`: vista della società.
+- Notifiche:
+  - generare le chiavi VAPID (`npx web-push generate-vapid-keys`);
+  - su Vercel: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` e, per il client, `VITE_VAPID_PUBLIC_KEY`, oltre a `CRON_SECRET`
+    e `SUPABASE_SECRET_KEY`, già presenti;
+  - per far partire gli invii ogni 10 minuti, scrivere in `private.push_settings` l'indirizzo di `/api/push` e il segreto (pg_cron e
+    pg_net, perché il piano Hobby di Vercel non ha cron frequenti).
+- Clip:
+  - il cron giornaliero `/api/clips-purge` usa `CRON_SECRET` e `SUPABASE_SECRET_KEY`;
+  - decidere se le clip si allegano solo con la licenza Match (decisione aperta 3 di `MATCH_TRAIN_COLLEGAMENTO.md`) o anche con
+    Train Pro. Oggi bastano l'interruttore e lo staff giusto;
+  - per una società vera: il proprietario conferma le liberatorie dalla seduta, con il testo di `INFORMATIVA_BOZZA.md` §6.
+- Piano Club: approvare o correggere `docs/PIANO_CLUB.md` e trovare la società pilota.
 
 ---
 

@@ -9,6 +9,7 @@ import { it } from "../it";
 import { players } from "../store";
 import { ClipPlayer } from "./ClipPlayer";
 import { useOrgFeatures } from "./features";
+import { FilePick } from "../FilePick";
 
 const t = it.players;
 const MAX_BYTES = 25_000_000;
@@ -178,10 +179,7 @@ export function SessionClips({
                 </Select>
               </label>
             )}
-            <label className="field">
-              <span>{t.clipFile}</span>
-              <Input type="file" accept="video/mp4" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-            </label>
+            <FilePick key={clips.length} label={t.clipFile} accept="video/mp4" showName onFile={setFile} />
           </FieldRow>
           <FieldRow>
             <Button type="submit" variant="primary" disabled={busy || !file}>
