@@ -2109,6 +2109,46 @@ try {
   await susp.getByRole("button", { name: "Registra la squalifica" }).click();
   await page.getByText("Nessuna squalifica da registrare.").waitFor({ timeout: 5000 });
   check(true, "squalifica registrata come disponibilità");
+  // F3: season statistics; the squad's totals are the sum of the match reports (figures and minutes of the matches).
+  await nav.getByRole("tab", { name: "Statistiche" }).click();
+  const statsTable = page.getByRole("table", { name: "Giocatori" });
+  await statsTable.locator("tr", { hasText: "Giocatore Tre" }).waitFor({ timeout: 5000 });
+  const statsCells = async (who) =>
+    (await statsTable.locator("tr", { hasText: who }).locator("td").allTextContents()).map((x) => x.trim());
+  const treCells = await statsCells("Giocatore Tre");
+  const fromReports = await page.evaluate(async () => {
+    const c = window.tramaTestCore;
+    const team = (await c.listTeams()).find((t) => t.name === "U19 Prova");
+    const ids = new Set((await c.listPlayers(team.id)).map((p) => p.id));
+    const matches = (await c.listEvents(team.id)).filter((e) => e.kind === "match").map((e) => e.id);
+    const figures = (await c.listMatchPlayers(matches)).filter((f) => ids.has(f.playerId));
+    const minutes = (await c.listAttendanceFor(matches))
+      .filter((a) => ids.has(a.playerId))
+      .reduce((s, a) => s + (a.minutes ?? 0), 0);
+    const sum = (k) => figures.reduce((s, f) => s + Number(f[k]), 0);
+    return `${minutes} minuti, ${sum("goals")} gol, ${sum("assists")} assist, ${sum("yellow")} ammonizioni, ${sum("red")} espulsioni`;
+  });
+  const statsTotals = await page.getByText("Totale della rosa:").textContent();
+  check(
+    treCells.includes("90") && treCells.includes("2") && statsTotals.includes(fromReports),
+    `statistiche di stagione: minuti e gol, totali uguali ai report (${statsTotals} | ${fromReports})`,
+  );
+  check(
+    (await statsTable.locator("tr", { hasText: "Giocatore Sei" }).textContent()).includes("Squalificato") &&
+      (await page.getByRole("list", { name: "Da tenere d'occhio" }).textContent()).includes("Giocatore Sei"),
+    "il giocatore squalificato è in evidenza nelle statistiche",
+  );
+  check(
+    (await page.locator(".tu-stat", { hasText: "Punti" }).textContent()).startsWith("3"),
+    "punti della squadra dal risultato",
+  );
+  await pick(page.getByLabel("Ordina per"), "Gol");
+  check(
+    (await statsTable.locator("tbody tr").first().textContent()).includes("Giocatore Tre"),
+    "statistiche ordinate per gol",
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-statistiche.png`, fullPage: true });
+  await nav.getByRole("tab", { name: "Classifica e squalifiche" }).click();
   // Parity with TrainMind: the league table, copied by the coach, and the position in the week (same page).
   await page.getByRole("button", { name: "Inserisci la classifica" }).click();
   await page.getByRole("button", { name: "Aggiungi una squadra" }).click();
@@ -2236,7 +2276,7 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-cerca.png` });
   const options = await palette.getByRole("option").allTextContents();
   const pages = ["Oggi", "Settimana", "Stagione", "Metodo e modello", "Libreria", "Partite"];
-  pages.push("Classifica e squalifiche", "Rosa", "Calendario", "Staff", "Lavagne");
+  pages.push("Statistiche", "Classifica e squalifiche", "Rosa", "Calendario", "Staff", "Lavagne");
   const missing = pages.filter((p) => !options.some((o) => o.startsWith(p)));
   check(missing.length === 0, `⌘K raggiunge ogni pagina della suite ${missing.join(", ")}`);
   check(

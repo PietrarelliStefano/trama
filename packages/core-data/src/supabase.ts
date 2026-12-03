@@ -10,6 +10,7 @@ import {
   readReview,
   readWeekPlan,
   type MatchReview,
+  type SeasonStats,
   type TrainProfile,
   type WeekPlan,
 } from "@trama/method";
@@ -1191,6 +1192,13 @@ export class CoreData {
       const ins = await this.db.from("match_players").insert(rows);
       if (ins.error) throw coreError(ins.error);
     }
+  }
+
+  /** Season statistics of the team (F3, docs/SQUAD_BASE.md §4.3), from the database's `season_stats`. */
+  async seasonStats(teamId: string, from: string, to: string, competition: string | null = null): Promise<SeasonStats> {
+    return must(
+      await this.db.rpc("season_stats", { p_team: teamId, p_from: from, p_to: to, p_competition: competition }),
+    ) as SeasonStats;
   }
 
   async getDisciplineRule(teamId: string): Promise<DisciplineRuleRow> {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suspensionsDue } from "./discipline";
+import { cautioned, suspensionsDue } from "./discipline";
 
 const rule = { yellowLimit: 3, redMatches: 1 };
 
@@ -26,5 +26,24 @@ describe("suspensions from cards", () => {
       suspensionsDue(cards, { yellowLimit: 5, redMatches: 2 }, [{ playerId: "b", afterMatch: "2026-10-18" }]),
     ).toEqual([]);
     expect(suspensionsDue(cards, { yellowLimit: 5, redMatches: 2 })[0]!.matches).toBe(2);
+  });
+});
+
+describe("players one yellow away (diffidati)", () => {
+  it("counts the yellows as the suspensions do and flags limit − 1, 2·limit − 1…", () => {
+    const cards = [
+      { date: "2026-10-04", playerId: "a", yellow: 1, red: false },
+      { date: "2026-10-11", playerId: "a", yellow: 1, red: false },
+      { date: "2026-10-04", playerId: "b", yellow: 2, red: false },
+      { date: "2026-10-11", playerId: "b", yellow: 1, red: false },
+      { date: "2026-10-04", playerId: "c", yellow: 1, red: true },
+      { date: "2026-10-11", playerId: "c", yellow: 1, red: false },
+      ...[1, 2, 3, 4, 5].map((k) => ({ date: `2026-11-0${k}`, playerId: "d", yellow: 1, red: false })),
+    ];
+    expect(cautioned(cards, rule)).toEqual([
+      { playerId: "a", yellows: 2 },
+      { playerId: "d", yellows: 5 },
+    ]);
+    expect(cautioned(cards, { yellowLimit: 2, redMatches: 1 }).map((x) => x.playerId)).toEqual(["b", "c", "d"]);
   });
 });

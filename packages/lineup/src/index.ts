@@ -27,5 +27,5 @@ export {
   sessionSystems,
 } from "./teams";
 export type { ConditionReason, PlayerCondition, Random, SplitTeam, StartersSplit } from "./teams";
-export { suspensionsDue } from "./discipline";
+export { cautioned, suspensionsDue } from "./discipline";
 export type { DisciplineRule, MatchCards, SuspensionDue } from "./discipline";

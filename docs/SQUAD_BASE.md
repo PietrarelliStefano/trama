@@ -98,6 +98,32 @@ Obiettivo: mandare la convocazione su WhatsApp in dieci secondi, senza account d
 - **Accettazione:** test del disegno (con 30 nomi nessun testo esce dal riquadro né si sovrappone, nei due formati); e2e:
   immagine scaricata nei due formati (PNG 1080×1080 e 1080×1920), nessuna richiesta di rete durante la creazione.
 
+## 4.3 Statistiche di stagione (F3, aggiunto il 03/12/2026)
+
+- **Dove:** Partite › «Statistiche» (`#/partite/statistiche`; non «Stagione», che in Train è già la scheda della
+  programmazione). Periodo: la stagione della squadra (`teams.season` «2026/27» → 1/7–30/6), altrimenti quella che
+  contiene oggi. Filtro per competizione (quelle scritte sulle partite), ordinamento (minuti, presenze, gol, assist,
+  ammonizioni, allenamenti, cognome), stampa del browser.
+- **Dati:** nessuna tabella nuova. RPC `season_stats(p_team, p_from, p_to, p_competition)` (security invoker: valgono le
+  RLS delle tabelle, e solo lo staff della squadra la chiama) restituisce un JSON `{ players, team }`. La stessa funzione
+  pura è `seasonStats` in `@trama/method`, usata da `MemoryCoreData`; `supabase/tests/zz_season_stats.sql` e
+  `seasonStats.test.ts` hanno gli stessi dati e gli stessi risultati attesi (test di confronto: si cambiano insieme).
+- **Regole:** partite con la data locale (Europe/Rome) nel periodo e, se scelta, della competizione (spazi ai lati non
+  contano); convocato = convocazione con risposta diversa da «No»; presenza = minuti > 0; titolare = nei posti della
+  distinta; gol, assist e ammonizioni sommati, espulsioni contate da `match_players`; allenamenti: solo quelli con le
+  presenze prese, dal primo evento in cui il giocatore ha una presenza registrata (chi arriva a stagione in corso non
+  risulta assente prima), presente = presente o in ritardo. Squadra: solo partite con i due gol (3 punti la vittoria, 1
+  il pari), andamento come punti dopo ogni partita; le partite già giocate senza risultato si contano a parte.
+- **In evidenza:** diffidati = a un'ammonizione dalla squalifica (`cautioned` in `@trama/lineup`, contate come in
+  `suspensionsDue`: due nello stesso incontro sono un'espulsione e non si sommano); squalificati = squalifica registrata
+  non ancora scontata, anche se parte dalla prossima partita.
+- **Casi limite:** aggregati e ospiti non sono in rosa, quindi non entrano mai; partite senza risultato fuori dai punti;
+  giocatore arrivato a stagione in corso (sopra). Due competizioni con regole di squalifica diverse: la regola resta una
+  per squadra, contata su tutte le competizioni (come le squalifiche proposte); regole per competizione, se serviranno,
+  con una tabella nuova.
+- **Accettazione:** e2e: i totali della rosa (minuti, gol, assist, ammonizioni, espulsioni) coincidono con la somma dei
+  report delle partite; lo squalificato è in evidenza; l'ordinamento per gol mette in cima il marcatore.
+
 ## 5. Fuori da questo blocco
 
 Risposta dei giocatori dall'app e notifiche (fase C), classifica e report partita (Squad completa, fase E), statistiche di
