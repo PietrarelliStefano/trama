@@ -75,6 +75,7 @@ import {
 import { spaceCheck } from "./space";
 import { useSession } from "../../session";
 import { groupInputs, sessionScope } from "./groups";
+import { SessionClips } from "../../players/SessionClips";
 import { ShareButton } from "./ShareButton";
 import { adaptSession, drawExercise, proposeExercise, proposeSession } from "./ai/aiClient";
 import { useAi } from "../../rights";
@@ -1356,6 +1357,14 @@ export function SessionPanel({
     <section className={page ? "stack session-page" : "panel stack"} aria-label={t.session}>
       {header}
       {tab === "sheet" && sheet}
+      {tab === "sheet" && (
+        <SessionClips
+          eventId={item.event.id}
+          team={team}
+          groups={doc.groups.map((g) => ({ id: g.id, name: g.name }))}
+          canEdit={canEdit}
+        />
+      )}
       {tab === "edit" && canEdit && edit}
       {tab === "after" && afterTab}
       {error && (

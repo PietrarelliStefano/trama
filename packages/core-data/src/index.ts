@@ -177,6 +177,8 @@ export type {
   PlayersApi,
   MyDay,
   MyCallup,
+  MySessions,
+  SessionClip,
   PushKeys,
   WellnessAnswers,
 } from "./players";

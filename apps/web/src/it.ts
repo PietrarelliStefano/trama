@@ -2271,7 +2271,6 @@ export const it = {
     choose: "Giocatore",
     none: "Nessun giocatore collegato a questo account. Se hai ricevuto un link dallo staff, aprilo di nuovo.",
     signOut: "Esci",
-    soon: "Arriva presto.",
     privacyIntro:
       "I consensi si danno e si revocano qui, in un tocco. Revocare non cambia nulla per la partecipazione agli allenamenti.",
     draft: "Testo in bozza: l'informativa definitiva arriverà dopo la revisione del consulente.",
@@ -2335,6 +2334,35 @@ export const it = {
     // Staff, in the call-up
     fromApp: { player: "dal giocatore", guardian: "dal genitore" } as Record<string, string>,
     notify: "Avvisa i convocati",
+    // G4: clips in the sessions (staff)
+    clipsTitle: "Video della partita",
+    clipsIntro: "Fino a 6 video MP4 di 30 secondi al massimo (25 MB): si cancellano da soli 60 giorni dopo la seduta.",
+    clipsStaffOnly:
+      "Per ora li vede solo lo staff: i giocatori li vedranno quando il proprietario della società avrà confermato le liberatorie per le riprese.",
+    clipsReleaseText:
+      "La società dichiara di avere raccolto le liberatorie per le riprese video di tutti i tesserati che compaiono nelle clip (per i minori, di chi esercita la responsabilità genitoriale), di caricare solo riprese proprie o autorizzate e di togliere le clip su richiesta dell'interessato.",
+    clipsConfirm: "Conferma le liberatorie (solo il proprietario)",
+    clipsReleased: (date: string) => `Liberatorie confermate il ${date}: i giocatori del gruppo vedono i video.`,
+    clipsUnconfirm: "Ritira la conferma",
+    clipTitle: "Titolo",
+    clipGroup: "Gruppo",
+    clipFile: "File MP4",
+    clipAdd: "Carica il video",
+    clipUploading: "Caricamento…",
+    clipTooLong: "Il video dura più di 30 secondi: taglialo prima di caricarlo.",
+    clipTooBig: "Il video pesa più di 25 MB.",
+    clipNotMp4: "Serve un file MP4.",
+    clipDelete: (title: string) => `Elimina «${title}»`,
+    clipMeta: (seconds: number, group: string) => `${seconds} s · ${group}`,
+    clipOpen: (title: string) => `Guarda «${title}»`,
+    clipsNone: "Nessun video per questa seduta.",
+    // G4: «Sedute» of the player
+    sessionsTitle: "Sedute",
+    sessionsNone: "Nessuna seduta negli ultimi 60 giorni.",
+    sessionsVideoOff: "Video non disponibile.",
+    sessionsVideoRelease: "Video non disponibile: la società non ha ancora confermato le liberatorie per le riprese.",
+    sessionsVideoConsent: "Video non disponibile: serve il consenso del genitore per i video (scheda Privacy).",
+    sessionsNoClips: "Nessun video per il tuo gruppo.",
     notified: (n: number) =>
       n === 0
         ? "Nessun avviso da mandare (già mandato o nessun dispositivo)"

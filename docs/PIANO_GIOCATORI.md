@@ -172,8 +172,11 @@ Come `MATCH_TRAIN_COLLEGAMENTO.md` §3 e §6, con queste scelte:
   controlla 6 clip per seduta, 30 secondi, 25 MB e la quota di 3 GB per squadra. Da Trama Match lo stesso flusso, più tardi.
 - Lettura: URL firmati di 10 minuti chiesti allo Storage dal client; la policy di lettura dello Storage ripete le regole della tabella
   (staff; giocatore o genitore solo se nel gruppo della seduta, liberatorie confermate e, per i minori, consenso `video`).
-- Conservazione: `delete_after` = giorno della seduta + 60. Le righe scadute le cancella pg_cron; i file li cancella `api/clips-purge.ts`
-  (cron, chiave segreta, API dello Storage) leggendo l'elenco da `clips_expired()` (solo `service_role`).
+- Conservazione: `delete_after` = giorno della seduta + 60. Una clip scaduta sparisce subito per tutti; `api/clips-purge.ts` (cron
+  giornaliero di Vercel, chiave segreta) legge da `clips_expired()` (solo `service_role`) i file scaduti e quelli di righe già
+  eliminate (dallo staff o con la seduta: il percorso resta in `private.clip_trash`), li cancella con l'API dello Storage e poi
+  conferma con `clips_purged()`, che toglie le righe. Niente pg_cron per le clip: le righe si tolgono solo dopo i file, così non
+  restano file senza riga (decisione del 03/12, G4).
 - App: nella seduta (staff) la sezione «Video della partita» (carica, titolo, gruppo, elimina); nell'app del giocatore, in «Sedute», le
   clip della sua seduta o «video non disponibile».
 - Test `zz_session_clips.sql`: settima clip rifiutata; giocatore senza liberatorie non vede; minore senza consenso `video` non vede; con

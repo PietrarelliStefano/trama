@@ -8,6 +8,10 @@
     {
       "path": "/api/beta-digest",
       "schedule": "13 6 * * 1"
+    },
+    {
+      "path": "/api/clips-purge",
+      "schedule": "47 3 * * *"
     }
   ],
   "headers": [
