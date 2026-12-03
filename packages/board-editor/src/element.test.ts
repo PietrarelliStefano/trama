@@ -158,3 +158,82 @@ describe("<trama-board-editor> layout of §16.1", () => {
     expect($(".inspector")!.hidden).toBe(false);
   });
 });
+
+describe("<trama-board-editor> reordering phases by dragging (§16.1)", () => {
+  /** Three phases with different captions, tiles 100 px wide with a 6 px gap. */
+  function threePhases() {
+    const m = mount(createBoard());
+    const c = m.el.controller;
+    c.addPhase();
+    c.setPhaseProps({ caption: "uno" });
+    c.addPhase();
+    c.setPhaseProps({ caption: "due" });
+    c.setPhase(0);
+    m.$$(".thumb").forEach((t, k) => {
+      t.getBoundingClientRect = () => ({ left: k * 106, width: 100, top: 0, height: 60 }) as DOMRect;
+      t.setPointerCapture = () => {};
+    });
+    return m;
+  }
+  const pointer = (t: HTMLElement, type: string, x: number, init: PointerEventInit = {}) =>
+    t.dispatchEvent(
+      new PointerEvent(type, { clientX: x, clientY: 30, pointerId: 1, bubbles: true, pointerType: "mouse", ...init }),
+    );
+  const captions = (doc: BoardDoc) => doc.phases.map((p) => p.caption);
+
+  it("moves a phase to the gap where the mouse is released", () => {
+    const { el, $$ } = threePhases();
+    const first = $$(".thumb")[0]!;
+    pointer(first, "pointerdown", 50);
+    pointer(first, "pointermove", 200);
+    expect(first.classList.contains("dragging")).toBe(true);
+    pointer(first, "pointermove", 300);
+    expect($$(".thumb")[2]!.classList.contains("drop-after")).toBe(true);
+    pointer(first, "pointerup", 300);
+    first.click(); // the click after the drag does not select anything
+    expect(captions(el.doc)).toEqual(["uno", "due", undefined]);
+    expect(el.controller.phase).toBe(2);
+    expect($$(".dragging, .drop-before, .drop-after")).toHaveLength(0);
+    // One undo puts the order back.
+    el.controller.undo();
+    expect(captions(el.doc)).toEqual([undefined, "uno", "due"]);
+  });
+
+  it("a click without moving still selects the phase", () => {
+    const { el, $$ } = threePhases();
+    const second = $$(".thumb")[1]!;
+    pointer(second, "pointerdown", 150);
+    pointer(second, "pointerup", 151);
+    second.click();
+    expect(el.controller.phase).toBe(1);
+    expect(captions(el.doc)).toEqual([undefined, "uno", "due"]);
+  });
+
+  it("Escape cancels the drag", () => {
+    const { el, $$ } = threePhases();
+    const last = $$(".thumb")[2]!;
+    pointer(last, "pointerdown", 250);
+    pointer(last, "pointermove", 10);
+    expect($$(".thumb")[0]!.classList.contains("drop-before")).toBe(true);
+    key(el, "Escape");
+    pointer(last, "pointerup", 10);
+    expect(captions(el.doc)).toEqual([undefined, "uno", "due"]);
+  });
+
+  it("with a finger a swipe scrolls, a hold and then a drag reorders", async () => {
+    const { el, $$ } = threePhases();
+    const touch = { pointerType: "touch" };
+    const last = $$(".thumb")[2]!;
+    pointer(last, "pointerdown", 250, touch);
+    pointer(last, "pointermove", 10, touch);
+    pointer(last, "pointerup", 10, touch);
+    expect(captions(el.doc)).toEqual([undefined, "uno", "due"]);
+
+    pointer(last, "pointerdown", 250, touch);
+    await new Promise((r) => setTimeout(r, 350));
+    expect(last.classList.contains("dragging")).toBe(true);
+    pointer(last, "pointermove", 10, touch);
+    pointer(last, "pointerup", 10, touch);
+    expect(captions(el.doc)).toEqual(["due", undefined, "uno"]);
+  });
+});

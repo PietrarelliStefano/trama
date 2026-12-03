@@ -81,6 +81,7 @@ export const it = {
   zoomReset: "Adatta",
   phaseLeft: "Sposta a sinistra",
   phaseRight: "Sposta a destra",
+  dragPhase: "Trascina per cambiare l'ordine delle fasi",
   playFromPhase: "Riproduci dalla fase selezionata",
   speed: (v: number) => `${v.toFixed(2).replace(".", ",")}×`,
   speedLabel: (v: number) => `Velocità di riproduzione ${v.toFixed(2).replace(".", ",")}×: clic per cambiarla`,

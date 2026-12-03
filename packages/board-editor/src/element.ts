@@ -42,6 +42,7 @@ import { pitchObjects, swatches, ui } from "@trama/tokens";
 import { EditorController } from "./controller";
 import { ICONS } from "./icons";
 import { it } from "./it";
+import { dropSlot, edgeScroll, slotToIndex, TILE_DRAG_PX, TILE_HOLD_MS } from "./reorder";
 import { STYLES } from "./styles";
 import { TOOLS } from "./tools";
 
@@ -117,6 +118,19 @@ export class BoardEditorElement extends HTMLElement {
   private pinch: { dist: number; zoom: number; center: Vec; camera: Camera } | null = null;
   private longPress: { timer: number; x: number; y: number } | null = null;
   private resize: ResizeObserver | null = null;
+  /** A press on a phase tile, until it is released: becomes a drag that reorders phases (§16.1). */
+  private tileDrag: {
+    pointer: number;
+    from: number;
+    x: number;
+    y: number;
+    touch: boolean;
+    active: boolean;
+    slot: number;
+    hold: number;
+  } | null = null;
+  /** The click that follows a tile drag must not also select the phase. */
+  private swallowTileClick = false;
 
   constructor() {
     super();
@@ -206,6 +220,14 @@ export class BoardEditorElement extends HTMLElement {
     this.caption = h("div", { class: "caption glass", "aria-live": "polite" });
     this.inspector = h("aside", { class: "inspector glass", "aria-label": it.panel });
     this.strip = h("div", { class: "strip glass" });
+    // While a tile is being dragged with a finger the strip must not scroll under it.
+    this.strip.addEventListener(
+      "touchmove",
+      (e) => {
+        if (this.tileDrag?.active) e.preventDefault();
+      },
+      { passive: false },
+    );
     const stage = h("div", { class: "stage" }, this.canvas);
     this.root.append(
       h(
@@ -804,6 +826,11 @@ export class BoardEditorElement extends HTMLElement {
           (n.tagName === "INPUT" || n.tagName === "TEXTAREA" || n.tagName === "SELECT" || n.isContentEditable),
       );
     if (typing) return;
+    if (e.key === "Escape" && this.tileDrag?.active) {
+      e.preventDefault();
+      this.endTileDrag(null, false);
+      return;
+    }
     if (e.key === " ") {
       e.preventDefault();
       if (this.playing) this.pause();
@@ -920,10 +947,17 @@ export class BoardEditorElement extends HTMLElement {
             class: "thumb",
             "data-i": String(i),
             "aria-label": it.phase(i),
+            title: doc.phases.length > 1 ? it.dragPhase : undefined,
             onclick: () => {
+              if (this.swallowTileClick) return;
               this.pause();
               c.setPhase(i);
             },
+            onpointerdown: (e: PointerEvent) => this.onTileDown(e, i),
+            onpointermove: (e: PointerEvent) => this.onTileMove(e),
+            onpointerup: (e: PointerEvent) => this.onTileUp(e),
+            onpointercancel: (e: PointerEvent) => this.endTileDrag(e, false),
+            onlostpointercapture: (e: PointerEvent) => this.endTileDrag(e, false),
           },
           h("span", { class: "img", html: renderSvg(stillScene(doc, i), { label: it.phase(i) }) }),
           h("span", {
@@ -991,6 +1025,113 @@ export class BoardEditorElement extends HTMLElement {
     set("left", c.phase === 0);
     set("right", c.phase >= doc.phases.length - 1);
     set("delete", doc.phases.length <= 1);
+  }
+
+  // ── reordering phases by dragging their tiles ────────────────────────────
+
+  private tiles(): HTMLElement[] {
+    return [...this.strip.querySelectorAll<HTMLElement>(".thumb")];
+  }
+
+  private onTileDown(e: PointerEvent, i: number): void {
+    if (this.tileDrag || this.doc.phases.length < 2) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const touch = e.pointerType === "touch";
+    this.tileDrag = {
+      pointer: e.pointerId,
+      from: i,
+      x: e.clientX,
+      y: e.clientY,
+      touch,
+      active: false,
+      slot: i,
+      hold: 0,
+    };
+    // Mouse and pen: capture now so the drag goes on outside the tile. Touch: only once the drag
+    // starts, so a swipe still scrolls the strip.
+    if (!touch) (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    else {
+      const tile = e.currentTarget as HTMLElement;
+      this.tileDrag.hold = window.setTimeout(() => {
+        const d = this.tileDrag;
+        if (!d || d.active) return;
+        tile.setPointerCapture?.(d.pointer);
+        this.startTileDrag(d.x);
+      }, TILE_HOLD_MS);
+    }
+  }
+
+  private startTileDrag(x: number): void {
+    const d = this.tileDrag;
+    if (!d) return;
+    d.active = true;
+    this.pause();
+    this.tiles()[d.from]?.classList.add("dragging");
+    this.markDropSlot(x);
+  }
+
+  private onTileMove(e: PointerEvent): void {
+    const d = this.tileDrag;
+    if (!d || e.pointerId !== d.pointer) return;
+    if (!d.active) {
+      const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) >= TILE_DRAG_PX;
+      if (!far) return;
+      if (d.touch) {
+        // Moving before the hold: it is a swipe of the strip, not a drag.
+        window.clearTimeout(d.hold);
+        this.tileDrag = null;
+        return;
+      }
+      this.startTileDrag(e.clientX);
+    }
+    d.x = e.clientX;
+    const thumbs = this.strip.querySelector<HTMLElement>(".thumbs");
+    if (thumbs) {
+      const r = thumbs.getBoundingClientRect();
+      const by = edgeScroll(r.left, r.right, e.clientX);
+      if (by) thumbs.scrollLeft += by;
+    }
+    this.markDropSlot(e.clientX);
+  }
+
+  /** Shows where the dragged phase would land: a bar on the side of the tile next to the gap. */
+  private markDropSlot(x: number): void {
+    const d = this.tileDrag;
+    if (!d) return;
+    const tiles = this.tiles();
+    d.slot = dropSlot(
+      tiles.map((t) => {
+        const r = t.getBoundingClientRect();
+        return { left: r.left, width: r.width };
+      }),
+      x,
+    );
+    const to = slotToIndex(d.from, d.slot);
+    tiles.forEach((t, k) => {
+      t.classList.toggle("drop-before", to !== d.from && k === d.slot && k !== d.from);
+      t.classList.toggle("drop-after", to !== d.from && k === d.slot - 1 && k === tiles.length - 1);
+    });
+  }
+
+  private onTileUp(e: PointerEvent): void {
+    const d = this.tileDrag;
+    if (!d || e.pointerId !== d.pointer) return;
+    this.endTileDrag(e, d.active);
+  }
+
+  /** Ends a press on a tile; with `commit` the phase moves to the marked gap. */
+  private endTileDrag(e: PointerEvent | null, commit: boolean): void {
+    const d = this.tileDrag;
+    if (!d || (e && e.pointerId !== d.pointer)) return;
+    this.tileDrag = null;
+    window.clearTimeout(d.hold);
+    for (const t of this.tiles()) t.classList.remove("dragging", "drop-before", "drop-after");
+    if (!d.active) return;
+    // The click that follows pointerup lands on the tile: it must not select the old index.
+    this.swallowTileClick = true;
+    window.setTimeout(() => (this.swallowTileClick = false), 0);
+    const to = slotToIndex(d.from, d.slot);
+    if (commit && to !== d.from) this.ctrl.movePhase(d.from, to);
   }
 
   // ── inspector ────────────────────────────────────────────────────────────
