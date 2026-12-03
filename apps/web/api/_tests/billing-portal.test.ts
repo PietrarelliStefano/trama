@@ -36,14 +36,14 @@ describe("customer portal", () => {
 
   it("is off without its variables", async () => {
     delete process.env.PADDLE_API_KEY;
-    const { default: handler } = await import("./billing/portal");
+    const { default: handler } = await import("../billing/portal");
     const r = res();
     await handler(req({ org_id: ORG }), r as never);
     expect([r.statusCode, JSON.parse(r.body)]).toEqual([503, { error: "not_configured", missing: ["PADDLE_API_KEY"] }]);
   });
 
   it("wants a signed-in user and an organisation", async () => {
-    const { default: handler } = await import("./billing/portal");
+    const { default: handler } = await import("../billing/portal");
     const r = res();
     await handler(req({ org_id: ORG }, ""), r as never);
     expect(r.statusCode).toBe(401);
@@ -55,7 +55,7 @@ describe("customer portal", () => {
   it("answers 404 when RLS shows no subscription (not an owner, or nothing bought)", async () => {
     const fetch = vi.fn(async () => new Response("[]", { status: 200 }));
     vi.stubGlobal("fetch", fetch);
-    const { default: handler } = await import("./billing/portal");
+    const { default: handler } = await import("../billing/portal");
     const r = res();
     await handler(req({ org_id: ORG }), r as never);
     expect(r.statusCode).toBe(404);
@@ -74,7 +74,7 @@ describe("customer portal", () => {
         ),
       );
     vi.stubGlobal("fetch", fetch);
-    const { default: handler } = await import("./billing/portal");
+    const { default: handler } = await import("../billing/portal");
     const r = res();
     await handler(req({ org_id: ORG }), r as never);
     expect([r.statusCode, JSON.parse(r.body)]).toEqual([200, { url: "https://customer-portal.paddle.com/x" }]);

@@ -1,6 +1,6 @@
 /** Purge of the session clips: configuration, secret, list → files → rows. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import handler, { purge } from "./clips-purge";
+import handler, { purge } from "../clips-purge";
 
 function res() {
   const out = { statusCode: 0, body: "", headers: {} as Record<string, string> };

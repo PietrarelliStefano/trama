@@ -1,7 +1,7 @@
 /** Reminders of the players' app: configuration, secret, fixed texts without values, devices gone. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import handler, { deliver, type Due } from "./push";
-import { MESSAGES, payloadOf } from "./_push/messages";
+import handler, { deliver, type Due } from "../push";
+import { MESSAGES, payloadOf } from "../_push/messages";
 
 function res() {
   const out = { statusCode: 0, body: "", headers: {} as Record<string, string> };

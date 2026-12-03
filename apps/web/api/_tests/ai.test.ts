@@ -5,8 +5,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import type { AiContext, AiKind } from "./_ai/contract";
-import { aiContextSchema, MAX_BODY_BYTES, MAX_INPUT_TOKENS } from "./_ai/limits";
+import type { AiContext, AiKind } from "../_ai/contract";
+import { aiContextSchema, MAX_BODY_BYTES, MAX_INPUT_TOKENS } from "../_ai/limits";
 
 const create = vi.fn();
 const count = vi.fn();
@@ -109,7 +109,7 @@ function supabase(
 }
 
 async function call(body: unknown, auth = "Bearer t", headers: Record<string, string> = {}) {
-  const { default: handler } = await import("./ai");
+  const { default: handler } = await import("../ai");
   const r = res();
   await handler({ method: "POST", headers: { authorization: auth, ...headers }, body } as never, r as never);
   return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : null };
@@ -201,7 +201,7 @@ describe("AI function", () => {
       finalMessage: async () => ({ stop_reason: "end_turn", usage: { input_tokens: 5000, output_tokens: 300 } }),
       abort: () => undefined,
     });
-    const { default: handler } = await import("./ai");
+    const { default: handler } = await import("../ai");
     const r = res();
     await handler(
       {
@@ -283,7 +283,7 @@ describe("AI function", () => {
 
     it("counts the bytes read from the stream too", async () => {
       vi.stubGlobal("fetch", supabase([]));
-      const { default: handler } = await import("./ai");
+      const { default: handler } = await import("../ai");
       const r = res();
       const chunk = Buffer.alloc(64 * 1024, 32);
       const req = Object.assign(
@@ -428,7 +428,7 @@ describe("AI function", () => {
     it("the token limits never cost more than 8 times the kind's estimate (the cap of ai_end)", () => {
       // Prices and credits as the database has them (migration 20261125150000_ai_credits.sql).
       const sql = readFileSync(
-        new URL("../../../supabase/migrations/20261125150000_ai_credits.sql", import.meta.url),
+        new URL("../../../../supabase/migrations/20261125150000_ai_credits.sql", import.meta.url),
         "utf8",
       );
       const setting = (name: string) =>
