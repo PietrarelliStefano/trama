@@ -5,6 +5,8 @@
  * the next week's proposal («Trasforma in settimana»). Mounted once by the suite's shell on every page.
  */
 import type { Team } from "@trama/core-data";
+import { IconButton } from "@trama/ui";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { it } from "../../../it";
 import { core } from "../../../store";
@@ -91,9 +93,7 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
               {t.newChat}
             </button>
           )}
-          <button className="sheet-close" aria-label={it.modules.train.close} onClick={() => openChat(false)}>
-            ✕
-          </button>
+          <IconButton icon={X} variant="secondary" label={it.modules.train.close} onClick={() => openChat(false)} />
         </div>
       </div>
       {chat.showHistory ? (

@@ -4,7 +4,7 @@
  * match by match and the minutes trained on the principle in the cycle. No cause and effect is claimed. Until
  * Match is linked the summary of a match can be loaded from a file (`match-analysis/1`).
  */
-import { DataTable, Section, Select, useConfirm } from "@trama/ui";
+import { DataTable, PairBars, Section, Select, useConfirm } from "@trama/ui";
 import type { MatchAnalysis, Principle, Team } from "@trama/core-data";
 import { principleTrend, seenInMatches } from "@trama/method";
 import { useCallback, useEffect, useState } from "react";
@@ -17,41 +17,22 @@ const t = it.modules.train.seen;
 const shortDate = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
 function Trend({ analyses, principleId }: { analyses: MatchAnalysis[]; principleId: string }) {
-  const points = principleTrend(analyses, principleId);
-  const max = Math.max(1, ...points.flatMap((p) => [p.neg90, p.pos90]));
-  const W = Math.max(points.length, 1) * 64;
-  const H = 90;
   return (
-    // With one or two matches the drawing must not grow to the width of the panel.
-    <svg
-      className="load-chart seen-trend"
-      viewBox={`0 0 ${W} ${H + 30}`}
-      style={{ maxWidth: W * 2.2 }}
-      role="img"
-      aria-label={t.trend}
-    >
-      {points.map((p, k) => {
-        const x = k * 64 + 10;
-        const hn = (p.neg90 / max) * H;
-        const hp = (p.pos90 / max) * H;
-        return (
-          <g key={p.matchId}>
-            <rect className="bar-negative" x={x} y={H - hn} width={18} height={hn} rx={2}>
-              <title>{t.negTitle(p.neg90)}</title>
-            </rect>
-            <rect className="bar-positive" x={x + 20} y={H - hp} width={18} height={hp} rx={2}>
-              <title>{t.posTitle(p.pos90)}</title>
-            </rect>
-            <text x={x + 19} y={H + 13} textAnchor="middle" className="bar-label">
-              {shortDate(p.playedOn)}
-            </text>
-            <text x={x + 19} y={H + 26} textAnchor="middle" className="bar-label">
-              {p.opponent.slice(0, 9)}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+    <PairBars
+      tone="clips"
+      label={t.trend}
+      slot={64}
+      height={90}
+      fitWidth
+      pairs={principleTrend(analyses, principleId).map((p) => ({
+        key: p.matchId,
+        first: p.neg90,
+        second: p.pos90,
+        firstTitle: t.negTitle(p.neg90),
+        secondTitle: t.posTitle(p.pos90),
+        lines: [shortDate(p.playedOn), p.opponent.slice(0, 9)],
+      }))}
+    />
   );
 }
 

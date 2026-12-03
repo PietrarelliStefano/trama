@@ -113,6 +113,10 @@ export const it = {
     openDrawer: "Apri il pannello",
     drawerTitle: "Seduta di martedì",
     drawerText: "Il pannello laterale non è modale: la pagina accanto resta usabile, Esc lo chiude.",
+    openSheet: "Apri il pannello largo",
+    sheetTitle: "MD-3 · Possesso a tre zone",
+    sheetText:
+      "Il pannello largo tiene un lavoro intero: la settimana accanto resta cliccabile, l'intestazione resta in alto.",
     openToast: "Mostra un avviso",
     openCommands: "Apri ⌘K",
     commandPages: "Pagine",
@@ -167,6 +171,16 @@ export const it = {
       },
     ],
     profileNote: "UA su sette giorni: 1.320 previste",
+    pairsLabel: "Andamento del carico nelle ultime settimane",
+    pairs: [
+      ["2026-11-02", 1180, 1120, "02/11", "1.4"],
+      ["2026-11-09", 1260, 1310, "09/11", "1.6"],
+      ["2026-11-16", 1320, 1290, "16/11", "2.3"],
+      ["2026-11-23", 1240, 980, "23/11", "1.2"],
+    ] as const,
+    pairsPlanned: (n: number) => `Previsto: ${n} UA`,
+    pairsReal: (n: number) => `Svolto: ${n} UA`,
+    thumbEmpty: "Nessun disegno",
     pitchLabel: "Uscita dal basso",
     cards: {
       bench: "Panchina",

@@ -25,7 +25,7 @@ export { maskHm, parseHm } from "./time";
 export { ConfirmDialog, ConflictDialog, useConfirm, useConflict } from "./ConfirmDialog";
 export type { ConfirmOptions, ConflictChoice } from "./ConfirmDialog";
 export { TextDialog } from "./TextDialog";
-export { Dialog, Drawer, Menu, Tabs, ToastProvider, useToast } from "./overlay";
+export { Dialog, Drawer, Menu, Sheet, SheetHead, Tabs, ToastProvider, useToast } from "./overlay";
 export type { MenuItem, TabItem } from "./overlay";
 export {
   AddCard,
@@ -59,16 +59,18 @@ export {
 } from "./structure";
 export type { Column, Product } from "./structure";
 export {
+  DrawingThumb,
   DurationBar,
   LineupPitch,
   MatchHero,
   MatchSteps,
   MicrocycleProfile,
+  PairBars,
   PitchThumb,
   PlayerNumber,
   StatusDot,
 } from "./football";
-export type { DurationSegment, MatchStep, PitchPlayer, ProfileDay, Status } from "./football";
+export type { BarPair, DurationSegment, MatchStep, PitchPlayer, ProfileDay, Status } from "./football";
 export { CommandPalette, filterCommands, SaveIndicator } from "./command";
 export type { Command, SaveState } from "./command";
 export { MonthGrid, monthDays, shiftMonth } from "./MonthGrid";
