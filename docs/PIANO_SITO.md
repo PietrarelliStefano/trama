@@ -1,6 +1,6 @@
 # Trama: piano del sito (corsia 5)
 
-> Stato: **S0–S6 fatti** (3 dicembre 2026); approvato per la parte senza aspetto (3 dicembre 2026, corsia 5 di `docs/ROADMAP.md` v3 §0). Riferimenti:
+> Stato: **S0–S6 fatti, S7 in parte** (3 dicembre 2026: libreria e link condivisi sì, prezzi e checkout aspettano V6 della corsia 4); approvato per la parte senza aspetto (3 dicembre 2026, corsia 5 di `docs/ROADMAP.md` v3 §0). Riferimenti:
 > `BOARDMIND_PROGETTAZIONE.md` §16.4 (sezioni del sito), §9 (lavagne condivise), `ROADMAP.md` §5.4 (libreria pubblica),
 > `BRAND.md` (nomi, payoff, domini), `ARCHITETTURA.md` A4 (`apps/site` separato).
 > Ordine: S0–S4 subito (struttura, rotte, lavagne condivise, libreria pubblica, pagine indicizzabili, sitemap); S5–S6 (aspetto)
@@ -146,7 +146,10 @@ Il sito usa `@trama/board-core`, `board-render`, `board-player`, `plans`, `token
 2. Spostare `tramafootball.com` dal redirect verso l'app al nuovo progetto (Cloudflare, CNAME verso Vercel senza proxy, come l'app).
 3. Prima di aprire il sito al pubblico: l'indirizzo email dei contatti (oggi `ciao@tramafootball.com` in `it.ts`, da creare o cambiare), ragione sociale e sede per il piè di pagina, testo di privacy e termini del sito rivisto
    (il sito non usa cookie né misure finché non si sceglie un servizio di misura, §7c), ricerca del marchio (`BRAND.md` §9).
-4. Scegliere i primi esercizi della libreria (una decina, due per categoria) e pubblicarli dall'account amministratore.
+4. Scegliere i primi esercizi della libreria (una decina, due per categoria) e pubblicarli dall'account amministratore
+   (nella lavagna: «Libreria pubblica», §7d).
+5. Con il sito attivo sul suo dominio: `VITE_SITE_URL=https://tramafootball.com` nelle variabili del progetto dell'app, così i
+   link condivisi portano al sito (§7d).
 
 ## 7b. Aspetto (S5, 03/12/2026)
 
@@ -195,6 +198,29 @@ Il sito usa `@trama/board-core`, `board-render`, `board-player`, `plans`, `token
   esercizio della libreria 94–95; accessibilità, buone pratiche e SEO 100 ovunque. Per arrivarci: locandine WebP, i due
   caratteri sopra la piega (Archivo, Inter 400) con `preload`, script dei video e del lettore con `fetchpriority="low"`,
   Zod senza la via compilata (`jitless`, come l'app) perché `new Function` violava la CSP del sito.
+
+## 7d. Dal sito all'account (S7, 03/12/2026, in parte)
+
+Fatto, senza dipendere dai prezzi:
+
+- **«Libreria pubblica»** nella barra della lavagna, solo per l'amministratore e solo per le lavagne nell'account
+  (`apps/web/src/modules/board/PublishLibrary.tsx`): titolo, indirizzo (proposto dal titolo, `slugify`), riassunto,
+  categoria; «Pubblica» salva prima l'ultima modifica e chiama `library_publish` (il database controlla amministratore e
+  proprietario e toglie foto e nomi), «Ritira dalla libreria» chiama `library_unpublish` dopo una conferma. Gli errori
+  evidenti (indirizzo, lunghezze) si dicono prima di chiamare il database.
+- **«Copia nelle mie lavagne»**: il pulsante dell'esercizio sul sito porta a `tramafootball.app/#/esercizio/<slug>`
+  (`LibraryCopyPage.tsx`); senza accesso passa dal login (l'indirizzo resta), poi mostra l'esercizio che si muove e crea una
+  lavagna dell'utente con il titolo dell'esercizio (limiti del piano dal database, come ogni lavagna nuova), aperta
+  nell'editor. Senza account (versione locale) la pagina dice che serve l'account.
+- **Link condiviso verso il sito**: con `VITE_SITE_URL` impostata e la lavagna nell'account, «Condividi» dà
+  `tramafootball.com/b/<slug>` (pagina scritta dal server con l'anteprima per le chat); senza la variabile, o senza account,
+  resta il link dell'app `#/lavagna/<slug>` (che continua a funzionare). La variabile si mette quando il dominio del sito è attivo.
+
+Aspetta la corsia 4 (V6: prezzi e piano gratuito decisi da Stefano; V7: produzione):
+
+- prezzi veri nella tabella di `/piani` (oggi «Prezzo in arrivo») e «Scegli Pro» verso la pagina dei piani dell'app
+  (`#/piani`, che esiste solo a vendita accesa). Paddle calcola i prezzi per paese (IVA compresa): sul sito si scriveranno i
+  prezzi di listino in euro dal catalogo, con la nota sull'IVA, senza caricare Paddle.js.
 
 ## 8. Cosa non fare
 

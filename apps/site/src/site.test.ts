@@ -244,6 +244,8 @@ describe("library (/libreria)", () => {
     expect(reply.body).toContain("<svg");
     expect(reply.body).toContain(`<script type="module" src="${assets.player}" fetchpriority="low">`);
     expect(reply.body).toContain(`href="${APP_URL}"`);
+    expect(reply.body).toContain('href="https://tramafootball.app/#/esercizio/rondo-4-contro-2"');
+    expect(reply.body).toContain(it.library.open);
     expect(reply.body).toContain('href="/libreria/rondo-4-contro-2-largo"');
     expect(reply.body).not.toContain('href="/libreria/rondo-4-contro-2"');
     const ld = JSON.parse(attr(String(reply.body), /<script type="application\/ld\+json">([^<]+)<\/script>/)!);

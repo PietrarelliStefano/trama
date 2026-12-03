@@ -416,6 +416,21 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".tu-media-card").length === 1);
   check(true, "eliminata dopo la conferma");
 
+  // The site's library (S7): `#/esercizio/<slug>` needs the account; without one the page says so and goes back.
+  await page.goto(`http://localhost:${PORT}/#/esercizio/rondo-4-contro-2`);
+  check(
+    await page
+      .getByText("La libreria pubblica si apre con l'account")
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      ),
+    "esercizio della libreria senza account: lo spiega",
+  );
+  await page.getByRole("button", { name: /Alle mie lavagne/ }).click();
+  await page.waitForFunction(() => location.hash === "#/");
+
   // ── The suite: Squadra (team, squad, calendar, attendance), in memory without an account ──
   // The active team is at the top of the rail (plan 2.0, T4): without one it offers to create it.
   await page
