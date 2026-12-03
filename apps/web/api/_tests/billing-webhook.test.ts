@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { signPaddleBody } from "./_billing/paddle.js";
+import { signPaddleBody } from "../_billing/paddle.js";
 
 // A secret made up at every run: no key of Paddle in the repo.
 const secret = `pdl_ntfset_${randomBytes(16).toString("hex")}`;
@@ -50,7 +50,7 @@ describe("billing webhook", () => {
     delete process.env.PADDLE_WEBHOOK_SECRET;
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
-    const { default: handler } = await import("./billing/webhook");
+    const { default: handler } = await import("../billing/webhook");
     const r = res();
     await handler(req(body, signed()), r as never);
     expect(r.statusCode).toBe(503);
@@ -59,7 +59,7 @@ describe("billing webhook", () => {
   });
 
   it("refuses other methods", async () => {
-    const { default: handler } = await import("./billing/webhook");
+    const { default: handler } = await import("../billing/webhook");
     const r = res();
     await handler(req("", {}, "GET"), r as never);
     expect(r.statusCode).toBe(405);
@@ -68,7 +68,7 @@ describe("billing webhook", () => {
   it("refuses a bad signature without touching the database", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
-    const { default: handler } = await import("./billing/webhook");
+    const { default: handler } = await import("../billing/webhook");
     const r = res();
     await handler(req(body.replace("sub_01", "sub_02"), signed()), r as never);
     expect(r.statusCode).toBe(401);
@@ -82,7 +82,7 @@ describe("billing webhook", () => {
   it("checks the raw bytes and hands the event to billing_apply_event with the secret key", async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify("applied"), { status: 200 }));
     vi.stubGlobal("fetch", fetch);
-    const { default: handler } = await import("./billing/webhook");
+    const { default: handler } = await import("../billing/webhook");
     const r = res();
     await handler(req(body, signed()), r as never);
     expect(r.statusCode).toBe(200);
@@ -103,7 +103,7 @@ describe("billing webhook", () => {
         .mockResolvedValueOnce(new Response("{}", { status: 503 }))
         .mockRejectedValueOnce(new Error("timeout")),
     );
-    const { default: handler } = await import("./billing/webhook");
+    const { default: handler } = await import("../billing/webhook");
     const r = res();
     await handler(req(body, signed()), r as never);
     expect([r.statusCode, JSON.parse(r.body)]).toEqual([200, { outcome: "duplicate" }]);
@@ -116,7 +116,7 @@ describe("billing webhook", () => {
   });
 
   it("refuses a signed body that is not a JSON object", async () => {
-    const { default: handler } = await import("./billing/webhook");
+    const { default: handler } = await import("../billing/webhook");
     const r = res();
     await handler(req("[1]", signed("[1]")), r as never);
     expect(r.statusCode).toBe(400);

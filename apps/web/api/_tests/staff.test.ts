@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readStaffActions, staffText, SYSTEM } from "./_ai/contract";
+import { readStaffActions, staffText, SYSTEM } from "../_ai/contract";
 
 const answer = (json: string) => `Sposto il lavoro sulla riaggressione a martedì.\n\n\`\`\`trama\n${json}\n\`\`\``;
 

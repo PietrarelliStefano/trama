@@ -1,6 +1,6 @@
 /** The Monday email of the beta: configuration, the cron's secret, what the email says and to whom. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { digestEmail, type Digest } from "./_beta/digest";
+import { digestEmail, type Digest } from "../_beta/digest";
 
 const digest: Digest = {
   to: ["admin@example.test"],
@@ -71,7 +71,7 @@ describe("cron function", () => {
 
   it("lists the missing variables by name", async () => {
     delete process.env.RESEND_API_KEY;
-    const { default: handler } = await import("./beta-digest");
+    const { default: handler } = await import("../beta-digest");
     const r = res();
     await handler(req("Bearer s3cret"), r as never);
     expect(r.statusCode).toBe(503);
@@ -81,7 +81,7 @@ describe("cron function", () => {
   it("refuses calls without the cron's secret", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
-    const { default: handler } = await import("./beta-digest");
+    const { default: handler } = await import("../beta-digest");
     const r = res();
     await handler(req("Bearer wrong"), r as never);
     expect(r.statusCode).toBe(401);
@@ -94,7 +94,7 @@ describe("cron function", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify(digest), { status: 200 }))
       .mockResolvedValueOnce(new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetch);
-    const { default: handler } = await import("./beta-digest");
+    const { default: handler } = await import("../beta-digest");
     const r = res();
     await handler(req("Bearer s3cret"), r as never);
     expect(r.statusCode).toBe(200);

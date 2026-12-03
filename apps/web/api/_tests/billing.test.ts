@@ -8,7 +8,7 @@ import {
   paddleEnv,
   signPaddleBody,
   verifyPaddleSignature,
-} from "./_billing/paddle.js";
+} from "../_billing/paddle.js";
 
 // A secret made up at every run: no key of Paddle in the repo.
 const secret = `pdl_ntfset_${randomBytes(16).toString("hex")}`;
