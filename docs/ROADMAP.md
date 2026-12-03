@@ -14,7 +14,7 @@
 
 Al 03/12 sono chiusi il piano 2.0 (T1–T11), le criticità (C1–C8), l'estetica (E1–E8) e le funzionalità del repo `trama` (F1, F2, F3,
 F5; F4 rimandato). La prova d'uso A1/A2 non è più una condizione: le note d'uso, quando arrivano, entrano come correzioni nella corsia
-che tocca quella parte. Si lavora su **sei corsie parallele**, una sessione di Claude Code per corsia, una worktree per sessione.
+che tocca quella parte. Si lavora su **sei corsie parallele** (più la corsia 7, beta pubblica, aggiunta il 03/12 sera), una sessione di Claude Code per corsia, una worktree per sessione.
 
 | Corsia | Repo | Cosa | Documento | Dipende da |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@ che tocca quella parte. Si lavora su **sei corsie parallele**, una sessione di C
 | **4 — Vendita** | `trama` | **Ferma dal 03/12 (decisione di Stefano): per ora nessuna vendita, solo versioni beta gratuite.** Fatti V1–V5 (Paddle in sandbox, webhook, checkout, Board Pro, pagina dei piani), tutto spento senza `VITE_PADDLE_ENV`; V6–V7 (prezzi veri, produzione) e pacchetto Coach rimandati. Accesso dei tester con diritti manuali e coorti della beta (`BETA_ADMIN.md`) | `PIANO_VENDITA.md` (V1–V7), `TRAINMIND_SCORPORO.md` §12, `ARCHITETTURA.md` A13 | nuova decisione di Stefano per riaprire la vendita |
 | **5 — Sito** | `trama` (`apps/site`) | `tramafootball.com`: home, piani, video dell'editor, lavagne condivise, **libreria pubblica** (§5.4), pagine per i motori di ricerca; finché la vendita è ferma niente prezzi né «Scegli Pro», solo accesso alla beta | `BOARDMIND_PROGETTAZIONE.md` §16.4, `ARCHITETTURA.md` | I2 della corsia 1 (token nuovi) |
 | **6 — Giocatori e società** | `trama` | bozza di informativa e consensi; account giocatore e genitore; F3 RPE e benessere dai giocatori con Web Push; convocazione con risposta (§5.4); clip nelle sedute; poi piano Club | `PIANO_GIOCATORI.md` (G0–G5), `INFORMATIVA_BOZZA.md`; `TRAIN_STAGIONE_E_GIOCATORI.md` §8 e §12, `SQUAD_BASE.md`, `MATCH_TRAIN_COLLEGAMENTO.md` §6 | revisione del consulente privacy **prima dell'apertura** a utenti veri (il codice si fa prima, dietro i diritti spenti) |
+| **7 — Beta pubblica** | `trama` (`apps/web`, `apps/site`, `supabase`) | beta gratuita come stato dell'app, senza pagina `/beta` né inviti: privacy e termini della beta con accettazione al primo accesso, accesso con link via email (prima scelta nei browser interni), provenienza `?da=` dal sito al tester, suite completa (Train, Squad base, Board) a ogni organizzazione nuova con diritti `beta`, sito con «Entra gratis» e senza prezzi | `PIANO_BETA_PUBBLICA.md` (blocchi 1–5), `BETA_ADMIN.md`, `PIANO_SITO.md` | rilettura dei testi legali da parte di Stefano prima di spingere sui social |
 
 Regole tra le corsie:
 - **Proprietà dei file.** La corsia 1 possiede `packages/tokens`, `packages/ui`, `apps/web/src/styles.css` e l'aspetto delle pagine;
