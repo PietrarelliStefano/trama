@@ -2,8 +2,15 @@
 import type { BoardStore } from "@trama/board-store";
 import { useEffect, useState } from "react";
 import { it } from "../../it";
+import { SITE_URL } from "./library";
 
-export const sharedBoardUrl = (slug: string) => `${location.origin}${location.pathname}#/lavagna/${slug}`;
+/**
+ * The read-only link: on the site (`tramafootball.com/b/<slug>`, server-written page with a picture for the chats,
+ * docs/PIANO_SITO.md S7) once `VITE_SITE_URL` is set and the board is in the account; the app's own page otherwise
+ * (without an account the link lives in this browser, which the site cannot read).
+ */
+export const sharedBoardUrl = (slug: string, cloud: boolean, site = SITE_URL) =>
+  cloud && site ? `${site}/b/${slug}` : `${location.origin}${location.pathname}#/lavagna/${slug}`;
 
 export function ShareBoard({
   store,
@@ -17,6 +24,7 @@ export function ShareBoard({
   const [slug, setSlug] = useState<string | null | undefined>(undefined);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const url = (s: string) => sharedBoardUrl(s, store.kind === "cloud");
 
   useEffect(() => {
     let live = true;
@@ -61,19 +69,19 @@ export function ShareBoard({
           <>
             <label className="field">
               <span>{it.shareLink}</span>
-              <input readOnly value={sharedBoardUrl(slug)} onFocus={(e) => e.target.select()} />
+              <input readOnly value={url(slug)} onFocus={(e) => e.target.select()} />
             </label>
             <button
               onClick={() =>
                 run(async () => {
-                  await navigator.clipboard.writeText(sharedBoardUrl(slug));
+                  await navigator.clipboard.writeText(url(slug));
                   setCopied(true);
                 })
               }
             >
               {copied ? it.shareCopied : it.shareCopy}
             </button>
-            <a className="button ghost" href={sharedBoardUrl(slug)} target="_blank" rel="noreferrer">
+            <a className="button ghost" href={url(slug)} target="_blank" rel="noreferrer">
               {it.shareOpen}
             </a>
             <button

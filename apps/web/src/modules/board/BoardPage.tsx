@@ -10,6 +10,9 @@ import { EditorHost, PlayerHost } from "./hosts";
 import { Presentation } from "./Presentation";
 import { download } from "./download";
 import { ShareBoard } from "./ShareBoard";
+import { PublishLibrary } from "./PublishLibrary";
+import { useBeta } from "../../beta/beta";
+import { supabase } from "../../store";
 import { it } from "../../it";
 import { useSession } from "../../session";
 import { useEntitlement } from "../../rights";
@@ -23,6 +26,7 @@ const SAVE_DELAY_MS = 700;
 
 export function BoardPage({ id }: { id: string }) {
   const { store, loading, user } = useSession();
+  const { admin } = useBeta();
   const [doc, setDoc] = useState<BoardDoc | null | undefined>(undefined);
   const [mode, setMode] = useState<"edit" | "play">("edit");
   const [save, setSave] = useState<SaveState>({ kind: "saved", at: new Date() });
@@ -176,6 +180,10 @@ export function BoardPage({ id }: { id: string }) {
           {it.present}
         </Button>
         <ShareBoard store={store} boardId={doc.id} flush={flush} />
+        {/* The site's public library: the admin only, on boards kept in the account (S7). */}
+        {admin && supabase && store.kind === "cloud" && (
+          <PublishLibrary db={supabase} boardId={doc.id} title={doc.title} flush={flush} />
+        )}
         <details className="export" name="board-menu">
           <summary>{it.export}</summary>
           <div className="menu">
