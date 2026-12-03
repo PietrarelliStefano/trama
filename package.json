@@ -18,6 +18,7 @@
     "fixtures:lineup": "node scripts/extract-trainmind-lineup.mjs",
     "plans:sync": "pnpm --filter @trama/plans sync",
     "test:db": "bash scripts/test-db.sh",
+    "auth:email": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/auth-email.mjs",
     "db:push": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-push.mjs",
     "db:dump": "NODE_USE_ENV_PROXY=1 node --no-warnings scripts/db-dump.mjs",
     "db:restore-check": "bash scripts/db-restore-check.sh",
