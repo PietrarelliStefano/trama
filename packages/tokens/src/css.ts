@@ -17,11 +17,23 @@ const roles = (theme: "dark" | "light") =>
 /** The whole stylesheet: dark by default (BRAND §5), light with `data-theme="light"` and always on paper. */
 export function tokensCss(): string {
   const constants = {
-    ...Object.fromEntries(Object.entries(field).map(([k, v]) => [`--trama-field-${kebab(k)}`, v])),
+    // Nested groups (`field.trama`) become `--trama-field-trama-<key>`.
+    ...Object.fromEntries(
+      Object.entries(field).flatMap(([k, v]): [string, string | number][] =>
+        typeof v === "object"
+          ? Object.entries(v).map(([k2, v2]): [string, string | number] => [
+              `--trama-field-${kebab(k)}-${kebab(k2)}`,
+              v2,
+            ])
+          : [[`--trama-field-${kebab(k)}`, v]],
+      ),
+    ),
     ...Object.fromEntries(Object.entries(googleButton).map(([k, v]) => [`--trama-google-${kebab(k)}`, v])),
     "--trama-font-display": font.display,
     "--trama-font-text": font.text,
     "--trama-font-mono": font.mono,
+    "--trama-font-title": font.title,
+    "--trama-font-figures": font.figures,
     ...Object.fromEntries(Object.entries(radius).map(([k, v]) => [`--trama-radius-${k}`, `${v}px`])),
     ...Object.fromEntries(Object.entries(cut).map(([k, v]) => [`--trama-cut-${k}`, `${v}px`])),
     ...Object.fromEntries(Object.entries(space).map(([k, v]) => [`--trama-space-${k}`, `${v}px`])),
@@ -33,6 +45,8 @@ export function tokensCss(): string {
         [`--trama-type-${kebab(k)}-font`, t.font],
         [`--trama-type-${kebab(k)}-weight`, t.weight],
         [`--trama-type-${kebab(k)}-line`, t.lineHeight],
+        [`--trama-type-${kebab(k)}-stretch`, t.stretch],
+        [`--trama-type-${kebab(k)}-tracking`, t.tracking],
       ]),
     ),
     "--trama-motion-panel": `${motion.panel}ms`,

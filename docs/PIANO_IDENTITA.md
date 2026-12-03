@@ -49,7 +49,7 @@ taglio «Regia» usato con parsimonia, ambra come unica azione, marchio TRAMA de
   banner), una sola azione ambra per schermata, contrasto ≥ 4,5:1, bersagli ≥ 44 px (56 in campo), regole dei token e `styles-budget.json`.
 - **Si decidono con la tavola I1:** carattere dei titoli, campo predefinito, impaginazione di Oggi e Settimana, navigazione, icone dei
   prodotti, grafica social.
-- Ogni scelta entra **prima** in `docs/BRAND.md` (nuova §11 «Identità 3.0»), poi nel codice.
+- Ogni scelta entra **prima** in `docs/BRAND.md` (§13 «Identità 3.0»: la §11 era già «Movimento»), poi nel codice.
 - Caratteri nuovi: solo licenza OFL o equivalente, da `@fontsource`, mai da CDN; servono anche in TTF per i PDF (jsPDF) e caricati prima
   di disegnare canvas ed export. Niente `ctx.filter` né `ctx.letterSpacing` (WKWebView).
 - Lavagne già salvate: tengono il loro aspetto. Un nuovo valore di `surface` = nuova versione `board/4` con migrazione e test
@@ -62,7 +62,7 @@ taglio «Regia» usato con parsimonia, ambra come unica azione, marchio TRAMA de
 |---|---|---|---|
 | I0 | Inventario e confronto | `docs/identita/inventario.md` con ogni elemento classificato tieni / cambia / togli | 1 |
 | I1 | Tavola delle alternative | `apps/board-demo/identita.html`; **stop per la scelta di Stefano** | 1–2 |
-| I2 | Token e `BRAND.md` §11 | valori scelti nel codice, `pnpm sync:match`, test di contrasto verdi | 1 |
+| I2 | Token e `BRAND.md` §13 | valori scelti nel codice, `pnpm sync:match`, test di contrasto verdi | 1 |
 | I3 | Campo Trama | campo nuovo predefinito per le lavagne nuove, miniature, export | 2 |
 | I4 | Tipografia | titoli e navigazione nel carattere scelto, condensato solo nei posti ammessi | 1–2 |
 | I5 | Oggi e Settimana | il filo della settimana al posto delle tessere, nessun dato perso | 2 |
@@ -94,7 +94,7 @@ Ogni alternativa passa contrasto e bersagli. In fondo alla tavola: le combinazio
 di Cutback e di iTaktiki, per il test «riconoscibile senza logo». Fine del blocco: Claude Code **si ferma** e chiede la scelta.
 
 ### I2 — Token e `BRAND.md`
-- `BRAND.md` §11 «Identità 3.0» con le scelte e il perché; §3, §4, §7 e §10 aggiornate dove cambiano.
+- `BRAND.md` §13 «Identità 3.0» (fatto il 03/12) con le scelte e il perché; §3, §4, §7 e §10 aggiornate dove cambiano.
 - `packages/tokens/src/tokens.ts`: campo Trama (`field.trama.*`), carattere dei titoli, ruoli tipografici (`display` solo per cifre e
   banner), eventuali superfici nuove; `build:css`; `pnpm sync:match`.
 - Schermate del catalogo rifatte con `UPDATE=1` dopo averle guardate.
@@ -194,7 +194,7 @@ Repo `trama`:
 > fermati e chiedimi le scelte. Non andare oltre I1 senza la mia risposta.
 
 Dopo la scelta:
-> Le scelte sono: campo …, titoli …, Oggi …, navigazione …, social …. Scrivile in `docs/BRAND.md` §11 ed esegui I2, poi i blocchi
+> Le scelte sono: campo …, titoli …, Oggi …, navigazione …, social …. Scrivile in `docs/BRAND.md` §13 ed esegui I2, poi i blocchi
 > nell'ordine di `docs/PIANO_IDENTITA.md`, una PR per blocco, lista anti-template e lista di controllo in ogni PR. A PR unita aggiorna
 > `docs/STATO.md`. Fermati e chiedi se un caso non è coperto dal piano.
 

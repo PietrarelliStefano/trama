@@ -24,27 +24,29 @@ export const ui = {
     dangerInk: "#FFFFFF",
     /** Warnings: always with an icon (orange, not amber). */
     warning: "#F08A3C",
-    bg: "#0F1215",
-    panel: "#161A1F",
+    /** Identity 3.0 (03/12, BRAND §13): graphite, a neutral dark without the blue tint of the old Notte. */
+    bg: "#111213",
+    panel: "#18191B",
     /** Floating panels at 92 % (blurred where supported). */
-    panelGlass: "rgba(22, 26, 31, 0.92)",
-    panelRaised: "#232931",
+    panelGlass: "rgba(24, 25, 27, 0.92)",
+    panelRaised: "#26272A",
     /** Tokens 2.0 (23/11): three surfaces, from the page's sections up to raised rows and menus. */
-    surface1: "#151A1F",
-    surface2: "#1B2127",
-    surface3: "#222930",
+    surface1: "#18191B",
+    surface2: "#1F2023",
+    surface3: "#26272A",
     /** Rules between rows and sections (quieter than `line`, which stays for borders). */
-    rule: "#262D35",
-    line: "#2A3139",
+    rule: "#2B2C2F",
+    line: "#333539",
     /** Borders of input fields: ≥ 3:1 against the panel. */
-    fieldBorder: "#646E7A",
+    fieldBorder: "#6E7074",
     /** Background of hovered buttons and of inputs on glass panels. */
     hover: "rgba(255, 255, 255, 0.06)",
     /** Behind modal dialogs. */
     scrim: "rgba(0, 0, 0, 0.55)",
-    text: "#E5E8EC",
-    /** 8.5:1 on the background (was #8B95A1, 6.2:1). */
-    textMuted: "#A6AFB9",
+    /** Warm-neutral chalk (identity 3.0; was #E5E8EC). */
+    text: "#ECEBE6",
+    /** ≥ 8.5:1 on the background (tokens 2.0 rule; was #A6AFB9 on Notte). */
+    textMuted: "#B2B1AB",
     /** Recovery days and information: a quiet blue-grey, never an action. */
     slate: "#8FA3B8",
     /** Match days: the amber of `accent`, as a mark (alias, so the meaning is in the name). */
@@ -57,7 +59,8 @@ export const ui = {
   light: {
     accent: "#E6AD46",
     accentInk: "#1D1503",
-    accentText: "#8A5E0E",
+    /** Darker than the old #8A5E0E so it stays ≥ 4.5:1 on the bone surfaces of the paper theme. */
+    accentText: "#76500A",
     accentHover: "#D49A30",
     accentVeil: "rgba(230, 173, 70, 0.16)",
     select: "#1D6A46",
@@ -67,20 +70,21 @@ export const ui = {
     dangerFill: "#C93C37",
     dangerInk: "#FFFFFF",
     warning: "#A14E0E",
-    bg: "#ECEFE9",
-    panel: "#FFFFFF",
-    panelGlass: "rgba(255, 255, 255, 0.94)",
-    panelRaised: "#F4F5F2",
-    surface1: "#FFFFFF",
-    surface2: "#F6F7F4",
-    surface3: "#EDEFEA",
-    rule: "#DDE1DA",
-    line: "#D9DDD6",
-    fieldBorder: "#8A938C",
+    /** Identity 3.0 (03/12, BRAND §13): paper, bone white instead of the old Gesso. */
+    bg: "#F2EFE7",
+    panel: "#FBFAF6",
+    panelGlass: "rgba(251, 250, 246, 0.94)",
+    panelRaised: "#ECE8DE",
+    surface1: "#FBFAF6",
+    surface2: "#F3F0E8",
+    surface3: "#E9E5DA",
+    rule: "#D9D3C5",
+    line: "#CFC8B8",
+    fieldBorder: "#8A8473",
     hover: "rgba(0, 0, 0, 0.04)",
     scrim: "rgba(0, 0, 0, 0.45)",
-    text: "#1B1F1C",
-    textMuted: "#5D665F",
+    text: "#1D1C19",
+    textMuted: "#5B574E",
     slate: "#4F6478",
     match: "#E6AD46",
     productTrain: "#1D6A46",
@@ -120,6 +124,24 @@ export const field = {
   tagPill: "#F2C230",
   yellowCard: "#F5C518",
   redCard: "#E5484D",
+  /**
+   * Identity 3.0 (03/12, BRAND §13): the Trama pitch, default of new boards from I3. Match's dark grass, no stripes,
+   * thin chalk lines, flat discs with a chalk ring; team A light and team B dark, so they stay apart in grey.
+   */
+  trama: {
+    grass: "#14281A",
+    line: "rgba(232, 238, 228, 0.55)",
+    /** Pitch markings as a share of the old line width. */
+    lineWeight: 0.7,
+    /** Arrows and texts on the pitch. */
+    ink: "#E8EEE4",
+    teamA: "#7FB2F5",
+    teamAText: "#0F1215",
+    teamB: "#D9502C",
+    teamBText: "#0F1215",
+    /** Ring of the discs of both teams. */
+    ring: "#E8EEE4",
+  },
 } as const;
 
 /** Objects and effects drawn on the pitch (renderer palette, kept here with the rest). */
@@ -222,30 +244,38 @@ export const googleButton = {
 
 /** Fonts (BRAND §4): bundled from @fontsource (`fonts.css`), never from a CDN. */
 export const font = {
-  /** Titles, app names, video cards, panel headers (700, 800; upper case for names and headers). */
+  /**
+   * Barlow Condensed: canvas, exports and the shirt numbers on the pitch until I4/I8 move them; in the pages only for
+   * the wordmark and the broadcast bars (identity 3.0, BRAND §13).
+   */
   display: "'Barlow Condensed', 'Arial Narrow', Arial, sans-serif",
+  /** Identity 3.0: titles, sections, navigation and dialogs. Archivo at full width. */
+  title: "'Archivo Variable', Archivo, Inter, system-ui, sans-serif",
+  /** Identity 3.0: big figures, MD days and banners. Archivo at 62 % width (`type.data*.stretch`). */
+  figures: "'Archivo Variable', 'Arial Narrow', Arial, sans-serif",
   /** Everything else. */
   text: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
   mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
 } as const;
 
 /**
- * Type scale (tokens 2.0, BRAND §4): size in px, font and weight of each level. Page titles and data in
- * Barlow Condensed, the rest in Inter; data use tabular figures.
+ * Type scale (tokens 2.0, BRAND §4; faces of identity 3.0, §13): size in px, font, weight, width (`stretch`) and
+ * letter spacing of each level. Titles in Archivo at full width, data in Archivo at 62 % with tabular figures,
+ * the rest in Inter.
  */
 export const type = {
   /** Page title. */
-  page: { size: 40, font: font.display, weight: 800, lineHeight: 1 },
+  page: { size: 40, font: font.title, weight: 680, lineHeight: 1.05, stretch: "100%", tracking: "-0.01em" },
   /** Section title. */
-  section: { size: 16, font: font.display, weight: 800, lineHeight: 1.1 },
+  section: { size: 16, font: font.title, weight: 680, lineHeight: 1.2, stretch: "100%", tracking: "-0.005em" },
   /** Body text. */
-  text: { size: 14, font: font.text, weight: 400, lineHeight: 1.45 },
+  text: { size: 14, font: font.text, weight: 400, lineHeight: 1.45, stretch: "100%", tracking: "0" },
   /** Labels of fields, columns and small headings. */
-  label: { size: 13, font: font.text, weight: 600, lineHeight: 1.3 },
+  label: { size: 13, font: font.text, weight: 600, lineHeight: 1.3, stretch: "100%", tracking: "0" },
   /** Data: a number in a row, a stat, the big figure of a page. */
-  dataSm: { size: 24, font: font.display, weight: 700, lineHeight: 1 },
-  dataMd: { size: 36, font: font.display, weight: 800, lineHeight: 1 },
-  dataLg: { size: 120, font: font.display, weight: 800, lineHeight: 0.9 },
+  dataSm: { size: 24, font: font.figures, weight: 700, lineHeight: 1, stretch: "62%", tracking: "0" },
+  dataMd: { size: 36, font: font.figures, weight: 750, lineHeight: 1, stretch: "62%", tracking: "0" },
+  dataLg: { size: 120, font: font.figures, weight: 800, lineHeight: 0.9, stretch: "62%", tracking: "-0.01em" },
 } as const;
 
 /**

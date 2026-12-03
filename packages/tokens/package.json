@@ -18,6 +18,7 @@
     "build:css": "vite-node scripts/write-css.ts"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/inter": "^5.3.0"
   },

@@ -1,49 +1,51 @@
 /**
- * Identity 3.0, block I1 (docs/PIANO_IDENTITA.md): candidate values drawn on the comparison board
- * (`apps/board-demo/identita.html`). Not part of the design system yet: nothing in the apps reads this file.
- * At I2 the chosen values move into `tokens.ts` (and BRAND.md §11) and this file is deleted.
+ * Identity 3.0, block I1 (docs/PIANO_IDENTITA.md): the candidates drawn on the comparison board
+ * (`apps/board-demo/identita.html`), kept as its record. Nothing in the apps reads this file. The values chosen on
+ * 03/12 (graphite, paper, the «notte» pitch, Archivo) live in `tokens.ts` since I2 and are only referenced here.
  */
 import { field, font, pitchObjects, ui, type UiPalette } from "./tokens";
 
-/** Atmosphere: a neutral graphite (dark) and a «paper» (light) instead of the blue-grey Notte/Gesso. */
-export const atmosphere = {
-  /** Current dark theme, as reference. */
-  notte: ui.dark,
-  /** Current light theme, as reference. */
-  gesso: ui.light,
-  /** Graphite: no blue tint, warm-neutral text; the amber stays the only loud colour. */
-  grafite: {
+/** Before identity 3.0 (tokens 2.0, 23/11): the blue-grey Notte and Gesso, kept as the board's reference. */
+const before = {
+  dark: {
     ...ui.dark,
-    bg: "#111213",
-    panel: "#18191B",
-    panelGlass: "rgba(24, 25, 27, 0.92)",
-    panelRaised: "#26272A",
-    surface1: "#18191B",
-    surface2: "#1F2023",
-    surface3: "#26272A",
-    rule: "#2B2C2F",
-    line: "#333539",
-    fieldBorder: "#6E7074",
-    text: "#ECEBE6",
-    textMuted: "#A9A8A2",
+    bg: "#0F1215",
+    panel: "#161A1F",
+    panelGlass: "rgba(22, 26, 31, 0.92)",
+    panelRaised: "#232931",
+    surface1: "#151A1F",
+    surface2: "#1B2127",
+    surface3: "#222930",
+    rule: "#262D35",
+    line: "#2A3139",
+    fieldBorder: "#646E7A",
+    text: "#E5E8EC",
+    textMuted: "#A6AFB9",
   },
-  /** Paper: bone white, ink text, the amber as ink-brown text (BRAND §3). */
-  carta: {
+  light: {
     ...ui.light,
-    bg: "#F2EFE7",
-    panel: "#FBFAF6",
-    panelGlass: "rgba(251, 250, 246, 0.94)",
-    panelRaised: "#ECE8DE",
-    surface1: "#FBFAF6",
-    surface2: "#ECE8DE",
-    surface3: "#E4DFD3",
-    rule: "#D9D3C5",
-    line: "#CFC8B8",
-    fieldBorder: "#8A8473",
-    text: "#1D1C19",
-    textMuted: "#5B574E",
-    accentText: "#76500A",
+    accentText: "#8A5E0E",
+    bg: "#ECEFE9",
+    panel: "#FFFFFF",
+    panelGlass: "rgba(255, 255, 255, 0.94)",
+    panelRaised: "#F4F5F2",
+    surface1: "#FFFFFF",
+    surface2: "#F6F7F4",
+    surface3: "#EDEFEA",
+    rule: "#DDE1DA",
+    line: "#D9DDD6",
+    fieldBorder: "#8A938C",
+    text: "#1B1F1C",
+    textMuted: "#5D665F",
   },
+} satisfies Record<string, UiPalette>;
+
+/** Atmosphere: graphite (dark) and paper (light) were chosen on 03/12 and are now the themes of `ui`. */
+export const atmosphere = {
+  notte: before.dark,
+  gesso: before.light,
+  grafite: ui.dark,
+  carta: ui.light,
 } satisfies Record<string, UiPalette>;
 
 export type Atmosphere = keyof typeof atmosphere;
@@ -82,14 +84,13 @@ export const pitch = {
   },
   /** a1 «notte»: Match's dark grass, no stripes, thin chalk lines, flat discs with a chalk ring. */
   notte: {
-    base: field.grassDark,
-    line: "rgba(232, 238, 228, 0.55)",
-    lineWeight: 0.7,
-    ink: "#E8EEE4",
+    base: field.trama.grass,
+    line: field.trama.line,
+    lineWeight: field.trama.lineWeight,
+    ink: field.trama.ink,
     halo: "rgba(0, 0, 0, 0.55)",
-    // A light, B dark: apart also in grey.
-    teamA: { primary: "#7FB2F5", secondary: "#E8EEE4", text: "#0F1215" },
-    teamB: { primary: "#D9502C", secondary: "#E8EEE4", text: "#0F1215" },
+    teamA: { primary: field.trama.teamA, secondary: field.trama.ring, text: field.trama.teamAText },
+    teamB: { primary: field.trama.teamB, secondary: field.trama.ring, text: field.trama.teamBText },
   },
   /** a2 «carta tattica», bone: ink lines, team A filled ink, team B hollow (readable printed in black). */
   cartaOsso: {

@@ -7,3 +7,5 @@
 @import "@fontsource/barlow-condensed/800.css";
 /* Italic 800 for the TRAMA wordmark and the broadcast bars (BRAND §10). */
 @import "@fontsource/barlow-condensed/800-italic.css";
+/* Identity 3.0 (BRAND §13): Archivo with its width axis, for titles (100 %) and figures (62 %). */
+@import "@fontsource-variable/archivo/wdth.css";
