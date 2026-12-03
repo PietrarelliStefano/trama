@@ -16,9 +16,9 @@ nessuna settimana vera è stata ancora programmata e svolta su Trama.
 
 | # | Fase | Cosa | Uscita |
 |---|---|---|---|
-| 1 | **A1 — Prova sul campo** | Backup Cosov importato nell'account di Stefano; una settimana intera programmata e svolta solo su Trama (seduta in modalità campo, RPE, convocazione, distinta, risultato) da telefono, iPad e computer | settimana chiusa senza tornare a TrainMind; elenco di note |
+| 1 | **A1 — Prova d'uso da zero** | Dal 03/12 si parte da un account pulito: squadra creata nell'app, rosa inserita a mano o da CSV (F2), una settimana intera programmata e svolta su Trama (seduta in modalità campo, RPE, convocazione, distinta, risultato) da telefono, iPad e computer, da Stefano o da un collega in prova | settimana chiusa senza tornare a TrainMind; elenco di note |
 | 2 | **A2 — Correzioni dall'uso** | Un blocco di correzioni dalle note della prova, **prima** di qualsiasi funzione nuova | note chiuse; seconda settimana senza note bloccanti |
-| 3 | **U — Uso personale e colleghi** | Train attivato a mano ai colleghi (`entitlements`, `source = 'manual'`); Match → Train sulle partite vere (Vis Nova, Cosov); rifiniture di qualità (tabelle in `DataTable`, `styles.css` che cala, componenti di Match sulla specifica di `@trama/ui`) | 4 partite analizzate e inviate, andamento dei principi usato per programmare |
+| 3 | **U — Uso personale e colleghi** | Train attivato a mano ai colleghi (`entitlements`, `source = 'manual'`); Match → Train sulle partite vere (Vis Nova); rifiniture di qualità (tabelle in `DataTable`, `styles.css` che cala, componenti di Match sulla specifica di `@trama/ui`) | 4 partite analizzate e inviate, andamento dei principi usato per programmare |
 | 4 | **In attesa** | Pagamenti e Trama Board Pro, sito `tramafootball.com`, account di giocatori e genitori (F3 dai giocatori, convocazioni con risposta, clip nelle sedute), piano Club | riprendono dalle fasi B–E (§2) solo con una decisione di Stefano |
 
 Lavori di fondo che non aspettano la prova (si fanno in parallelo, senza toccare il comportamento): rifiniture del piano 2.0, test
@@ -31,8 +31,8 @@ fonti dati di Trama Match (`ARCHITETTURA.md`).
 
 ## 1. Principi dell'ordine
 
-1. **Prima ciò che usi tu ogni settimana.** La Cosov U19 è il primo cliente: Trama Train deve sostituire TrainMind classic senza perdere
-   nulla prima di aggiungere funzioni.
+1. **Prima ciò che usi tu ogni settimana.** Il primo cliente è chi lo usa davvero (Stefano e i colleghi in prova): Trama Train deve
+   sostituire TrainMind classic senza perdere nulla prima di aggiungere funzioni.
 2. **Prima i dati senza persone, poi quelli personali.** Stagione, principi ed esercizi non hanno problemi di privacy; benessere, account dei
    giocatori e video sì, e richiedono informativa e consensi pronti.
 3. **Vendere presto una cosa piccola.** Trama Board Pro è il primo prodotto a pagamento: porta utenti dai social e mette alla prova
@@ -53,8 +53,8 @@ codice (dettaglio in `docs/STATO.md`).
 |---|---|---|
 | Trama Board fasi 0–3: motore, rendering, editor, export MP4/PNG, account | `BOARDMIND_PROGETTAZIONE.md` | una lavagna animata esportata in 9:16 e pubblicata sui social |
 | Nucleo: orgs, squadre, membri, rosa, calendario, presenze, RLS | `TRAINMIND_SCORPORO.md` §5 | test RLS verdi |
-| Logica pura di Train (`method`, `lineup`) estratta con test | `TRAINMIND_SCORPORO.md` §8 | stessi risultati di TrainMind classic sul backup Cosov |
-| App unica con Board e Train sul nucleo, migrazione Cosov | `TRAINMIND_SCORPORO.md` §8 | la Cosov programma una settimana intera sulla nuova app |
+| Logica pura di Train (`method`, `lineup`) estratta con test | `TRAINMIND_SCORPORO.md` §8 | stessi risultati di TrainMind classic sui casi d'oro |
+| App unica con Board e Train sul nucleo, import da TrainMind | `TRAINMIND_SCORPORO.md` §8 | una squadra programma una settimana intera sulla nuova app |
 | Rinomina visibile in Trama (stringhe, sito, store) | `BRAND.md` | nessun «Mind» nei testi pubblici |
 
 ### Fase B — Primo prodotto in vendita e Train di stagione
@@ -62,7 +62,7 @@ codice (dettaglio in `docs/STATO.md`).
 |---|---|---|
 | Pagamenti (Merchant of Record), diritti, Trama Board Pro | `TRAINMIND_SCORPORO.md` §12 | primo abbonamento pagato |
 | Sito tramafootball.com con piani e video dell'editor | `BOARDMIND_PROGETTAZIONE.md` §16.4 | pagina «Inizia gratis» attiva |
-| Train **F1** stagione, cicli, principi, copertura | `TRAIN_STAGIONE_E_GIOCATORI.md` | stagione 2026/27 della Cosov caricata con il modello di gioco |
+| Train **F1** stagione, cicli, principi, copertura | `TRAIN_STAGIONE_E_GIOCATORI.md` | una stagione intera caricata con il modello di gioco |
 | Train **F2** etichette e suggerimenti | idem | 60–80 esercizi etichettati, suggerimenti in uso |
 | Train **F10** settimane con due partite | idem | settimane con recuperi gestite senza correzioni a mano |
 | Train **F6** modalità campo offline | idem | una seduta intera in modalità aereo, sincronizzata senza errori |
@@ -75,11 +75,11 @@ codice (dettaglio in `docs/STATO.md`).
 | Cosa | Documento | Uscita |
 |---|---|---|
 | Informativa privacy, consensi, account giocatore e genitore | `TRAIN_STAGIONE_E_GIOCATORI.md` §8 | revisione di un consulente privacy |
-| Train **F3** RPE e benessere dai giocatori, prontezza + notifiche Web Push | idem | ≥ 70% di compilazioni RPE alla Cosov per 4 settimane |
+| Train **F3** RPE e benessere dai giocatori, prontezza + notifiche Web Push | idem | ≥ 70% di compilazioni RPE in una squadra pilota per 4 settimane |
 | Train **F9** voto rapido, **F8** riepilogo giocatore, **F4** valutazioni | idem | colloqui di metà stagione fatti con il PDF del giocatore |
-| Train **F5** condivisione (seduta per gruppo, settimana al DS) | idem | il DS della Cosov riceve il PDF settimanale |
+| Train **F5** condivisione (seduta per gruppo, settimana al DS) | idem | il DS di una squadra pilota riceve il PDF settimanale |
 | Train **F11** ruoli dello staff | idem | il preparatore lavora sul gruppo recupero con il suo account |
-| Trama Squad base: convocazioni con risposta, distinta, risultati e minuti, squalifiche | `TRAINMIND_SCORPORO.md` §4 | convocazioni della Cosov senza WhatsApp per un mese |
+| Trama Squad base: convocazioni con risposta, distinta, risultati e minuti, squalifiche | `TRAINMIND_SCORPORO.md` §4 | convocazioni di una squadra pilota senza WhatsApp per un mese |
 
 **Fine fase C:** Trama Train in vendita (piano Coach: Train + Squad + Board Pro).
 
@@ -87,7 +87,7 @@ codice (dettaglio in `docs/STATO.md`).
 | Cosa | Documento | Uscita |
 |---|---|---|
 | Collegamento Match → Train: account, principi in Match, riepilogo, copertura «visti in partita», suggerimenti | `MATCH_TRAIN_COLLEGAMENTO.md` | 4 partite della Vis Nova inviate, andamento dei principi visibile |
-| Clip allegate alle sedute | idem §R5 | clip viste dai giocatori della Cosov (con liberatorie) |
+| Clip allegate alle sedute | idem §R5 | clip viste dai giocatori di una squadra pilota (con liberatorie) |
 | Train **F12** riepilogo AI della settimana | `TRAIN_STAGIONE_E_GIOCATORI.md` | bozza della settimana accettata almeno in parte 3 volte su 4 |
 | Licenza di Trama Match in vendita | `TRAINMIND_SCORPORO.md` §12.7 | prima licenza desktop venduta |
 | Trama Board v0.3: «Da partita a lavagna», lavagna da testo con l'AI | `BOARDMIND_PROGETTAZIONE.md` §11 | un'azione di partita trasformata in lavagna in meno di 2 minuti |
@@ -115,7 +115,7 @@ Ebook e contenuti social accompagnano tutte le fasi: le lavagne di Trama Board s
 
 ## 4. Cose che possono cambiare l'ordine
 
-- **La Cosov o la Vis Nova chiedono qualcosa durante la stagione:** ha la precedenza se lo usi davvero ogni settimana.
+- **Un collega in prova o la Vis Nova chiedono qualcosa durante la stagione:** ha la precedenza se lo usi davvero ogni settimana.
 - **Privacy:** se il consulente chiede più del previsto su benessere e video, la fase C si allunga; F1, F2, F6, F7 non ne dipendono.
 - **Trama Match:** se le migliorie previste a Match prima della vendita richiedono più tempo, il collegamento si fa comunque (il riepilogo
   per principi non dipende dall'analisi automatica).

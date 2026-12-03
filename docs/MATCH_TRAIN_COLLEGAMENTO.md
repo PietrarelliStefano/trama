@@ -284,7 +284,7 @@ serie; nessuna correlazione calcolata, nessuna frase del tipo «l'allenamento ha
 
 1. ~~**Modello dei tag in Match**~~ Chiusa il 22/11: campo a parte sulla clip (`event.principles`, `event.outcome`), che vince sulla
    mappatura del tag nel riepilogo.
-2. Valore di N predefinito per la copertura (3 partite) e soglie di §5.1: da tarare con le analisi della Vis Nova e della Cosov.
+2. Valore di N predefinito per la copertura (3 partite) e soglie di §5.1: da tarare con le analisi della Vis Nova.
 3. Clip allegate: incluse nel piano Train Pro o solo se l'organizzazione ha anche la licenza Match (proposta: solo con Match, perché è Match che le genera).
 4. Riepilogo per giocatore (clip negative e positive per giocatore): utile, ma introduce dati personali di valutazione dalla partita. Rimandato a
    una versione successiva, con le stesse regole delle valutazioni (Train F4).
