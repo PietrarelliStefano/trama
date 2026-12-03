@@ -3,7 +3,7 @@
 > Stato: **bozza v0.2, in approvazione** (20 novembre 2026). v0.1: F1–F5. v0.2: aggiunte F6–F12 e la sezione del piano Club.
 > Dipende da: `TRAINMIND_SCORPORO.md` (nucleo comune, moduli, diritti), `BOARDMIND_PROGETTAZIONE.md` (libreria esercizi),
 > `MATCH_TRAIN_COLLEGAMENTO.md` (dalla partita all'allenamento), `BRAND.md`. Ordine di sviluppo in `ROADMAP.md`.
-> Origine: confronto con YouCoach (piano Coach 9 $/mese, Pro 54–77 $/mese) e uso reale con la Cosov U19. Si prendono le funzioni
+> Origine: confronto con YouCoach (piano Coach 9 $/mese, Pro 54–77 $/mese) e uso reale con una squadra U19. Si prendono le funzioni
 > utili, non il modello delle stagioni preconfezionate a pagamento.
 
 ---
@@ -578,7 +578,7 @@ Limiti nel catalogo (`packages/plans/catalog.ts`): `train.pro.player_accounts_ma
 12. Il link della seduta non contiene note, carichi né benessere, e mostra solo il gruppo indicato.
 13. Il benessere più vecchio di 12 mesi viene cancellato dal job.
 14. Il contesto inviato all'AI non contiene nomi né campi di `wellness`.
-15. Il questionario si compila su iPhone in meno di 20 secondi (prova con 3 giocatori della Cosov).
+15. Il questionario si compila su iPhone in meno di 20 secondi (prova con 3 giocatori).
 
 **F6–F12**
 16. In modalità aereo si svolge un'intera seduta (presenze, timer di 6 esercizi, spostamento di un giocatore, RPE di 18 giocatori, 3 voti); al
@@ -606,7 +606,7 @@ Limiti nel catalogo (`packages/plans/catalog.ts`): `train.pro.player_accounts_ma
    insieme a F3, con Web Push (iOS 16.4+ con PWA installata).
 3. Consenso del genitore per tutti i minorenni o solo sotto i 14 anni: da verificare con un consulente privacy.
 4. Soglie del semaforo e della settimana compressa: fisse per la prima stagione o modificabili dall'allenatore.
-5. Libreria di partenza: proposta 60–80 esercizi curati ed etichettati dalla libreria della Cosov, anonimizzata.
+5. Libreria di partenza: proposta 60–80 esercizi curati ed etichettati dalla libreria personale di Stefano, anonimizzata.
 6. Nota vocale in modalità campo (registrazione trascritta): utile in piedi, ma porta audio e trascrizione sul server; rimandata.
 
 ---

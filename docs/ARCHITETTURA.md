@@ -1,7 +1,7 @@
 # Trama: architettura di riferimento
 
 > Stato: **approvata come riferimento** il 20 novembre 2026, dopo l'analisi dei repo `mind` e `matchmind` e dei documenti di
-> progettazione. **Assetto attuale: un solo utilizzatore** (Stefano, con la Cosov e la Vis Nova): tutto è impostato per lui, e ciò che serve
+> progettazione. **Assetto attuale: un solo utilizzatore** (Stefano, con la Vis Nova e i colleghi in prova): tutto è impostato per lui, e ciò che serve
 > solo per vendere (secondo ambiente, pagamenti, licenze commerciali) si decide al momento della vendita (§8). È lo schema su cui si decidono i prossimi passi: un blocco di lavoro che non ci sta dentro cambia prima questo documento.
 > Disegno: lavagna «Trama: architettura di riferimento» (https://claude.ai/artifact/FCHRskuNixqpe3TRfvozL2).
 > I dettagli restano nei documenti di funzione (`BOARDMIND_PROGETTAZIONE.md`, `TRAINMIND_SCORPORO.md`, `TRAIN_STAGIONE_E_GIOCATORI.md`,
@@ -56,14 +56,14 @@ la logica sta in pacchetti puri, i permessi nel database, le chiavi nelle funzio
 | A5 | **Area giocatore e genitore nella stessa app**, rotte proprie con un bundle minimo | stesso accesso e stessi consensi; un solo codice per le notifiche | app separata per i giocatori |
 | A6 | **Funzioni server su Vercel** (cartella `api/` del progetto dell'app, TypeScript), che usano i pacchetti puri | coerente con i documenti di funzione e con `api/ai.js` di TrainMind; stessi tipi del client | Supabase Edge Functions (Deno, secondo ambiente da tenere allineato) |
 | A7 | **Job sul database con `pg_cron`**; job che toccano lo Storage con Vercel Cron | la conservazione limitata non deve dipendere da un servizio esterno | tutto da Vercel Cron |
-| A8 | **Un solo progetto Supabase** (quello attuale, `mind`, Francoforte) finché l'utilizzatore è uno; i test RLS girano sul Postgres locale (`test:db`), le anteprime Vercel usano l'archivio del browser. Copia dei dati con `pnpm db:dump` sul Mac (cifrata, fuori da git) prima di ogni migrazione | niente costi né doppio lavoro adesso; i dati veri (Cosov) sono pochi e di un solo titolare | due progetti subito (rimandato alla vendita, §8) |
+| A8 | **Un solo progetto Supabase** (quello attuale, `mind`, Francoforte) finché l'utilizzatore è uno; i test RLS girano sul Postgres locale (`test:db`), le anteprime Vercel usano l'archivio del browser. Copia dei dati con `pnpm db:dump` sul Mac (cifrata, fuori da git) prima di ogni migrazione | niente costi né doppio lavoro adesso; i dati veri sono pochi e di un solo titolare | due progetti subito (rimandato alla vendita, §8) |
 | A9 | **Permessi e limiti nel database** (RLS, trigger, RPC `security definer`); il client controlla solo ciò che avviene nel browser | già deciso in `TRAINMIND_SCORPORO.md` §12.1; vale anche per Match | controlli nell'app |
 | A10 | **Match parla con Trama solo via RPC** (`match_model`, `submit_match_analysis`, `register_session_clip`), mai con le tabelle | si può cambiare lo schema senza rompere le versioni di Match installate | accesso diretto alle tabelle con RLS |
 | A11 | **Il collegamento di Match vive nel motore Python** (`engine/matchmind/trama_link/`): accesso PKCE con ritorno su `http://127.0.0.1:<porta>/auth` (il motore è già un server locale), token nel Portachiavi con `keyring` | i token non entrano nella WebView; niente URL scheme da registrare nell'avviatore | URL scheme `trama-match://` (fragile con l'avviatore attuale); token nell'interfaccia |
 | A12 | **Il video resta sul Mac**: a Trama arrivano conteggi per principio e, su richiesta, clip brevi (≤ 30 s) nello Storage privato | costi, privacy, liberatorie | caricare le partite intere |
 | A13 | **Moduli dei diritti**: `board`, `train`, `squad`, `match`; livelli `free`, `pro`, `club` | allinea §12.3 (che diceva `club` come modulo) a `BRAND.md` §1: «Club» è solo un piano | `club` come modulo |
 | A14 | **Formati versionati** (`board/n`, `session/n`, `match-analysis/n`) con migrazione e test; migrazioni SQL solo in coda | regola già in `CLAUDE.md`; ora vale anche per i contratti tra i repo | — |
-| A15 | **TrainMind classic** resta in uso fino al passaggio della Cosov, poi sola lettura e spento dopo una stagione | nessuna perdita per il primo cliente | doppio sviluppo |
+| A15 | **TrainMind classic** resta in sola lettura (solo per l'import dei backup) e si spegne dopo una stagione | nessuna perdita per chi arriva da TrainMind | doppio sviluppo |
 
 ## 4. I blocchi, uno per uno
 
@@ -193,7 +193,7 @@ Il catalogo vive solo in `packages/plans`; il database lo riceve da una migrazio
 |---|---|---|---|
 | locale | `pnpm dev`, senza variabili = archivio del browser | Postgres locale per `test:db` | sviluppo e test |
 | anteprima | Vercel, una per PR | nessuno (archivio del browser) | prove dell'interfaccia |
-| in uso | l'indirizzo Vercel attuale, poi `app.tramafootball.com` | `mind` | Stefano: Cosov, Vis Nova |
+| in uso | l'indirizzo Vercel attuale, poi `app.tramafootball.com` | `mind` | Stefano: Vis Nova, colleghi in prova |
 
 - Un ramo e una PR per blocco, merge solo con la CI verde; nelle sessioni cloud `gh` autenticato.
 - Una worktree per sessione; prima di iniziare un blocco, la riga «in corso» in `docs/STATO.md`.
@@ -210,16 +210,16 @@ Il catalogo vive solo in `packages/plans`; il database lo riceve da una migrazio
 
 ## 6. Prossimi passi, in ordine
 
-Ogni riga è un blocco che una sessione chiude con una PR. Il criterio di uscita della fase A resta: **la Cosov programma una settimana intera
-sull'app nuova**.
+Ogni riga è un blocco che una sessione chiude con una PR. Il criterio di uscita della fase A resta: **una squadra programma una settimana intera
+sull'app nuova** (dal 03/12 partendo da un account pulito, `ROADMAP.md` §0).
 
 | # | Blocco | Repo | Uscita |
 |---|---|---|---|
 | 1 | `gh` autenticato nelle sessioni cloud, `pnpm db:dump` per la copia dei dati | mind | una PR aperta e chiusa da una sessione; una copia ripristinata in locale |
 | 2 | `packages/plans` + area billing (senza MoR) + `my_entitlements` | mind | test RLS: un'organizzazione nuova ha solo `board: free` |
 | 3 | Moduli e diritti nell'app unica: `src/modules/<modulo>`, rotte a richiesta, navigazione accesa da `my_entitlements` | mind | un'organizzazione senza `train` non vede Train; le e2e di oggi restano verdi |
-| 4 | Import del backup Cosov nel nucleo, confronto con TrainMind classic | mind | stessi carichi e presenze sul backup reale |
-| 5 | Train: settimana (calendario MD, carichi, prontezza) | mind | la Cosov pianifica una settimana |
+| 4 | Import di un backup di TrainMind nel nucleo, confronto con TrainMind classic | mind | stessi carichi e presenze sul backup reale |
+| 5 | Train: settimana (calendario MD, carichi, prontezza) | mind | una squadra pianifica una settimana |
 | 6 | Train: seduta con lavagna, stampa per il campo | mind | una seduta stampata e usata in campo |
 | 7 | Regia in `board-export` e `board-player` | mind | cartelli e video con barre tagliate e riquadro di fase |
 | 8 | `pnpm sync:matchmind` (comando fatto il 21/11, da lanciare sul repo di Match): token e contratti copiati in `matchmind/vendor/trama/`; l'interfaccia di Match legge i colori da lì | mind, matchmind | nessun colore scritto a mano in `global.css`; analisi AI e taratura invariate |

@@ -190,7 +190,7 @@ mind/
 
 - **Logica pura prima:** `core.js` è già quasi tutto funzioni pure; `optimize`, `proposeFormation`, `proposeSessionTeams`, `attendance` si estraggono con test prima di toccare l'interfaccia. È la parte meno rischiosa e quella che migliora di più l'attuale TrainMind.
 - **Interfaccia: React 18 + TypeScript + Vite** (decisione del 18 novembre 2026), come MatchMind: un solo modo di lavorare nella suite, componenti e regole riusabili (`useCommands`, `notify`, `autosave`, token CSS, glossario). L'editor di BoardMind resta un Web Component, usato da React con un wrapper sottile. La logica pura (`method`, `lineup`, `core-data`) non dipende da React.
-- **Artifact claude.ai:** la versione artifact attuale resta come «TrainMind classic» per la Cosov finché la nuova non è pronta; la migrazione dei dati passa dal backup JSON già esistente (`Impostazioni › Account › Importa un backup`).
+- **Artifact claude.ai:** la versione artifact attuale resta come «TrainMind classic» finché la nuova non è pronta; la migrazione dei dati passa dal backup JSON già esistente (`Impostazioni › Account › Importa un backup`).
 
 ### Migrazione dei dati
 Script `migrate-trainmind.ts`: legge il backup JSON e scrive nel nucleo:
@@ -200,7 +200,7 @@ Script `migrate-trainmind.ts`: legge il backup JSON e scrive nel nucleo:
 - `settimane[].sessioni[]` → `events` (training) + `sessions` (contenuto) + `attendance` (da `presenti`, con RPE dal feedback);
 - `esercizi[].schema` → `drills.board` (conversione `fromTrainMind`, BoardMind §10);
 - `chat` → `ai_threads` di TrainMind.
-Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore e carichi settimanali prima e dopo (devono coincidere).
+Test: andata da un backup anonimizzato e confronto di presenze per giocatore e carichi settimanali prima e dopo (devono coincidere).
 
 ---
 
@@ -208,7 +208,7 @@ Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore
 
 | Rischio | Impatto | Mitigazione |
 |---|---|---|
-| Riscrittura troppo ampia, TrainMind fermo per mesi | alto: la Cosov lo usa ogni settimana | versione artifact attiva fino al passaggio; scorporo per tappe (logica pura → nucleo → moduli) |
+| Riscrittura troppo ampia, TrainMind fermo per mesi | alto: chi lo usa ogni settimana resta senza | versione artifact attiva fino al passaggio; scorporo per tappe (logica pura → nucleo → moduli) |
 | Modello del nucleo sbagliato all'inizio | alto: tutti i moduli ci poggiano | progettarlo con i casi d'uso di Mind Squad già in mente (convocazioni, genitori), prima di scrivere codice |
 | Dati di minori (giovanili) con accesso giocatori/genitori | alto (GDPR) | solo anno di nascita, note sulla disponibilità senza diagnosi, informativa per le famiglie, dati in UE, DPA con Supabase e Anthropic; l'AI riceve iniziali o id, non nomi, quando possibile |
 | Costi AI per utente a pagamento | medio | crediti mensili per piano (`ai_credits_monthly`, dal 25/11) e tetto della spesa del piano gratuito; costo vero registrato per richiesta; modelli più economici per i compiti semplici (da provare) |
@@ -222,7 +222,7 @@ Test: andata dal backup Cosov anonimizzato e confronto di presenze per giocatore
 1. **BoardMind fase 0–1** (`board-core`, `board-render`, conversione dagli esercizi di TrainMind): il primo pacchetto condiviso, e serve subito anche a TrainMind.
 2. **Nucleo Mind** (schema, RLS, `core-data`) progettato insieme a Mind Squad, ma con solo ciò che serve a TrainMind e BoardMind.
 3. **Estrazione della logica pura** di TrainMind (`method`, `lineup`) con test.
-4. **App unica** con BoardMind (editor, export, sedute singole) e TrainMind sul nucleo; migrazione Cosov.
+4. **App unica** con BoardMind (editor, export, sedute singole) e TrainMind sul nucleo; import dei backup di TrainMind.
 5. **Mind Squad** sul nucleo già in uso.
 6. Pagamenti ed `entitlements` quando c'è un primo modulo da vendere (BoardMind Pro).
 
