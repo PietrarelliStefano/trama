@@ -42,6 +42,9 @@ export const it = {
     pending: "Modifiche da salvare",
     error: (msg?: string) => (msg ? `Non salvato: ${msg}` : "Non salvato"),
     readOnly: "Sola lettura",
+    offline: (n: number) =>
+      n === 0 ? "Senza rete" : n === 1 ? "Senza rete: 1 modifica in attesa" : `Senza rete: ${n} modifiche in attesa`,
+    conflict: "Conflitto",
   },
   months: [
     "Gennaio",

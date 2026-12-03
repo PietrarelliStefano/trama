@@ -1303,7 +1303,44 @@ try {
   await page.getByRole("tab", { name: "Fine seduta" }).click();
   await page.getByRole("group", { name: "RPE di Giocatore Tre" }).getByRole("button", { name: "7" }).click();
   await page.getByText("Senza rete · 2 da inviare").waitFor({ timeout: 5000 });
+  // F5: one indicator in the rail counts the field queue and a change of the week made offline; back online
+  // everything is sent and the count goes back to zero.
+  await page.getByRole("link", { name: "Torna alla settimana" }).click();
+  const railStatus = nav.locator(".tu-save");
+  await railStatus.waitFor({ timeout: 5000 });
+  // The field mode's actions still on the device (its queue in IndexedDB).
+  const fieldOps = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const req = indexedDB.open("trama-field", 1);
+        req.onsuccess = () => {
+          const get = req.result.transaction("ops").objectStore("ops").getAll();
+          get.onsuccess = () => resolve(get.result.map((o) => o.kind));
+        };
+      }),
+  );
+  const inQueue = fieldOps.length;
+  const waitingText = (n) => (n === 1 ? "Senza rete: 1 modifica in attesa" : `Senza rete: ${n} modifiche in attesa`);
+  check(
+    inQueue >= 2 && (await railStatus.textContent()) === waitingText(inQueue),
+    `senza rete l'indicatore della colonna conta la coda del campo (${await railStatus.textContent()}: ${fieldOps.join(", ")})`,
+  );
+  await page.getByLabel("Obiettivo tattico della settimana").fill("Pressione dopo la perdita");
+  await page.getByLabel("Obiettivo tattico della settimana").blur();
+  await nav.getByText(waitingText(inQueue + 1)).waitFor({ timeout: 5000 });
+  check(true, "senza rete anche la modifica della settimana resta in attesa e si conta");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-senza-rete.png` });
   await page.context().setOffline(false);
+  await nav.getByText(/^Salvato alle/).waitFor({ timeout: 5000 });
+  const afterOnline = await page.evaluate(async () => {
+    const c = window.tramaTestCore;
+    const team = (await c.listTeams()).find((t) => t.name === "U19 Prova");
+    const weeks = await c.listTrainWeeks(team.id, "2000-01-03", "2100-01-04");
+    return weeks.some((w) => w.plan.goal === "Pressione dopo la perdita");
+  });
+  check(afterOnline, "tornata la rete l'indicatore si azzera e la settimana è salvata");
+  await page.locator("button.tu-day-card").first().click();
+  await page.getByRole("link", { name: "In campo" }).click();
   await page.getByText("Tutto salvato").waitFor({ timeout: 5000 });
   check(true, "tornata la rete la coda si invia e si svuota");
   await page.getByRole("tab", { name: "Esercizi" }).click();

@@ -19,7 +19,7 @@ Aggiungere le otto funzioni che mancano e non dipendono da ciò che è in attesa
 | F2 | Rosa da CSV o incollata da Excel ✅ 03/12 | — | 1 |
 | F3 | Statistiche di stagione ✅ 03/12 | — | 2 |
 | ~~F4~~ | ~~Promemoria per lo staff~~ rimandato (Stefano, 27/11) | — | — |
-| F5 | Stato della connessione e dei salvataggi in coda | C2 di `PIANO_CRITICITA.md` | 1 |
+| F5 | Stato della connessione e dei salvataggi in coda ✅ 03/12 | C2 di `PIANO_CRITICITA.md` | 1 |
 
 ### F1 — Convocazione come immagine (fatto il 03/12, vedi `docs/STATO.md`)
 - **Obiettivo:** mandare la convocazione su WhatsApp in dieci secondi, senza account dei giocatori.
@@ -56,7 +56,7 @@ Decisione di Stefano del 27/11: niente per ora. La specifica resta come riferime
 - **Accettazione:** test RLS (nessuno legge le preferenze altrui; la RPC non risponde alla chiave pubblica); test della funzione pura che compone l'email.
 - **Documento:** `docs/TRAIN_STAGIONE_E_GIOCATORI.md`, nuova sezione.
 
-### F5 — Stato della connessione e dei salvataggi
+### F5 — Stato della connessione e dei salvataggi (fatto il 03/12, vedi `docs/STATO.md`)
 - **Obiettivo:** sapere sempre se ciò che vedo è salvato, non solo in modalità campo.
 - **Requisiti:** un indicatore unico nella colonna (e nella striscia del telefono): «Salvato», «Salvo…», «Senza rete: 3 modifiche in attesa», «Conflitto» (apre la finestra di C2). Sostituisce i messaggi «Seduta salvata.» sparsi (vedi E4 di `PIANO_ESTETICA.md`).
 - **Tecnica:** un solo registro dei salvataggi in corso a cui si iscrivono seduta, piano gara, settimana e coda del campo.

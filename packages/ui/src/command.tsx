@@ -149,7 +149,11 @@ export type SaveState =
   | { kind: "pending" }
   | { kind: "saving" }
   | { kind: "saved"; at?: Date }
-  | { kind: "error"; message?: string };
+  | { kind: "error"; message?: string }
+  /** No network: changes waiting to be sent. */
+  | { kind: "offline"; waiting: number }
+  /** Another device saved in between: the «Ricarica / Tieni la mia» dialog is open. */
+  | { kind: "conflict" };
 
 /** The one way a page tells that it saves by itself: a dot and a few words, read aloud when it changes. */
 export function SaveIndicator({ state, readOnly }: { state: SaveState; readOnly?: boolean }) {
@@ -165,7 +169,11 @@ export function SaveIndicator({ state, readOnly }: { state: SaveState; readOnly?
           ? it.saveState.pending
           : state.kind === "error"
             ? it.saveState.error(state.message)
-            : "";
+            : state.kind === "offline"
+              ? it.saveState.offline(state.waiting)
+              : state.kind === "conflict"
+                ? it.saveState.conflict
+                : "";
   if (!text) return null;
   return (
     <span className={cx("tu-save", `is-${readOnly ? "readonly" : state.kind}`)} role="status">

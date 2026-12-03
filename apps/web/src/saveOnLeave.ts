@@ -3,6 +3,7 @@
  * phone), closed or left (plan 2.0: «salvataggio anche alla chiusura della pagina»), as the board does.
  */
 import { useEffect, useRef } from "react";
+import { savesWaiting } from "./saves";
 
 export function useSaveOnLeave(flush: () => void | Promise<void>): void {
   const latest = useRef(flush);
@@ -30,7 +31,7 @@ export function useReloadOnReturn(reload: () => void | Promise<void>, pending: b
   latest.current = { reload, pending };
   useEffect(() => {
     const show = () => {
-      if (document.visibilityState !== "visible" || latest.current.pending) return;
+      if (document.visibilityState !== "visible" || latest.current.pending || savesWaiting()) return;
       Promise.resolve()
         .then(() => latest.current.reload())
         .catch(() => undefined);

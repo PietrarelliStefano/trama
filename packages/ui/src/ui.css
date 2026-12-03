@@ -704,13 +704,16 @@
   background: var(--trama-select);
 }
 .tu-save.is-saving .tu-dot,
-.tu-save.is-pending .tu-dot {
+.tu-save.is-pending .tu-dot,
+.tu-save.is-offline .tu-dot {
   background: var(--trama-warning);
 }
-.tu-save.is-error {
+.tu-save.is-error,
+.tu-save.is-conflict {
   color: var(--trama-danger);
 }
-.tu-save.is-error .tu-dot {
+.tu-save.is-error .tu-dot,
+.tu-save.is-conflict .tu-dot {
   background: var(--trama-danger);
 }
 
@@ -1708,6 +1711,11 @@
   flex: 1;
   min-width: 0;
 }
+/* F5: whether what is on screen is stored, at the foot of the column (in the phone's strip below 900 px). */
+.tu-rail > .tu-save {
+  padding: 4px 12px;
+  white-space: normal;
+}
 .tu-strip {
   display: none;
 }
@@ -1728,6 +1736,7 @@
   .tu-rail-tabs,
   .tu-rail-tool,
   .tu-rail-spacer,
+  .tu-rail > .tu-save,
   .tu-rail-text small,
   .tu-rail-switch,
   .tu-rail-item--button {
