@@ -40,6 +40,7 @@ describe("service worker", () => {
         "/node_modules/.pnpm/webm-muxer@5.1.4/node_modules/webm-muxer/build/webm-muxer.mjs",
       ]),
       "assets/Inter_400Regular-1.ttf": asset("assets/Inter_400Regular-1.ttf"),
+      "assets/video.worker-1.js": asset("assets/video.worker-1.js"),
       "assets/index-1.css": asset("assets/index-1.css"),
     };
     const files = precacheList(bundle as never);
@@ -49,6 +50,7 @@ describe("service worker", () => {
     expect(files).not.toContain("assets/pdf-1.js");
     expect(files).not.toContain("assets/muxer-1.js");
     expect(files).not.toContain("assets/Inter_400Regular-1.ttf");
+    expect(files).not.toContain("assets/video.worker-1.js");
   });
 
   it("a heavy chunk that a kept page imports statically stays (that page must open without network)", () => {

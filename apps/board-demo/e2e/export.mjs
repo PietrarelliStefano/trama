@@ -7,7 +7,9 @@
  * - criterion 6: 5 decoded frames match what the preview draws at the same instant
  *   (share of clearly different pixels, which the lossy codec alone leaves near zero), and the
  *   same frame against an instant 0.4 s off does not match;
- * - aborting stops the export without a file.
+ * - aborting stops the export without a file;
+ * - the export in a worker (`exportVideoInWorker`) gives the same video and keeps the page responsive
+ *   (longest pause between two animation frames of the page, against the export on the page).
  * Not in CI yet (it needs a browser): run it before merging changes to board-export/render.
  */
 import { spawn } from "node:child_process";
@@ -150,6 +152,105 @@ try {
     `ripiego WebM VP9 in 9:16 (${result.webm.width}×${result.webm.height}, ${(result.webm.size / 1e6).toFixed(2)} MB)`,
   );
   check(result.aborted, "annullare interrompe l'export senza file");
+
+  const worker = await page.evaluate(async () => {
+    const bm = globalThis.boardmind;
+    const doc = bm.demoBoard();
+    /** Longest gap between two animation frames of the page while `run` goes on. */
+    const longestPause = async (run) => {
+      let last = performance.now();
+      let longest = 0;
+      let on = true;
+      const tick = (now) => {
+        longest = Math.max(longest, now - last);
+        last = now;
+        if (on) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      const started = performance.now();
+      const result = await run();
+      on = false;
+      return { result, longest, seconds: (performance.now() - started) / 1000 };
+    };
+    const onPage = await longestPause(() => bm.exportVideo(doc, { aspect: "16:9" }));
+    let progress = 0;
+    const off = await longestPause(() =>
+      bm.exportVideoInWorker(doc, { aspect: "16:9", onProgress: (p) => (progress = p) }),
+    );
+    const r = off.result;
+
+    // A frame in the middle against the preview: same drawing, fonts included.
+    const video = document.createElement("video");
+    video.muted = true;
+    video.src = URL.createObjectURL(r.blob);
+    await new Promise((ok, ko) => {
+      video.onloadedmetadata = ok;
+      video.onerror = () => ko(new Error("video del worker non leggibile"));
+    });
+    const plan = bm.videoPlan(doc, 30);
+    const i = Math.floor(plan.frames * 0.5);
+    video.currentTime = (i + 0.5) / 30;
+    await new Promise((ok) => (video.onseeked = ok));
+    const W = 480;
+    const H = 270;
+    const grab = (source) => {
+      const c = new OffscreenCanvas(W, H);
+      const g = c.getContext("2d");
+      g.drawImage(source, 0, 0, W, H);
+      return g.getImageData(0, 0, W, H).data;
+    };
+    const reference = new OffscreenCanvas(r.width, r.height);
+    bm.drawFrame(
+      reference.getContext("2d", { alpha: false }),
+      doc,
+      bm.sceneAt(doc, plan.timeOf(i)),
+      bm.layoutFor(doc, r.width, r.height, {}),
+      {
+        watermark: null,
+      },
+    );
+    const a = grab(video);
+    const b = grab(reference);
+    let n = 0;
+    for (let k = 0; k < a.length; k += 4)
+      if (Math.max(Math.abs(a[k] - b[k]), Math.abs(a[k + 1] - b[k + 1]), Math.abs(a[k + 2] - b[k + 2])) > 48) n++;
+
+    const abort = new AbortController();
+    let aborted = false;
+    await bm
+      .exportVideoInWorker(doc, { signal: abort.signal, onProgress: (p) => p > 0.2 && abort.abort() })
+      .catch((e) => (aborted = e.name === "AbortError"));
+
+    return {
+      fallback: r.fallback,
+      frames: r.frames,
+      expected: plan.frames,
+      diff: n / (a.length / 4),
+      progress,
+      aborted,
+      pauseOnPage: onPage.longest,
+      pauseInWorker: off.longest,
+      seconds: off.seconds,
+    };
+  });
+  console.log(
+    `worker: ${worker.seconds.toFixed(1)} s, pausa più lunga della pagina ${worker.pauseInWorker.toFixed(0)} ms (sulla pagina ${worker.pauseOnPage.toFixed(0)} ms)`,
+  );
+  check(worker.fallback === null, `l'export gira nel worker (ripiego: ${worker.fallback})`);
+  check(
+    worker.frames === worker.expected,
+    `il worker codifica tutti i fotogrammi (${worker.frames}/${worker.expected})`,
+  );
+  check(
+    worker.diff < 0.003,
+    `fotogramma del worker come l'anteprima, pixel diversi ${(worker.diff * 100).toFixed(2)}%`,
+  );
+  check(worker.progress === 1, "il worker manda l'avanzamento fino alla fine");
+  check(
+    worker.pauseInWorker < 200 && worker.pauseInWorker < worker.pauseOnPage,
+    "con il worker la pagina resta reattiva durante l'export",
+  );
+  check(worker.aborted, "annullare interrompe anche l'export nel worker");
   check(errors.length === 0, `nessun errore nella pagina ${errors.length ? JSON.stringify(errors) : ""}`);
 } finally {
   await browser.close();
