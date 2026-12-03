@@ -1,31 +1,45 @@
 # Trama: roadmap della suite
 
-> Stato: **v2** (24 novembre 2026). La v1 (20 novembre) metteva in fila vendita e apertura ai giocatori; la decisione di Stefano del
-> 23/11 («per ora Trama è per uso mio, al massimo qualche collega in prova») cambia l'ordine: §0 dice cosa viene adesso, le fasi A–E
-> (§2) restano come riferimento per quando si riaprirà alla vendita.
+> Stato: **v3** (3 dicembre 2026). Decisione di Stefano del 03/12: la prova d'uso A1/A2 non blocca più nulla e si avviano **tutte** le
+> attività, comprese quelle «in attesa» della v2 (vendita, sito, account dei giocatori, Club), su corsie parallele (§0). La v2 (24/11)
+> metteva prima la prova e teneva in attesa vendita e giocatori; la v1 (20/11) è il riferimento delle fasi A–E (§2).
+> §5 Concorrenti e posizionamento aggiunta il 3 dicembre 2026.
 > Lo stato reale del codice è in `docs/STATO.md`: questo documento dice **cosa viene prima e perché**, non a che punto siamo.
 > Ritmo di riferimento: sviluppo serale e nel weekend con Claude Code; le durate sono indicative.
 
 ---
 
-## 0. Ordine attuale (dal 24/11/2026)
+## 0. Ordine attuale (v3, dal 03/12/2026)
 
-Al 24/11 quasi tutto quello che le fasi A–D prevedevano **senza account dei giocatori e senza pagamenti** è nel codice (Board fino alla
-v0.3, Train F1–F12 nella parte dello staff, Squad base e oltre, collegamento Match → Train, interfaccia 2.0). Manca la prova sul campo:
-nessuna settimana vera è stata ancora programmata e svolta su Trama.
+Al 03/12 sono chiusi il piano 2.0 (T1–T11), le criticità (C1–C8), l'estetica (E1–E8) e le funzionalità del repo `trama` (F1, F2, F3,
+F5; F4 rimandato). La prova d'uso A1/A2 non è più una condizione: le note d'uso, quando arrivano, entrano come correzioni nella corsia
+che tocca quella parte. Si lavora su **sei corsie parallele**, una sessione di Claude Code per corsia, una worktree per sessione.
 
-| # | Fase | Cosa | Uscita |
-|---|---|---|---|
-| 1 | **A1 — Prova d'uso da zero** | Dal 03/12 si parte da un account pulito: squadra creata nell'app, rosa inserita a mano o da CSV (F2), una settimana intera programmata e svolta su Trama (seduta in modalità campo, RPE, convocazione, distinta, risultato) da telefono, iPad e computer, da Stefano o da un collega in prova | settimana chiusa senza tornare a TrainMind; elenco di note |
-| 2 | **A2 — Correzioni dall'uso** | Un blocco di correzioni dalle note della prova, **prima** di qualsiasi funzione nuova | note chiuse; seconda settimana senza note bloccanti |
-| 3 | **U — Uso personale e colleghi** | Train attivato a mano ai colleghi (`entitlements`, `source = 'manual'`); Match → Train sulle partite vere (Vis Nova); rifiniture di qualità (tabelle in `DataTable`, `styles.css` che cala, componenti di Match sulla specifica di `@trama/ui`) | 4 partite analizzate e inviate, andamento dei principi usato per programmare |
-| 4 | **In attesa** | Pagamenti e Trama Board Pro, sito `tramafootball.com`, account di giocatori e genitori (F3 dai giocatori, convocazioni con risposta, clip nelle sedute), piano Club | riprendono dalle fasi B–E (§2) solo con una decisione di Stefano |
+| Corsia | Repo | Cosa | Documento | Dipende da |
+|---|---|---|---|---|
+| **1 — Identità** | `trama` (+ IM in `trama-match`) | I0–I9, poi IM1–IM3 | `PIANO_IDENTITA.md` | scelta di Stefano dopo I1 |
+| **2 — Board** | `trama` | editor: modelli di spazi (§7.3), riordino delle fasi col trascinamento, ritrazione delle frecce disegnate all'uscita della fase, Focus pulsante; export in un worker; foto del giocatore (Storage) | `BOARDMIND_PROGETTAZIONE.md`, `STATO.md` «Prossimi passi» | — |
+| **3 — Match** | `trama-match` | F6 export verticale 9:16 e 1:1, F7 coda notturna tra più gare, F8 esporta e importa gara; poi licenze di modelli e fonti dati (prima della vendita di Match) | `PIANO_FUNZIONALITA.md` di `trama-match`, `ARCHITETTURA.md` | — |
+| **4 — Vendita** | `trama` | Merchant of Record (proposta Paddle, prima in sandbox), checkout, webhook su `subscriptions`, Trama Board Pro, pagina dei piani; poi pacchetto Coach | `TRAINMIND_SCORPORO.md` §12, `ARCHITETTURA.md` A13 | account Paddle di Stefano per la produzione |
+| **5 — Sito** | `trama` (`apps/site`) | `tramafootball.com`: home, piani, video dell'editor, lavagne condivise, **libreria pubblica** (§5.4), pagine per i motori di ricerca | `BOARDMIND_PROGETTAZIONE.md` §16.4, `ARCHITETTURA.md` | I2 della corsia 1 (token nuovi), corsia 4 per «Inizia gratis» a pagamento |
+| **6 — Giocatori e società** | `trama` | bozza di informativa e consensi; account giocatore e genitore; F3 RPE e benessere dai giocatori con Web Push; convocazione con risposta (§5.4); clip nelle sedute; poi piano Club | `TRAIN_STAGIONE_E_GIOCATORI.md` §8 e §12, `SQUAD_BASE.md`, `MATCH_TRAIN_COLLEGAMENTO.md` §6 | revisione del consulente privacy **prima dell'apertura** a utenti veri (il codice si fa prima, dietro i diritti spenti) |
 
-Lavori di fondo che non aspettano la prova (si fanno in parallelo, senza toccare il comportamento): rifiniture del piano 2.0, test
-d'integrazione con due account di prova, export in un worker, editor della lavagna (modelli di spazi, fasi riordinabili).
+Regole tra le corsie:
+- **Proprietà dei file.** La corsia 1 possiede `packages/tokens`, `packages/ui`, `apps/web/src/styles.css` e l'aspetto delle pagine;
+  le altre usano i componenti che ci sono e non restilizzano. La corsia 2 possiede `packages/board-*`; I3 (campo Trama) parte dopo le
+  PR della corsia 2 che toccano `board-render`, o si coordina con un rebase.
+- **Database.** Una migrazione alla volta su `main` (corsie 4 e 6 ne aggiungono): prima di ogni `db:push` copia e `db:restore-check`
+  (`STATO.md`); due migrazioni dello stesso giorno con orari diversi.
+- **`STATO.md`.** Chi prende un blocco scrive «in corso: corsia, blocco, data»; conflitti su questo file si risolvono tenendo tutte le righe.
+- **Dati personali.** Nessuna funzione per giocatori, genitori o pagamenti si accende in produzione senza la decisione di Stefano
+  (diritti spenti, `entitlements` manuali per le prove).
 
-Prima di riaprire alla vendita o ai giocatori: informativa privacy e consensi rivisti da un consulente (§4), licenze dei modelli e delle
-fonti dati di Trama Match (`ARCHITETTURA.md`).
+Restano a Stefano (pochi minuti ciascuna): due account di prova e i segreti `SUPABASE_TEST_*` su GitHub; copia dei dati sul Mac
+(`pnpm db:dump`); tetto di spesa mensile del fornitore AI; account Paddle (sandbox subito, produzione con i dati fiscali); scelta del
+consulente privacy; cancellare i rami già uniti e attivare «Automatically delete head branches».
+
+Prima di aprire la vendita o i giocatori: informativa privacy e consensi rivisti dal consulente, licenze dei modelli e delle fonti dati
+di Trama Match (`ARCHITETTURA.md`), ricerca del marchio su UIBM/EUIPO (`BRAND.md` §9).
 
 ---
 
@@ -105,7 +119,7 @@ codice (dettaglio in `docs/STATO.md`).
 | Momento | Prodotto | Prezzo indicativo (da validare) |
 |---|---|---|
 | fine fase B | Trama Board Pro | sotto i 5 €/mese con l'annuale |
-| fine fase C | Trama Coach (Train + Squad + Board Pro) | 7–9 €/mese con l'annuale: sotto il piano Coach di YouCoach, con il carico incluso che loro mettono nel Pro |
+| fine fase C | Trama Coach (Train + Squad + Board Pro) | 7–9 €/mese con l'annuale: sotto il piano Coach di YouCoach, con il carico incluso che loro mettono nel Pro. **Da rivedere alla luce di Cutback (39 €/anno), vedi §5.3** |
 | fase D | Trama Match (licenza desktop) | da definire dopo la beta con analisti |
 | fase E | Trama Club | su richiesta, per squadre |
 
@@ -120,3 +134,76 @@ Ebook e contenuti social accompagnano tutte le fasi: le lavagne di Trama Board s
 - **Trama Match:** se le migliorie previste a Match prima della vendita richiedono più tempo, il collegamento si fa comunque (il riepilogo
   per principi non dipende dall'analisi automatica).
 - **Segnali dai social:** se Board porta molti utenti ma pochi pagano, si anticipa il pacchetto Coach invece di aggiungere funzioni a Board.
+- **Concorrenti:** vedi §5. Non cambiano l'ordine per il solo fatto di esistere: la regola è fare meglio, non arrivare prima.
+
+---
+
+## 5. Concorrenti e posizionamento
+
+> Rilevazione del 3 dicembre 2026. Da riaggiornare ogni 2–3 mesi.
+> **Principio (Stefano, 3/12/2026): non serve essere i primi, serve fare le cose meglio.** I concorrenti sono un metro di paragone
+> per la qualità, non un motivo per correre o per rinunciare a una funzione.
+
+### 5.1 Mappa
+
+| Prodotto | Chi | Cosa copre | Prezzo | Target | Video/partita |
+|---|---|---|---|---|---|
+| **Cutback** (cutback.it, @cutback.it) | Kenneth Malandrin, ditta individuale, Parabiago (MI); allenatore | Sedute, esercizi con AI (da obiettivo, foto o video), lavagna statica, piano dell'anno, convocazioni via link alle famiglie, rosa (presenze, voti, crescita), staff/metodo, teoria quotidiana (123 lezioni), libreria pubblica | Free; Pro 39 €/anno o 4,99 €/mese; 14 gg di prova (30 per i primi 100) | Scuola calcio e settore giovanile (libreria solo Piccoli Amici → Esordienti) | No |
+| **YouCoach** | YouCoach srl | Esercizi, sedute, stagioni predefinite a pagamento; fornitore dell'app FIGC Evolution Programme | Coach / Pro | Settore giovanile, società | No |
+| **easy2coach** | — | Team manager, 1000+ esercizi, tactics, portale web | Freemium | Allenatori e club, anche adulti | No |
+| **Total Football Studio** | — | Lavagna, gestione squadra, esercitazioni, ebook | — | Modello di riferimento della suite | No |
+| **Trama** | Stefano | Train + Board animata + Squad + **Match** (analisi AI della partita, clip, export 9:16) e collegamento Match → Train | vedi §3 | Agonistica: Juniores, Eccellenza e dilettanti, analisti | **Sì** |
+
+### 5.2 Cutback nel dettaglio
+
+**Prodotto.** Web app installabile sulla Home (PWA), pensata prima per il telefono, solo in italiano. Le famiglie non installano nulla:
+ricevono un link e rispondono presente/assente. Privacy minima per scelta: di ogni ragazzo solo nome o soprannome, server in UE.
+Nessuna analisi video: il video entra solo come contenuto di un esercizio o come input per l'AI.
+Interfaccia dell'app (dalle schermate del sito): tema chiaro con fondo menta, schede bianche molto arrotondate con ombre morbide,
+scheda «Allenamento di oggi» verde scuro, accento arancio, etichette a pillola colorate per categoria, barra in basso con il pulsante
+centrale: lo stile da app consumer per iPhone.
+
+**Social (@cutback.it, al 3/12/2026).** Account aperto il 30/11/2026, 115 follower, 0 seguiti, 9 post in 4 giorni (circa 2 reel al giorno
+più 2 caroselli di prodotto). Bio: «L'app per gli allenatori di calcio / L'allenamento pronto in 5 minuti / 30 giorni di Pro gratis ai primi 100».
+Tre formati ricorrenti:
+1. **Esercizio su lavagna animata** (campo verde, pedine, frecce, riquadro «REGOLE» con la consegna in una riga): «Transizione a ondate»,
+   «Tanti tocchi, zero file», «La ricerca dell'ampiezza». Stesso formato previsto per Trama Board sui social.
+2. **Didattica con manichini 3D arancioni** e titolo-tesi provocatorio: «Gridarlo non serve», «La fila non insegna», «Spiegare la finta non
+   basta» (neuroni specchio), «Sempre saltati nell'1 contro 1?» (U12). Probabilmente generati con l'AI.
+3. **Caroselli di prodotto**: «L'allenamento di oggi», «5 problemi di ogni mister e come li risolve Cutback».
+
+Grafica social: fondo verde scuro, titoli bianchi e arancio in maiuscolo condensato, logo «C» con freccia. Tono da metodologo del
+settore giovanile, con molta pedagogia (apprendimento, niente file, niente urla).
+
+### 5.3 Dove Trama deve fare meglio
+
+- **Identità visiva.** Tema scuro, maiuscolo condensato, accento caldo e campo verde acceso sono il «template» di quasi tutte le app di
+  calcio, Cutback compresa sui social. Trama se ne stacca con il piano `docs/PIANO_IDENTITA.md`.
+- **Board: la lavagna è il prodotto, non solo il contenuto.** Sul sito Cutback la lavagna in app è descritta come disegno statico (coni,
+  cinesini, frecce); i reel animati sembrano prodotti fuori dall'app (da verificare). In Trama il reel che si vede sui social deve essere
+  l'export diretto di Board, rifacibile dall'allenatore in pochi minuti: «quello che vedi lo fai tu».
+- **Contenuti di livello agonistico.** Fasi di gioco, principi del modello, casi reali da Eccellenza e Juniores, «Da partita a lavagna»:
+  credibilità da match analyst certificato, non solo pedagogia di base.
+- **Prezzo di Train.** Con Cutback a 39 €/anno, i 7–9 €/mese di Trama Coach reggono solo se il valore è chiaramente superiore
+  (carico, periodizzazione agonistica, Squad completo). Da validare quando si riapre alla vendita; in alternativa Coach a ~5 €/mese e margine su Match.
+- **Match e il collegamento Match → Train**: nessuno dei concorrenti in mappa analizza la partita. Va messo al centro della
+  presentazione commerciale e del brand.
+- **Target esplicito: agonistica.** Juniores, Allievi/Giovanissimi regionali, Promozione–Eccellenza, analisti. La scuola calcio non è
+  esclusa, ma non è dove Trama si gioca il confronto.
+
+### 5.4 Idee da riprendere
+
+| Idea | Dove in Trama | Note |
+|---|---|---|
+| Libreria pubblica consultabile senza account | sito tramafootball.com (corsia 5) | traffico dai motori di ricerca; usare lavagne di Board già esportate |
+| Privacy minima (solo nome/soprannome) come scelta di default | informativa e consensi (corsia 6) | riduce il lavoro col consulente; i dati di benessere restano opzionali e con consenso |
+| Convocazione con link e risposta dei genitori | Squad con account dei genitori (corsia 6) | oggi è deciso «solo immagine, niente link pubblico» (F1): da rivalutare prima di aprire Squad ad altri, perché è la funzione che toglie il gruppo WhatsApp |
+| Prima seduta pronta in pochi minuti da un account vuoto | `PIANO_IDENTITA.md` U1 | è la promessa di Cutback: va misurata anche su Trama |
+| Lezioni brevi di teoria | canale social / ebook | contenuti riusabili, non funzione dell'app |
+| Prova estesa per i primi N iscritti | lancio Board Pro | leva semplice per la beta |
+
+### 5.5 Da tenere d'occhio
+
+- Qualità dei reel di @cutback.it e loro risultati (follower, visualizzazioni) come metro per @tramafootball.app.
+- Se Cutback aggiunge analisi video o sale di categoria (Allievi, Juniores).
+- Prezzi e piani YouCoach per la stagione 2027/28.
