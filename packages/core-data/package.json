@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@trama/contracts": "workspace:*",
+    "@trama/lineup": "workspace:*",
     "@trama/method": "workspace:*",
     "@trama/plans": "workspace:*",
     "@opentelemetry/api": "1.10.0",

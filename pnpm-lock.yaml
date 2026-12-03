@@ -279,6 +279,9 @@ importers:
       '@trama/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@trama/lineup':
+        specifier: workspace:*
+        version: link:../lineup
       '@trama/method':
         specifier: workspace:*
         version: link:../method

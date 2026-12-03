@@ -2389,6 +2389,42 @@ try {
     (await page.locator("table.tu-table tbody tr").count()) >= 4,
     "backup di Trama ripristinato come squadra nuova, con la sua rosa",
   );
+  // F2: 20 rows pasted from a spreadsheet (tabs, no header) become 20 players of the active team; pasting them again
+  // adds nobody (same surname, name and year).
+  const rosterBefore = await page.locator("table.tu-table tbody tr").count();
+  const pastedRoster = Array.from(
+    { length: 20 },
+    (_, i) => `Foglio${i + 1}\tProva\t${i + 30}\t${["P", "DC", "CC", "ATT"][i % 4]}\tdx\t12/03/2009`,
+  ).join("\n");
+  await page.getByRole("button", { name: "Importa o ripristina" }).click();
+  await page.getByLabel("Incolla qui le righe").fill(pastedRoster);
+  await page.getByRole("button", { name: "Aggiungi 20 giocatori" }).waitFor({ timeout: 5000 });
+  check(
+    (await page.getByText("Delle date di nascita si tiene solo l'anno.").count()) === 1 &&
+      (await page.getByRole("combobox", { name: /Colonna 1/ }).inputValue()) === "lastName" &&
+      (await page.getByRole("combobox", { name: /Colonna 4/ }).inputValue()) === "role",
+    "rosa incollata: colonne riconosciute senza intestazione, solo l'anno delle date",
+  );
+  check((await amberControls(page)).length === 1, "importazione della rosa: una sola azione ambra");
+  await page.getByRole("button", { name: "Aggiungi 20 giocatori" }).click();
+  await page.getByText(/^20 giocatori aggiunti alla rosa di U19 Prova \(ripristino\)\./).waitFor({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Vai alla rosa" }).click();
+  await page.waitForFunction(
+    (n) => document.querySelectorAll("table.tu-table tbody tr").length === n,
+    rosterBefore + 20,
+    {
+      timeout: 5000,
+    },
+  );
+  check(true, "20 giocatori incollati da un foglio sono in rosa");
+  await page.getByRole("button", { name: "Importa o ripristina" }).click();
+  await page.getByLabel("Incolla qui le righe").fill(pastedRoster);
+  await page.getByText(/20 giocatori sono già in rosa/).waitFor({ timeout: 5000 });
+  check(
+    (await page.getByRole("button", { name: /^Aggiungi \d+ giocator/ }).count()) === 0,
+    "la stessa rosa incollata di nuovo non aggiunge nessuno",
+  );
+  await page.reload();
   // Installable app: manifest from the tokens and the service worker of the built app.
   const pwa = await page.evaluate(async () => {
     const manifest = await (await fetch("./manifest.webmanifest")).json();

@@ -1369,6 +1369,42 @@ export const it = {
       open: "Vai alla squadra",
       skipped: "Alcune parti non sono state ripristinate:",
     },
+    csv: {
+      title: "Rosa da file o da Excel",
+      intro:
+        "Incolla le righe di un foglio (Excel, Numbers, Google Fogli) o scegli un file CSV: i giocatori si aggiungono alla rosa di questa squadra. Chi è già in rosa non viene toccato.",
+      paste: "Incolla qui le righe",
+      pastePlaceholder: "Cognome  Nome  Numero  Ruolo  Piede  Anno",
+      file: "Scegli un file CSV",
+      columnsIntro: "Controlla cosa contiene ogni colonna; cambiala se serve.",
+      column: (n: number) => `Colonna ${n}`,
+      example: (v: string) => `es. «${v}»`,
+      fields: {
+        ignore: "Non importare",
+        lastName: "Cognome",
+        firstName: "Nome",
+        number: "Numero",
+        role: "Ruolo",
+        foot: "Piede",
+        birthYear: "Anno di nascita",
+      },
+      noLastName: "Scegli quale colonna contiene il cognome.",
+      preview: "Giocatori da aggiungere",
+      notes: "Note",
+      line: (n: number) => `riga ${n}`,
+      duplicates: (n: number) =>
+        n === 1
+          ? "1 giocatore è già in rosa (stesso cognome, nome e anno): saltato"
+          : `${n} giocatori sono già in rosa (stesso cognome, nome e anno): saltati`,
+      errors: (n: number) => (n === 1 ? "1 riga non si può importare:" : `${n} righe non si possono importare:`),
+      yearOnly: "Delle date di nascita si tiene solo l'anno.",
+      go: (n: number) => (n === 1 ? "Aggiungi 1 giocatore" : `Aggiungi ${n} giocatori`),
+      working: (done: number, total: number) => `Aggiungo… ${done} di ${total}`,
+      done: (n: number, team: string) =>
+        n === 1 ? `1 giocatore aggiunto alla rosa di ${team}.` : `${n} giocatori aggiunti alla rosa di ${team}.`,
+      open: "Vai alla rosa",
+      nothing: "Nessun giocatore nuovo da aggiungere.",
+    },
     account: {
       title: "Il tuo account",
       intro: "I tuoi dati in Trama: scaricali in un file o elimina l'account.",
