@@ -34,6 +34,7 @@ import {
 import {
   buildDrawList,
   drawListToCanvas,
+  hasLightEffects,
   metrics,
   renderSvg,
   toMetres,
@@ -88,6 +89,16 @@ export function phaseWidth(seconds: number | null): number {
 
 /** Drawings of the space templates, made once on first use. */
 const SPACE_THUMBS: Partial<Record<(typeof SPACE_KEYS)[number], string>> = {};
+
+/** The user asked for less motion: light effects stand still when the board does. */
+export function reducedMotion(): boolean {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Live views time the lights with the wall clock (smooth across pause and play), exports with the scene. */
+function liveEffects(now: number): { effectsTime?: number } {
+  return reducedMotion() ? {} : { effectsTime: now / 1000 };
+}
 
 const pct = (v: number | undefined, fallback: number) => Math.round((v ?? fallback) * 100);
 
@@ -546,7 +557,7 @@ export class BoardEditorElement extends HTMLElement {
       }
       const scene = sceneAt(doc, this.t);
       this.caption.textContent = scene.caption ?? "";
-      this.viewport = this.paint(ctx, buildDrawList(scene), width, height, dpr);
+      this.viewport = this.paint(ctx, buildDrawList(scene, liveEffects(now)), width, height, dpr);
       this.updateTime(scene.phaseIndex);
       if (this.playing) this.schedule();
       return;
@@ -561,9 +572,12 @@ export class BoardEditorElement extends HTMLElement {
       selected: this.ctrl.selection.entities,
       ghost: this.ctrl.ghosts(),
       followCamera: false,
+      ...liveEffects(now),
     });
     list.primitives.push(...this.overlays(scene));
     this.viewport = this.paint(ctx, list, width, height, dpr);
+    // A Focus or a Faro keeps moving on a still board (§16.2): draw again on the next frame.
+    if (hasLightEffects(scene) && !reducedMotion()) this.schedule();
   }
 
   /**

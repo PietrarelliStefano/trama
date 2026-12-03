@@ -12,11 +12,15 @@
  * movement and stops when the phase is reached, back jumps to the previous phase.
  */
 import { locate, moveDuration, phaseStart, sceneAt, totalDuration, type BoardDoc } from "@trama/board-core";
-import { renderCanvas } from "@trama/board-render";
+import { hasLightEffects, renderCanvas } from "@trama/board-render";
 import { card, cut, field, font, ui, type UiPalette } from "@trama/tokens";
 import { it } from "./it";
 
 const SPEEDS = [0.5, 1, 1.5, 2];
+
+/** The user asked for less motion: light effects stand still when the board does. */
+const reducedMotion = (): boolean =>
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** When phase `i` is reached: its movement is over (start of its hold). */
 export const phaseReached = (doc: BoardDoc, i: number): number => phaseStart(doc, i) + moveDuration(doc, i);
@@ -346,8 +350,10 @@ export class BoardPlayerElement extends HTMLElement {
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
     const ctx = this.canvas.getContext("2d");
-    if (ctx) renderCanvas(ctx, scene, { width, height });
-    if (this.playing) this.schedule();
+    // Lights (Focus, Faro) follow the wall clock, so they keep moving on a paused board (§16.2).
+    const still = reducedMotion();
+    if (ctx) renderCanvas(ctx, scene, { width, height, ...(still ? {} : { effectsTime: now / 1000 }) });
+    if (this.playing || (hasLightEffects(scene) && !still)) this.schedule();
   }
 }
 
