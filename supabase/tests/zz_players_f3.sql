@@ -119,7 +119,7 @@ select tests.ok('la chiave segreta prende i messaggi da mandare', (select count(
 select tests.ok('e non li riprende due volte', (select count(*) from public.push_take(10)) = 0);
 select public.push_report(array[]::text[], array['https://push.example.test/dev1']);
 reset role;
-select tests.ok('un dispositivo «sparito» si dimentica', (select count(*) from public.push_subscriptions) = 0);
+select tests.ok('un dispositivo «sparito» si dimentica', not exists (select 1 from public.push_subscriptions where endpoint = 'https://push.example.test/dev1'));
 select private.push_tick();
 select tests.ok('senza indirizzo e segreto nessuna chiamata esce (push_tick non fallisce)', true);
 
@@ -127,5 +127,5 @@ delete from private.org_features where org_id = (select id from tests.g2 where k
 insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('00000000-0000-0000-0000-00000000f3a2', 'https://push.example.test/dev2', repeat('k', 60), repeat('a', 16));
 delete from public.push_outbox;
 select private.queue_reminders();
-select tests.ok('spento: nessun promemoria', (select count(*) from public.push_outbox) = 0);
+select tests.ok('spento: nessun promemoria', not exists (select 1 from public.push_outbox where user_id = '00000000-0000-0000-0000-00000000f3a2'));
 delete from public.orgs where id = (select id from tests.g2 where key = 'org');

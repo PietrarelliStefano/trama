@@ -83,6 +83,23 @@ export interface PushKeys {
   auth: string;
 }
 
+/** A call-up as the player's app sees it (`my_callups`): the match and the answer, never line-up or staff notes. */
+export interface MyCallup {
+  eventId: string;
+  startsAt: string;
+  title: string | null;
+  location: string | null;
+  opponent: string | null;
+  home: boolean | null;
+  competition: string | null;
+  response: "pending" | "yes" | "no" | "maybe";
+  note: string | null;
+  respondedAt: string | null;
+  source: "staff" | "player" | "guardian" | null;
+  /** Before kick-off: the answer can still change. */
+  open: boolean;
+}
+
 export interface PlayersApi {
   orgFeatures(orgId: string): Promise<OrgFeature[]>;
   createInvite(playerId: string, role: PlayerRole): Promise<string>;
@@ -99,6 +116,10 @@ export interface PlayersApi {
   submitWellness(playerId: string, day: string, answers: WellnessAnswers): Promise<void>;
   savePushSubscription(keys: PushKeys): Promise<void>;
   deletePushSubscription(endpoint: string): Promise<void>;
+  myCallups(playerId: string): Promise<MyCallup[]>;
+  respondCallup(eventId: string, playerId: string, response: "yes" | "no" | "maybe", note: string): Promise<void>;
+  /** Queues the «you have been called up» reminder for the accounts of the pending players; how many. */
+  notifyCallup(eventId: string): Promise<number>;
   /** Whether the signed-in user is staff (owner, coach, staff, viewer) somewhere: then the suite opens, not the player's app. */
   staffSomewhere(): Promise<boolean>;
 }
@@ -131,7 +152,7 @@ interface DbError {
 
 /** The functions of the migration raise messages written for people, also with the «forbidden» code. */
 const OWN =
-  /account dei giocatori|14 anni|genitore|informativa|staff di questa squadra|già collegato|invito|finiti|Trama Train/;
+  /account dei giocatori|14 anni|genitore|informativa|staff di questa squadra|già collegato|invito|finiti|Trama Train|RPE|consenso|promemoria|allenamento|convocat|già iniziata|risposta|nota della convocazione/;
 function playersError(error: DbError): Error {
   return OWN.test(error.message ?? "") ? new Error(error.message) : coreError(error);
 }
@@ -225,6 +246,23 @@ export class SupabasePlayers implements PlayersApi {
   async deletePushSubscription(endpoint: string) {
     await this.rpc("delete_push_subscription", { p_endpoint: endpoint });
   }
+  async myCallups(playerId: string) {
+    return ((await this.rpc<MyCallup[] | null>("my_callups", { p_player: playerId })) ?? []).map((c) => ({
+      ...c,
+      source: c.source ?? null,
+    }));
+  }
+  async respondCallup(eventId: string, playerId: string, response: "yes" | "no" | "maybe", note: string) {
+    await this.rpc("respond_callup", {
+      p_event: eventId,
+      p_player: playerId,
+      p_response: response,
+      p_note: note || null,
+    });
+  }
+  notifyCallup(eventId: string) {
+    return this.rpc<number>("notify_callup", { p_event: eventId });
+  }
   async staffSomewhere() {
     const { data: auth } = await this.db.auth.getUser();
     if (!auth.user) return false;
@@ -297,6 +335,15 @@ export class MemoryPlayers implements PlayersApi {
     throw new Error(it.players.off);
   }
   async deletePushSubscription() {}
+  async myCallups() {
+    return [];
+  }
+  async respondCallup() {
+    throw new Error(it.players.off);
+  }
+  async notifyCallup(): Promise<number> {
+    throw new Error(it.players.off);
+  }
   async staffSomewhere() {
     return true;
   }

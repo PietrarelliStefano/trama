@@ -5,7 +5,8 @@ import { outForMatchOn, playerName, unavailableOn } from "@trama/core-data";
 import { ALL_POSITIONS } from "@trama/lineup";
 import { useState } from "react";
 import { it } from "../../../it";
-import { core } from "../../../store";
+import { core, players } from "../../../store";
+import { useOrgFeatures } from "../../../players/features";
 import { localParts } from "../../../team/dates";
 import { CallupImage } from "./CallupImage";
 import { type MatchData } from "./data";
@@ -32,6 +33,8 @@ export function Callups({
   );
   const toast = useToast();
   const { team } = useTeam();
+  const playersOn = useOrgFeatures(team?.orgId).includes("players");
+  const source = new Map(data.callups.map((c) => [c.playerId, c.source ?? null]));
   const [error, setError] = useState("");
   const set = (id: string, v: { response: CallupResponse; note: string } | null) => {
     const next = new Map(rows);
@@ -69,6 +72,20 @@ export function Callups({
             rows={rows}
             guests={data.guests}
           />
+        )}
+        {canEdit && playersOn && data.callups.length > 0 && (
+          <button
+            onClick={async () => {
+              setError("");
+              try {
+                toast(it.players.notified(await players.notifyCallup(match.id)), "ok");
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            {it.players.notify}
+          </button>
         )}
       </div>
       <DataTable
@@ -121,8 +138,10 @@ export function Callups({
             header: t.response,
             cell: (p) => {
               const r = rows.get(p.id);
+              if (!r) return null;
+              const s = source.get(p.id);
               return (
-                r && (
+                <>
                   <Select
                     aria-label={t.responseOf(playerName(p))}
                     disabled={!canEdit}
@@ -135,7 +154,8 @@ export function Callups({
                       </option>
                     ))}
                   </Select>
-                )
+                  {s && s !== "staff" && <span className="muted small"> {it.players.fromApp[s]}</span>}
+                </>
               );
             },
           },

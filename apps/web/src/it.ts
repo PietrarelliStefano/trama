@@ -2317,5 +2317,29 @@ export const it = {
     pushInstall:
       "Su iPhone e iPad i promemoria arrivano solo se aggiungi Trama alla schermata Home (Condividi › Aggiungi a Home).",
     pushUnavailable: "Questo browser non riceve promemoria.",
+    // G3: Partite
+    callupsTitle: "Convocazioni",
+    callupsNone: "Nessuna convocazione per ora.",
+    callupWith: (opponent: string, home: boolean | null) =>
+      home === null ? opponent : home ? `contro ${opponent}, in casa` : `contro ${opponent}, in trasferta`,
+    callupAnswers: { yes: "Ci sono", maybe: "Forse", no: "Non ci sono" } as Record<string, string>,
+    callupNote: "Nota per lo staff (facoltativa)",
+    callupNoteHint: "Per esempio: arrivo alle 15:00. Nessuna informazione sulla salute è richiesta.",
+    callupSend: "Invia la risposta",
+    callupAnswered: (answer: string, by: string) => `Risposta: ${answer} · ${by}`,
+    callupBy: { staff: "segnata dallo staff", player: "data da te", guardian: "data dal genitore" } as Record<
+      string,
+      string
+    >,
+    callupClosed: "La partita è iniziata: per cambiare la risposta senti lo staff.",
+    // Staff, in the call-up
+    fromApp: { player: "dal giocatore", guardian: "dal genitore" } as Record<string, string>,
+    notify: "Avvisa i convocati",
+    notified: (n: number) =>
+      n === 0
+        ? "Nessun avviso da mandare (già mandato o nessun dispositivo)"
+        : n === 1
+          ? "1 avviso in coda"
+          : `${n} avvisi in coda`,
   },
 } as const;

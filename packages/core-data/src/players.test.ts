@@ -54,3 +54,19 @@ describe("MemoryPlayers", () => {
     await expect(m.grantConsent("p2", "video", "bozza-2026-12")).rejects.toThrow(/genitore/);
   });
 });
+
+describe("errori del database in italiano", () => {
+  it("i messaggi delle funzioni passano anche con il codice «permessi»", async () => {
+    const { SupabasePlayers } = await import("./players");
+    const fake = {
+      rpc: async () => ({
+        data: null,
+        error: { message: "serve il consenso al benessere (sezione Privacy)", code: "42501" },
+      }),
+    };
+    const p = new SupabasePlayers(fake as never);
+    await expect(p.submitWellness("p", "2026-12-03", { sleep: 1, stress: 1, fatigue: 1, soreness: 1 })).rejects.toThrow(
+      /consenso al benessere/,
+    );
+  });
+});
