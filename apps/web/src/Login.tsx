@@ -3,10 +3,11 @@
  * «Continua con Google». Nothing of the app is visible until the account is known.
  */
 import googleG from "@trama/tokens/icons/google-g.svg";
-import { Notice } from "@trama/ui";
+import { Button, Notice } from "@trama/ui";
 import { motion, MotionConfig } from "motion/react";
 import { lazy, Suspense, useState } from "react";
 import { it } from "./it";
+import { chromeIntent, inAppBrowser } from "./login/inAppBrowser";
 import { useSession } from "./session";
 
 /** The pitch and its action load after the page: the button is there before the board engine. */
@@ -16,6 +17,11 @@ export function Login() {
   const session = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Instagram's link in bio opens here, inside the app: Google refuses to sign in there (disallowed_useragent).
+  const [inApp] = useState(() => inAppBrowser(navigator.userAgent));
+  const [anyway, setAnyway] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const intent = inApp?.os === "android" ? chromeIntent(location.href) : null;
 
   const google = async () => {
     setBusy(true);
@@ -51,12 +57,40 @@ export function Login() {
           <p className="payoff">{it.payoff}</p>
           <p className="muted">{it.loginIntro}</p>
           {reason && <Notice tone="error">{it.signInError(reason)}</Notice>}
+          {inApp && !anyway && (
+            <div className="stack" role="region" aria-label={it.inApp.title(inApp.app)}>
+              <Notice tone="warn">
+                <strong>{it.inApp.title(inApp.app)}.</strong> {it.inApp.text}{" "}
+                {inApp.os === "ios" ? it.inApp.ios(inApp.app) : it.inApp.android}
+              </Notice>
+              {intent && (
+                <a className="button primary" href={intent}>
+                  {it.inApp.openChrome}
+                </a>
+              )}
+              <Button
+                onClick={() =>
+                  void navigator.clipboard?.writeText(location.href).then(
+                    () => setCopied(true),
+                    () => setCopied(false),
+                  )
+                }
+              >
+                {copied ? it.inApp.copied : it.inApp.copy}
+              </Button>
+              <Button variant="quiet" onClick={() => setAnyway(true)}>
+                {it.inApp.tryAnyway}
+              </Button>
+            </div>
+          )}
           {/* The standard Google button, as on every site with Google sign-in (Stefano, 24/11): white, grey border,
               the G in its colours and «Continua con Google» (Google's branding guidelines; docs/BRAND.md §6). */}
-          <button type="button" className="google-button" onClick={google} disabled={busy}>
-            <img className="google-g" src={googleG} alt="" width={24} height={24} />
-            <span>{it.signInGoogle}</span>
-          </button>
+          {(!inApp || anyway) && (
+            <button type="button" className="google-button" onClick={google} disabled={busy}>
+              <img className="google-g" src={googleG} alt="" width={24} height={24} />
+              <span>{it.signInGoogle}</span>
+            </button>
+          )}
         </motion.div>
       </main>
     </MotionConfig>
