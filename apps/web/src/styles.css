@@ -1170,11 +1170,13 @@ ul.evaluations {
   border: 1px solid var(--line);
   border-radius: 3px;
   padding: 10px;
+  font-size: 1.125rem;
 }
 .field-clock {
-  font: 800 2rem/1 var(--trama-font-display, sans-serif);
+  font: 800 4.5rem/1 var(--trama-font-display, sans-serif);
   font-variant-numeric: tabular-nums;
   min-width: 5ch;
+  flex: 1 1 auto;
 }
 ul.field-rpe {
   list-style: none;

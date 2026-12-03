@@ -97,6 +97,23 @@ input[type="range"] { flex: 1 1 160px; accent-color: var(--_accent); }
 }
 .phases button:last-child { padding-right: ${cut.md + 6}px; }
 .phases button[aria-current="step"] { background: ${card.phaseBlock}; color: ${card.phaseInk}; border-bottom-color: var(--_accent); }
+.more { display: none; position: relative; }
+.more summary {
+  list-style: none; display: grid; place-items: center; min-width: 36px; min-height: 36px; cursor: pointer;
+  border: 1px solid var(--_line); border-radius: 8px; background: var(--_panel); font-weight: 700;
+}
+.more summary::-webkit-details-marker { display: none; }
+.more[open] label {
+  position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 1; display: grid; gap: 4px; padding: 8px;
+  background: var(--_panel); border: 1px solid var(--_line); border-radius: 8px; white-space: nowrap;
+}
+/* \`size="large"\` (field mode, Train F6): bigger type, «Pausa» and «Da capo» sharing a full line, targets of
+   56 px, the speed in the «…» menu. */
+:host([size="large"]) { font-size: 16px; }
+:host([size="large"]) button, :host([size="large"]) select, :host([size="large"]) .more summary { min-height: 56px; min-width: 56px; }
+:host([size="large"]) .play, :host([size="large"]) .restart { flex: 1 1 calc(50% - 5px); }
+:host([size="large"]) .controls > select.speed { display: none; }
+:host([size="large"]) .more { display: block; }
 `;
 
 export class BoardPlayerElement extends HTMLElement {
@@ -122,6 +139,9 @@ export class BoardPlayerElement extends HTMLElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
+    const speedOptions = SPEEDS.map(
+      (s) => `<option value="${s}"${s === 1 ? " selected" : ""}>${String(s).replace(".", ",")}×</option>`,
+    ).join("");
     root.innerHTML = `<style>${STYLES}</style>
       <div class="wrap">
         <div class="stage"><canvas role="img"></canvas></div>
@@ -131,7 +151,11 @@ export class BoardPlayerElement extends HTMLElement {
           <button class="restart" type="button">${it.restart}</button>
           <input type="range" min="0" step="0.01" value="0" aria-label="${it.timeline}">
           <span class="time"></span>
-          <select aria-label="${it.speed}">${SPEEDS.map((s) => `<option value="${s}"${s === 1 ? " selected" : ""}>${String(s).replace(".", ",")}×</option>`).join("")}</select>
+          <select class="speed" aria-label="${it.speed}">${speedOptions}</select>
+          <details class="more">
+            <summary aria-label="${it.more}" title="${it.more}">…</summary>
+            <label>${it.speed} <select class="speed">${speedOptions}</select></label>
+          </details>
           <div class="phases"></div>
         </div>
       </div>`;
@@ -149,9 +173,13 @@ export class BoardPlayerElement extends HTMLElement {
       this.pause();
       this.seek(Number(this.slider.value));
     });
-    root
-      .querySelector("select")!
-      .addEventListener("change", (e) => (this.speed = Number((e.target as HTMLSelectElement).value)));
+    // Two copies of the speed: inline, and in the «…» menu of the large size (field mode); they stay in step.
+    const speeds = [...root.querySelectorAll<HTMLSelectElement>("select.speed")];
+    for (const sel of speeds)
+      sel.addEventListener("change", () => {
+        this.speed = Number(sel.value);
+        for (const other of speeds) other.value = sel.value;
+      });
     this.phases.addEventListener("click", (e) => {
       const i = (e.target as HTMLElement).closest<HTMLElement>("[data-i]")?.dataset.i;
       if (i === undefined || !this.board) return;

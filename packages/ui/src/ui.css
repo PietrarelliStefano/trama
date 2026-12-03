@@ -1218,6 +1218,13 @@
   margin: 0;
   white-space: pre-line;
 }
+/* Large (field mode): read on the pitch from a step away. */
+.tu-details--large dt {
+  font-size: 1rem;
+}
+.tu-details--large dd {
+  font-size: 1.125rem;
+}
 .tu-fullscreen-split {
   flex: 1 1 auto;
   min-height: 0;

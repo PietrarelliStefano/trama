@@ -297,8 +297,8 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
                     <b>{e.name}</b>
                     <span className="muted">{t.planned(e.minutes)}</span>
                   </div>
-                  {board && <PlayerHost doc={board} />}
-                  <DetailText exercise={e} />
+                  {board && <PlayerHost doc={board} large />}
+                  <DetailText exercise={e} large />
                   <div className="row">
                     <span className="field-clock" aria-label={t.timerOf(e.name)}>
                       {clock(s)}
