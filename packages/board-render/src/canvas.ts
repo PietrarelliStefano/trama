@@ -5,7 +5,7 @@
  */
 import type { Scene } from "@trama/board-core";
 import { buildDrawList, type DrawOptions } from "./draw";
-import type { DrawList, Primitive } from "./primitives";
+import { cropSquare, type DrawList, type Primitive } from "./primitives";
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -43,7 +43,7 @@ export const toMetres = (vp: Viewport, px: number, py: number) => ({
   y: (py - vp.oy) / vp.scale,
 });
 
-function trace(ctx: Ctx2D, p: Exclude<Primitive, { t: "text" }>): void {
+function trace(ctx: Ctx2D, p: Exclude<Primitive, { t: "text" | "image" }>): void {
   ctx.beginPath();
   switch (p.t) {
     case "rect":
@@ -69,6 +69,17 @@ function trace(ctx: Ctx2D, p: Exclude<Primitive, { t: "text" }>): void {
 
 function draw(ctx: Ctx2D, p: Primitive, vp: Viewport): void {
   ctx.globalAlpha = p.opacity ?? 1;
+  if (p.t === "image") {
+    if (!p.src.image) return;
+    const { sx, sy, side } = cropSquare(p.src, p.crop);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.cx, p.cy, p.r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(p.src.image, sx, sy, side, side, p.cx - p.r, p.cy - p.r, 2 * p.r, 2 * p.r);
+    ctx.restore();
+    return;
+  }
   if (p.t === "text") {
     // Text is drawn in device pixels: tiny fractional font sizes under a transform are unreliable.
     ctx.save();

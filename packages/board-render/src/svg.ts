@@ -2,7 +2,7 @@
 import type { Scene } from "@trama/board-core";
 import { buildDrawList, type DrawOptions } from "./draw";
 import { it } from "./it";
-import type { DrawList, Paint, PathCmd, Primitive } from "./primitives";
+import { cropSquare, type DrawList, type Paint, type PathCmd, type Primitive } from "./primitives";
 
 export interface SvgOptions extends DrawOptions {
   /** Width/height attributes; without them the SVG scales to its container. */
@@ -77,8 +77,24 @@ function paint(p: Paint): string {
   return a;
 }
 
+/** Ids of the photo clips: unique in the page, where many SVGs (thumbnails) live side by side. */
+let clipSeq = 0;
+
 function primitive(p: Primitive): string {
   switch (p.t) {
+    case "image": {
+      if (!p.src.href) return "";
+      const { sx, sy, side } = cropSquare(p.src, p.crop);
+      const k = (2 * p.r) / side;
+      const id = `trama-photo-${++clipSeq}`;
+      const opacity = p.opacity !== undefined && p.opacity < 1 ? ` opacity="${fmt(p.opacity)}"` : "";
+      return (
+        `<clipPath id="${id}"><circle cx="${fmt(p.cx)}" cy="${fmt(p.cy)}" r="${fmt(p.r)}"/></clipPath>` +
+        `<image href="${esc(p.src.href)}" x="${fmt(p.cx - p.r - sx * k)}" y="${fmt(p.cy - p.r - sy * k)}" ` +
+        `width="${fmt(p.src.width * k)}" height="${fmt(p.src.height * k)}" preserveAspectRatio="none" ` +
+        `clip-path="url(#${id})"${opacity}/>`
+      );
+    }
     case "rect":
       return `<rect x="${fmt(p.x)}" y="${fmt(p.y)}" width="${fmt(p.w)}" height="${fmt(p.h)}"${p.rx ? ` rx="${fmt(p.rx)}"` : ""}${paint(p)}/>`;
     case "circle":

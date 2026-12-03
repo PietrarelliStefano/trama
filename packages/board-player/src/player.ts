@@ -12,7 +12,7 @@
  * movement and stops when the phase is reached, back jumps to the previous phase.
  */
 import { locate, moveDuration, phaseStart, sceneAt, totalDuration, type BoardDoc } from "@trama/board-core";
-import { hasLightEffects, renderCanvas } from "@trama/board-render";
+import { hasLightEffects, renderCanvas, type PhotoLookup } from "@trama/board-render";
 import { card, cut, field, font, ui, type UiPalette } from "@trama/tokens";
 import { it } from "./it";
 
@@ -206,6 +206,8 @@ export class BoardPlayerElement extends HTMLElement {
     });
   }
 
+  private photoLookup: PhotoLookup | null = null;
+
   get doc(): BoardDoc | null {
     return this.board;
   }
@@ -217,6 +219,19 @@ export class BoardPlayerElement extends HTMLElement {
     this.update();
     if (doc && this.hasAttribute("autoplay")) this.play();
     else this.pause();
+  }
+
+  /**
+   * Decoded player photos (the editor's `photoLookup`), shown in the discs. Never set on public links: there the
+   * players show the number (03/12/2026).
+   */
+  get photos(): PhotoLookup | null {
+    return this.photoLookup;
+  }
+
+  set photos(photos: PhotoLookup | null) {
+    this.photoLookup = photos;
+    this.schedule();
   }
 
   /** Current time in seconds. */
@@ -352,7 +367,13 @@ export class BoardPlayerElement extends HTMLElement {
     const ctx = this.canvas.getContext("2d");
     // Lights (Focus, Faro) follow the wall clock, so they keep moving on a paused board (§16.2).
     const still = reducedMotion();
-    if (ctx) renderCanvas(ctx, scene, { width, height, ...(still ? {} : { effectsTime: now / 1000 }) });
+    if (ctx)
+      renderCanvas(ctx, scene, {
+        width,
+        height,
+        ...(still ? {} : { effectsTime: now / 1000 }),
+        ...(this.photoLookup ? { photos: this.photoLookup } : {}),
+      });
     if (this.playing || (hasLightEffects(scene) && !still)) this.schedule();
   }
 }

@@ -7,6 +7,7 @@ import { Button, Field, FieldRow, Input, Notice, Section, Stack } from "@trama/u
 import { useState } from "react";
 import { it } from "../it";
 import { useSession } from "../session";
+import { removeAllPhotos } from "../modules/board/photos";
 import { core } from "../store";
 import { myData, myDataFileName } from "./myData";
 
@@ -40,6 +41,7 @@ export function Account() {
     setBusy("remove");
     setError("");
     try {
+      await removeAllPhotos();
       await core.deleteMyAccount();
       await signOut();
       location.hash = "#/";

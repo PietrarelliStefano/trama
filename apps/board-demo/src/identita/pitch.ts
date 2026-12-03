@@ -19,7 +19,9 @@ function styledDoc(doc: BoardDoc, style: PitchStyle): BoardDoc {
 }
 
 function repaint(p: Primitive, style: PitchStyle, light: boolean): Primitive | null {
-  const out: Primitive = { ...p };
+  // Player photos (board-render's `image`) have no paint to restyle.
+  if (p.t === "image") return p;
+  const out = { ...p };
   if (p.fill === field.grassStripe) {
     if (!style.stripe) return null;
     out.fill = style.stripe;

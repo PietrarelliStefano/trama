@@ -1,6 +1,6 @@
 /** One export frame: board, caption, title and watermark, on any 2D canvas context. */
 import { moveDuration, stillScene, type BoardDoc, type Scene } from "@trama/board-core";
-import { buildDrawList, drawListToCanvas, FONT_FAMILY, type Ctx2D } from "@trama/board-render";
+import { buildDrawList, drawListToCanvas, FONT_FAMILY, type Ctx2D, type PhotoLookup } from "@trama/board-render";
 import { pitchObjects } from "@trama/tokens";
 import { fitText } from "./caption";
 import { drawBanner, teamName } from "./cards";
@@ -29,6 +29,8 @@ export interface FrameOptions {
    * board's brand colour (or the brand amber) and no crest.
    */
   look?: ExportLook;
+  /** Decoded player photos (the editor's `photoLookup`): the players with one show it in the disc. */
+  photos?: PhotoLookup;
 }
 
 /** Whether the pitch is turned for a frame of this size (9:16 and taller, unless overridden). */
@@ -39,6 +41,7 @@ export function rotatesFor(width: number, height: number, options: FrameOptions 
 const drawOptions = (layout: FrameLayout, options: FrameOptions) => ({
   rotate: rotatesFor(layout.width, layout.height, options),
   stadium: options.stadium === true,
+  ...(options.photos ? { photos: options.photos } : {}),
 });
 
 const ink = (surface: BoardDoc["pitch"]["surface"], stadium: boolean) =>

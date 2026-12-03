@@ -8,7 +8,7 @@ import { readableOn } from "./color";
 import { cutAtCircle, ellipsePolygon, hatch, pathLength, rectPolygon, samplePath, truncate } from "./geometry";
 import { it } from "./it";
 import { pitchPrimitives } from "./pitch";
-import type { DrawList, Paint, PathCmd, Primitive } from "./primitives";
+import type { DrawList, Paint, PathCmd, PhotoLookup, Primitive } from "./primitives";
 import { rotatePrimitives, rotateScene } from "./rotate";
 import { COLORS, FONT_FAMILY, metrics, SURFACES, type Metrics } from "./style";
 
@@ -35,6 +35,8 @@ export interface DrawOptions {
    * Focus keeps pulsing on a paused board (§16.2).
    */
   effectsTime?: number;
+  /** Decoded player photos by asset (§4.1): a player whose photo is here shows it in the disc instead of the number. */
+  photos?: PhotoLookup;
 }
 
 /** True when the scene has light effects that move with time (Focus, Faro): worth redrawing while still. */
@@ -101,7 +103,7 @@ export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList
   const ghosts = options.rotate
     ? rotateScene({ ...input, entities: [...(options.ghost ?? [])] }).entities
     : options.ghost;
-  for (const g of ghosts ?? []) entity(out, { ...g, opacity: g.opacity * 0.3 }, teams, m, false);
+  for (const g of ghosts ?? []) entity(out, { ...g, opacity: g.opacity * 0.3 }, teams, m, false, options.photos);
   const selected = new Set(options.selected);
   for (const e of scene.entities) {
     if (selected.has(e.id)) {
@@ -110,7 +112,7 @@ export function buildDrawList(input: Scene, options: DrawOptions = {}): DrawList
       out.push({ t: "circle", cx: e.x, cy: e.y, r: r + m.lw * 1.5, fill: SELECTION_COLOR, opacity: 0.28 });
       out.push({ t: "circle", cx: e.x, cy: e.y, r, fill: "none", stroke: SELECTION_COLOR, lw: m.lw * 1.6 });
     }
-    entity(out, e, teams, m, scene.settings.showLabels);
+    entity(out, e, teams, m, scene.settings.showLabels, options.photos);
   }
   // Labels after every disc, placed so they cover no disc, ball or other label.
   if (scene.settings.showLabels) {
@@ -154,11 +156,27 @@ function segments(lines: Array<[number, number, number, number]>, cx: number, cy
 
 // ── entities ───────────────────────────────────────────────────────────────
 
-function entity(out: Primitive[], e: SceneEntity, teams: Map<string, Team>, m: Metrics, showLabels: boolean): void {
+function entity(
+  out: Primitive[],
+  e: SceneEntity,
+  teams: Map<string, Team>,
+  m: Metrics,
+  showLabels: boolean,
+  photos?: PhotoLookup,
+): void {
   const { pr, lw } = m;
   const { x, y } = e;
   const push = (p: Primitive) => out.push(withOpacity(p, e.opacity));
   const team = e.team ? teams.get(e.team) : undefined;
+  const photo = e.photo ? photos?.get(e.photo.asset) : undefined;
+  if (photo && e.photo && (e.kind === "player" || e.kind === "goalkeeper")) {
+    // §16.2: the photo cropped in the disc, with a ring in the team's colour; no number on top of the face.
+    const r = pr * (e.size ?? 1);
+    const ring = e.color ?? (e.kind === "goalkeeper" ? COLORS.goalkeeper : (team?.primary ?? COLORS.white));
+    push({ t: "circle", cx: x, cy: y, r, fill: ring, stroke: team?.secondary ?? COLORS.white, lw: lw * 1.2 });
+    push({ t: "image", cx: x, cy: y, r: r - lw * 1.6, src: photo, crop: e.photo.crop });
+    return;
+  }
 
   switch (e.kind) {
     case "player": {
