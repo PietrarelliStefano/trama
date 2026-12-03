@@ -26,6 +26,7 @@ const assets = {
   css: `/${manifest["src/client/site.css"].file}`,
   player: `/${manifest["src/client/player.ts"].file}`,
   video: `/${manifest["src/client/video.ts"].file}`,
+  origin: `/${manifest["src/client/origin.ts"].file}`,
 };
 // The two fonts above the fold (S6, Lighthouse): Archivo for the titles, Inter 400 for the text, read from the built CSS.
 {

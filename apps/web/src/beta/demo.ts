@@ -60,6 +60,19 @@ const ROWS: [string, string, string, number, number | null, string, number, stri
   ["Nicola T.", "Sporting Lago", "spontanei", 14, null, "00000000000000", 1, "", "", 0],
 ];
 
+const DEMO_ORIGINS: Pick<TesterRow, "origin" | "originDetail">[] = [
+  { origin: "ig-bio", originDetail: null },
+  { origin: null, originDetail: null },
+  { origin: null, originDetail: null },
+  { origin: "passaparola", originDetail: null },
+  { origin: "ig-reel", originDetail: null },
+  { origin: "invito", originDetail: "marco" },
+  { origin: null, originDetail: null },
+  { origin: "sito", originDetail: null },
+  { origin: "altro", originDetail: "newsletter" },
+  { origin: "diretto", originDetail: null },
+];
+
 export function demoTesters(): TesterRow[] {
   return ROWS.map(([name, org, cohort, joined, last, days, n, products, devices, fb], i) => ({
     userId: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
@@ -79,6 +92,7 @@ export function demoTesters(): TesterRow[] {
     devices: (devices ? devices.split(",") : []) as TesterRow["devices"],
     feedbackOpen: fb,
     errors7: i === 2 ? 3 : 0,
+    ...DEMO_ORIGINS[i % DEMO_ORIGINS.length]!,
   }));
 }
 

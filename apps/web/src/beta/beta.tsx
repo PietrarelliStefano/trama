@@ -26,6 +26,7 @@ import {
   answerSurvey,
   dismissSurvey,
   markNoticeSeen,
+  saveOrigin,
   myBeta,
   myFeedback,
   reportError,
@@ -36,6 +37,7 @@ import {
   type MyBeta,
   type MyFeedback,
 } from "./api";
+import { forgetOrigin, pendingOrigin } from "./origin";
 
 const t = it.beta;
 
@@ -62,6 +64,12 @@ export function BetaProvider({ children }: { children: ReactNode }) {
 
   // Errors: from every signed-in account, also those who objected (they are needed to make the app work).
   useEffect(() => (supabase && user ? captureErrors(reportError) : undefined), [user]);
+
+  // Where the tester came from, once after the sign-in (block 3 of the public beta); kept for the next visit if it fails.
+  useEffect(() => {
+    if (!supabase || !user) return;
+    void saveOrigin(pendingOrigin()).then(forgetOrigin, () => undefined);
+  }, [user]);
 
   useEffect(() => {
     // Without accounts (development, browser tests) the answer is local: no notice, admin only for the demo.

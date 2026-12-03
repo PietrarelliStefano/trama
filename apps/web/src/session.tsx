@@ -4,6 +4,7 @@ import type { BoardStore } from "@trama/board-store";
 import type { User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { keepUser } from "./authUser";
+import { pendingOrigin } from "./beta/origin";
 import { emailCallback } from "./login/email";
 import { cloudStore, localStore, supabase } from "./store";
 
@@ -125,9 +126,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         } catch {
           // Storage blocked: after signing in the app opens on «Oggi».
         }
+        const origin = pendingOrigin();
         const { error } = await supabase!.auth.signInWithOtp({
           email: email.trim(),
-          options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname },
+          options: {
+            shouldCreateUser: true,
+            emailRedirectTo: location.origin + location.pathname,
+            // The origin also in the new user's metadata: the email's link may open in another browser (block 3).
+            ...(origin ? { data: { da: origin } } : {}),
+          },
         });
         if (error) throw error;
       },

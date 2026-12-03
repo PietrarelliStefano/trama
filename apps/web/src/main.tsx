@@ -1,4 +1,6 @@
 import "./zodConfig";
+// Before anything rewrites the address: the `?da=` of the site (docs/PIANO_BETA_PUBBLICA.md, block 3).
+import "./beta/origin";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";

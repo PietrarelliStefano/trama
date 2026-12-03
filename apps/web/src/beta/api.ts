@@ -55,6 +55,11 @@ export async function myBeta(): Promise<MyBeta> {
   return (await rpc<MyBeta | null>(supabase, "my_beta")) ?? { admin: false, noticeSeen: true, optedOut: false };
 }
 
+/** The tester's origin, once (docs/PIANO_BETA_PUBBLICA.md, block 3): the database keeps only the first and none for objectors. */
+export async function saveOrigin(da: string | null): Promise<void> {
+  if (supabase) await rpc(supabase, "beta_origin", { p_da: da });
+}
+
 export async function markNoticeSeen(): Promise<void> {
   if (supabase) await rpc(supabase, "beta_notice_seen");
 }

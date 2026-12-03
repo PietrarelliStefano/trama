@@ -33,6 +33,9 @@ export type Steps = Record<StepKey, string | null>;
 export type Device = "phone" | "tablet" | "desktop";
 export type UseProduct = "train" | "board" | "squad" | "ai";
 
+/** Where a tester came from (docs/PIANO_BETA_PUBBLICA.md, block 3); null = before the public beta or objected. */
+export type Origin = "ig-bio" | "ig-reel" | "tiktok" | "yt" | "sito" | "passaparola" | "invito" | "altro" | "diretto";
+
 export interface TesterRow {
   userId: string;
   name: string;
@@ -51,6 +54,8 @@ export interface TesterRow {
   devices: Device[];
   feedbackOpen: number;
   errors7: number;
+  origin: Origin | null;
+  originDetail: string | null;
 }
 
 /** What the AI cost this month (admin_ai_overview, migration 20261125150000_ai_credits). */
@@ -101,6 +106,8 @@ export interface TesterDetail {
     noticeSeenAt: string | null;
     optedOutAt: string | null;
     lastSignIn: string | null;
+    origin?: Origin | null;
+    originDetail?: string | null;
   };
   orgs: {
     id?: string;

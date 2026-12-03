@@ -19,6 +19,7 @@ const digest: Digest = {
   errorKindsNew: 1,
   answersWeek: 2,
   average: 4.5,
+  newByOrigin: { sito: 1, "ig-bio": 3, passaparola: 1, tiktok: 0 },
 };
 
 function res() {
@@ -41,6 +42,12 @@ describe("digest email", () => {
     expect(e.text).toContain("media 4,5 su 5");
     expect(e.html).toContain("Paolo &lt;G.&gt;");
     expect(e.html).not.toContain("<G.>");
+  });
+
+  it("counts the new testers by origin, biggest first (public beta, block 3)", () => {
+    expect(digestEmail(digest, "x").text).toContain("Da dove sono arrivati: ig-bio 3, sito 1, passaparola 1");
+    const { newByOrigin: _, ...older } = digest;
+    expect(digestEmail(older, "x").text).toContain("Da dove sono arrivati: nessuno");
   });
 
   it("says nobody when a list is empty", () => {

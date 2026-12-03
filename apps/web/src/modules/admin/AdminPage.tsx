@@ -80,7 +80,7 @@ import {
   type TesterState,
 } from "../../beta/logic";
 import { SuiteNav } from "../../SuiteNav";
-import { dmy, eventLabel, hm, when } from "./format";
+import { dmy, eventLabel, hm, originLabel, when } from "./format";
 
 const a = it.admin;
 
@@ -405,16 +405,19 @@ function TestersView() {
   const [query, setQuery] = useState("");
   const [state, setState] = useState<StateFilter>("all");
   const [cohort, setCohort] = useState("");
+  const [origin, setOrigin] = useState("");
   const now = useMemo(() => new Date(), []);
   const rows = useMemo(() => (data ?? []).map((t) => ({ ...t, state: testerState(t, now) })), [data, now]);
   type Row = (typeof rows)[number];
   const cohorts = [...new Set(rows.map((r) => r.cohort))].sort();
+  const origins = [...new Set(rows.map((r) => r.origin ?? "-"))].sort();
   const count = (s: StateFilter) => (s === "all" ? rows.length : rows.filter((r) => r.state === s).length);
   const q = query.trim().toLowerCase();
   const shown = rows.filter(
     (r) =>
       (state === "all" || r.state === state) &&
       (!cohort || r.cohort === cohort) &&
+      (!origin || (r.origin ?? "-") === origin) &&
       (!q || [r.name, r.email, ...r.orgs].some((x) => x.toLowerCase().includes(q))),
   );
 
@@ -435,6 +438,7 @@ function TestersView() {
       header: a.cols.state,
       cell: (r) => <StatusDot status={STATUS[r.state]} label={a.states[r.state]} />,
     },
+    { key: "origin", header: a.cols.origin, cell: (r) => originLabel(r.origin, r.originDetail) },
     { key: "last", header: a.cols.lastSeen, cell: (r) => when(r.lastSeen, now) },
     {
       key: "days",
@@ -478,6 +482,17 @@ function TestersView() {
           onChange={(e) => setCohort(e.target.value)}
           placeholder={a.allCohorts}
           options={cohorts.map((c) => ({ value: c, label: c }))}
+        />
+      </Field>
+      <Field label={a.origin}>
+        <Select
+          value={origin}
+          onChange={(e) => setOrigin(e.target.value)}
+          placeholder={a.allOrigins}
+          options={origins.map((o) => ({
+            value: o,
+            label: `${o === "-" ? a.originUnknown : a.origins[o as keyof typeof a.origins]} · ${rows.filter((r) => (r.origin ?? "-") === o).length}`,
+          }))}
         />
       </Field>
       <DataTable
@@ -525,6 +540,7 @@ function TesterView({ userId }: { userId: string }) {
             {a.joined(dmy(p.joinedAt), a.sources[p.source])} ·{" "}
             {p.noticeSeenAt ? a.noticeSeen(dmy(p.noticeSeenAt)) : a.noticeNotSeen}
             {p.optedOutAt ? ` · ${a.optedOut}` : ""}
+            {p.origin ? ` · ${a.originLine(originLabel(p.origin, p.originDetail))}` : ""}
           </>
         }
         actions={<ButtonLink href={`mailto:${p.email}`}>{a.write}</ButtonLink>}
