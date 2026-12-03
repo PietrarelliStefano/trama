@@ -480,6 +480,8 @@ export interface Callup {
   response: CallupResponse;
   note: string | null;
   respondedAt: string | null;
+  /** Who answered last, when the database says it (players' app, docs/PIANO_GIOCATORI.md G3). */
+  source?: "staff" | "player" | "guardian";
 }
 
 export const callupFromRow = (r: Row): Callup => ({
@@ -488,6 +490,7 @@ export const callupFromRow = (r: Row): Callup => ({
   response: r.response as CallupResponse,
   note: (r.note as string | null) ?? null,
   respondedAt: (r.responded_at as string | null) ?? null,
+  ...(r.response_source ? { source: r.response_source as "staff" | "player" | "guardian" } : {}),
 });
 
 /** Line-up of a match, `lineup/1`: player id per place of the system ("" empty), bench, captain. */
