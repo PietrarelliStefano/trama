@@ -3,7 +3,7 @@
  * Data and availability belong to the core (any active module); the season summary and the evaluations of Train appear
  * only when the organisation has Train. No diagnosis is ever asked: the note is free text.
  */
-import { Button, DateField, PlayerNumber, StatusDot, Tabs, TextLink, useConfirm, Section } from "@trama/ui";
+import { Button, DateField, PlayerNumber, Section, Select, StatusDot, Tabs, TextLink, useConfirm } from "@trama/ui";
 import type { Availability, AvailabilityStatus, Player, Team } from "@trama/core-data";
 import { playerName, statusOn } from "@trama/core-data";
 import { addDays } from "@trama/method";
@@ -62,13 +62,13 @@ function AvailabilityForm({ player, onSaved }: { player: Player; onSaved: () => 
       <div className="row wrap">
         <label className="field">
           <span>{t.status}</span>
-          <select value={status} onChange={(e) => setStatus(e.target.value as AvailabilityStatus)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value as AvailabilityStatus)}>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t.statuses[s]}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="field">
           <span>{t.fromLabel}</span>

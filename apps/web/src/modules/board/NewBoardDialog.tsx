@@ -1,4 +1,5 @@
 import { FORMATION_KEYS, type FormationKey } from "@trama/board-core";
+import { Select } from "@trama/ui";
 import type { Folder } from "@trama/board-store";
 import { useEffect, useRef, useState } from "react";
 import { it } from "../../it";
@@ -93,11 +94,11 @@ export function NewBoardDialog({
   const formation = (value: FormationKey, set: (k: FormationKey) => void, label: string) => (
     <label className="field">
       <span>{label}</span>
-      <select value={value} onChange={(e) => set(e.target.value as FormationKey)}>
+      <Select value={value} onChange={(e) => set(e.target.value as FormationKey)}>
         {FORMATION_KEYS.map((k) => (
           <option key={k}>{k}</option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 
@@ -186,14 +187,14 @@ export function NewBoardDialog({
         {folders.length > 0 && (
           <label className="field">
             <span>{it.folder}</span>
-            <select value={folder} onChange={(e) => setFolder(e.target.value)}>
+            <Select value={folder} onChange={(e) => setFolder(e.target.value)}>
               <option value="">{it.noFolder}</option>
               {folders.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         {error && (

@@ -10,7 +10,6 @@ import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
 import { it } from "./it";
@@ -136,27 +135,6 @@ export function TextArea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
 export interface Option<V extends string = string> {
   value: V;
   label: string;
-}
-
-/** The system's select (good on phones), drawn like the other fields. */
-export function Select<V extends string = string>({
-  options,
-  placeholder,
-  className,
-  children,
-  ...rest
-}: SelectHTMLAttributes<HTMLSelectElement> & { options?: readonly Option<V>[]; placeholder?: string }) {
-  return (
-    <select {...rest} className={cx("tu-input", "tu-select", className)}>
-      {placeholder !== undefined && <option value="">{placeholder}</option>}
-      {options?.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-      {children}
-    </select>
-  );
 }
 
 /** A number with − and + (minutes, goals, RPE): typing works too; empty is null. */

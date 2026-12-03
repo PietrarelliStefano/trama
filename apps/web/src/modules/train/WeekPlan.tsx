@@ -3,7 +3,7 @@
  * goal, state and goal of the group, goalkeeping coach; after the match «Com'è andata?» with the coach's
  * review and the AI's analysis of what to train next week, which the next week's proposal reads.
  */
-import { useConflict, useToast } from "@trama/ui";
+import { Select, useConflict, useToast } from "@trama/ui";
 import type { Team, TrainWeek } from "@trama/core-data";
 import {
   addDays,
@@ -161,13 +161,13 @@ function ReviewDialog({
           </label>
           <label className="field">
             <span>{r.groupState}</span>
-            <select value={v.groupState} disabled={ro} onChange={(e) => set({ groupState: e.target.value })}>
+            <Select value={v.groupState} disabled={ro} onChange={(e) => set({ groupState: e.target.value })}>
               {t.groupStates.map((s) => (
                 <option key={s} value={s}>
                   {s || t.notIndicated}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
         {plan.idea && (
@@ -179,7 +179,7 @@ function ReviewDialog({
         <div className="row">
           <label className="field small">
             <span>{r.ideaWorked}</span>
-            <select
+            <Select
               value={v.idea ?? ""}
               disabled={ro}
               onChange={(e) => set({ idea: (e.target.value || null) as MatchReview["idea"] })}
@@ -190,7 +190,7 @@ function ReviewDialog({
                   {r.ideaOutcomes[o]}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="field grow">
             <span>{r.why}</span>
@@ -210,7 +210,7 @@ function ReviewDialog({
             return (
               <div key={ph} className="row tight">
                 <span className="review-phase-name">{phaseLabel[ph]}</span>
-                <select
+                <Select
                   aria-label={r.vote(phaseLabel[ph])}
                   value={x.vote ?? ""}
                   disabled={ro}
@@ -222,7 +222,7 @@ function ReviewDialog({
                       {n}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <input
                   className="grow"
                   aria-label={r.noteOf(phaseLabel[ph])}
@@ -465,7 +465,7 @@ export function WeekPlanPanel({
             {t.matchFromCalendar(daysLong[calendarMatch.day] ?? "", calendarMatch.event.match?.opponent ?? "")}
           </span>
         ) : (
-          <select
+          <Select
             value={choice === null ? "" : String(choice)}
             disabled={ro}
             onChange={(e) => void setMatchDay(e.target.value)}
@@ -479,7 +479,7 @@ export function WeekPlanPanel({
               </option>
             ))}
             <option value="rest">{t.matchDayRest}</option>
-          </select>
+          </Select>
         )}
       </label>
       <form
@@ -503,7 +503,7 @@ export function WeekPlanPanel({
         <div className="row">
           <label className="field small">
             <span>{t.matchSystem}</span>
-            <select value={plan.matchSystem} disabled={ro} onChange={(e) => set({ matchSystem: e.target.value })}>
+            <Select value={plan.matchSystem} disabled={ro} onChange={(e) => set({ matchSystem: e.target.value })}>
               <option value="">{t.undecided}</option>
               {[...new Set([...(profile?.systems.map((s) => s.name) ?? []), plan.matchSystem].filter(Boolean))].map(
                 (s) => (
@@ -512,7 +512,7 @@ export function WeekPlanPanel({
                   </option>
                 ),
               )}
-            </select>
+            </Select>
           </label>
           <label className="field small">
             <span>{t.opponentSystem}</span>
@@ -536,13 +536,13 @@ export function WeekPlanPanel({
         <div className="row">
           <label className="field small">
             <span>{t.groupState}</span>
-            <select value={plan.groupState} disabled={ro} onChange={(e) => set({ groupState: e.target.value })}>
+            <Select value={plan.groupState} disabled={ro} onChange={(e) => set({ groupState: e.target.value })}>
               {t.groupStates.map((s) => (
                 <option key={s} value={s}>
                   {s || t.notIndicated}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="field">
             <span>{t.groupGoal}</span>

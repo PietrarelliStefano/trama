@@ -6,6 +6,7 @@
  */
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { Select } from "./Select";
 
 /** Whose colour an item takes: a product, the team (chalk) or the assistant. */
 export type RailColor = "today" | "train" | "squad" | "board" | "team" | "assistant";
@@ -163,13 +164,13 @@ export function RailSwitch({
   onChange: (value: string) => void;
 }) {
   return (
-    <select className="tu-rail-switch" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+    <Select className="tu-rail-switch" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
       {options.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }
 

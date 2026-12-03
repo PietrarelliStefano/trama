@@ -7,7 +7,7 @@ import { addDays } from "@trama/method";
 import { useEffect, useRef, useState } from "react";
 import { it } from "../../it";
 import { core } from "../../store";
-import { useConfirm } from "@trama/ui";
+import { Select, useConfirm } from "@trama/ui";
 import { loadWeek, type WeekData } from "./week";
 import { applyCopy, weekSessions } from "./weekTools";
 
@@ -60,14 +60,14 @@ export function WeekCopyDialog({
           <h3>{t.applyTitle}</h3>
           <label className="field">
             <span>{t.source}</span>
-            <select value={source} onChange={(e) => setSource(e.target.value)}>
+            <Select value={source} onChange={(e) => setSource(e.target.value)}>
               <option value="previous">{t.previous}</option>
               {models.map((m) => (
                 <option key={m.id} value={m.id}>
                   {t.model(m.name, m.sessions.length)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           {trainings > 0 && (
             <label className="row tight">

@@ -1,4 +1,5 @@
 /** The library of exercises inside a session: the organisation's and TrainMind's base drills, suggestions first. */
+import { Select } from "@trama/ui";
 import { type Drill } from "@trama/core-data";
 import { suggestDrills, type Exercise } from "@trama/method";
 import { useMemo, useState } from "react";
@@ -53,14 +54,14 @@ export function LibraryDialog({
           </label>
           <label className="field small">
             <span>{s.phase}</span>
-            <select value={phase} onChange={(e) => setPhase(e.target.value)}>
+            <Select value={phase} onChange={(e) => setPhase(e.target.value)}>
               <option value="">{s.allPhases}</option>
               {PHASES.map((p) => (
                 <option key={p} value={p}>
                   {phaseName(p)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
         <button

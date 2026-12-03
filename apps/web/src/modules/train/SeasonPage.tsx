@@ -3,7 +3,7 @@
  * (weight 1–3), and the coverage of the principles in the cycle: minutes of exercise per principle from
  * the sessions of the calendar, highlighted principles first.
  */
-import { Button, DateField, Drawer, isoToDmy, Notice, Section, useConfirm, useToast } from "@trama/ui";
+import { Button, DateField, Drawer, isoToDmy, Notice, Section, Select, useConfirm, useToast } from "@trama/ui";
 import type { Cycle, Season, Team } from "@trama/core-data";
 import {
   addDays,
@@ -73,14 +73,14 @@ function NewSeason({ team, onDone }: { team: Team; onDone: () => void }) {
         </label>
         <label className="field small">
           <span>{t.cycleWeeks}</span>
-          <select value={weeks} onChange={(e) => setWeeks(e.target.value)}>
+          <Select value={weeks} onChange={(e) => setWeeks(e.target.value)}>
             <option value="0">{t.noCycles}</option>
             {[3, 4, 5, 6].map((n) => (
               <option key={n} value={n}>
                 {t.weeks(n)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       {error && (
@@ -228,7 +228,7 @@ function CycleEditor({
                         {p.name}
                       </label>
                       {c && (
-                        <select
+                        <Select
                           aria-label={t.weight(p.name)}
                           disabled={!canEdit}
                           value={c.weight}
@@ -245,7 +245,7 @@ function CycleEditor({
                               {t.weightLabel(w)}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       )}
                     </div>
                   );

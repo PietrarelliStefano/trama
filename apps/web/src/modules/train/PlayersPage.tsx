@@ -3,7 +3,7 @@
  * weekly load, days unavailable, quick ratings), the evaluations on the organisation's form with the
  * comparison of two, and the print page for families and the club (no wellness, no staff notes).
  */
-import { DataTable, DateField, Section } from "@trama/ui";
+import { DataTable, DateField, Section, Select } from "@trama/ui";
 import type { Evaluation, EvaluationCriterion, EvaluationTemplate, Player, Team } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { compareEvaluations, type PlayerSummary } from "@trama/method";
@@ -125,7 +125,7 @@ function EvaluationForm({
               {list.map((c) => (
                 <label key={c.id} className="row tight between">
                   <span>{c.label}</span>
-                  <select
+                  <Select
                     aria-label={c.label}
                     value={scores[c.id] ?? ""}
                     onChange={(e) => {
@@ -141,7 +141,7 @@ function EvaluationForm({
                         {n}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               ))}
             </fieldset>
@@ -181,13 +181,13 @@ function Compare({ evaluations }: { evaluations: Evaluation[] }) {
   const pick = (v: string, set: (v: string) => void, label: string) => (
     <label className="field small">
       <span>{label}</span>
-      <select value={v} onChange={(e) => set(e.target.value)}>
+      <Select value={v} onChange={(e) => set(e.target.value)}>
         {evaluations.map((e) => (
           <option key={e.id} value={e.id}>
             {e.evaluatedOn}
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   );
   return (

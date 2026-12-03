@@ -5,7 +5,7 @@
  * with a confirmation, never over a session already done, at the team's times, with activation and final game.
  * The assistant can ask for it with what was agreed in the chat (event `trama:week-draft`, TrainMind's applyPlan).
  */
-import { Button, Dialog, useConfirm, Section, AiButton } from "@trama/ui";
+import { AiButton, Button, Dialog, Section, Select, useConfirm } from "@trama/ui";
 import type { Drill, Team } from "@trama/core-data";
 import {
   addDays,
@@ -197,10 +197,10 @@ function DesignDialog({
       <p className="muted small">{t.designIntro}</p>
       <label className="field small">
         <span>{t.proposeFor}</span>
-        <select value={target} onChange={(e) => setTarget(e.target.value as "this" | "next")}>
+        <Select value={target} onChange={(e) => setTarget(e.target.value as "this" | "next")}>
           <option value="this">{t.forThisWeek}</option>
           <option value="next">{t.forNextWeek}</option>
-        </select>
+        </Select>
       </label>
       {plan.idea ? (
         <p className="callout small">{t.designIdea(plan.idea)}</p>
@@ -294,13 +294,13 @@ function DesignDialog({
           <div className="row">
             <label className="field small">
               <span>{planText.groupState}</span>
-              <select value={plan.groupState} onChange={(e) => setPlan({ ...plan, groupState: e.target.value })}>
+              <Select value={plan.groupState} onChange={(e) => setPlan({ ...plan, groupState: e.target.value })}>
                 {planText.groupStates.map((s) => (
                   <option key={s} value={s}>
                     {s || planText.notIndicated}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="field">
               <span>{planText.groupGoal}</span>

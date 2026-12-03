@@ -173,6 +173,92 @@
 .tu-select {
   padding-right: var(--trama-space-6);
 }
+/* E8: the suite's list above the phone breakpoint, the system picker on a phone (Select.tsx). */
+.tu-select-wrap {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.tu-field-main > .tu-select-wrap,
+.tu-form-grid .tu-select-wrap {
+  display: flex;
+  width: 100%;
+}
+.tu-select-native {
+  display: none;
+}
+.tu-select-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--trama-space-2);
+  padding-right: var(--trama-space-2);
+  text-align: left;
+  cursor: pointer;
+}
+.tu-select-button:disabled {
+  cursor: not-allowed;
+}
+.tu-select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tu-select-button .tu-icon {
+  flex: none;
+  color: var(--trama-text-muted);
+}
+.tu-select-list {
+  position: fixed;
+  inset: auto;
+  z-index: 60;
+  max-width: min(420px, calc(100vw - 16px));
+  margin: 0;
+  padding: var(--trama-space-1);
+  overflow-y: auto;
+  background: var(--trama-surface3);
+  color: var(--trama-text);
+  border: 1px solid var(--trama-line);
+  box-shadow: var(--trama-shadow-panel);
+}
+.tu-select-list:not([popover]):not([data-open]) {
+  display: none;
+}
+.tu-select-option {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--trama-space-3);
+  font: var(--trama-type-text-size) / 1.3 var(--trama-font-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tu-select-option.is-active {
+  background: var(--trama-hover);
+}
+.tu-select-option[aria-selected="true"] {
+  box-shadow: inset 3px 0 0 var(--trama-select);
+  font-weight: 600;
+}
+.tu-select-option[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.tu-select-group {
+  padding: var(--trama-space-2) var(--trama-space-3) var(--trama-space-1);
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+}
+@media (max-width: 640px) {
+  .tu-select-native {
+    display: block;
+  }
+  .tu-select-button,
+  .tu-select-list {
+    display: none;
+  }
+}
 .tu-date {
   max-width: 11rem;
   font-variant-numeric: tabular-nums;
@@ -877,6 +963,7 @@
   }
   /* Fields in a block take the width of their cell. */
   .tu-table td .tu-input,
+  .tu-table td .tu-select-wrap,
   .tu-table td select {
     width: 100%;
     max-width: 100%;
@@ -916,6 +1003,7 @@
   .tu-table--details td.is-summary::before {
     content: none;
   }
+  .tu-table--details td.is-summary .tu-select-wrap,
   .tu-table--details td.is-summary select {
     width: auto;
   }
@@ -1611,6 +1699,9 @@
 .tu-rail-tool kbd,
 .tu-rail-switch {
   margin-left: auto;
+}
+.tu-rail-switch .tu-select-button {
+  min-height: 32px;
   font-size: 0.75rem;
 }
 .tu-rail-spacer {
@@ -2137,7 +2228,7 @@ button.tu-card--add {
   gap: 6px;
 }
 /* The folder on its own row, full width; under it the other actions. */
-.tu-media-card-actions > .tu-select {
+.tu-media-card-actions > .tu-select-wrap {
   flex: 1 1 100%;
   order: -1;
   min-width: 0;

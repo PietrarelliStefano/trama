@@ -108,7 +108,7 @@ function TagsDialog({
         <div className="row">
           <label className="field small">
             <span>{t.objective}</span>
-            <select
+            <Select
               value={tags.objective ?? ""}
               onChange={(e) => setTags({ ...tags, objective: (e.target.value || null) as DrillTags["objective"] })}
             >
@@ -118,11 +118,11 @@ function TagsDialog({
                   {t.objectives[o]}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="field small">
             <span>{t.load}</span>
-            <select
+            <Select
               value={tags.loadLevel ?? ""}
               onChange={(e) => setTags({ ...tags, loadLevel: e.target.value ? Number(e.target.value) : null })}
             >
@@ -132,7 +132,7 @@ function TagsDialog({
                   {t.loads[n - 1]}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="field small">
             <span>{t.playersMin}</span>
