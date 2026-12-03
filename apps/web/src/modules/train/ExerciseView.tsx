@@ -23,7 +23,8 @@ function Drawing({ exercise }: { exercise: Exercise }) {
 }
 
 /** The written part of an exercise (space, players, rules, steps…): also in the field mode (plan 2.0, T6). */
-export function DetailText({ exercise: e }: { exercise: Exercise }) {
+/** `large`: field mode (labels 16 px, text 18 px, read from a step away). */
+export function DetailText({ exercise: e, large = false }: { exercise: Exercise; large?: boolean }) {
   const rows = (
     [
       [s.space, e.space],
@@ -40,7 +41,7 @@ export function DetailText({ exercise: e }: { exercise: Exercise }) {
   const steps = stepsOf(e).filter((st) => st.title || st.players || st.description);
   return (
     <div className="stack tight">
-      <dl className="tu-details">
+      <dl className={large ? "tu-details tu-details--large" : "tu-details"}>
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt className="muted small">{label}</dt>

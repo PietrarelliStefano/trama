@@ -1232,6 +1232,34 @@ try {
   await page.getByRole("button", { name: "Pausa" }).first().click();
   check(/^0:0[1-9]/.test(await page.locator(".field-clock").first().textContent()), "timer dell'esercizio");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-campo.png` });
+  // E7: on the pitch the player of the board is the large one: «Pausa» and «Da capo» share a full line, targets of
+  // 56 px, the speed in the «…» menu.
+  const fieldPlayer = await page.evaluate(() => {
+    const root = document.querySelector(".field-exercise trama-board-player")?.shadowRoot;
+    const box = (s) => root?.querySelector(s)?.getBoundingClientRect();
+    const play = box(".play");
+    const restart = box(".restart");
+    const controls = box(".controls");
+    return {
+      line: !!play && !!restart && play.top === restart.top && play.width + restart.width >= controls.width - 12,
+      tall: !!play && play.height >= 56,
+      speedInMenu: !!root && getComputedStyle(root.querySelector(".controls > select.speed")).display === "none",
+    };
+  });
+  check(
+    fieldPlayer.line && fieldPlayer.tall && fieldPlayer.speedInMenu,
+    `in campo «Pausa» e «Da capo» a tutta larghezza, alti 56 px, velocità nel menu ${JSON.stringify(fieldPlayer)}`,
+  );
+  if (SHOTS) {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 860 });
+      await page
+        .locator(".field-exercise")
+        .first()
+        .screenshot({ path: `${SHOTS}/campo-esercizio-${width}.png` });
+    }
+    await page.setViewportSize({ width: 1280, height: 860 });
+  }
   await page.locator(".field-head a").click();
   await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
   await page.locator("button.tu-day-card").first().click();

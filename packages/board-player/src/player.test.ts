@@ -66,6 +66,16 @@ describe("<trama-board-player>", () => {
     expect($(".controls")?.hidden).toBe(true);
   });
 
+  it("keeps the speed in step between the inline select and the «…» menu of the large size", () => {
+    const { el, $, $$ } = mount({ size: "large" });
+    el.doc = board();
+    expect($(".more summary")?.getAttribute("aria-label")).toBe("Altre azioni");
+    const [inline, menu] = $$("select.speed") as HTMLSelectElement[];
+    menu!.value = "0.5";
+    menu!.dispatchEvent(new Event("change"));
+    expect(inline!.value).toBe("0.5");
+  });
+
   it("has no phase buttons for a single-phase board", () => {
     const { el, $$ } = mount();
     el.doc = boardWithFormations("4-4-2", "4-4-2");
