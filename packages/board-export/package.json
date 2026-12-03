@@ -6,7 +6,8 @@
   "description": "Export di Trama Board: MP4 (WebCodecs), WebM, PNG, SVG, JSON",
   "exports": {
     ".": "./src/index.ts",
-    "./video": "./src/video.ts"
+    "./video": "./src/video.ts",
+    "./video-worker": "./src/videoWorker.ts"
   },
   "scripts": {
     "test": "vitest run",

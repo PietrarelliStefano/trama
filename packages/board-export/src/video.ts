@@ -160,6 +160,8 @@ async function backpressure(encoder: VideoEncoder): Promise<void> {
 
 /** Waits for the suite's fonts before the first frame (§12), when the page has any. */
 async function fontsReady(cards: boolean): Promise<void> {
+  // In a worker `loadWorkerFonts` has already loaded every face it needs (and there `fonts.ready` may never
+  // settle in Chromium): only the page waits here.
   const fonts = (globalThis as { document?: { fonts?: FontFaceSet } }).document?.fonts;
   if (!fonts) return;
   // A canvas uses only fonts already loaded: the weights of the cards are asked for by name.

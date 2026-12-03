@@ -18,5 +18,6 @@ export const it = {
     noCanvas: "Questo browser non permette di disegnare fuori dallo schermo (OffscreenCanvas).",
     encoder: (msg: string) => `Errore del codificatore video: ${msg}`,
     aborted: "Esportazione annullata",
+    worker: "L'esportazione del video si è interrotta. Riprova.",
   },
 } as const;

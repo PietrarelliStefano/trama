@@ -2662,7 +2662,8 @@ try {
     `senza rete la modalità campo ha nella cache tutto ciò che carica (${needed.size} file${offline.missing.length ? `, mancano ${offline.missing.join(", ")}` : ""})`,
   );
   check(
-    offline.cached.some((p) => /\/assets\/pdf-/.test(p)) && offline.cached.some((p) => /\/assets\/muxer-/.test(p)),
+    offline.cached.some((p) => /\/assets\/pdf-/.test(p)) &&
+      offline.cached.some((p) => /\/assets\/(muxer|video\.worker)-/.test(p)),
     "PDF e video entrano nella cache alla prima richiesta, non all'installazione",
   );
   check(nativeDialogs.length === 0, `nessun dialogo nativo del browser ${nativeDialogs.join("; ")}`);

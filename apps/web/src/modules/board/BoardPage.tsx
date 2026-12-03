@@ -97,9 +97,10 @@ export function BoardPage({ id }: { id: string }) {
     setProgress(0);
     setMessage("");
     try {
-      // Loaded on request (the muxers stay out of the app's first download and of the offline cache, C6).
-      const { exportVideo } = await import("@trama/board-export/video");
-      const r = await exportVideo(doc, {
+      // Loaded on request (the muxers stay out of the app's first download and of the offline cache, C6); it runs in
+      // a worker, so the page stays responsive, and on the page where the browser cannot.
+      const { exportVideoInWorker } = await import("@trama/board-export/video-worker");
+      const r = await exportVideoInWorker(doc, {
         signal: abort.current.signal,
         onProgress: setProgress,
         watermark: exportStrings.watermark,

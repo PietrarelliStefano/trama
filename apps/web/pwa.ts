@@ -27,6 +27,8 @@ const ON_REQUEST = [
 ];
 const onRequest = (id: string) => ON_REQUEST.some((r) => r.test(id));
 const PDF_FONT = /^assets\/(Inter|BarlowCondensed)_[^/]+\.ttf$/;
+/** The video export worker (board-export, with its own copy of the muxers): on request too (C6). */
+const VIDEO_WORKER = /^assets\/video\.worker-[^/]+\.js$/;
 
 /**
  * The files kept at install: everything the app needs, the heavy chunks loaded on request excepted. A heavy chunk
@@ -45,7 +47,7 @@ export function precacheList(bundle: Rollup.OutputBundle): string[] {
   return [
     ...new Set(
       ["./", "index.html", "icon.svg", "manifest.webmanifest", ...Object.keys(bundle).filter(precached)].filter(
-        (f) => !out.has(f) && !PDF_FONT.test(f),
+        (f) => !out.has(f) && !PDF_FONT.test(f) && !VIDEO_WORKER.test(f),
       ),
     ),
   ];
