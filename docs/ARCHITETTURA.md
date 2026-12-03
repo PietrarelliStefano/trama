@@ -139,7 +139,7 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 | Area | Tabelle principali | Stato |
 |---|---|---|
 | nucleo | `orgs`, `teams`, `members`, `players`, `player_guardians`, `events`, `attendance`, `availability` | fatto |
-| board | `boards`, `drills` (+ `drill_meta`, `drill_principles` di F2), `library_boards` (libreria pubblica del sito, sola lettura per tutti, `PIANO_SITO.md` §5) | fatto; `library_boards` in corso (S3) |
+| board | `boards`, `drills` (+ `drill_meta`, `drill_principles` di F2), `library_boards` (libreria pubblica del sito, sola lettura per tutti, `PIANO_SITO.md` §5) | fatto (`library_boards` dal 03/12) |
 | train | stagioni, cicli, principi, sedute (`sessions`, documento `session/1`, poi `session/2`), carichi, benessere, valutazioni, `week_reviews` | `sessions` (blocco 5), `consents` e `wellness` (blocco 5b), `principles`, `seasons`, `cycles`, `cycle_principles` (F1), `session_ratings`, `evaluation_templates`, `evaluations` (F9, F4), `client_ops`, `session_timers` (F6), `share_links` (F5) fatti |
 | squad | `callups`, `lineups`, `match_players`, `discipline_rules` (`docs/SQUAD_BASE.md`) | base fatta (20/11) |
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |
