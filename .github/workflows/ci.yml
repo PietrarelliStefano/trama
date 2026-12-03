@@ -1,9 +1,12 @@
 name: CI
 
 on:
+  # trama-social/ (reel dei social) is outside the workspace: commits touching only it do not run CI.
   pull_request:
+    paths-ignore: ["trama-social/**"]
   push:
     branches: [main]
+    paths-ignore: ["trama-social/**"]
 
 concurrency:
   group: ci-${{ github.ref }}

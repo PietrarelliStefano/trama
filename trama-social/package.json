@@ -1,0 +1,14 @@
+{
+  "name": "trama-social",
+  "private": true,
+  "type": "module",
+  "description": "Reel e contenuti social di Trama: fuori dal workspace pnpm e dalla CI",
+  "scripts": {
+    "sfx": "python3 sfx.py",
+    "casella-01-03": "mkdir -p out && tsx casella-01-03.ts && python3 mix.py out/events-recupero.json out/recupero-video.mp4 out/casella-01-03.mp4"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "tsx": "^4.20.0"
+  }
+}
