@@ -2434,6 +2434,17 @@ try {
     await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
   }
 
+  // Identity 3.0 (I0): the same pages at 1280 px in the dark theme, next to phone-*.png (390, dark) and t11/ (light).
+  if (SHOTS) {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    for (const [name, hash] of phonePages) {
+      await page.evaluate((h) => (location.hash = h), hash);
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `${SHOTS}/desk-${name}.png`, fullPage: true });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+
   // ── Phone, iPad and desk in the light theme (plan 2.0, T11): no sideways scroll, text contrast ≥ 4.5:1
   // (3:1 for large text), touch targets ≥ 44 px on phone and iPad. Comparison screenshots in SHOTS/t11.
   await page.evaluate(() => {
