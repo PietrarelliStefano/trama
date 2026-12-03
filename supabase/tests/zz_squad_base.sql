@@ -52,6 +52,7 @@ select tests.expect_error('senza Trama Squad niente convocazioni',
   $q$insert into public.callups (event_id, player_id) values ((select id from tests.squad_ids where key = 'match'), (select id from tests.squad_ids where key = 'p1'))$q$,
   'row-level security');
 reset role;
+insert into private.org_features (org_id, feature, enabled_by) values ((select id from tests.squad_ids where key = 'org'), 'players', 'test');
 insert into public.entitlements (org_id, module, tier, status, source)
 values ((select id from tests.squad_ids where key = 'org'), 'squad', 'pro', 'active', 'manual')
   on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;

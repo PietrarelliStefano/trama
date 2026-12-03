@@ -44,6 +44,7 @@ insert into public.members (org_id, team_id, user_id, role) values
 with e as (insert into public.events (team_id, kind, starts_at) values ((select id from tests.eval_ids where key = 'team'), 'training', '2026-11-24 18:00+01') returning id)
   insert into tests.eval_ids select 'training', id from e;
 reset role;
+insert into private.org_features (org_id, feature, enabled_by) values ((select id from tests.eval_ids where key = 'org'), 'players', 'test');
 insert into public.entitlements (org_id, module, tier, status, source)
 values ((select id from tests.eval_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
   on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;

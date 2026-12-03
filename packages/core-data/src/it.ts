@@ -113,4 +113,9 @@ export const it = {
     badFoot: (v: string) => `piede «${v}» non riconosciuto, lasciato vuoto`,
     badRole: (v: string) => `ruolo «${v}» non riconosciuto, lasciato vuoto`,
   },
+  players: {
+    off: "Gli account dei giocatori non sono attivi per questa società.",
+    policyChanged: "L'informativa è cambiata: rileggila prima di dare il consenso.",
+    minorConsent: "Per un minore il consenso lo dà il genitore.",
+  },
 } as const;

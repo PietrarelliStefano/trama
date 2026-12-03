@@ -41,7 +41,7 @@ grant select, insert on tests.well_ids to authenticated;
 insert into tests.well_ids values ('org', public.ensure_personal_org());
 with t as (insert into public.teams (org_id, name, season) values ((select id from tests.well_ids where key = 'org'), 'U17', '2026/27') returning id)
   insert into tests.well_ids select 'team', id from t;
-with p as (insert into public.players (team_id, last_name, user_id) values ((select id from tests.well_ids where key = 'team'), 'Uno', '00000000-0000-0000-0000-0000000000c3') returning id)
+with p as (insert into public.players (team_id, last_name, user_id, birth_year) values ((select id from tests.well_ids where key = 'team'), 'Uno', '00000000-0000-0000-0000-0000000000c3', 2000) returning id)
   insert into tests.well_ids select 'p1', id from p;
 with p as (insert into public.players (team_id, last_name) values ((select id from tests.well_ids where key = 'team'), 'Due') returning id)
   insert into tests.well_ids select 'p2', id from p;
@@ -50,6 +50,7 @@ insert into public.members (org_id, team_id, user_id, role, staff_function) valu
   ((select id from tests.well_ids where key = 'org'), (select id from tests.well_ids where key = 'team'), '00000000-0000-0000-0000-0000000000c3', 'player', null),
   ((select id from tests.well_ids where key = 'org'), (select id from tests.well_ids where key = 'team'), '00000000-0000-0000-0000-0000000000c4', 'staff', 'fitness');
 reset role;
+insert into private.org_features (org_id, feature, enabled_by) values ((select id from tests.well_ids where key = 'org'), 'players', 'test');
 insert into public.entitlements (org_id, module, tier, status, source)
 values ((select id from tests.well_ids where key = 'org'), 'train', 'pro', 'active', 'manual')
   on conflict (org_id, module) do update set tier = excluded.tier, status = excluded.status, source = excluded.source;
@@ -83,7 +84,10 @@ select tests.ok('l''analista non vede i consensi', (select count(*) from public.
 select tests.expect_error('senza consenso il giocatore non scrive',
   $q$insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p1'), (now() at time zone 'Europe/Rome')::date, 2, 2, 2, 2, 'player')$q$,
   'row-level security');
-insert into public.consents (player_id, kind, granted_as, policy_version) values ((select id from tests.well_ids where key = 'p1'), 'wellness', 'player', '2026-11');
+select tests.expect_error('il giocatore non scrive il consenso direttamente (passa da grant_consent)',
+  $q$insert into public.consents (player_id, kind, granted_as, policy_version) values ((select id from tests.well_ids where key = 'p1'), 'wellness', 'player', 'bozza-2026-12')$q$,
+  'row-level security');
+select public.grant_consent((select id from tests.well_ids where key = 'p1'), 'wellness', 'bozza-2026-12');
 insert into public.wellness (player_id, day, sleep, stress, fatigue, soreness, source) values ((select id from tests.well_ids where key = 'p1'), (now() at time zone 'Europe/Rome')::date, 2, 2, 2, 2, 'player');
 select tests.ok('con il consenso il giocatore compila e vede solo il suo', (select count(*) from public.wellness) = 1);
 select tests.expect_error('il giocatore compila solo oggi o ieri',

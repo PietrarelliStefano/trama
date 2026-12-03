@@ -3,7 +3,14 @@
  * Without VITE_SUPABASE_URL / VITE_SUPABASE_KEY the app is local only.
  */
 import { browserStore, SupabaseBoardStore, type BoardStore } from "@trama/board-store";
-import { CoreData, MemoryCoreData, type CoreApi } from "@trama/core-data";
+import {
+  CoreData,
+  MemoryCoreData,
+  MemoryPlayers,
+  SupabasePlayers,
+  type CoreApi,
+  type PlayersApi,
+} from "@trama/core-data";
 import type { Grant } from "@trama/plans";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { instrumentBoards, instrumentCore } from "./telemetry/instrument";
@@ -54,3 +61,6 @@ function devGrants(): Grant[] | undefined {
     return undefined;
   }
 }
+
+/** Accounts of players and guardians (docs/PIANO_GIOCATORI.md): behind the switch of the organisation, in the database. */
+export const players: PlayersApi = supabase ? new SupabasePlayers(supabase) : new MemoryPlayers();

@@ -156,6 +156,15 @@ select tests.expect_error('chi osserva non modifica la rosa',
 update public.attendance set rpe = 10;
 select tests.ok('chi osserva non cambia le presenze', (select max(rpe) from public.attendance) = 6);
 
+-- ── switch off (docs/PIANO_GIOCATORI.md §0): players and guardians see nothing ──
+:as_player
+select tests.ok('con gli account dei giocatori spenti il giocatore non vede né rosa né calendario',
+  (select count(*) from public.players) = 0 and (select count(*) from public.events) = 0 and (select count(*) from public.teams) = 0);
+:as_guardian
+select tests.ok('con gli account dei giocatori spenti il genitore non vede il figlio', (select count(*) from public.players) = 0);
+reset role;
+insert into private.org_features (org_id, feature, enabled_by) values ((select id from tests.ids where key = 'club'), 'players', 'test');
+
 -- ── player and guardian: only their own ────────────────────────────────
 :as_player
 select tests.ok('il giocatore vede solo sé stesso nella rosa',

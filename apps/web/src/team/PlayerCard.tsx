@@ -14,6 +14,7 @@ import { useEntitlement } from "../rights";
 import { core } from "../store";
 import { today } from "./dates";
 import { PlayerDialog } from "./Roster";
+import { PlayerAccounts } from "../players/PlayerAccounts";
 
 const t = it.team.player;
 const STATUSES: AvailabilityStatus[] = ["injured", "ill", "doubtful", "absent", "first_team", "suspended"];
@@ -232,6 +233,7 @@ export function PlayerCard({ team, playerId, canEdit }: { team: Team; playerId: 
           {canEdit && <AvailabilityForm player={player} onSaved={() => void reload()} />}
         </Section>
       )}
+      {(tab === "availability" || !train.known) && <PlayerAccounts team={team} player={player} canEdit={canEdit} />}
       {train.known && tab === "train" && <PlayerDetail team={team} player={player} canEdit={train.active} embedded />}
       {editing && (
         <PlayerDialog
