@@ -150,8 +150,11 @@ Marchi di terzi: l'unico è il pulsante «Continua con Google» nella versione s
 
 Marchio della suite (deciso il 20/11/2026 con il linguaggio «Regia», §10): `TRAMA` in Barlow Condensed **800 corsivo**
 maiuscolo, testo `#1D1503` su un **blocco ambra** con il lato destro tagliato in diagonale (`cut-lg`); sotto, `FOOTBALL` in
-Barlow Condensed 700 spaziato, su una barra Lavagna (`#161A1F`, testo secondario) tagliata allo stesso modo (`cut-md`). Sul
-tema chiaro la barra di `FOOTBALL` è scura (testo chiaro). Versione corta (favicon, video): solo il blocco ambra con `T`.
+Barlow Condensed 700 spaziato, su una barra tagliata allo stesso modo (`cut-md`): da I9 la grafite rialzata (`ui.dark.surface3`,
+testo `textMuted`; prima Lavagna `#161A1F`, che sul fondo grafite spariva). Sul tema chiaro la barra di `FOOTBALL` è d'inchiostro
+(`ui.light.text`, testo `ui.light.bg`). Versione corta (favicon, video): solo il blocco ambra con `T`, sul fondo grafite
+(`ui.dark.bg`). I colori degli SVG in `packages/tokens/icons/` vengono dai token e un test lo controlla (`brand-svg.test.ts`),
+insieme alle favicon dell'app e del sito, che sono copie del marchio.
 Il filetto ambra della v2 è abbandonato: a metà altezza sembrava un testo barrato.
 
 ## 7. Video e social

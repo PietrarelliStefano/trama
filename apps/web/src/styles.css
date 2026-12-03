@@ -475,7 +475,8 @@ input[type="checkbox"] {
   align-items: center;
   height: 34px;
   padding: 0 calc(var(--trama-cut-md) + 1.2em) 0 0.9em;
-  background: var(--panel);
+  /* Identity 3.0 (I9): the raised graphite, as in the SVG wordmark; the panel vanished on the new background */
+  background: var(--trama-surface3);
   color: var(--muted);
   font: 700 1rem/1 var(--trama-font-display);
   letter-spacing: 0.34em;
@@ -541,8 +542,7 @@ input[type="checkbox"] {
 }
 .login-pitch canvas {
   display: block;
-  /* Light on purpose: the pitch stays behind the page, it does not compete with it */
-  opacity: 0.72;
+  /* Identity 3.0 (I9): the Trama pitch is already dark and quiet, at 72 % it vanished into the graphite */
   width: 100%;
   height: 100%;
 }
