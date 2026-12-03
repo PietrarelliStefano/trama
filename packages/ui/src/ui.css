@@ -191,6 +191,19 @@
 .tu-form-grid > .tu-field--wide {
   grid-column: 1 / -1;
 }
+.tu-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--trama-space-2);
+}
+.tu-inline-form > * {
+  flex: none;
+}
+.tu-inline-form > :first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
 .tu-field-row {
   display: flex;
   flex-wrap: wrap;
@@ -975,7 +988,7 @@
 .tu-profile svg {
   display: block;
   width: 100%;
-  max-width: 420px;
+  max-width: 480px;
   height: auto;
   overflow: visible;
 }
@@ -989,6 +1002,12 @@
 }
 .tu-profile-match {
   fill: var(--trama-match);
+  fill-opacity: 0.18;
+}
+.tu-profile-value {
+  fill: var(--trama-text);
+  font: 700 11px var(--trama-font-display);
+  font-variant-numeric: tabular-nums;
 }
 .tu-profile-label {
   fill: var(--trama-text-muted);
@@ -1019,13 +1038,24 @@
 .tu-key--real::before {
   background: var(--prod, var(--trama-select));
 }
-.tu-pitch {
+/* Board thumbnails (PitchThumb, MediaLink, MediaCard): a fixed 16:9 frame, the pitch centred in it whatever
+   part of it the board shows (whole pitch, half, an area), so a grid of boards lines up. */
+.tu-pitch,
+.tu-media-link-art,
+.tu-media-card-art > span {
   display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--trama-surface1);
   line-height: 0;
 }
-.tu-pitch svg {
+.tu-pitch svg,
+.tu-media-link-art svg,
+.tu-media-card-art svg {
+  display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 .tu-shirt {
   display: inline-block;
@@ -1892,12 +1922,6 @@ button.tu-card--add {
   font-size: var(--trama-type-label-size);
   text-decoration: none;
 }
-.tu-media-link-art svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 3px;
-}
 
 /* ── Match hero (Squad): the match at the top, cut on the right like the video banners ───────── */
 .tu-match-hero {
@@ -2082,11 +2106,6 @@ button.tu-card--add {
   border: 0;
   background: none;
   cursor: pointer;
-}
-.tu-media-card-art svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 .tu-media-card-body {
   display: flex;

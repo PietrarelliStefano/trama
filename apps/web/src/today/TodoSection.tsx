@@ -10,6 +10,7 @@ import {
   ButtonLink,
   DateField,
   EmptyState,
+  InlineForm,
   Input,
   ListRow,
   Menu,
@@ -195,7 +196,7 @@ export function TodoSection({ teamId, items, rows: initial }: { teamId: string; 
       ) : (
         <RowList label={m.openList}>{board.open.map((l) => line(l, false))}</RowList>
       )}
-      <form className="row tight" onSubmit={add}>
+      <InlineForm onSubmit={add}>
         <Input
           aria-label={m.addLabel}
           placeholder={m.addPlaceholder}
@@ -204,10 +205,10 @@ export function TodoSection({ teamId, items, rows: initial }: { teamId: string; 
           onChange={(e) => setText(e.target.value)}
         />
         <DateField aria-label={m.dueLabel} value={due} min={day} onChange={setDue} />
-        <Button type="submit" size="sm" disabled={!text.trim()}>
+        <Button type="submit" disabled={!text.trim()}>
           {m.add}
         </Button>
-      </form>
+      </InlineForm>
       {board.later.length > 0 && (
         <>
           <Button size="sm" variant="quiet" aria-expanded={showLater} onClick={() => setShowLater(!showLater)}>

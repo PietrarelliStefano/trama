@@ -58,6 +58,8 @@ export const it = {
     search: "Cerca",
     name: "Nome",
     namePlaceholder: "Es. Giocatore Uno",
+    todoPlaceholder: "Aggiungi una cosa da fare…",
+    todoAdd: "Aggiungi",
     notes: "Note",
     notesHint: "Niente diagnosi: bastano due parole.",
     role: "Ruolo",

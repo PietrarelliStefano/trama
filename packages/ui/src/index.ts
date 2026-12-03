@@ -35,6 +35,7 @@ export {
   DataTable,
   EmptyState,
   FieldRow,
+  InlineForm,
   FormGrid,
   ListRow,
   MediaCard,

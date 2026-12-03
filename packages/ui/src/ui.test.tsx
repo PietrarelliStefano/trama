@@ -32,6 +32,8 @@ import {
   RowList,
   Button,
   DataTable,
+  InlineForm,
+  Menu,
   DurationBar,
   EmptyState,
   filterCommands,
@@ -239,6 +241,22 @@ describe("components", () => {
     expect(out).not.toContain("is-open");
   });
 
+  it("menu: the «…» button can be small, beside the small buttons of a card", () => {
+    const out = html(<Menu size="sm" label="Altre azioni: Rondo" items={[{ label: "Elimina", onSelect: () => {} }]} />);
+    expect(out).toContain('class="tu-btn tu-btn--quiet tu-icon-btn tu-btn--sm"');
+    expect(out).toContain('aria-label="Altre azioni: Rondo"');
+  });
+
+  it("inline form: one line, the first control takes the room", () => {
+    const out = html(
+      <InlineForm aria-label="Da fare">
+        <input aria-label="Cosa" />
+        <button type="submit">Aggiungi</button>
+      </InlineForm>,
+    );
+    expect(out).toMatch(/^<form aria-label="Da fare" class="tu-inline-form">/);
+  });
+
   it("data table: a row can stand out or step back", () => {
     const out = html(
       <DataTable
@@ -313,7 +331,7 @@ describe("components", () => {
     expect(out).toContain("45 minuti in tutto");
   });
 
-  it("microcycle profile: planned outline, real bar, match in amber, described for screen readers", () => {
+  it("microcycle profile: planned outline, real bar with its value, match as an amber column, described for screen readers", () => {
     const out = html(
       <MicrocycleProfile
         days={[
@@ -327,6 +345,11 @@ describe("components", () => {
     expect(out.match(/class="tu-profile-real"/g)).toHaveLength(1);
     expect(out).toContain("tu-profile-match");
     expect(out).toContain("MD+1: previsto 200, svolto 180");
+    // The value on top of each bar: the done one once there is one, else the planned; none for an empty day.
+    expect(out.match(/class="tu-profile-value"[^>]*>(\d+)</g)?.map((m) => m.split(">")[1]?.slice(0, -1))).toEqual([
+      "180",
+      "300",
+    ]);
   });
 
   it("small pieces say their state in words too", () => {

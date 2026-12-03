@@ -21,19 +21,21 @@ export interface ProfileDay {
 }
 
 /**
- * The microcycle as bars: planned as an outlined target, done as the solid bar inside it, the match day
- * marked in amber (BRAND §11). The numbers come from `@trama/method` (`dailyLoads`, `weekMdLabels`).
+ * The microcycle as bars: planned as an outlined target, done as the solid bar inside it, each bar as wide as its
+ * column with its value on top (the done one once there is one), the match day as a whole amber column behind
+ * its bars (BRAND §11). The numbers come from `@trama/method` (`dailyLoads`, `weekMdLabels`).
  */
 export function MicrocycleProfile({ days, height = 96 }: { days: readonly ProfileDay[]; height?: number }) {
   const max = Math.max(1, ...days.map((d) => Math.max(d.planned, d.real ?? 0)));
-  const w = 28;
-  const gap = 12;
+  const w = 40;
+  const gap = 6;
+  const top = 16;
   const width = days.length * (w + gap) - gap;
   const bar = (v: number) => Math.max(v > 0 ? 2 : 0, Math.round((v / max) * (height - 4)));
   return (
     <figure className="tu-profile">
       <svg
-        viewBox={`0 0 ${width} ${height + 22}`}
+        viewBox={`0 ${-top} ${width} ${height + top + 22}`}
         role="img"
         aria-label={`${it.profile}. ${days.map((d) => it.profileDay(d.label, d.planned, d.real)).join("; ")}`}
       >
@@ -41,21 +43,30 @@ export function MicrocycleProfile({ days, height = 96 }: { days: readonly Profil
           const x = i * (w + gap);
           const hp = bar(d.planned);
           const hr = d.real === null ? 0 : bar(d.real);
+          const value = d.real ?? d.planned;
           return (
             <g key={i} className={cx("tu-profile-day", d.match && "is-match", d.today && "is-today")}>
-              {d.match ? (
-                <rect className="tu-profile-match" x={x} y={height - 6} width={w} height={6} />
-              ) : (
-                <>
-                  <rect
-                    className="tu-profile-planned"
-                    x={x + 0.75}
-                    y={height - hp + 0.75}
-                    width={w - 1.5}
-                    height={Math.max(0, hp - 1.5)}
-                  />
-                  {hr > 0 && <rect className="tu-profile-real" x={x + 5} y={height - hr} width={w - 10} height={hr} />}
-                </>
+              {d.match && <rect className="tu-profile-match" x={x} y={-top} width={w} height={height + top} />}
+              {hp > 0 && (
+                <rect
+                  className="tu-profile-planned"
+                  x={x + 0.75}
+                  y={height - hp + 0.75}
+                  width={w - 1.5}
+                  height={Math.max(0, hp - 1.5)}
+                />
+              )}
+              {hr > 0 && <rect className="tu-profile-real" x={x + 4} y={height - hr} width={w - 8} height={hr} />}
+              {value > 0 && (
+                <text
+                  className="tu-profile-value"
+                  x={x + w / 2}
+                  y={height - Math.max(hp, hr) - 4}
+                  textAnchor="middle"
+                  aria-hidden="true"
+                >
+                  {Math.round(value)}
+                </text>
               )}
               <text className="tu-profile-label" x={x + w / 2} y={height + 16} textAnchor="middle">
                 {d.label}
