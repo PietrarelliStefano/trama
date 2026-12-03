@@ -141,10 +141,13 @@ try {
     Math.abs(result.duration - result.total) <= 1 / 30 + 0.02,
     `criterio 5: durata ${result.duration.toFixed(3)} s, lavagna ${result.total.toFixed(3)} s (±1 fotogramma)`,
   );
+  // 0.5 %: on the dark Trama pitch (identity 3.0, 03/12) H.264 leaves more ringing around light texts, arrows and
+  // discs (0.2–0.4 % against 0.1–0.2 % on the old grass); an instant 0.4 s off still differs 4–6 times more.
+  const MAX_DIFF = 0.005;
   for (const f of result.frames)
-    check(f.diff < 0.003, `criterio 6: fotogramma ${f.i}, pixel diversi ${(f.diff * 100).toFixed(2)}%`);
+    check(f.diff < MAX_DIFF, `criterio 6: fotogramma ${f.i}, pixel diversi ${(f.diff * 100).toFixed(2)}%`);
   check(
-    result.sensitivity.wrong > 0.003 && result.sensitivity.wrong > result.sensitivity.right * 5,
+    result.sensitivity.wrong > MAX_DIFF && result.sensitivity.wrong > result.sensitivity.right * 5,
     `il confronto vede un istante sbagliato di 0,4 s (${(result.sensitivity.right * 100).toFixed(2)}% contro ${(result.sensitivity.wrong * 100).toFixed(2)}%)`,
   );
   check(

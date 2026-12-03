@@ -199,8 +199,8 @@ try {
   check(download.suggestedFilename() === "uscita-dal-basso.json", `export JSON: ${download.suggestedFilename()}`);
   const exported = JSON.parse((await import("node:fs")).readFileSync(await download.path(), "utf8"));
   check(
-    exported.schema === "board/3" && exported.phases.some((p) => p.camera?.mode === "ball" && p.camera.zoom === 2),
-    "telecamera della fase salvata nella lavagna (board/3)",
+    exported.schema === "board/4" && exported.phases.some((p) => p.camera?.mode === "ball" && p.camera.zoom === 2),
+    "telecamera della fase salvata nella lavagna (board/4)",
   );
   // A4 PDF (Board v0.2): phases in sequence on a white pitch, the free plan's mark.
   await page.getByLabel("Campo bianco (per stampare)").check();

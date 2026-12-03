@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createBoard, DEFAULT_HOLD } from "./create";
+import { field } from "@trama/tokens";
+import { createBoard, DEFAULT_HOLD, DEFAULT_TEAMS, defaultTeam, TRAMA_TEAMS } from "./create";
+import { boardDocSchemaV2 } from "./schema";
+import { ensureTeam } from "./ops";
 import { FULL_PITCH } from "./index";
 import { parseBoard, serializeBoard } from "./migrate";
 import { validateBoard } from "./validate";
@@ -13,7 +16,7 @@ describe("createBoard", () => {
 
   it("uses the full pitch and both teams", () => {
     const doc = createBoard();
-    expect(doc.schema).toBe("board/3");
+    expect(doc.schema).toBe("board/4");
     expect(doc.pitch).toMatchObject({ kind: "full", ...FULL_PITCH, view: "top", marks: "standard" });
     expect(doc.teams.map((t) => t.id)).toEqual(["A", "B"]);
     expect(doc.teams[0]!.primary).not.toBe(doc.teams[1]!.primary);
@@ -48,5 +51,35 @@ describe("createBoard", () => {
   it("round-trips through JSON", () => {
     const doc = createBoard();
     expect(parseBoard(serializeBoard(doc))).toEqual(doc);
+  });
+});
+
+describe("Trama pitch (identity 3.0, BRAND §13)", () => {
+  it("is the surface of new boards, with the Trama teams", () => {
+    const doc = createBoard();
+    expect(doc.pitch.surface).toBe("trama");
+    expect(doc.teams).toEqual([
+      { id: "A", ...TRAMA_TEAMS.A },
+      { id: "B", ...TRAMA_TEAMS.B },
+    ]);
+    expect(doc.teams[0]).toMatchObject({ primary: field.trama.teamA, secondary: field.trama.ring });
+  });
+
+  it("adds a missing team in the colours of the board's surface", () => {
+    const fresh = ensureTeam(createBoard(), "N");
+    expect(fresh.teams.at(-1)).toEqual(defaultTeam("N", "trama"));
+    const old = createBoard();
+    old.pitch.surface = "grass";
+    old.teams = [
+      { id: "A", ...DEFAULT_TEAMS.A },
+      { id: "B", ...DEFAULT_TEAMS.B },
+    ];
+    expect(ensureTeam(old, "N").teams.at(-1)).toEqual({ id: "N", ...DEFAULT_TEAMS.N });
+  });
+
+  it("is not part of board/2, which Trama Match writes", () => {
+    const doc = { ...createBoard({ now: "2026-12-03T10:00:00.000Z" }), schema: "board/2" };
+    expect(boardDocSchemaV2.safeParse(doc).success).toBe(false);
+    expect(boardDocSchemaV2.safeParse({ ...doc, pitch: { ...doc.pitch, surface: "grass" } }).success).toBe(true);
   });
 });

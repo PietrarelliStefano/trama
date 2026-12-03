@@ -4,7 +4,7 @@
  * untouched parts. The editor builds every user action from these, and `History` keeps the
  * snapshots for undo/redo.
  */
-import { DEFAULT_HOLD, DEFAULT_TEAMS } from "./create";
+import { DEFAULT_HOLD, defaultTeam } from "./create";
 import { ui } from "@trama/tokens";
 import { LIMITS } from "./limits";
 import type {
@@ -475,7 +475,7 @@ export function setPitch(doc: BoardDoc, patch: Partial<Pitch>): BoardDoc {
 /** Adds a team with default colours if it is missing (e.g. the jollies, team N). */
 export function ensureTeam(doc: BoardDoc, id: Team["id"]): BoardDoc {
   if (doc.teams.some((t) => t.id === id)) return doc;
-  return { ...doc, teams: [...doc.teams, { id, ...DEFAULT_TEAMS[id] }] };
+  return { ...doc, teams: [...doc.teams, defaultTeam(id, doc.pitch.surface)] };
 }
 
 export function updateTeam(doc: BoardDoc, id: Team["id"], patch: Partial<Omit<Team, "id">>): BoardDoc {

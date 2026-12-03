@@ -19,13 +19,15 @@
   --trama-field-yellow-card: #F5C518;
   --trama-field-red-card: #E5484D;
   --trama-field-trama-grass: #14281A;
-  --trama-field-trama-line: rgba(232, 238, 228, 0.55);
+  --trama-field-trama-line: #899589;
   --trama-field-trama-line-weight: 0.7;
   --trama-field-trama-ink: #E8EEE4;
   --trama-field-trama-team-a: #7FB2F5;
   --trama-field-trama-team-a-text: #0F1215;
   --trama-field-trama-team-b: #D9502C;
   --trama-field-trama-team-b-text: #0F1215;
+  --trama-field-trama-team-n: #F5DF6E;
+  --trama-field-trama-team-n-text: #0F1215;
   --trama-field-trama-ring: #E8EEE4;
   --trama-google-surface: #FFFFFF;
   --trama-google-border: #747775;

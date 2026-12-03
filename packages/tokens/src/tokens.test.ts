@@ -81,8 +81,11 @@ describe("identity 3.0 (BRAND §13)", () => {
     const t = field.trama;
     expect(contrast(t.teamAText, t.teamA)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.teamBText, t.teamB)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.teamNText, t.teamN)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.teamA, t.teamB)).toBeGreaterThanOrEqual(1.5);
-    for (const c of [t.teamA, t.teamB]) expect(c).not.toBe(ui.dark.accent);
+    expect(contrast(t.teamN, t.teamA)).toBeGreaterThanOrEqual(1.5);
+    expect(contrast(t.teamN, t.teamB)).toBeGreaterThanOrEqual(1.5);
+    for (const c of [t.teamA, t.teamB, t.teamN]) expect(c).not.toBe(ui.dark.accent);
     expect(tokensCss()).toContain("--trama-field-trama-grass: #14281A;");
   });
 

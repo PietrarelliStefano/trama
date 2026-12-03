@@ -130,7 +130,8 @@ export const field = {
    */
   trama: {
     grass: "#14281A",
-    line: "rgba(232, 238, 228, 0.55)",
+    /** Chalk at 55 % on the grass, flattened to an opaque colour so crossing lines do not add up. */
+    line: "#899589",
     /** Pitch markings as a share of the old line width. */
     lineWeight: 0.7,
     /** Arrows and texts on the pitch. */
@@ -139,6 +140,9 @@ export const field = {
     teamAText: "#0F1215",
     teamB: "#D9502C",
     teamBText: "#0F1215",
+    /** Jollies: pale yellow, lighter than team A so the three stay apart in grey (≥ 1.5:1). */
+    teamN: "#F5DF6E",
+    teamNText: "#0F1215",
     /** Ring of the discs of both teams. */
     ring: "#E8EEE4",
   },

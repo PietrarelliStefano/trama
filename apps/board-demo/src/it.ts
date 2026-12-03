@@ -20,7 +20,7 @@ export const it = {
   playerSize: "Giocatori",
   sizes: { s: "piccoli", m: "medi", l: "grandi" },
   surface: "Campo",
-  surfaces: { grass: "erba", stripes: "righe", plain: "scuro", print: "stampa" },
+  surfaces: { trama: "Trama", grass: "erba", stripes: "righe", plain: "scuro", print: "stampa" },
   downloadSvg: "SVG della fase",
   stadium: "Cornice stadio",
   format: "Formato del video",

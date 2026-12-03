@@ -11,7 +11,7 @@ export function pitchPrimitives(pitch: Pitch, m: Metrics): Primitive[] {
   const { w, h } = pitch;
   const surface = SURFACES[pitch.surface];
   const line = surface.line;
-  const lw = m.lw;
+  const lw = m.lw * (surface.lineWeight ?? 1);
   const out: Primitive[] = [{ t: "rect", x: 0, y: 0, w, h, fill: surface.base }];
 
   if (surface.stripe) {

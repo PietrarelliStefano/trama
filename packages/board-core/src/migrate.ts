@@ -8,7 +8,7 @@ import type { BoardDoc } from "./types";
 import { assertBoard } from "./validate";
 
 /** Latest version of the format this build understands. */
-export const CURRENT_VERSION = 3;
+export const CURRENT_VERSION = 4;
 
 export type RawBoard = Record<string, unknown>;
 export type Migration = (doc: RawBoard) => RawBoard;
@@ -26,6 +26,11 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = Object.freeze({
    * (Trama Match writes them) is a valid board/3 one once the version changes.
    */
   2: (doc) => ({ ...doc, schema: "board/3" }),
+  /**
+   * board/3 → board/4 (03/12/2026, identity 3.0): board/4 only adds the `trama` surface, so a board/3 document is
+   * a valid board/4 one once the version changes and keeps its own surface (saved boards keep their look).
+   */
+  3: (doc) => ({ ...doc, schema: "board/4" }),
 });
 
 /** The document comes from a newer version of the app: open it read-only and ask to update. */

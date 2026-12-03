@@ -1,9 +1,10 @@
-import { createBoard, sceneAt, stillScene, type BoardDoc } from "@trama/board-core";
+import { createBoard, DEFAULT_TEAMS, sceneAt, stillScene, TRAMA_TEAMS, type BoardDoc } from "@trama/board-core";
 import { field, pitchObjects } from "@trama/tokens";
 import { describe, expect, it } from "vitest";
 import { drawListToCanvas, fitView, renderCanvas, toMetres, type Ctx2D } from "./canvas";
 import { buildDrawList } from "./draw";
 import type { Primitive } from "./primitives";
+import { contrast } from "./color";
 import { metrics } from "./style";
 import { drawListToSvg, fmt, pathData, renderSvg } from "./svg";
 
@@ -53,14 +54,14 @@ describe("draw list", () => {
 
   it("covers the pitch plus a margin, on the surface colour", () => {
     expect(list.view).toEqual({ x: -m.margin, y: -m.margin, w: 105 + 2 * m.margin, h: 68 + 2 * m.margin });
-    expect(list.background).toBe("#3D8A4B");
+    expect(list.background).toBe(field.trama.grass);
     expect(list.primitives[0]).toMatchObject({ t: "rect", x: 0, y: 0, w: 105, h: 68 });
   });
 
   it("draws zones and arrows under the entities, texts above", () => {
     const ps = list.primitives;
     const zone = ps.findIndex((p) => p.t === "ellipse" && p.fill === "#22c55e");
-    const player = ps.findIndex((p) => p.t === "circle" && p.fill === field.teamA);
+    const player = ps.findIndex((p) => p.t === "circle" && p.fill === field.trama.teamA);
     const arrow = ps.findIndex((p) => p.t === "path" && p.dash !== undefined && p.stroke === "#FFFFFF");
     const text = ps.findIndex((p) => p.t === "text" && p.text.startsWith("Attacca"));
     expect(zone).toBeGreaterThan(0);
@@ -71,16 +72,23 @@ describe("draw list", () => {
 
   it("colours players with their team and labels them", () => {
     expect(list.primitives).toContainEqual(
-      expect.objectContaining({ t: "circle", cx: 50, cy: 30, r: m.pr, fill: field.teamA, stroke: field.teamABorder }),
+      expect.objectContaining({
+        t: "circle",
+        cx: 50,
+        cy: 30,
+        r: m.pr,
+        fill: field.trama.teamA,
+        stroke: field.trama.ring,
+      }),
     );
     expect(list.primitives).toContainEqual(
-      expect.objectContaining({ t: "text", text: "10", fill: pitchObjects.white }),
+      expect.objectContaining({ t: "text", text: "10", fill: field.trama.teamAText }),
     );
   });
 
   it("draws goalkeepers dark, ringed with the team border colour, labelled P by default", () => {
     expect(list.primitives).toContainEqual(
-      expect.objectContaining({ t: "circle", cx: 100, fill: "#1E1E1E", stroke: field.teamBBorder }),
+      expect.objectContaining({ t: "circle", cx: 100, fill: "#1E1E1E", stroke: field.trama.ring }),
     );
     expect(list.primitives).toContainEqual(expect.objectContaining({ t: "text", x: 100, text: "P" }));
   });
@@ -284,7 +292,7 @@ describe("Canvas2D backend", () => {
     expect(calls).toContainEqual(["clip"]);
     expect(calls).toContainEqual(["setTransform", vp.scale, 0, 0, vp.scale, vp.ox, vp.oy]);
     expect(calls).toContainEqual(["arc", 50, 30, metrics(simple.pitch).pr, 0, Math.PI * 2]);
-    expect(sets.fillStyle?.[0]).toBe("#3D8A4B");
+    expect(sets.fillStyle?.[0]).toBe(field.trama.grass);
   });
 
   it("draws text in device pixels, outline first", () => {
@@ -312,5 +320,62 @@ describe("Canvas2D backend", () => {
     expect(calls.some((c) => c[0] === "setLineDash" && (c[1] as number[]).length === 2)).toBe(true);
     expect(sets.filter).toBeUndefined();
     expect(sets.letterSpacing).toBeUndefined();
+  });
+});
+
+describe("Trama pitch (board/4, identity 3.0)", () => {
+  const players = (doc: BoardDoc) => {
+    doc.teams = [...doc.teams, { id: "N", ...TRAMA_TEAMS.N }];
+    doc.entities = (["A", "B", "N"] as const).map((team, i) => ({ id: `p${i}`, kind: "player", team, label: "10" }));
+    doc.phases[0]!.positions = { p0: { x: 30, y: 30 }, p1: { x: 50, y: 30 }, p2: { x: 70, y: 30 } };
+  };
+
+  it("draws the chalk lines thinner, without stripes", () => {
+    const doc = board(players);
+    const ps = buildDrawList(stillScene(doc, 0)).primitives;
+    const border = ps.find((p) => p.t === "rect" && p.fill === "none");
+    expect(border).toMatchObject({ stroke: field.trama.line, lw: metrics(doc.pitch).lw * field.trama.lineWeight });
+    expect(ps.filter((p) => p.t === "rect" && p.fill !== "none")).toHaveLength(1);
+  });
+
+  it("numbers ≥ 4.5:1 on every team, discs apart in grey and from the grass", () => {
+    const ps = buildDrawList(stillScene(board(players), 0)).primitives;
+    const discs = (["teamA", "teamB", "teamN"] as const).map((k) => field.trama[k]);
+    for (const fill of discs) {
+      const disc = ps.find((p) => p.t === "circle" && p.fill === fill);
+      const num = ps.find((p) => p.t === "text" && p.text === "10" && p.x === (disc as { cx: number }).cx);
+      expect(disc).toBeDefined();
+      expect(contrast((num as { fill: string }).fill, fill)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(fill, field.trama.grass)).toBeGreaterThanOrEqual(3);
+    }
+    for (let i = 0; i < discs.length; i++)
+      for (let j = i + 1; j < discs.length; j++) expect(contrast(discs[i]!, discs[j]!)).toBeGreaterThanOrEqual(1.5);
+  });
+
+  it("arrows, texts and the ring stay readable on the grass", () => {
+    expect(contrast(pitchObjects.white, field.trama.grass)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(field.trama.ring, field.trama.grass)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(field.trama.line, field.trama.grass)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("a saved board on the old grass keeps its look", () => {
+    const doc = board((d) => {
+      d.pitch.surface = "grass";
+      d.teams = [
+        { id: "A", ...DEFAULT_TEAMS.A },
+        { id: "B", ...DEFAULT_TEAMS.B },
+      ];
+      d.entities = [{ id: "a1", kind: "player", team: "A", label: "10" }];
+      d.phases[0]!.positions = { a1: { x: 50, y: 30 } };
+    });
+    const list = buildDrawList(stillScene(doc, 0));
+    expect(list.background).toBe(field.grass);
+    expect(list.primitives.find((p) => p.t === "rect" && p.fill === "none")).toMatchObject({
+      stroke: field.line,
+      lw: metrics(doc.pitch).lw,
+    });
+    expect(list.primitives).toContainEqual(
+      expect.objectContaining({ t: "circle", fill: field.teamA, stroke: field.teamABorder }),
+    );
   });
 });

@@ -84,9 +84,9 @@ Perché l'ambra (decisione del 19/11/2026):
 |---|---|
 | Prato (disegno della lavagna) | `#3D8A4B`, strisce/scacchi `#44934F` / `#46964F` |
 | Prato (sfondo di Trama Match) | `#14281A` |
-| **Campo Trama** (3.0, §13: predefinito delle lavagne nuove da I3) | prato `#14281A` senza strisce, linee gesso `rgba(232,238,228,.55)` al 70% dello spessore, dischi piatti con anello gesso: A azzurro `#7FB2F5`, B rosso `#D9502C`, numeri `#0F1215` (`field.trama`) |
+| **Campo Trama** (3.0, §13: superficie `trama` di `board/4`, predefinita delle lavagne nuove e dei modelli dal 03/12) | prato `#14281A` senza strisce, linee gesso `#899589` (gesso al 55% sul prato, reso opaco perché gli incroci non si sommino) al 70% dello spessore, dischi piatti con anello gesso `#E8EEE4`: A azzurro `#7FB2F5`, B rosso `#D9502C`, jolly giallo pallido `#F5DF6E`, numeri `#0F1215` (`field.trama`, `TRAMA_TEAMS` in `board-core`); anche il campo del PDF del piano gara |
 | Linee del campo | bianco gesso al 88–90% |
-| Squadra A / B / jolly (predefiniti fino a I3, stile «erba») | blu `#2F6FDB` / rosso `#E4572E` / giallo `#F2C230` |
+| Squadra A / B / jolly dello stile «erba» (lavagne salvate prima del 03/12; una squadra aggiunta a una lavagna non Trama prende questi) | blu `#2F6FDB` / rosso `#E4572E` / giallo `#F2C230` |
 | Pastiglia dell'etichetta sopra il giocatore | `#F2C230`, testo scuro |
 | Cartellino giallo / rosso | `#F5C518` / `#E5484D`, solo negli eventi di gara |
 
@@ -266,5 +266,5 @@ Regole: stili solo dalle variabili `--trama-*` e classi con il prefisso `tu-` (t
 Regole che si aggiungono:
 - Il condensato (Archivo al 62% o Barlow) solo nei posti ammessi: cifre grandi, giorni MD, banner, numeri di fase, cartelli video, marchio. L'elenco chiuso diventa un controllo e2e in I4.
 - Nessuna sfumatura colorata in testa alle pagine e nessun segno obliquo davanti ai titoli (inventario I0, N3 e D6): il segno resta dove marca una fase, la partita o il ciclo corrente.
-- Lavagne già salvate: tengono il loro aspetto (`surface`); un valore nuovo di `surface` richiede `board/4` con migrazione (I3, coordinato con la corsia Board).
+- Lavagne già salvate: tengono il loro aspetto (`surface` e colori delle squadre). Fatto in I3 il 03/12: superficie `trama` in `board/4`, migrazione 3 → 4 che cambia solo la versione, test; nell'editor «Trama» è la prima superficie e quella di prima resta «erba». Le importazioni da TrainMind restano a strisce.
 - I candidati non scelti restano solo nella tavola (`packages/tokens/src/identity-draft.ts`, che nessuna app legge).
