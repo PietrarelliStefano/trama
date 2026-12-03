@@ -1,12 +1,14 @@
 /** The site's pages, routes and on-request answers (docs/PIANO_SITO.md S1, S2). */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it as test, vi } from "vitest";
-import { DataError, memoryData, supabaseData, supabaseEnv, type SiteData } from "./data";
-import { DEMO_SHARED_SLUG, demoBoard } from "./demo";
+import { DataError, LIBRARY_CATEGORIES, memoryData, supabaseData, supabaseEnv, type SiteData } from "./data";
+import { DEMO_SHARED_SLUG, demoBoard, demoLibrary } from "./demo";
 import { scriptJson } from "./html";
 import { it } from "./it";
 import { renderNotFound, renderStaticPage } from "./pages/static";
 import { outputConfig, robotsTxt, SECURITY_HEADERS } from "./server/output";
-import { respond, SHARED_CACHE, sitemapXml } from "./server/respond";
+import { LIST_CACHE, respond, SHARED_CACHE, sitemapXml } from "./server/respond";
 import { absolute, APP_URL, fileOf, STATIC_PAGES } from "./site";
 
 const assets = { css: "/assets/site.css", player: "/assets/player.js" };
@@ -96,7 +98,7 @@ describe("shared boards (/b/<slug>)", () => {
   });
 
   test("a slug that cannot be a link is not even looked up", async () => {
-    const source: SiteData = { sharedBoard: vi.fn(async () => null) };
+    const source: SiteData = { ...memoryData({}), sharedBoard: vi.fn(async () => null) };
     expect((await respond("/b/..%2F..%2Fetc", source, assets)).status).toBe(404);
     expect((await respond("/b/short", source, assets)).status).toBe(404);
     expect(source.sharedBoard).not.toHaveBeenCalled();
@@ -109,6 +111,7 @@ describe("shared boards (/b/<slug>)", () => {
 
   test("the database does not answer: 503, never cached", async () => {
     const down: SiteData = {
+      ...memoryData({}),
       sharedBoard: async () => {
         throw new DataError("HTTP 500");
       },
@@ -153,7 +156,7 @@ describe("sitemap, robots, routes", () => {
   test("the sitemap lists every fixed page and no shared board", async () => {
     const reply = await respond("/sitemap.xml", data, assets);
     expect(reply.headers["Content-Type"]).toContain("application/xml");
-    expect(reply.body).toBe(sitemapXml());
+    expect(reply.body).toBe(sitemapXml([]));
     for (const page of STATIC_PAGES) expect(reply.body).toContain(`<loc>${absolute(page.path)}</loc>`);
     expect(reply.body).not.toContain("/b/");
   });
@@ -181,4 +184,113 @@ describe("sitemap, robots, routes", () => {
 
 test("JSON inside a script cannot close it", () => {
   expect(scriptJson({ t: "</script><script>alert(1)</script>" })).not.toContain("</script>");
+});
+
+describe("library (/libreria)", () => {
+  const rows = demoLibrary();
+  const lib = memoryData({}, rows);
+
+  test("the list: indexed, by category, each exercise with its link and thumbnail", async () => {
+    const reply = await respond("/libreria", lib, assets);
+    expect(reply.status).toBe(200);
+    expect(reply.headers["Cache-Control"]).toBe(LIST_CACHE);
+    expect(reply.body).toContain(`<link rel="canonical" href="${absolute("/libreria")}"/>`);
+    expect(reply.body).not.toContain("noindex");
+    expect(reply.body).toContain(`<h2 id="cat-possesso">${it.library.categories.possesso}</h2>`);
+    for (const r of rows) {
+      expect(reply.body).toContain(`href="/libreria/${r.slug}"`);
+      expect(reply.body).toContain(`src="/libreria/${r.slug}.svg"`);
+    }
+    expect(reply.body).not.toContain(assets.player);
+  });
+
+  test("empty library: the page says so", async () => {
+    expect((await respond("/libreria", memoryData({}), assets)).body).toContain(it.library.empty);
+  });
+
+  test("an exercise: indexed, title and summary in the head, board, link to the app, more of the same", async () => {
+    const reply = await respond("/libreria/rondo-4-contro-2", lib, assets);
+    expect(reply.status).toBe(200);
+    expect(reply.headers["Cache-Control"]).toBe(LIST_CACHE);
+    expect(reply.body).toContain(`<title>${it.library.itemTitle("Rondo 4 contro 2")}</title>`);
+    expect(reply.body).toContain(`<meta name="description" content="${rows[0]!.summary}"/>`);
+    expect(reply.body).toContain(`<link rel="canonical" href="${absolute("/libreria/rondo-4-contro-2")}"/>`);
+    expect(reply.body).toContain('<meta property="og:type" content="article"/>');
+    expect(reply.body).toContain("<svg");
+    expect(reply.body).toContain(`<script type="module" src="${assets.player}">`);
+    expect(reply.body).toContain(`href="${APP_URL}"`);
+    expect(reply.body).toContain('href="/libreria/rondo-4-contro-2-largo"');
+    expect(reply.body).not.toContain('href="/libreria/rondo-4-contro-2"');
+    const ld = JSON.parse(attr(reply.body, /<script type="application\/ld\+json">([^<]+)<\/script>/)!);
+    expect(ld).toMatchObject({ "@type": "LearningResource", name: "Rondo 4 contro 2", isAccessibleForFree: true });
+  });
+
+  test("the thumbnail is the first frame as SVG", async () => {
+    const reply = await respond("/libreria/rondo-4-contro-2.svg", lib, assets);
+    expect(reply.status).toBe(200);
+    expect(reply.headers["Content-Type"]).toBe("image/svg+xml");
+    expect(reply.body.startsWith("<svg")).toBe(true);
+  });
+
+  test("taken out, unknown or not a slug: 404, and not even looked up when not a slug", async () => {
+    const source = { ...lib, libraryItem: vi.fn(lib.libraryItem) };
+    expect((await respond("/libreria/non-esiste", source, assets)).status).toBe(404);
+    expect((await respond("/libreria/Non_Valido", source, assets)).status).toBe(404);
+    expect((await respond("/libreria/non-esiste.svg", source, assets)).status).toBe(404);
+    expect(source.libraryItem).toHaveBeenCalledTimes(2);
+  });
+
+  test("the database does not answer: 503, never cached", async () => {
+    const down = {
+      ...lib,
+      library: async () => {
+        throw new DataError("HTTP 500");
+      },
+    };
+    for (const path of ["/libreria", "/sitemap.xml", "/libreria/rondo-4-contro-2"]) {
+      const reply = await respond(path, down, assets);
+      expect(reply.status, path).toBe(503);
+      expect(reply.headers["Cache-Control"]).toBe("no-store");
+    }
+  });
+
+  test("the sitemap lists the library and every published exercise with its date", async () => {
+    const body = (await respond("/sitemap.xml", lib, assets)).body;
+    expect(body).toContain(`<url><loc>${absolute("/libreria")}</loc></url>`);
+    expect(body).toContain(
+      `<url><loc>${absolute("/libreria/rondo-4-contro-2")}</loc><lastmod>2026-12-03</lastmod></url>`,
+    );
+  });
+
+  test("REST: published rows by category, one row by slug, public columns only", async () => {
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(rows.slice(0, 1))));
+    const source = supabaseData({ url: "https://x.supabase.co", anonKey: "anon" }, fetchImpl as typeof fetch);
+    await source.library();
+    expect(await source.libraryItem("rondo-4-contro-2")).toEqual(rows[0]);
+    expect(await source.libraryItem("../boards")).toBeNull();
+    const urls = fetchImpl.mock.calls.map((c) => (c as unknown as [string])[0]);
+    expect(urls).toEqual([
+      "https://x.supabase.co/rest/v1/library_boards?select=slug,title,summary,category,doc,updated_at&order=category.asc,title.asc&limit=500",
+      "https://x.supabase.co/rest/v1/library_boards?select=slug,title,summary,category,doc,updated_at&slug=eq.rondo-4-contro-2&limit=1",
+    ]);
+  });
+
+  test("the categories are the database's", () => {
+    const sql = readFileSync(
+      join(import.meta.dirname, "../../../supabase/migrations/20261203141500_library_boards.sql"),
+      "utf8",
+    );
+    for (const c of LIBRARY_CATEGORIES) expect(sql).toContain(`'${c}'`);
+    expect(Object.keys(it.library.categories).sort()).toEqual([...LIBRARY_CATEGORIES].sort());
+  });
+
+  test("routes: the library goes to the function", () => {
+    const sources = outputConfig([]).routes.flatMap((r) => ("dest" in r && r.dest === "/render?p=$1" ? [r.src] : []));
+    const matches = (path: string) => sources.some((src) => new RegExp(`^${src}$`).test(path));
+    expect(matches("/libreria")).toBe(true);
+    expect(matches("/libreria/rondo-4-contro-2")).toBe(true);
+    expect(matches("/libreria/rondo-4-contro-2.svg")).toBe(true);
+    expect(matches("/b/abcdefghijklmnopqrstuv")).toBe(true);
+    expect(matches("/piani")).toBe(false);
+  });
 });

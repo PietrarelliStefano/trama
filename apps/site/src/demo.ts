@@ -3,6 +3,7 @@
  * numbers only, drawn by the ordinary engine.
  */
 import { createBoard, type BoardDoc } from "@trama/board-core";
+import type { LibraryRow } from "./data";
 
 export const DEMO_SHARED_SLUG = "demoDemoDemoDemoDemo01";
 
@@ -38,4 +39,22 @@ export function demoBoard(): BoardDoc {
     },
   ];
   return doc;
+}
+
+/** Two exercises of the demo library (made up, numbers only). */
+export function demoLibrary(): LibraryRow[] {
+  const rondo = demoBoard();
+  const wide = { ...demoBoard(), title: "Rondo 4 contro 2 largo" };
+  const row = (slug: string, doc: BoardDoc, summary: string): LibraryRow => ({
+    slug,
+    title: doc.title,
+    summary,
+    category: "possesso",
+    doc,
+    updated_at: "2026-12-03T10:00:00Z",
+  });
+  return [
+    row("rondo-4-contro-2", rondo, "Possesso a due tocchi in un quadrato di 15 metri, due difensori al centro."),
+    row("rondo-4-contro-2-largo", wide, "La stessa idea in uno spazio più largo, per chi comincia."),
+  ];
 }

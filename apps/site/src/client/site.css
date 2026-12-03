@@ -104,6 +104,12 @@ figcaption {
   background: var(--trama-surface1);
 }
 
+.cards img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .board-frame {
   margin: 0;
 }
