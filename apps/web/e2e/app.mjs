@@ -18,7 +18,16 @@ const SHOTS = process.env.SHOTS;
 const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], {
   stdio: "ignore",
 });
-await new Promise((r) => setTimeout(r, 2500));
+// Waits for the preview server instead of a fixed pause: on a slow runner 2.5 s were not always enough (03/12).
+for (let i = 0; ; i++) {
+  try {
+    if ((await fetch(`http://localhost:${PORT}/`)).ok) break;
+  } catch {
+    // not listening yet
+  }
+  if (i >= 120) throw new Error("vite preview non risponde dopo 30 s");
+  await new Promise((r) => setTimeout(r, 250));
+}
 
 let failed = false;
 /** Days are written gg/mm/aaaa in the app's DateField. */
@@ -2666,6 +2675,83 @@ try {
       offline.cached.some((p) => /\/assets\/(muxer|video\.worker)-/.test(p)),
     "PDF e video entrano nella cache alla prima richiesta, non all'installazione",
   );
+  // ── Plans and purchase (docs/PIANO_VENDITA.md V3–V5), selling on in a sandbox pretended without an account backend:
+  // a fake Paddle.js served in place of Paddle's CDN records the checkout; the rights change as if the webhook arrived.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    const shop = await ctx.newPage();
+    const shopErrors = [];
+    shop.on("pageerror", (e) => shopErrors.push(e.message));
+    shop.on("console", (m) => m.type() === "error" && shopErrors.push(m.text()));
+    await ctx.addInitScript(() => {
+      addEventListener("securitypolicyviolation", (e) => console.error(`CSP: ${e.effectiveDirective} ${e.blockedURI}`));
+    });
+    await shop.route("https://cdn.paddle.com/**", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: `window.__paddle = { opened: [] };
+          window.Paddle = {
+            Environment: { set: (e) => (window.__paddle.env = e) },
+            Initialize: (o) => { window.__paddle.token = o.token; window.__paddle.cb = o.eventCallback; },
+            Checkout: { open: (o) => window.__paddle.opened.push(o) },
+            PricePreview: async (r) => ({ data: { details: { lineItems: r.items.map((i) => ({
+              price: { id: i.priceId }, formattedTotals: { total: i.priceId.endsWith("year") ? "€ 39,00" : "€ 4,99" } })) } } }),
+          };`,
+      }),
+    );
+    // Selling off: the page of the plans is off and Squadra › Staff has no «Piano».
+    await shop.goto(`http://localhost:${PORT}/#/piani`);
+    await shop.getByRole("heading", { name: "Sezione non attiva" }).waitFor({ timeout: 5000 });
+    check(true, "vendita spenta: la pagina dei piani non è attiva");
+    await shop.evaluate(() => {
+      localStorage.setItem("trama.memory.paddle", "sandbox");
+      localStorage.setItem(
+        "trama.memory.paddle.prices",
+        JSON.stringify({ "trama-board-pro-monthly": "pri_01e2emonth", "trama-board-pro-yearly": "pri_01e2eyear" }),
+      );
+    });
+    await shop.reload();
+    await shop.getByRole("heading", { name: "Piani", level: 1 }).waitFor({ timeout: 5000 });
+    await shop.getByText("€ 39,00").waitFor({ timeout: 5000 });
+    check(
+      (await shop.evaluate(() => window.__paddle.env)) === "sandbox",
+      "vendita accesa: Paddle.js in sandbox, prezzo annuale di Paddle per il paese del cliente",
+    );
+    await shop.getByRole("radiogroup", { name: "Fatturazione" }).getByText("Mensile", { exact: true }).click();
+    await shop.getByText("€ 4,99").waitFor({ timeout: 5000 });
+    await shop.getByRole("button", { name: "Passa a Trama Board Pro" }).click();
+    await shop.waitForFunction(() => window.__paddle.opened.length === 1, null, { timeout: 5000 });
+    const opened = await shop.evaluate(() => window.__paddle.opened[0]);
+    check(
+      opened.items[0].priceId === "pri_01e2emonth" && /^[0-9a-f-]{36}$/.test(opened.customData.org_id),
+      "il checkout si apre sul prezzo mensile con l'organizzazione in customData",
+    );
+    // The webhook «arrives» while the app waits: the rights are read again until Pro shows.
+    await shop.evaluate(() => {
+      window.__paddle.cb({ name: "checkout.completed", data: { transaction_id: "txn_01" } });
+      setTimeout(
+        () =>
+          window.tramaTestCore.setGrants([
+            { module: "board", tier: "pro" },
+            { module: "train", tier: "free" },
+          ]),
+        2500,
+      );
+    });
+    await shop.getByText("Attivazione in corso…").waitFor({ timeout: 3000 });
+    await shop.getByText("Trama Board Pro è attivo.").waitFor({ timeout: 10_000 });
+    check(true, "dopo il pagamento «Attivazione in corso…», poi Trama Board Pro attivo");
+    check(
+      (await shop.getByRole("region", { name: "Trama Board Pro" }).getByText("Il tuo piano").count()) === 1 &&
+        (await shop.getByRole("button", { name: "Passa a Trama Board Pro" }).count()) === 0,
+      "con Pro attivo la pagina lo mostra come piano attuale, senza «Passa a»",
+    );
+    check(
+      shopErrors.length === 0,
+      `nessun errore né violazione della CSP nella pagina dei piani ${JSON.stringify(shopErrors)}`,
+    );
+    await ctx.close();
+  }
   check(nativeDialogs.length === 0, `nessun dialogo nativo del browser ${nativeDialogs.join("; ")}`);
   check(
     cspErrors().length === 0,

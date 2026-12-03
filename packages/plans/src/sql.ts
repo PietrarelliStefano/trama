@@ -50,6 +50,14 @@ export function catalogSql(catalog: Catalog = { freeGrants: FREE_GRANTS, product
         .map((g) => `  (${q(p.id)}, ${q(g.module)}, ${q(g.tier)}, ${p.seats ?? "null"}, ${p.trialDays ?? "null"})`),
     );
 
+  // Paddle prices → product (docs/PIANO_VENDITA.md V2): the webhook maps an event's price in the database.
+  const priceRows = [...catalog.products]
+    .flatMap((p) =>
+      Object.entries(p.paddle).flatMap(([env, list]) => (list ?? []).map((price) => ({ price, id: p.id, env }))),
+    )
+    .sort((a, b) => (a.price < b.price ? -1 : 1))
+    .map((r) => `  (${q(r.price)}, ${q(r.id)}, ${q(r.env)})`);
+
   const insert = (table: string, columns: string, rows: string[]) =>
     rows.length ? `insert into public.${table} (${columns}) values\n${rows.join(",\n")};\n` : `-- ${table}: no rows\n`;
 
@@ -60,6 +68,8 @@ export function catalogSql(catalog: Catalog = { freeGrants: FREE_GRANTS, product
     insert("plan_free_grants", "module, tier", freeRows),
     "delete from public.plan_products;\n",
     insert("plan_products", "product_id, module, tier, seats, trial_days", productRows),
+    "delete from public.plan_prices;\n",
+    insert("plan_prices", "price_id, product_id, env", priceRows),
     "-- Every organisation gets the rights of the new catalog.\n",
     "select private.refresh_entitlements(id) from public.orgs;\n",
   ].join("\n");

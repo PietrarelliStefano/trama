@@ -121,7 +121,8 @@ Nessun pacchetto dipende da un'app (regola ESLint); i pacchetti di logica non di
 
 | Rotta | Cosa fa | Documento |
 |---|---|---|
-| `POST /api/billing/webhook` | eventi del MoR → `subscriptions` → `refresh_entitlements` | `TRAINMIND_SCORPORO.md` §12.5 |
+| `POST /api/billing/webhook` | eventi di Paddle firmati → `billing_apply_event` (solo chiave segreta: idempotenza, ordine, `subscriptions`) → `refresh_entitlements` dal trigger | `TRAINMIND_SCORPORO.md` §12.5, `PIANO_VENDITA.md` V2 |
+| `POST /api/billing/portal` | portale cliente di Paddle per l'abbonamento dell'organizzazione (letto col token dell'utente: solo i proprietari) | `PIANO_VENDITA.md` V3 |
 | `POST /api/licenses/issue`, `/renew` | licenza di Match firmata Ed25519 (chiave privata solo nelle variabili d'ambiente) | §12.7 |
 | `POST /api/ai` | fatto (21/11): proposta della settimana (`week`), esercizi della seduta (`session`), assistente (`chat`); la richiesta con un nome della rosa viene rifiutata; dal 25/11 crediti mensili per persona secondo il piano (`plan_limits.ai_credits_monthly`: gratuito 20, Pro e Club 60; domanda 1, seduta 2, settimana 4) e tetto in euro di ciò che il piano gratuito spende in un mese (`private.ai_settings`, 20 € per partire): `ai_begin` prima della chiamata, `ai_end` dopo con i token e il costo vero, `ai_usage` non più leggibile né scrivibile dall'API (migrazione `20261125150000_ai_credits.sql`). L'amministratore non ha limiti e resta fuori dal tetto | `TRAIN_STAGIONE_E_GIOCATORI.md` §8 |
 | `GET /b/:slug` (progetto del sito) | lavagna condivisa come pagina HTML con lettore e anteprima, `noindex`, cache CDN 60 s; legge `get_shared_board` con la chiave pubblica | `BOARDMIND_PROGETTAZIONE.md` §9.2, `PIANO_SITO.md` §4 |
@@ -143,7 +144,7 @@ Aree (tabelle in `public` con RLS, funzioni di supporto in `private`):
 | train | stagioni, cicli, principi, sedute (`sessions`, documento `session/1`, poi `session/2`), carichi, benessere, valutazioni, `week_reviews` | `sessions` (blocco 5), `consents` e `wellness` (blocco 5b), `principles`, `seasons`, `cycles`, `cycle_principles` (F1), `session_ratings`, `evaluation_templates`, `evaluations` (F9, F4), `client_ops`, `session_timers` (F6), `share_links` (F5) fatti |
 | squad | `callups`, `lineups`, `match_players`, `discipline_rules` (`docs/SQUAD_BASE.md`) | base fatta (20/11) |
 | match | `match_analyses`, `match_findings`, `tag_principle_map`, `session_clips` | da fare |
-| billing | `subscriptions`, `entitlements`, `plan_limits`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11, applicato al progetto) |
+| billing | `subscriptions`, `entitlements`, `plan_limits`, `plan_prices`, `trials_used`, `webhook_events`, `licenses` | fatto tranne `licenses` (20/11, applicato al progetto); `plan_prices` e `billing_apply_event` dal 03/12 (`PIANO_VENDITA.md` V2) |
 | privacy | consensi (tipo, chi, quando, revoca), registro delle cancellazioni | da fare |
 | beta | `private.admins`, `beta_testers`, `usage_events`, `usage_daily`, `feedback`, `client_errors`; RPC `track`, `report_error`, `admin_*` (`docs/BETA_ADMIN.md`) | P1, P2 e P3 fatte (25/11) |
 

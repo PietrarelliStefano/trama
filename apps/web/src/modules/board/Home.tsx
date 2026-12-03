@@ -30,6 +30,7 @@ import { Presentation } from "./Presentation";
 import { collectionOrder } from "./collection";
 import { download } from "./download";
 import { useEntitlement } from "../../rights";
+import { useBoardFeatures } from "../../billing/useBoardFeatures";
 import { fileName } from "@trama/board-export";
 
 const DRAG_TYPE = "application/x-trama-board";
@@ -59,6 +60,7 @@ export function Home() {
   const [collectionBusy, setCollectionBusy] = useState(false);
   const [paper, setPaper] = useState(false);
   const boardRight = useEntitlement("board");
+  const features = useBoardFeatures();
   // Folder name dialog: a new folder, or the folder being renamed.
   const [naming, setNaming] = useState<{ kind: "new" } | { kind: "rename"; folder: Folder } | null>(null);
 
@@ -218,7 +220,11 @@ export function Home() {
                 <Button
                   size="sm"
                   disabled={collectionBusy}
-                  onClick={() => void collection((docs) => setPresentingAll(docs))}
+                  onClick={() =>
+                    features.presentation
+                      ? void collection((docs) => setPresentingAll(docs))
+                      : (location.hash = "#/piani")
+                  }
                 >
                   {it.boardHome.presentCollection}
                 </Button>

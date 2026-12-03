@@ -36,7 +36,7 @@ Managed Payments (proposta del 20/11 in `STATO.md`). Paddle Billing ha sandbox c
 
 | PR | Cosa | Dipende da | Chiavi | Migrazione |
 |---|---|---|---|---|
-| V1 | Paddle in sandbox: configurazione, verifica della firma, prodotti nel catalogo | — | no (servono per la prova a mano) | no |
+| V1 ✅ 03/12 | Paddle in sandbox: configurazione, verifica della firma, prodotti nel catalogo | — | no (servono per la prova a mano) | no |
 | V2 | Webhook firmati su `subscriptions` | V1 | `PADDLE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY` (Preview) | sì: `billing_apply_event` |
 | V3 | Checkout dall'app e ritorno «Attivazione in corso…», portale cliente | V2 | `VITE_PADDLE_CLIENT_TOKEN`, `PADDLE_API_KEY` (Preview) | no |
 | V4 | Trama Board Pro: limiti del gratuito applicati, prodotto nel catalogo | V1 | no | sì: catalogo generato |
@@ -153,6 +153,19 @@ Managed Payments (proposta del 20/11 in `STATO.md`). Paddle Billing ha sandbox c
 | `PADDLE_API_KEY` | server | V3 |
 | `VITE_PADDLE_ENV` | app (`sandbox` / `production`; vuota = vendita spenta) | V3 |
 | `VITE_PADDLE_CLIENT_TOKEN` | app (token lato client, pubblico per natura ma comunque fuori dal repo) | V3 |
+
+## Stato (03/12/2026)
+- V1 su `main` (PR #191).
+- V2–V5 scritti e provati in locale in una PR sola (la pagina dei piani non ha senso senza prodotti, i prodotti non si
+  comprano senza la pagina): migrazioni `20261203150000_billing_events.sql` e `20261203150001_plan_catalog.sql` (generata:
+  prodotti Board Pro senza prezzi, limiti `board.pro`, sezione `plan_prices`). Le due migrazioni sono applicate al progetto (03/12, con il sì di
+  Stefano, dopo `db:dump` e `db:restore-check`), poi la PR è stata unita.
+- Scelte nel codice oltre il piano: il portale risponde 404 sia a chi non è proprietario sia a chi non ha abbonamenti (RLS
+  non distingue); nei test del browser senza account la vendita si accende con `localStorage["trama.memory.paddle"] =
+  "sandbox"` e i prezzi con `trama.memory.paddle.prices` (come `trama.memory.grants`, mai con un account); a vendita
+  accesa e piano gratuito SVG e presentazione portano alla pagina dei piani, il video in 4K compare solo con Pro.
+- Restano a Stefano: prodotto «Trama Board Pro» in Paddle sandbox con i due prezzi (gli id `pri_…` vanno nel catalogo),
+  le variabili di Preview (tabella sopra), la destinazione delle notifiche verso l'anteprima.
 
 ## Ordine
 `V1 → V2 → V3 → V4 → V5`, poi `V6` dopo la decisione su prezzo e gratuito, `V7` solo con la conferma. V4 può andare in parallelo a

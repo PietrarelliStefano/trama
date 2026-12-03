@@ -20,12 +20,37 @@ describe("catalog", () => {
     expect(TIERS).toEqual(["free", "pro", "club"]);
   });
 
-  it("gives every organisation board and train free (24/11: no enabling by hand), and sells nothing yet", () => {
+  it("gives every organisation board and train free (24/11: no enabling by hand)", () => {
     expect(FREE_GRANTS).toEqual([
       { module: "board", tier: "free" },
       { module: "train", tier: "free" },
     ]);
-    expect(PRODUCTS).toEqual([]);
+  });
+
+  it("sells Trama Board Pro monthly and yearly (PIANO_VENDITA V4), board pro as in §12.2", () => {
+    expect(PRODUCTS.map((p) => [p.id, p.interval, p.grants])).toEqual([
+      ["trama-board-pro-monthly", "month", [{ module: "board", tier: "pro" }]],
+      ["trama-board-pro-yearly", "year", [{ module: "board", tier: "pro" }]],
+    ]);
+    expect(LIMITS.board.pro).toMatchObject({
+      export_max_height: 2160,
+      video_watermark: false,
+      pdf_watermark: false,
+      svg: true,
+      presentation: true,
+      ai_monthly: -1,
+    });
+  });
+
+  it("writes the Paddle prices of the catalog into plan_prices", () => {
+    const sql = catalogSql({
+      freeGrants: FREE_GRANTS,
+      limits: LIMITS,
+      products: [{ ...PRODUCTS[0]!, paddle: { sandbox: ["pri_01b"], production: ["pri_01a"] } }],
+    });
+    expect(sql).toContain(
+      "insert into public.plan_prices (price_id, product_id, env) values\n  ('pri_01a', 'trama-board-pro-monthly', 'production'),\n  ('pri_01b', 'trama-board-pro-monthly', 'sandbox');",
+    );
   });
 
   it("board free as decided on 19/11 (BOARDMIND §9.3): unlimited boards, 1080p with a mark, 3 AI boards a month", () => {

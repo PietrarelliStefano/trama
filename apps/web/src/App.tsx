@@ -5,6 +5,7 @@ import { Login } from "./Login";
 import { AcceptInvite } from "./team/Staff";
 import { moduleOfRoute, type ModuleEntry } from "./modules/registry";
 import { RightsProvider, useAi, useEntitlement, useRights } from "./rights";
+import { sellingOn } from "./billing/paddle";
 import { SessionProvider, useSession } from "./session";
 import { CommandHost } from "./shell/commands";
 import { SuiteNav } from "./SuiteNav";
@@ -18,6 +19,7 @@ import { players } from "./store";
 const TodayPage = lazy(() => import("./today/TodayPage"));
 const Assistant = lazy(() => import("./modules/train/ai/Assistant"));
 const AdminPage = lazy(() => import("./modules/admin/AdminPage"));
+const PlansPage = lazy(() => import("./billing/PlansPage"));
 const BoardPage = lazy(() => import("./modules/board/BoardPage").then((m) => ({ default: m.BoardPage })));
 
 type Route =
@@ -25,6 +27,7 @@ type Route =
   | { page: "team"; tab: TeamTab; player?: string }
   | { page: "today" }
   | { page: "admin" }
+  | { page: "plans" }
   | { page: "module"; entry: ModuleEntry }
   | { page: "unknown" };
 
@@ -39,6 +42,7 @@ function useRoute(): Route {
     if (m) return { page: "board", board: decodeURIComponent(m[1]!) };
     if (h.startsWith("#/oggi")) return { page: "today" };
     if (/^#\/admin(\/|$)/.test(h)) return { page: "admin" };
+    if (/^#\/piani\/?$/.test(h)) return { page: "plans" };
     const card = /^#\/(?:squadra\/giocatore|settimana\/giocatori)\/([\w-]+)$/.exec(h);
     if (card) return { page: "team", tab: "player", player: card[1]! };
     if (/^#\/settimana\/giocatori\/?$/.test(h)) return { page: "team", tab: "roster" };
@@ -81,6 +85,21 @@ function ModuleOff({ module }: { module: Module }) {
   );
 }
 
+function PlansOff() {
+  return (
+    <div className="home">
+      <SuiteNav current="team" />
+      <section className="panel stack narrow" role="status">
+        <h2>{it.modules.offTitle}</h2>
+        <p className="muted">{it.modules.offHint}</p>
+        <p>
+          <a href="#/">{it.modules.backHome}</a>
+        </p>
+      </section>
+    </div>
+  );
+}
+
 /** Opens a module's page only when the organisation has (or had) a right on it. */
 function ModuleGate({ module, children }: { module: Module; children: ReactNode }) {
   const { loading } = useRights();
@@ -107,6 +126,15 @@ function Pages() {
       <Suspense fallback={<Loading />}>
         <AdminPage />
       </Suspense>
+    );
+  // The plans exist only while selling is on (docs/PIANO_VENDITA.md V5); otherwise the page is off like a module.
+  if (route.page === "plans")
+    return sellingOn() ? (
+      <Suspense fallback={<Loading />}>
+        <PlansPage />
+      </Suspense>
+    ) : (
+      <PlansOff />
     );
   if (route.page === "today")
     return (
