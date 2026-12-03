@@ -51,7 +51,8 @@ Valori in inglese nel database (come il resto dello schema), etichette italiane 
 private.admins        user_id (pk), added_at        -- riempita a mano nell'editor SQL di Supabase (§10, P1)
 private.event_catalog name (pk), props jsonb        -- l'elenco chiuso di §5
 beta_testers          user_id (pk), cohort ('colleghi', 'social-1', 'spontanei', …), source ('invited', 'spontaneous'),
-                      status ('active', 'paused', 'left'), admin_note ≤ 500 (solo admin), joined_at, notice_seen_at, opted_out_at
+                      status ('active', 'paused', 'left'), admin_note ≤ 500 (solo admin), joined_at, notice_seen_at, opted_out_at,
+                      origin, origin_detail, origin_at (provenienza `?da=`, PIANO_BETA_PUBBLICA.md blocco 3, 03/12)
 usage_events          id, user_id, org_id null, session_id (visita), name, props jsonb ≤ 1 KB, route (modello),
                       device ('phone', 'tablet', 'desktop'), standalone (app installata), app_version, created_at
 client_errors         id, user_id, fingerprint, message ≤ 300, stack ≤ 4000, route, app_version, device, browser, created_at

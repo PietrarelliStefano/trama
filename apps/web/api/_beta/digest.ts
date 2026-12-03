@@ -16,6 +16,29 @@ export interface Digest {
   errorKindsNew: number;
   answersWeek: number;
   average: number | null;
+  /** Testers who joined in the week by origin (docs/PIANO_BETA_PUBBLICA.md, block 3); absent from older databases. */
+  newByOrigin?: Record<string, number>;
+}
+
+/** The origins in the order of the list of the public beta, then the others. */
+const ORIGINS = [
+  "ig-bio",
+  "ig-reel",
+  "tiktok",
+  "yt",
+  "sito",
+  "passaparola",
+  "invito",
+  "altro",
+  "diretto",
+  "sconosciuta",
+];
+
+/** «ig-bio 3, sito 1, passaparola 1», biggest first, or «nessuno». */
+export function originCounts(byOrigin: Record<string, number> | undefined): string {
+  const rows = Object.entries(byOrigin ?? {}).filter(([, n]) => n > 0);
+  rows.sort(([a, x], [b, y]) => y - x || ORIGINS.indexOf(a) - ORIGINS.indexOf(b));
+  return rows.length ? rows.map(([k, n]) => `${k} ${n}`).join(", ") : "nessuno";
 }
 
 const KINDS = { problem: "problemi", idea: "idee", question: "domande", other: "altro" } as const;
@@ -39,6 +62,7 @@ export function digestEmail(d: Digest, dashboardUrl: string): { subject: string;
   const lines: [string, string][] = [
     ["Tester attivi", `${d.active} su ${d.testers} (${delta(d.active, d.activePrev)})`],
     ["Entrati", list(d.newTesters)],
+    ["Da dove sono arrivati", originCounts(d.newByOrigin)],
     ["Hanno programmato la prima settimana", list(d.activated)],
     ["Fermi, da sentire", list(stopped)],
     ["Segnalazioni", `${d.feedbackNew} da leggere${week ? ` · questa settimana ${week}` : ""}`],

@@ -11,6 +11,8 @@ export interface Assets {
   player: string;
   /** Starts the app's videos when they come on screen (S6). */
   video: string;
+  /** Passes the visit's `?da=` to the links towards the app (public beta, block 3); on every page. */
+  origin?: string;
   /** Fonts every page uses at once (Archivo for titles, Inter 400 for text), preloaded so they do not wait for the CSS. */
   fonts?: readonly string[];
 }
@@ -158,6 +160,7 @@ export function renderDocument(
           <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
         ))}
         <link rel="stylesheet" href={assets.css} />
+        {assets.origin && <script type="module" src={assets.origin} />}
         {options.scripts?.map((src) => (
           // Low priority: the board and the videos come after the text, the stylesheet and the fonts (S6, Lighthouse).
           <script key={src} type="module" src={src} {...{ fetchpriority: "low" }} />

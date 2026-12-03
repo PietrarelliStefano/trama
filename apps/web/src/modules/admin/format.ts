@@ -44,3 +44,11 @@ export function eventLabel(name: string, props: Record<string, unknown>): string
   }
   return extra.length ? `${base} (${extra.join(", ")})` : base;
 }
+
+/** «ig-bio», «invito-marco», «altro: newsletter», «—» when not saved (docs/PIANO_BETA_PUBBLICA.md, block 3). */
+export function originLabel(origin: string | null | undefined, detail: string | null | undefined): string {
+  if (!origin) return a.originNone;
+  if (origin === "invito" && detail) return `invito-${detail}`;
+  if (origin === "altro" && detail) return `${a.origins.altro}: ${detail}`;
+  return a.origins[origin as keyof typeof a.origins] ?? origin;
+}
