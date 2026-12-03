@@ -32,7 +32,11 @@ Caratteri proposti (b2, b3), tutti OFL da `@fontsource-variable`, con TTF dispon
 - La carta chiede un'ambra-testo più scura (`#76500A` invece di `#8A5E0E`) per stare sopra 4,5:1 sulle superfici color osso.
 - Riferimenti esterni: il proxy della sessione cloud blocca `cutback.it` e `itaktiki.com`. Cutback e iTaktiki sono quindi schemi dalla descrizione di `ROADMAP.md` §5.2; per il test vero servono le schermate in `docs/identita/riferimenti/` (elenco in `LEGGIMI.md`).
 
-## Raccomandazione (da confermare)
+## Scelte di Stefano (03/12/2026)
+
+Campo **a1 notte**, titoli **b3 Archivo**, Oggi **c1 il filo**, navigazione **d1 colonna sottile**, tema predefinito **grafite** (scuro). È la combinazione K1 «Notte». Social: e1 (campo notte) da confermare. Prossimo passo: I2 (`BRAND.md` §11 e token).
+
+## Raccomandazione (accettata)
 
 **K1 «Notte»**: grafite, campo notte (a1), Archivo (b3), il filo (c1), colonna sottile (d1), social e1.
 
