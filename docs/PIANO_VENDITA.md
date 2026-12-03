@@ -158,8 +158,8 @@ Managed Payments (proposta del 20/11 in `STATO.md`). Paddle Billing ha sandbox c
 - V1 su `main` (PR #191).
 - V2–V5 scritti e provati in locale in una PR sola (la pagina dei piani non ha senso senza prodotti, i prodotti non si
   comprano senza la pagina): migrazioni `20261203150000_billing_events.sql` e `20261203150001_plan_catalog.sql` (generata:
-  prodotti Board Pro senza prezzi, limiti `board.pro`, sezione `plan_prices`). La PR si unisce **dopo** il `db:push` delle due
-  migrazioni, confermato da Stefano (come il 25/11: migrazione applicata prima del merge).
+  prodotti Board Pro senza prezzi, limiti `board.pro`, sezione `plan_prices`). Le due migrazioni sono applicate al progetto (03/12, con il sì di
+  Stefano, dopo `db:dump` e `db:restore-check`), poi la PR è stata unita.
 - Scelte nel codice oltre il piano: il portale risponde 404 sia a chi non è proprietario sia a chi non ha abbonamenti (RLS
   non distingue); nei test del browser senza account la vendita si accende con `localStorage["trama.memory.paddle"] =
   "sandbox"` e i prezzi con `trama.memory.paddle.prices` (come `trama.memory.grants`, mai con un account); a vendita
