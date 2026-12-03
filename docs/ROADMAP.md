@@ -3,7 +3,8 @@
 > Stato: **v3** (3 dicembre 2026). Decisione di Stefano del 03/12: la prova d'uso A1/A2 non blocca più nulla e si avviano **tutte** le
 > attività, comprese quelle «in attesa» della v2 (vendita, sito, account dei giocatori, Club), su corsie parallele (§0). La v2 (24/11)
 > metteva prima la prova e teneva in attesa vendita e giocatori; la v1 (20/11) è il riferimento delle fasi A–E (§2).
-> §5 Concorrenti e posizionamento aggiunta il 3 dicembre 2026.
+> §5 Concorrenti e posizionamento aggiunta il 3 dicembre 2026. Sempre il 03/12 Stefano ha fermato la vendita (corsia 4): per ora solo
+> versioni beta gratuite; §3 resta il riferimento per quando si riaprirà.
 > Lo stato reale del codice è in `docs/STATO.md`: questo documento dice **cosa viene prima e perché**, non a che punto siamo.
 > Ritmo di riferimento: sviluppo serale e nel weekend con Claude Code; le durate sono indicative.
 
@@ -20,8 +21,8 @@ che tocca quella parte. Si lavora su **sei corsie parallele**, una sessione di C
 | **1 — Identità** | `trama` (+ IM in `trama-match`) | I0–I9, poi IM1–IM3 | `PIANO_IDENTITA.md` | scelta di Stefano dopo I1 |
 | **2 — Board** | `trama` | editor: modelli di spazi (§7.3), riordino delle fasi col trascinamento, ritrazione delle frecce disegnate all'uscita della fase, Focus pulsante; export in un worker; foto del giocatore (Storage) | `BOARDMIND_PROGETTAZIONE.md`, `STATO.md` «Prossimi passi» | — |
 | **3 — Match** | `trama-match` | F6 export verticale 9:16 e 1:1, F7 coda notturna tra più gare, F8 esporta e importa gara; poi licenze di modelli e fonti dati (prima della vendita di Match) | `PIANO_FUNZIONALITA.md` di `trama-match`, `ARCHITETTURA.md` | — |
-| **4 — Vendita** | `trama` | Merchant of Record (proposta Paddle, prima in sandbox), checkout, webhook su `subscriptions`, Trama Board Pro, pagina dei piani; poi pacchetto Coach | `PIANO_VENDITA.md` (V1–V7), `TRAINMIND_SCORPORO.md` §12, `ARCHITETTURA.md` A13 | account Paddle di Stefano per la produzione |
-| **5 — Sito** | `trama` (`apps/site`) | `tramafootball.com`: home, piani, video dell'editor, lavagne condivise, **libreria pubblica** (§5.4), pagine per i motori di ricerca | `BOARDMIND_PROGETTAZIONE.md` §16.4, `ARCHITETTURA.md` | I2 della corsia 1 (token nuovi), corsia 4 per «Inizia gratis» a pagamento |
+| **4 — Vendita** | `trama` | **Ferma dal 03/12 (decisione di Stefano): per ora nessuna vendita, solo versioni beta gratuite.** Fatti V1–V5 (Paddle in sandbox, webhook, checkout, Board Pro, pagina dei piani), tutto spento senza `VITE_PADDLE_ENV`; V6–V7 (prezzi veri, produzione) e pacchetto Coach rimandati. Accesso dei tester con diritti manuali e coorti della beta (`BETA_ADMIN.md`) | `PIANO_VENDITA.md` (V1–V7), `TRAINMIND_SCORPORO.md` §12, `ARCHITETTURA.md` A13 | nuova decisione di Stefano per riaprire la vendita |
+| **5 — Sito** | `trama` (`apps/site`) | `tramafootball.com`: home, piani, video dell'editor, lavagne condivise, **libreria pubblica** (§5.4), pagine per i motori di ricerca; finché la vendita è ferma niente prezzi né «Scegli Pro», solo accesso alla beta | `BOARDMIND_PROGETTAZIONE.md` §16.4, `ARCHITETTURA.md` | I2 della corsia 1 (token nuovi) |
 | **6 — Giocatori e società** | `trama` | bozza di informativa e consensi; account giocatore e genitore; F3 RPE e benessere dai giocatori con Web Push; convocazione con risposta (§5.4); clip nelle sedute; poi piano Club | `PIANO_GIOCATORI.md` (G0–G5), `INFORMATIVA_BOZZA.md`; `TRAIN_STAGIONE_E_GIOCATORI.md` §8 e §12, `SQUAD_BASE.md`, `MATCH_TRAIN_COLLEGAMENTO.md` §6 | revisione del consulente privacy **prima dell'apertura** a utenti veri (il codice si fa prima, dietro i diritti spenti) |
 
 Regole tra le corsie:
@@ -35,7 +36,7 @@ Regole tra le corsie:
   (diritti spenti, `entitlements` manuali per le prove).
 
 Restano a Stefano (pochi minuti ciascuna): due account di prova e i segreti `SUPABASE_TEST_*` su GitHub; copia dei dati sul Mac
-(`pnpm db:dump`); tetto di spesa mensile del fornitore AI; account Paddle (sandbox subito, produzione con i dati fiscali); scelta del
+(`pnpm db:dump`); tetto di spesa mensile del fornitore AI; scelta del
 consulente privacy; cancellare i rami già uniti e attivare «Automatically delete head branches».
 
 Prima di aprire la vendita o i giocatori: informativa privacy e consensi rivisti dal consulente, licenze dei modelli e delle fonti dati
