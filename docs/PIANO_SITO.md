@@ -1,6 +1,6 @@
 # Trama: piano del sito (corsia 5)
 
-> Stato: **S0–S5 fatti** (3 dicembre 2026); approvato per la parte senza aspetto (3 dicembre 2026, corsia 5 di `docs/ROADMAP.md` v3 §0). Riferimenti:
+> Stato: **S0–S6 fatti** (3 dicembre 2026); approvato per la parte senza aspetto (3 dicembre 2026, corsia 5 di `docs/ROADMAP.md` v3 §0). Riferimenti:
 > `BOARDMIND_PROGETTAZIONE.md` §16.4 (sezioni del sito), §9 (lavagne condivise), `ROADMAP.md` §5.4 (libreria pubblica),
 > `BRAND.md` (nomi, payoff, domini), `ARCHITETTURA.md` A4 (`apps/site` separato).
 > Ordine: S0–S4 subito (struttura, rotte, lavagne condivise, libreria pubblica, pagine indicizzabili, sitemap); S5–S6 (aspetto)
@@ -145,7 +145,7 @@ Il sito usa `@trama/board-core`, `board-render`, `board-player`, `plans`, `token
 1. Creare su Vercel il progetto del sito: Root Directory `apps/site`, Framework Preset «Other», comando di build quello del pacchetto (`pnpm build`, che scrive `.vercel/output` con la Build Output API), variabili `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
 2. Spostare `tramafootball.com` dal redirect verso l'app al nuovo progetto (Cloudflare, CNAME verso Vercel senza proxy, come l'app).
 3. Prima di aprire il sito al pubblico: l'indirizzo email dei contatti (oggi `ciao@tramafootball.com` in `it.ts`, da creare o cambiare), ragione sociale e sede per il piè di pagina, testo di privacy e termini del sito rivisto
-   (il sito non usa cookie né misure finché non si decide S6), ricerca del marchio (`BRAND.md` §9).
+   (il sito non usa cookie né misure finché non si sceglie un servizio di misura, §7c), ricerca del marchio (`BRAND.md` §9).
 4. Scegliere i primi esercizi della libreria (una decina, due per categoria) e pubblicarli dall'account amministratore.
 
 ## 7b. Aspetto (S5, 03/12/2026)
@@ -169,6 +169,32 @@ Il sito usa `@trama/board-core`, `board-render`, `board-player`, `plans`, `token
 - **Telefono:** sotto i 640 px la testata tiene libreria, piani, tema e «Accedi»; i prodotti sono nel piè di pagina e nelle righe della home.
 - **Lettore:** i comandi di `<trama-board-player>` seguono il tema del sito.
 - Ragione sociale nel piè di pagina: `it.footer.company`, vuota finché Stefano non la dà.
+
+## 7c. Video, immagini Open Graph e misure (S6, 03/12/2026)
+
+- **Video dell'app** per Trama Board, Train e Squad (Trama Match è l'app Mac di un altro repo: la sua riga resta con i tre
+  punti): 7–12 s, registrati dall'app vera senza account e con dati anonimi da `scripts/record-videos.mjs`
+  (`VITE_SUPABASE_URL= pnpm --filter trama-web build && pnpm --filter trama-site videos`, Playwright + ffmpeg, non nella CI;
+  si rifanno quando cambia l'aspetto dell'app). In `public/media/`: WebM (VP9) e MP4 (H.264) a 960 × 600, locandina WebP,
+  in tutto circa 1 MB. Nella home stanno nelle righe dei prodotti (i punti scendono sotto il testo), nelle pagine dei
+  prodotti sotto il sottotitolo. `preload="none"`: non si scarica nulla finché il video non entra nello schermo; poi parte
+  muto in ciclo e si ferma quando esce (`src/client/video.ts`); con «riduci movimento» resta la locandina con i comandi.
+  La didascalia dice cosa si vede (`it.videos`). L'avviso della modalità senza account non compare nei video.
+- **Immagini Open Graph** 1200 × 630 PNG (le chat e i social non mostrano SVG): marchio, riga sopra il titolo, titolo in
+  Archivo 680, dominio, prima fase della lavagna a destra (`src/og.ts`). Scritte su richiesta dalla funzione con resvg
+  compilato in WebAssembly (`resvg.wasm` e i TTF accanto alla funzione, nessun modulo nativo): `/libreria/<slug>.png`
+  (categoria come riga, cache 5 min) e `/b/<slug>.png` («Lavagna condivisa», `noindex`, cache 60 s); per le pagine fisse
+  `/og.png` scritta alla build dal payoff della home e dalla lavagna dimostrativa. Archivo 680 statico in TTF aggiunto a
+  `packages/tokens/fonts/pdf/` (resvg non legge woff2).
+- **Correzione nel motore:** l'SVG di `board-render` disegnava l'arco dell'area di destra quasi come un cerchio intero
+  (verso dell'arco sbagliato attraverso ±π); ora segue il verso del canvas, con un test. Si vedeva nelle miniature della
+  libreria e nelle anteprime delle lavagne condivise.
+- **Misure:** nessun servizio scelto, quindi **nessun banner e nessun cookie** (privacy del sito invariata). Se Stefano ne
+  sceglie uno, il banner serve solo se il servizio usa cookie o identificativi; altrimenti basta una riga nella privacy.
+- **Lighthouse** (anteprima locale compressa come Vercel, profilo mobile): home prestazioni 92–93, prodotti 97, piani 99,
+  esercizio della libreria 94–95; accessibilità, buone pratiche e SEO 100 ovunque. Per arrivarci: locandine WebP, i due
+  caratteri sopra la piega (Archivo, Inter 400) con `preload`, script dei video e del lettore con `fetchpriority="low"`,
+  Zod senza la via compilata (`jitless`, come l'app) perché `new Function` violava la CSP del sito.
 
 ## 8. Cosa non fare
 

@@ -1,5 +1,5 @@
 /** The site's pages, routes and on-request answers (docs/PIANO_SITO.md S1, S2). */
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it as test, vi } from "vitest";
 import { DataError, LIBRARY_CATEGORIES, memoryData, supabaseData, supabaseEnv, type SiteData } from "./data";
@@ -10,9 +10,9 @@ import { LIMITS as PLAN_LIMITS } from "@trama/plans";
 import { limitText, renderNotFound, renderStaticPage } from "./pages/static";
 import { outputConfig, robotsTxt, SECURITY_HEADERS } from "./server/output";
 import { LIST_CACHE, respond, SHARED_CACHE, sitemapXml } from "./server/respond";
-import { absolute, APP_URL, fileOf, STATIC_PAGES } from "./site";
+import { absolute, APP_URL, fileOf, STATIC_PAGES, VIDEO_PRODUCTS, videoFiles } from "./site";
 
-const assets = { css: "/assets/site.css", player: "/assets/player.js" };
+const assets = { css: "/assets/site.css", player: "/assets/player.js", video: "/assets/video.js" };
 const doc = demoBoard();
 const data = memoryData({ [DEMO_SHARED_SLUG]: { title: "Rondo <b>", doc } });
 
@@ -109,8 +109,8 @@ describe("shared boards (/b/<slug>)", () => {
     expect(reply.body).not.toContain('rel="canonical"');
     expect(reply.body).toContain("<h1>Rondo &lt;b&gt;</h1>");
     expect(reply.body).toContain("<svg");
-    expect(reply.body).toContain(`<script type="module" src="${assets.player}">`);
-    const json = attr(reply.body, /<script type="application\/json" id="board-doc">([^<]+)<\/script>/);
+    expect(reply.body).toContain(`<script type="module" src="${assets.player}" fetchpriority="low">`);
+    const json = attr(String(reply.body), /<script type="application\/json" id="board-doc">([^<]+)<\/script>/);
     expect(JSON.parse(json!)).toEqual(doc);
     expect(reply.body).toContain(it.board.phases(2));
   });
@@ -242,11 +242,11 @@ describe("library (/libreria)", () => {
     expect(reply.body).toContain(`<link rel="canonical" href="${absolute("/libreria/rondo-4-contro-2")}"/>`);
     expect(reply.body).toContain('<meta property="og:type" content="article"/>');
     expect(reply.body).toContain("<svg");
-    expect(reply.body).toContain(`<script type="module" src="${assets.player}">`);
+    expect(reply.body).toContain(`<script type="module" src="${assets.player}" fetchpriority="low">`);
     expect(reply.body).toContain(`href="${APP_URL}"`);
     expect(reply.body).toContain('href="/libreria/rondo-4-contro-2-largo"');
     expect(reply.body).not.toContain('href="/libreria/rondo-4-contro-2"');
-    const ld = JSON.parse(attr(reply.body, /<script type="application\/ld\+json">([^<]+)<\/script>/)!);
+    const ld = JSON.parse(attr(String(reply.body), /<script type="application\/ld\+json">([^<]+)<\/script>/)!);
     expect(ld).toMatchObject({ "@type": "LearningResource", name: "Rondo 4 contro 2", isAccessibleForFree: true });
   });
 
@@ -254,7 +254,7 @@ describe("library (/libreria)", () => {
     const reply = await respond("/libreria/rondo-4-contro-2.svg", lib, assets);
     expect(reply.status).toBe(200);
     expect(reply.headers["Content-Type"]).toBe("image/svg+xml");
-    expect(reply.body.startsWith("<svg")).toBe(true);
+    expect(String(reply.body).startsWith("<svg")).toBe(true);
   });
 
   test("taken out, unknown or not a slug: 404, and not even looked up when not a slug", async () => {
@@ -317,5 +317,52 @@ describe("library (/libreria)", () => {
     expect(matches("/libreria/rondo-4-contro-2.svg")).toBe(true);
     expect(matches("/b/abcdefghijklmnopqrstuv")).toBe(true);
     expect(matches("/piani")).toBe(false);
+  });
+});
+
+describe("videos of the app (S6)", () => {
+  const home = renderStaticPage(
+    STATIC_PAGES.find((p) => p.kind === "home")!,
+    assets,
+    2026,
+  );
+
+  test("the home has one per product with a video, loaded only on screen, with its files in public/media", () => {
+    const videos = [...home.matchAll(/<video\b[^>]*>/g)].map((m) => m[0]);
+    expect(videos).toHaveLength(VIDEO_PRODUCTS.length);
+    for (const v of videos) {
+      expect(v).toContain('preload="none"');
+      expect(v).toContain("data-autoplay");
+      expect(v).toContain("playsinline");
+    }
+    for (const k of VIDEO_PRODUCTS)
+      for (const file of Object.values(videoFiles(k))) {
+        expect(home).toContain(`"${file}"`);
+        expect(statSync(join(import.meta.dirname, "../public", file)).size, file).toBeGreaterThan(5_000);
+      }
+    expect(home).toContain(`<script type="module" src="${assets.video}"`);
+  });
+
+  test("Trama Match has no video (another repository): its row keeps the points", () => {
+    const match = /<article class="row product-match">([\s\S]*?)<\/article>/.exec(home)![1]!;
+    expect(match).not.toContain("<video");
+    expect(match).toContain('class="row-points"');
+  });
+
+  test("product pages: the video and its script where there is one, nothing on Trama Match", () => {
+    for (const page of STATIC_PAGES) {
+      if (page.kind !== "product") continue;
+      const html = renderStaticPage(page, assets, 2026);
+      const want = (VIDEO_PRODUCTS as readonly string[]).includes(page.product);
+      expect(html.includes("<video"), page.path).toBe(want);
+      expect(html.includes(assets.video), page.path).toBe(want);
+    }
+  });
+
+  test("the fonts above the fold are preloaded when the build names them", () => {
+    const html = renderStaticPage(STATIC_PAGES[0]!, { ...assets, fonts: ["/assets/archivo.woff2"] }, 2026);
+    expect(html).toContain(
+      '<link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>',
+    );
   });
 });

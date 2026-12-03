@@ -624,6 +624,35 @@ main {
   max-width: 68ch;
 }
 
+/* ── the app's videos (S6) ─────────────────────────────────────────── */
+
+.app-video {
+  margin: 0;
+}
+
+.app-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--trama-rule);
+  background: var(--trama-surface1);
+}
+
+.app-video figcaption {
+  margin-top: var(--trama-space-2);
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+}
+
+.row-text .row-points {
+  margin-top: var(--trama-space-6);
+}
+
+.product .app-video {
+  margin-block: var(--trama-space-6);
+}
+
 .product {
   max-width: 860px;
 }
