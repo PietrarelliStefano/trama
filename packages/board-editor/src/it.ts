@@ -50,6 +50,7 @@ export const it = {
     duplicatePhase: "Duplica fase",
     deletePhase: "Elimina fase",
     movePhase: "Sposta fase",
+    space: "Spazio",
     phaseTiming: "Durata della fase",
     caption: "Sottotitolo",
     pass: "Passaggio",
@@ -89,7 +90,8 @@ export const it = {
   untitled: "Lavagna senza titolo",
   panel: "Pannello",
   togglePanel: "Mostra o nascondi il pannello",
-  formationsTitle: "Moduli",
+  formationsTitle: "Moduli e spazi",
+  spaces: "Spazi per esercitazioni",
   home: "Casa",
   away: "Ospiti",
 
@@ -183,7 +185,7 @@ export const it = {
     dashGap: "Spazio del tratteggio (m)",
     fillZone: "Colora l'area",
     drawIn: "Si disegna mentre compare",
-    formationsHint: "I moduli sono nel pulsante «Moduli» della barra a sinistra.",
+    formationsHint: "Moduli e spazi per esercitazioni sono nel pulsante «Moduli e spazi» della barra a sinistra.",
   },
   kinds: {
     player: "Giocatore",

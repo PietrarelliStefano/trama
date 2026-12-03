@@ -8,6 +8,7 @@ import {
   addEntity,
   addPhase,
   applyFormation,
+  applySpace,
   clampToPitch,
   clearPosition,
   connectEntities,
@@ -31,6 +32,8 @@ import {
   setSettings,
   setTitle,
   snap as snapValue,
+  spaceLabel,
+  type SpaceKey,
   stillScene,
   updateAnnotation,
   updateAnnotationEverywhere,
@@ -833,6 +836,14 @@ export class EditorController {
       if (existing) return updateAnnotation(doc, this.phase, existing.id, { style });
       return addAnnotation(doc, this.phase, { type: "spotlight", target: id, style }).doc;
     });
+  }
+
+  /** Puts a template of space on the board (§7.3): one undo step, back to the first phase. */
+  applySpace(key: SpaceKey): void {
+    this.cancelGesture();
+    this.selection = { entities: [], annotation: null };
+    this.phase = 0;
+    this.act(`${it.actions.space} ${spaceLabel(key).name}`, (doc) => applySpace(doc, key));
   }
 
   applyFormation(team: "A" | "B", key: FormationKey): void {

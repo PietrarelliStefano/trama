@@ -116,6 +116,15 @@ export const it = {
     defaultTitle: "Esercizio",
   },
 
+  spaces: {
+    rondo41: { name: "Rondo 4c1", detail: "10×10 m" },
+    rondo52: { name: "Rondo 5c2", detail: "12×12 m" },
+    possession: { name: "Possesso 4c4 + 3 jolly", detail: "30×25 m" },
+    possessionWide: { name: "Possesso 6c6 + 2 jolly", detail: "40×30 m" },
+    smallGoals: { name: "Partita a tema 5c5 a porticine", detail: "40×30 m" },
+    goalkeepers: { name: "Partita a tema 6c6 con portieri", detail: "60×40 m" },
+  },
+
   validation: {
     summary: (n: number) => (n === 1 ? "la lavagna non è valida: 1 errore" : `la lavagna non è valida: ${n} errori`),
   },

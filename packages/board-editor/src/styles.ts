@@ -155,10 +155,16 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   position: absolute; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; max-width: 232px;
 }
 .flyout h4 { width: 100%; margin: 2px 4px 4px; }
-.formations { max-width: 300px; }
+.formations { max-width: 300px; overflow-y: auto; align-content: flex-start; }
+.formations > * { flex-shrink: 0; }
 .formation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
 .formation-grid button { min-height: 0; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.75rem; }
 .formation-grid svg { width: 54px; height: 36px; display: block; }
+.space-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; }
+.space-grid button { min-height: 0; padding: 4px; display: flex; flex-direction: column; align-items: stretch; gap: 2px; font-size: 0.72rem; text-align: left; line-height: 1.2; }
+.space-grid .img { display: flex; align-items: center; justify-content: center; height: 54px; line-height: 0; }
+.space-grid .img svg { max-width: 100%; max-height: 54px; width: auto; height: auto; }
+.space-grid .detail { color: var(--_muted); }
 
 /* Contextual panel next to the tool bar. */
 .inspector {
