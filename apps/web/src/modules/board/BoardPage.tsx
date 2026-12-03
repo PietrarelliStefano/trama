@@ -12,6 +12,7 @@ import { ShareBoard } from "./ShareBoard";
 import { it } from "../../it";
 import { useSession } from "../../session";
 import { useEntitlement } from "../../rights";
+import { useBoardFeatures } from "../../billing/useBoardFeatures";
 import { track } from "../../telemetry/telemetry";
 
 type SaveState =
@@ -28,6 +29,9 @@ export function BoardPage({ id }: { id: string }) {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [paper, setPaper] = useState(false);
   const boardRight = useEntitlement("board");
+  // What the plan allows (docs/PIANO_VENDITA.md V4): with selling off, everything as before.
+  const features = useBoardFeatures();
+  const [hd4k, setHd4k] = useState(false);
   const [message, setMessage] = useState("");
   const [presenting, setPresenting] = useState(false);
   // What the video adds to the board (STATO block B): cards before it, numbered banner per phase.
@@ -103,7 +107,8 @@ export function BoardPage({ id }: { id: string }) {
       const r = await exportVideoInWorker(doc, {
         signal: abort.current.signal,
         onProgress: setProgress,
-        watermark: exportStrings.watermark,
+        watermark: features.videoWatermark ? exportStrings.watermark : null,
+        resolution: hd4k && features.maxHeight >= 2160 ? 2160 : 1080,
         // The banner already carries the title.
         title: !cards.banner,
         intro: cards.intro,
@@ -151,7 +156,12 @@ export function BoardPage({ id }: { id: string }) {
           ]}
         />
         {/* Neutral: the one amber action of the page is «Riproduci» on the pitch (decision of Stefano, 27/11). */}
-        <Button onClick={() => setPresenting(true)}>{it.present}</Button>
+        <Button
+          onClick={() => (features.presentation ? setPresenting(true) : (location.hash = "#/piani"))}
+          {...(features.presentation ? {} : { title: it.billing.proOnly(it.present) })}
+        >
+          {it.present}
+        </Button>
         <ShareBoard store={store} boardId={doc.id} flush={flush} />
         <details className="export" name="board-menu">
           <summary>{it.export}</summary>
@@ -170,14 +180,18 @@ export function BoardPage({ id }: { id: string }) {
             >
               {it.exportPng}
             </button>
-            <button
-              onClick={() => {
-                download(exportSvg(doc, phase), fileName(doc, "svg", phase));
-                track("board.exported", { format: "svg" });
-              }}
-            >
-              {it.exportSvg}
-            </button>
+            {features.svg ? (
+              <button
+                onClick={() => {
+                  download(exportSvg(doc, phase), fileName(doc, "svg", phase));
+                  track("board.exported", { format: "svg" });
+                }}
+              >
+                {it.exportSvg}
+              </button>
+            ) : (
+              <a href="#/piani">{it.billing.proOnly(it.exportSvg)}</a>
+            )}
             {(["page", "strip"] as const).map((layout) => (
               <button
                 key={layout}
@@ -209,6 +223,14 @@ export function BoardPage({ id }: { id: string }) {
               {it.pdfPaper}
             </label>
             <button onClick={() => download(exportJson(doc), fileName(doc, "json"))}>{it.exportJson}</button>
+            {features.maxHeight >= 2160 ? (
+              <label className="row">
+                <input type="checkbox" checked={hd4k} onChange={(e) => setHd4k(e.target.checked)} />
+                {it.billing.video4k}
+              </label>
+            ) : (
+              features.upsell && <a href="#/piani">{it.billing.proOnly(it.billing.video4k)}</a>
+            )}
             <fieldset className="cards">
               <legend>{it.videoCards}</legend>
               {(

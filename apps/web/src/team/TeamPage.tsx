@@ -15,6 +15,8 @@ import { Account } from "./Account";
 import { RestoreBackup } from "./RestoreBackup";
 import { Roster } from "./Roster";
 import { TeamSettings } from "./TeamSettings";
+import { PlanSection } from "../billing/PlanSection";
+import { sellingOn } from "../billing/paddle";
 import { Staff } from "./Staff";
 import { useTeam } from "./team";
 
@@ -167,6 +169,7 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
             <>
               <Staff team={team} />
               <TeamSettings key={team.id} team={team} />
+              {sellingOn() && <PlanSection />}
               <Account />
             </>
           )}

@@ -56,8 +56,25 @@ export const FREE_GRANTS: readonly Grant[] = [
   { module: "train", tier: "free" },
 ];
 
-/** Products sold on the MoR: none yet (phase B starts with Trama Board Pro). */
-export const PRODUCTS: readonly Product[] = [];
+/**
+ * Products sold on the MoR (docs/PIANO_VENDITA.md V4): Trama Board Pro, monthly and yearly. The Paddle prices are
+ * written here when Stefano creates them (sandbox first, production at V7); a product without prices is in the
+ * database but cannot be bought. Whoever buys one keeps the free grants of the other modules.
+ */
+export const PRODUCTS: readonly Product[] = [
+  {
+    id: "trama-board-pro-monthly",
+    interval: "month",
+    paddle: {},
+    grants: [{ module: "board", tier: "pro" }],
+  },
+  {
+    id: "trama-board-pro-yearly",
+    interval: "year",
+    paddle: {},
+    grants: [{ module: "board", tier: "pro" }],
+  },
+];
 
 /**
  * Limits per module and tier. Only the tiers that some plan grants are written: today board/free
@@ -76,6 +93,18 @@ export const LIMITS: Readonly<Record<Module, Partial<Record<Tier, Limits>>>> = {
       effects: false,
       presentation: false,
       ai_monthly: 3,
+    },
+    // TRAINMIND_SCORPORO §12.2: no mark, video up to 4K, SVG, effects, presentation, AI boards without a monthly limit.
+    pro: {
+      boards_max: -1,
+      phases_max: 40,
+      export_max_height: 2160,
+      video_watermark: false,
+      pdf_watermark: false,
+      svg: true,
+      effects: true,
+      presentation: true,
+      ai_monthly: -1,
     },
   },
   // TRAIN_STAGIONE_E_GIOCATORI §7. The database checks `staff_seats` (22/11/2026) and `ai_credits_monthly` (25/11:

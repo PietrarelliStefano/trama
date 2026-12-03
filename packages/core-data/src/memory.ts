@@ -176,8 +176,13 @@ export class MemoryCoreData implements CoreApi {
   constructor(
     private readonly userId = "local-user",
     private readonly now: () => string = () => new Date().toISOString(),
-    private readonly grants: readonly Grant[] = FREE_GRANTS,
+    private grants: readonly Grant[] = FREE_GRANTS,
   ) {}
+
+  /** Development and browser tests only: other rights from now on (the e2e pretends a purchase arrived). */
+  setGrants(grants: readonly Grant[]): void {
+    this.grants = grants;
+  }
 
   async myEntitlements(orgId?: string): Promise<Entitlement[]> {
     return this.orgs

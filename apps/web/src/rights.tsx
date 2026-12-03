@@ -4,7 +4,7 @@
  */
 import type { Entitlement } from "@trama/core-data";
 import type { LimitValue, Module } from "@trama/plans";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { core } from "./store";
 import { useTeam } from "./team/team";
 
@@ -12,13 +12,15 @@ export interface RightsState {
   loading: boolean;
   error: string;
   entitlements: Entitlement[];
+  /** Reads the rights again (after a checkout, §12.6) and returns them. */
+  refresh(): Promise<Entitlement[]>;
 }
 
 const RightsContext = createContext<RightsState | null>(null);
 
 export function RightsProvider({ children }: { children: ReactNode }) {
   const { orgId, loading: teamLoading, error: teamError } = useTeam();
-  const [state, setState] = useState<RightsState>({ loading: true, error: "", entitlements: [] });
+  const [state, setState] = useState<Omit<RightsState, "refresh">>({ loading: true, error: "", entitlements: [] });
 
   useEffect(() => {
     if (!orgId) {
@@ -36,7 +38,15 @@ export function RightsProvider({ children }: { children: ReactNode }) {
     };
   }, [orgId, teamLoading, teamError]);
 
-  return <RightsContext.Provider value={state}>{children}</RightsContext.Provider>;
+  const refresh = useCallback(async () => {
+    if (!orgId) return [];
+    const entitlements = await core.myEntitlements(orgId);
+    setState({ loading: false, error: "", entitlements });
+    return entitlements;
+  }, [orgId]);
+  const value = useMemo(() => ({ ...state, refresh }), [state, refresh]);
+
+  return <RightsContext.Provider value={value}>{children}</RightsContext.Provider>;
 }
 
 export function useRights(): RightsState {
