@@ -12,6 +12,8 @@ import { ToastProvider } from "@trama/ui";
 import { TeamPage, type TeamTab } from "./team/TeamPage";
 import { TeamProvider, useTeam } from "./team/team";
 import { BetaProvider, CrashBoundary } from "./beta/beta";
+import { AcceptPlayerInvite } from "./players/AcceptPlayerInvite";
+import { players } from "./store";
 
 const TodayPage = lazy(() => import("./today/TodayPage"));
 const Assistant = lazy(() => import("./modules/train/ai/Assistant"));
@@ -152,6 +154,41 @@ function AssistantHost() {
 /** With accounts, nothing but the sign-in page until the account is known; without, the local archive. */
 const SharedPage = lazy(() => import("./modules/train/SharedPage"));
 const SharedBoardPage = lazy(() => import("./modules/board/SharedBoardPage"));
+const PlayerApp = lazy(() => import("./players/PlayerApp").then((m) => ({ default: m.PlayerApp })));
+
+const PLAYER_INVITE = "trama.playerInvite";
+const stored = (key: string): string | null => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const forget = (key: string) => {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Nothing stored.
+  }
+};
+
+/**
+ * Signed in with no page asked for: players and guardians who are not staff anywhere open their app (docs/PIANO_GIOCATORI.md
+ * §3.3), everyone else «Oggi». Decided before the team provider, which would create a personal organisation.
+ */
+function Home() {
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([players.myPlayers(), players.staffSomewhere()])
+      .then(([mine, staff]) => (mine.length > 0 && !staff ? "#/io" : "#/oggi"))
+      .catch(() => "#/oggi")
+      .then((to) => alive && location.replace(to));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return <Loading />;
+}
 
 function Gate() {
   const { accounts, user, loading } = useSession();
@@ -187,12 +224,37 @@ function Gate() {
       // Without storage the link must be opened again after signing in.
     }
   }
-  if (accounts && !user) return <Login />;
-  // Signed in with no page asked for: the suite opens on «Oggi», the page shared by the products.
-  if (accounts && user && (hash === "" || hash === "#")) {
-    location.replace("#/oggi");
-    return <Loading />;
+  // A player's or guardian's invitation (corsia 6): kept across the sign-in like the staff's.
+  const playerInvite = /^#\/giocatore\/([\w-]+)/.exec(hash)?.[1];
+  if (playerInvite) {
+    try {
+      localStorage.setItem(PLAYER_INVITE, playerInvite);
+    } catch {
+      // Without storage the link must be opened again after signing in.
+    }
   }
+  if (accounts && !user) return <Login />;
+  const pendingPlayer = accounts ? stored(PLAYER_INVITE) : null;
+  if (pendingPlayer)
+    return (
+      <AcceptPlayerInvite
+        slug={pendingPlayer}
+        onDone={(accepted) => {
+          forget(PLAYER_INVITE);
+          location.hash = accepted ? "#/io" : "#/oggi";
+          setHash(location.hash);
+        }}
+      />
+    );
+  // The player's app, outside the suite's shell.
+  if (accounts && user && /^#\/io(\/|$)/.test(hash))
+    return (
+      <Suspense fallback={<Loading />}>
+        <PlayerApp />
+      </Suspense>
+    );
+  // Signed in with no page asked for: «Oggi», or the player's app for players and guardians.
+  if (accounts && user && (hash === "" || hash === "#")) return <Home />;
   let pendingInvite: string | null = null;
   try {
     pendingInvite = localStorage.getItem("trama.invite");

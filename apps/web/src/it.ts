@@ -2173,4 +2173,66 @@ export const it = {
     surveyCount: (n: number) => (n === 1 ? "1 risposta" : `${n} risposte`),
     surveyOf: (name: string) => `Risposta di ${name}`,
   },
+  // Corsia 6 (docs/PIANO_GIOCATORI.md): accounts of players and guardians, the player's app.
+  players: {
+    // Staff, in the player's card
+    section: "Account del giocatore",
+    sectionIntro:
+      "Il giocatore maggiorenne o un genitore entrano da un link personale: vedono solo i dati di questo giocatore e danno i consensi.",
+    inviteSelf: "Invita il giocatore",
+    inviteGuardian: "Invita un genitore",
+    selfTooYoung: "Account suo solo da 14 anni: serve l'anno di nascita. Per un minore invita un genitore.",
+    link: (role: string) => `Link per ${role} (14 giorni, una persona)`,
+    copy: "Copia il link",
+    copied: "Link copiato",
+    revokeLink: "Revoca il link",
+    unlink: "Scollega",
+    confirmUnlink: "Scollegare questo account? Non vedrà più i dati del giocatore.",
+    noAccounts: "Nessun account collegato.",
+    roles: { player: "il giocatore", guardian: "un genitore" } as Record<string, string>,
+    roleNames: { player: "Giocatore", guardian: "Genitore" } as Record<string, string>,
+    consentsTitle: "Consensi attivi",
+    noConsents: "Nessun consenso.",
+    kinds: { wellness: "Benessere", video: "Video" } as Record<string, string>,
+    grantedAs: { player: "dal giocatore", guardian: "dal genitore", staff: "raccolto dallo staff" } as Record<
+      string,
+      string
+    >,
+    until: (d: string) => `scade il ${d}`,
+    // Invitation page
+    acceptTitle: "Invito di Trama",
+    acceptText: (team: string, player: string, role: string) =>
+      role === "player"
+        ? `${team} ti invita come giocatore (${player}). Vedrai le tue sedute, le convocazioni e i tuoi dati.`
+        : `${team} ti invita come genitore di ${player}. Vedrai le sue sedute, le convocazioni e i suoi dati, e potrai dare i consensi.`,
+    accept: "Entra",
+    gone: "Il link è scaduto, è già stato usato o è stato revocato. Chiedine uno nuovo allo staff.",
+    toApp: "Vai a Trama",
+    // The player's app
+    appTitle: "Trama",
+    tabs: { today: "Oggi", sessions: "Sedute", matches: "Partite", privacy: "Privacy" },
+    choose: "Giocatore",
+    none: "Nessun giocatore collegato a questo account. Se hai ricevuto un link dallo staff, aprilo di nuovo.",
+    signOut: "Esci",
+    soon: "Arriva presto.",
+    privacyIntro:
+      "I consensi si danno e si revocano qui, in un tocco. Revocare non cambia nulla per la partecipazione agli allenamenti.",
+    draft: "Testo in bozza: l'informativa definitiva arriverà dopo la revisione del consulente.",
+    readNotice: "Informativa",
+    consentText: {
+      wellness: (team: string, guardian: boolean, name: string) =>
+        guardian
+          ? `Sono il genitore o chi esercita la responsabilità genitoriale di ${name}. Acconsento che compili il questionario del benessere (sonno, stress, fatica, dolori) e che lo vedano l'allenatore, il vice e il preparatore atletico di ${team}. Sono dati relativi alla salute, conservati 12 mesi.`
+          : `Acconsento a compilare il questionario del benessere (sonno, stress, fatica, dolori) e a farlo vedere all'allenatore, al vice e al preparatore atletico di ${team}. Sono dati relativi alla salute: li conservano 12 mesi.`,
+      video: (team: string, guardian: boolean, name: string) =>
+        guardian
+          ? `Acconsento che ${name} veda nell'app le clip delle partite allegate alle sedute di ${team}, in cui possono comparire lui e i compagni. Le clip non sono pubbliche e si cancellano dopo 60 giorni.`
+          : `Acconsento a vedere nell'app le clip delle partite allegate alle sedute di ${team}. Le clip non sono pubbliche e si cancellano dopo 60 giorni.`,
+    },
+    give: "Do il consenso",
+    revoke: "Revoca",
+    given: (d: string) => `Dato il ${d}`,
+    minorNote: "Per i minori i consensi li dà e li revoca il genitore.",
+    version: (v: string) => `Versione dell'informativa: ${v}`,
+  },
 } as const;
