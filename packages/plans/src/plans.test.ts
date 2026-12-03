@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FREE_GRANTS, LIMITS, MODULES, PRODUCTS, TIERS } from "./catalog";
 import { catalogProblems } from "./check";
+import { priceOf, productOfPrice } from "./products";
 import { isUnlimited, tierRank, withinLimit } from "./rights";
 import { bodyOf, catalogHash, catalogMigration, catalogSql, MIGRATION_SUFFIX, migrationStamp } from "./sql";
 
@@ -44,7 +45,15 @@ describe("catalog", () => {
         { module: "board", tier: "free" },
         { module: "board", tier: "pro" },
       ],
-      products: [{ id: "p", morVariantIds: [], grants: [{ module: "train", tier: "pro" }] }],
+      products: [
+        {
+          id: "p",
+          interval: "month",
+          paddle: { sandbox: ["pri_01a", "bad"] },
+          grants: [{ module: "train", tier: "pro" }],
+        },
+        { id: "q", interval: "year", paddle: { production: ["pri_01a"] }, grants: [{ module: "board", tier: "free" }] },
+      ],
       limits: { board: { free: { a: 1 }, pro: { b: 1.5 } }, train: {}, squad: {}, match: {} },
     });
     expect(problems).toEqual(
@@ -53,6 +62,8 @@ describe("catalog", () => {
         "limiti mancanti per train/pro, che un piano concede",
         "board/pro: «b» deve essere un intero ≥ -1",
         "board: i livelli non hanno le stesse chiavi",
+        "prodotto «p»: prezzo sandbox non valido «bad»",
+        "prezzo «pri_01a» in due prodotti («p», «q»)",
       ]),
     );
   });
@@ -109,5 +120,28 @@ describe("rights helpers", () => {
     expect(withinLimit(3, 3)).toBe(false);
     expect(withinLimit(-1, 1000)).toBe(true);
     expect(withinLimit(true, 5)).toBe(true);
+  });
+});
+
+describe("products and Paddle prices", () => {
+  const products = [
+    {
+      id: "trama-board-pro-monthly",
+      interval: "month" as const,
+      paddle: { sandbox: ["pri_01sand"], production: ["pri_01live", "pri_01old"] },
+      grants: [{ module: "board" as const, tier: "pro" as const }],
+    },
+  ];
+
+  it("maps a price of either environment back to its product", () => {
+    expect(productOfPrice("pri_01sand", products)?.id).toBe("trama-board-pro-monthly");
+    expect(productOfPrice("pri_01old", products)?.id).toBe("trama-board-pro-monthly");
+    expect(productOfPrice("pri_01other", products)).toBeNull();
+  });
+
+  it("opens the first price of the environment at checkout", () => {
+    expect(priceOf("trama-board-pro-monthly", "production", products)).toBe("pri_01live");
+    expect(priceOf("trama-board-pro-monthly", "sandbox", products)).toBe("pri_01sand");
+    expect(priceOf("missing", "sandbox", products)).toBeNull();
   });
 });

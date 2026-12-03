@@ -52,8 +52,10 @@ Managed Payments (proposta del 20/11 in `STATO.md`). Paddle Billing ha sandbox c
 - **Firma:** `Paddle-Signature: ts=…;h1=…`, HMAC-SHA256 di `ts:corpo grezzo` con il segreto; confronto a tempo costante; rifiuto se
   `ts` è più vecchio di 5 minuti (replay). Più `h1` ammessi (rotazione del segreto).
 - **Catalogo** (`packages/plans`): `Product` prende `paddle: { sandbox?: string[]; production?: string[] }` (id dei prezzi `pri_…`) e
-  `interval` (`month` | `year`) al posto di `morVariantIds`; funzione `productOfPrice(priceId)`. `catalogProblems` rifiuta lo stesso
-  prezzo in due prodotti.
+  `interval` (`month` | `year`) al posto di `morVariantIds`; funzioni `productOfPrice(priceId)` e `priceOf(prodotto, ambiente)` per
+  l'app. `catalogProblems` rifiuta un id non valido e lo stesso prezzo in due prodotti. Il webhook non importa il catalogo (le funzioni
+  Vercel non risolvono gli import senza `.js` dei pacchetti): la corrispondenza prezzo → prodotto arriva al database con la migrazione
+  generata, nella tabella `plan_prices` (V2 la crea, V4 la riempie).
 - **Accettazione:** test della firma (giusta, sbagliata di un byte, scaduta, segreto ruotato), test del catalogo.
 - **A Stefano** (per la prova a mano, non per il merge): account sandbox su `sandbox-vendors.paddle.com`; prodotto «Trama Board Pro»
   con due prezzi (mensile e annuale) in euro; gli id `pri_…` si scrivono nel catalogo in V4.
@@ -65,7 +67,8 @@ Managed Payments (proposta del 20/11 in `STATO.md`). Paddle Billing ha sandbox c
 - **Eventi:** `subscription.created`, `.updated`, `.activated`, `.trialing`, `.past_due`, `.paused`, `.resumed`, `.canceled`; tutti
   portano l'abbonamento intero. Gli altri si registrano e basta. Dal dato di Paddle: `id`, `status`, `custom_data.org_id`, prezzo del
   primo elemento → prodotto del catalogo, `current_billing_period.ends_at`, `customer_id`, `scheduled_change`.
-- **Migrazione** `billing_events` (una sola): colonne nuove di `subscriptions` (`customer_id`, `price_id`, `cancel_at` dalla
+- **Migrazione** `billing_events` (una sola): tabella `plan_prices` (`price_id`, `product_id`, `env`; scritta solo dalla migrazione
+  generata, letta da chi ha un account); colonne nuove di `subscriptions` (`customer_id`, `price_id`, `cancel_at` dalla
   disdetta programmata, `updated_at`); funzione `public.billing_apply_event(p_event jsonb)` eseguibile **solo** da `service_role`, in
   una transazione: (1) `insert` in `webhook_events`, se l'id c'è già esce con `duplicate`; (2) se l'organizzazione non esiste o il
   prodotto non è nel catalogo registra l'evento ed esce con `ignored`; (3) se `occurred_at` è più vecchio di
@@ -104,7 +107,7 @@ Managed Payments (proposta del 20/11 in `STATO.md`). Paddle Billing ha sandbox c
 ### V4 — Trama Board Pro
 - **Prodotti:** `trama-board-pro-monthly` e `trama-board-pro-yearly`, ciascuno `board: pro`, con gli id dei prezzi sandbox. Limiti di
   `board.pro` da §12.2 (export fino a 2160 px, niente marchio su video e PDF, SVG, effetti, presentazione, AI illimitata). Migrazione
-  generata da `pnpm plans:sync` (riempie `plan_products` e `plan_limits`): innocua per chi usa l'app, perché nessuno ha un abbonamento.
+  generata da `pnpm plans:sync` (riempie `plan_products`, `plan_limits` e, da qui, `plan_prices`): innocua per chi usa l'app, perché nessuno ha un abbonamento.
 - **Limiti del gratuito nell'app** (il marchio sul video e sul PDF c'è già): altezza massima dell'export, SVG, effetti, presentazione,
   ciascuno con la proposta «Passa a Trama Board Pro». **Applicati solo con la vendita accesa** (`VITE_PADDLE_ENV`), perché oggi chi
   usa l'app ha SVG e presentazione col gratuito e toglierli è una decisione di Stefano (V7). Nel client sono aggirabili, ed è

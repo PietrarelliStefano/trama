@@ -19,12 +19,18 @@ export interface Grant {
   tier: Tier;
 }
 
-/** What is sold on the Merchant of Record. */
+/** Environments of the Merchant of Record (Paddle): the sandbox for tests, production for real sales. */
+export const MOR_ENVS = ["sandbox", "production"] as const;
+export type MorEnv = (typeof MOR_ENVS)[number];
+
+/** What is sold on the Merchant of Record (docs/PIANO_VENDITA.md V1). */
 export interface Product {
   /** e.g. "trama-coach-monthly". */
   id: string;
-  /** Variant ids on the MoR (Paddle). */
-  morVariantIds: string[];
+  /** Billing period of its prices. */
+  interval: "month" | "year";
+  /** Price ids on Paddle (`pri_…`) per environment: not secrets, the webhook maps them back to the product. */
+  paddle: Partial<Record<MorEnv, string[]>>;
   /** Rights it grants, dependencies already expanded (Coach: train, squad and board). */
   grants: Grant[];
   /** Seats included (Club plans). */
