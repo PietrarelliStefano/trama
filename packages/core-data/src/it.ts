@@ -117,5 +117,7 @@ export const it = {
     off: "Gli account dei giocatori non sono attivi per questa società.",
     policyChanged: "L'informativa è cambiata: rileggila prima di dare il consenso.",
     minorConsent: "Per un minore il consenso lo dà il genitore.",
+    clipUpload: "Caricamento del video non riuscito: controlla la connessione e che sia un MP4 di 25 MB al massimo.",
+    clipUnavailable: "Video non disponibile.",
   },
 } as const;

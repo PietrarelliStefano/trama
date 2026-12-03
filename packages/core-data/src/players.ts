@@ -100,6 +100,30 @@ export interface MyCallup {
   open: boolean;
 }
 
+/** A clip of a session (G4): the file is read through a signed URL of 10 minutes. */
+export interface SessionClip {
+  id: string;
+  eventId: string;
+  groupId: string;
+  title: string;
+  path: string;
+  durationS: number;
+  sizeBytes: number;
+  deleteAfter: string;
+}
+
+/** The player's sessions with the clips they see; `reason` says why there are none. */
+export interface MySessions {
+  reason: "off" | "release" | "consent" | null;
+  sessions: {
+    eventId: string;
+    startsAt: string;
+    title: string | null;
+    location: string | null;
+    clips: { id: string; title: string; path: string; durationS: number }[];
+  }[];
+}
+
 export interface PlayersApi {
   orgFeatures(orgId: string): Promise<OrgFeature[]>;
   createInvite(playerId: string, role: PlayerRole): Promise<string>;
@@ -120,6 +144,20 @@ export interface PlayersApi {
   respondCallup(eventId: string, playerId: string, response: "yes" | "no" | "maybe", note: string): Promise<void>;
   /** Queues the «you have been called up» reminder for the accounts of the pending players; how many. */
   notifyCallup(eventId: string): Promise<number>;
+  // G4: clips in the sessions
+  videoRelease(orgId: string): Promise<string | null>;
+  confirmVideoRelease(orgId: string, confirmed: boolean): Promise<void>;
+  sessionClips(eventId: string): Promise<SessionClip[]>;
+  /** Uploads the file to `org/event/id.mp4`, then registers it; a file the database refuses is removed. */
+  addSessionClip(
+    orgId: string,
+    eventId: string,
+    file: Blob,
+    clip: { title: string; groupId: string; durationS: number },
+  ): Promise<SessionClip>;
+  deleteSessionClip(id: string): Promise<void>;
+  mySessionClips(playerId: string): Promise<MySessions>;
+  clipUrl(path: string): Promise<string>;
   /** Whether the signed-in user is staff (owner, coach, staff, viewer) somewhere: then the suite opens, not the player's app. */
   staffSomewhere(): Promise<boolean>;
 }
@@ -152,7 +190,7 @@ interface DbError {
 
 /** The functions of the migration raise messages written for people, also with the «forbidden» code. */
 const OWN =
-  /account dei giocatori|14 anni|genitore|informativa|staff di questa squadra|già collegato|invito|finiti|Trama Train|RPE|consenso|promemoria|allenamento|convocat|già iniziata|risposta|nota della convocazione/;
+  /account dei giocatori|14 anni|genitore|informativa|staff di questa squadra|già collegato|invito|finiti|Trama Train|RPE|consenso|promemoria|allenamento|convocat|già iniziata|risposta|nota della convocazione|video/;
 function playersError(error: DbError): Error {
   return OWN.test(error.message ?? "") ? new Error(error.message) : coreError(error);
 }
@@ -162,6 +200,18 @@ const consentOf = (r: Record<string, unknown>): ActiveConsent => ({
   grantedAs: r.grantedAs as ActiveConsent["grantedAs"],
   grantedAt: r.grantedAt as string,
   policyVersion: r.policyVersion as string,
+});
+
+const CLIP_BUCKET = "session-clips";
+const clipOf = (r: Record<string, unknown>): SessionClip => ({
+  id: r.id as string,
+  eventId: r.event_id as string,
+  groupId: r.group_id as string,
+  title: r.title as string,
+  path: r.storage_path as string,
+  durationS: r.duration_s as number,
+  sizeBytes: r.size_bytes as number,
+  deleteAfter: r.delete_after as string,
 });
 
 export class SupabasePlayers implements PlayersApi {
@@ -263,6 +313,62 @@ export class SupabasePlayers implements PlayersApi {
   notifyCallup(eventId: string) {
     return this.rpc<number>("notify_callup", { p_event: eventId });
   }
+  async videoRelease(orgId: string) {
+    const r = await this.rpc<{ confirmedAt: string | null } | null>("video_release", { p_org: orgId });
+    return r?.confirmedAt ?? null;
+  }
+  async confirmVideoRelease(orgId: string, confirmed: boolean) {
+    await this.rpc("confirm_video_release", { p_org: orgId, p_confirmed: confirmed });
+  }
+  async sessionClips(eventId: string) {
+    const { data, error } = await this.db
+      .from("session_clips")
+      .select("id, event_id, group_id, title, storage_path, duration_s, size_bytes, delete_after")
+      .eq("event_id", eventId)
+      .order("sort");
+    if (error) throw playersError(error);
+    return (data ?? []).map(clipOf);
+  }
+  async addSessionClip(
+    orgId: string,
+    eventId: string,
+    file: Blob,
+    clip: { title: string; groupId: string; durationS: number },
+  ) {
+    const id = crypto.randomUUID();
+    const path = `${orgId}/${eventId}/${id}.mp4`;
+    const bucket = this.db.storage.from(CLIP_BUCKET);
+    const up = await bucket.upload(path, file, { contentType: "video/mp4", upsert: false });
+    if (up.error) throw new Error(it.players.clipUpload);
+    try {
+      const row = await this.rpc<Record<string, unknown>>("add_session_clip", {
+        p_event: eventId,
+        p_id: id,
+        p_title: clip.title,
+        p_group: clip.groupId,
+        p_duration_s: Math.max(1, Math.round(clip.durationS)),
+        p_size_bytes: file.size,
+      });
+      return clipOf(row);
+    } catch (e) {
+      await bucket.remove([path]).catch(() => undefined);
+      throw e;
+    }
+  }
+  async deleteSessionClip(id: string) {
+    const { error } = await this.db.from("session_clips").delete().eq("id", id);
+    if (error) throw playersError(error);
+  }
+  async mySessionClips(playerId: string) {
+    return (
+      (await this.rpc<MySessions | null>("my_session_clips", { p_player: playerId })) ?? { reason: null, sessions: [] }
+    );
+  }
+  async clipUrl(path: string) {
+    const { data, error } = await this.db.storage.from(CLIP_BUCKET).createSignedUrl(path, 600);
+    if (error || !data) throw new Error(it.players.clipUnavailable);
+    return data.signedUrl;
+  }
   async staffSomewhere() {
     const { data: auth } = await this.db.auth.getUser();
     if (!auth.user) return false;
@@ -343,6 +449,25 @@ export class MemoryPlayers implements PlayersApi {
   }
   async notifyCallup(): Promise<number> {
     throw new Error(it.players.off);
+  }
+  async videoRelease() {
+    return null;
+  }
+  async confirmVideoRelease() {
+    throw new Error(it.players.off);
+  }
+  async sessionClips() {
+    return [];
+  }
+  async addSessionClip(): Promise<SessionClip> {
+    throw new Error(it.players.off);
+  }
+  async deleteSessionClip() {}
+  async mySessionClips(): Promise<MySessions> {
+    return { reason: "off", sessions: [] };
+  }
+  async clipUrl(): Promise<string> {
+    throw new Error(it.players.clipUnavailable);
   }
   async staffSomewhere() {
     return true;

@@ -11,6 +11,7 @@ import { useSession } from "../session";
 import { players } from "../store";
 import { disablePush } from "./push";
 import { Matches } from "./Matches";
+import { Sessions } from "./Sessions";
 import { Today } from "./Today";
 
 const t = it.players;
@@ -149,10 +150,10 @@ export function PlayerApp() {
             <Privacy player={player} onChange={reload} />
           ) : tab === "today" ? (
             <Today key={player.playerId} player={player} />
-          ) : tab === "matches" ? (
-            <Matches key={player.playerId} player={player} />
+          ) : tab === "sessions" ? (
+            <Sessions key={player.playerId} player={player} />
           ) : (
-            <p className="muted">{t.soon}</p>
+            <Matches key={player.playerId} player={player} />
           )}
         </>
       )}
