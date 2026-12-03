@@ -180,12 +180,14 @@ export const pitchObjects = {
 
 /**
  * Video cards and banner of the export (title card, line-up card, numbered banner per phase),
- * taken from MatchMind's montage: a near-black background tinted by the club colour, texts in
- * cool greys. The club colour itself comes from `BoardSettings.brand` (or the brand amber).
+ * taken from MatchMind's montage and redrawn for identity 3.0 (BRAND e1): the app's graphite, barely tinted by the
+ * club colour, texts in cool greys. The club colour comes from `BoardSettings.brand` (or the brand amber).
  */
 export const card = {
-  /** Near-black mixed with a hint of the club colour to make the background. */
-  base: "#0B0F14",
+  /** Background of cards, frame and banner (identity 3.0, BRAND e1): the graphite of the app, with a hint of the club. */
+  base: "#111213",
+  /** The dark bar of the phase strip, beside the light number block. */
+  bar: "#1F2023",
   /** Large titles and the team name. */
   title: "#F2F6FA",
   /** Small spaced headings above the title. */
@@ -206,9 +208,6 @@ export const card = {
   /** Rim of a disc: light on dark colours, dark on very light ones. */
   rimLight: "rgba(255, 255, 255, 0.92)",
   rimDark: "rgba(8, 12, 16, 0.85)",
-  /** Pitch of the line-up card: quiet markings and mown stripes on dark grass. */
-  pitchLine: "rgba(255, 255, 255, 0.2)",
-  pitchStripe: "rgba(255, 255, 255, 0.022)",
 } as const;
 
 /**

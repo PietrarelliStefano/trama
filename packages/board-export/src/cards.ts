@@ -15,7 +15,7 @@ import {
   type Vec,
 } from "@trama/board-core";
 import { luminance, type Ctx2D } from "@trama/board-render";
-import { card, cut, field, font } from "@trama/tokens";
+import { card, cut, field, font, ui, wordmarkPaths } from "@trama/tokens";
 import { fitText, type Measure } from "./caption";
 import { it } from "./it";
 import type { Box } from "./layout";
@@ -96,6 +96,47 @@ function drawCrest(ctx: Ctx2D, look: ExportLook, cx: number, cy: number, maxW: n
   ctx.restore();
 }
 
+/**
+ * The TRAMA wordmark block (BRAND e1: small, in a corner): the amber plate cut on the right and the letters, `h` px
+ * tall from (`x`, `y`). Returns its width. The letters need `Path2D` (every browser and worker; not Node's tests).
+ */
+export function drawWordmark(ctx: Ctx2D, x: number, y: number, h: number): number {
+  const k = h / wordmarkPaths.height;
+  ctx.save();
+  ctx.setTransform(k, 0, 0, k, x, y);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = ui.dark.accent;
+  ctx.beginPath();
+  wordmarkPaths.plate.split(" ").forEach((pair, i) => {
+    const [px, py] = pair.split(",").map(Number) as [number, number];
+    if (i) ctx.lineTo(px, py);
+    else ctx.moveTo(px, py);
+  });
+  ctx.closePath();
+  ctx.fill();
+  if (typeof Path2D !== "undefined") {
+    ctx.translate(wordmarkPaths.at.x, wordmarkPaths.at.y);
+    ctx.fillStyle = ui.dark.accentInk;
+    ctx.fill(new Path2D(wordmarkPaths.letters));
+  }
+  ctx.restore();
+  return wordmarkPaths.width * k;
+}
+
+/** Height of the wordmark on cards, in px at 1080 (short side). */
+const MARK_H = 40;
+
+/** The wordmark in the bottom-right corner of a card. */
+const cornerMark = (ctx: Ctx2D, w: number, h: number, s: number) => {
+  const mh = MARK_H * s;
+  drawWordmark(
+    ctx,
+    w - 0.06 * Math.min(w, h) - (wordmarkPaths.width / wordmarkPaths.height) * mh,
+    h - 0.05 * Math.min(w, h) - mh,
+    mh,
+  );
+};
+
 /** Whether a frame is laid out like MatchMind's 16:9 or stacked (square and tall frames). */
 const isWide = (w: number, h: number) => w / h >= 1.4;
 
@@ -142,9 +183,7 @@ export function drawTitleCard(ctx: Ctx2D, info: TitleCardInfo, w: number, h: num
   ctx.globalAlpha = 1;
   ctx.fillStyle = look.background;
   ctx.fillRect(0, 0, w, h);
-  // A cut bar along the bottom edge, not the full width (Regia: one large amber block per screen).
-  ctx.fillStyle = look.accent;
-  cutBar(ctx, 0, h - 10 * s, w * 0.62, 10 * s, cut.lg * s);
+  cornerMark(ctx, w, h, s);
 
   // Wide: texts in the left column, crest on the right (MatchMind). Stacked: crest on top, texts below.
   // Either way the block of texts (and crest) is centred vertically.
@@ -334,25 +373,17 @@ function onPitch(p: ReturnType<typeof lineupPitch>, along: number, across: numbe
   return p.upright ? [p.x + across * p.w, p.y + (1 - along) * p.h] : [p.x + along * p.w, p.y + across * p.h];
 }
 
-/** The markings of the card's pitch, kept quiet: the players are what is read. */
-function drawLineupPitch(ctx: Ctx2D, p: ReturnType<typeof lineupPitch>, s: number, look: ExportLook) {
+/** The card's pitch: the Trama pitch (BRAND §13), dark grass without stripes and thin chalk lines. */
+function drawLineupPitch(ctx: Ctx2D, p: ReturnType<typeof lineupPitch>, s: number) {
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(p.x, p.y, p.w, p.h, 14 * s);
+  ctx.rect(p.x, p.y, p.w, p.h);
   ctx.clip();
-  ctx.fillStyle = mix(field.grassDark, look.background, 0.18);
+  ctx.fillStyle = field.trama.grass;
   ctx.fillRect(p.x, p.y, p.w, p.h);
-  // Mown stripes across the length.
-  ctx.fillStyle = card.pitchStripe;
-  const STRIPES = 12;
-  for (let i = 0; i < STRIPES; i += 2) {
-    const [ax, ay] = onPitch(p, i / STRIPES, 0);
-    const [bx, by] = onPitch(p, (i + 1) / STRIPES, 1);
-    ctx.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
-  }
-  ctx.strokeStyle = card.pitchLine;
-  ctx.fillStyle = card.pitchLine;
-  ctx.lineWidth = Math.max(1, 2.5 * s);
+  ctx.strokeStyle = field.trama.line;
+  ctx.fillStyle = field.trama.line;
+  ctx.lineWidth = Math.max(1, 2 * s);
   // Inside a margin; lengths follow the drawn length, widths the drawn width (not to scale).
   const m = 22 * s;
   const [len, wid] = p.upright ? [p.h - 2 * m, p.w - 2 * m] : [p.w - 2 * m, p.h - 2 * m];
@@ -425,8 +456,7 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
   ctx.globalAlpha = 1;
   ctx.fillStyle = look.background;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = look.accent;
-  cutBar(ctx, 0, h - 10 * s, w * 0.62, 10 * s, cut.lg * s);
+  cornerMark(ctx, w, h, s);
 
   // Header: crest, heading and team on the left; the formation on the right, over the pitch's end.
   ctx.textBaseline = "alphabetic";
@@ -434,9 +464,9 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
   const headerMid = wide ? 130 * s : 125 * s;
   if (look.logo) drawCrest(ctx, look, p.x + crestSize / 2, headerMid, crestSize, crestSize);
   const textX = look.logo ? p.x + crestSize + 32 * s : p.x;
-  const accent = accentText(look);
+  const accent = look.club ? accentText(look) : card.title;
   const right = p.x + p.w;
-  ctx.fillStyle = accent;
+  ctx.fillStyle = look.accent;
   cutBar(ctx, textX, headerMid - 46 * s, 56 * s, 10 * s, cut.sm * s);
   ctx.textAlign = "left";
   ctx.fillStyle = card.eyebrow;
@@ -457,13 +487,14 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
   ctx.font = TITLE(sizeToFit(ctx, TITLE, [team], (wide ? 80 : 68) * s, Math.max(1, room)));
   ctx.fillText(team, textX, headerMid + 66 * s);
 
-  drawLineupPitch(ctx, p, s, look);
+  drawLineupPitch(ctx, p, s);
 
-  // The eleven.
+  // The eleven: in the club colour, or as team A of the Trama pitch without one (amber is for the brand and the match).
   const r = LINEUP_DISC * s;
-  const ink = luminance(look.accent) > 0.3 ? look.background : card.lift;
-  // A disc of a very light colour gets a dark rim, the others a light one: it stands out from the grass.
-  const rim = luminance(look.accent) > 0.7 ? card.rimDark : card.rimLight;
+  const disc = look.club ? look.accent : field.trama.teamA;
+  const ink = look.club ? (luminance(look.accent) > 0.3 ? look.background : card.lift) : field.trama.teamAText;
+  // A disc of a very light club colour gets a dark rim, the others the chalk ring: it stands out from the grass.
+  const rim = !look.club ? field.trama.ring : luminance(look.accent) > 0.7 ? card.rimDark : card.rimLight;
   const at = c.starters.map((pl) => {
     const [cx, cy] = onPitch(p, pl.x, pl.y);
     return { pl, cx, cy };
@@ -474,7 +505,7 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
     ctx.shadowColor = card.shadow;
     ctx.shadowBlur = 10 * s;
     ctx.shadowOffsetY = 3 * s;
-    ctx.fillStyle = look.accent;
+    ctx.fillStyle = disc;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
@@ -594,6 +625,50 @@ export function drawBanner(ctx: Ctx2D, info: BannerInfo, box: Box, look: ExportL
     ctx.fillStyle = look.onAccent;
     ctx.font = DISPLAY(20 * u);
     ctx.fillText(secondsText(info.seconds!), x + w - box2 / 2 - c * 0.3, y + h - 8 * u);
+  }
+  ctx.restore();
+}
+
+// ── Phase strip (BRAND e1) ──────────────────────────────────────────────────
+
+export interface PhaseStripInfo {
+  /** Number of the phase, as in the editor. */
+  number: number;
+  /** What the phase is about, as typed (Archivo, not uppercase); empty for the number alone. */
+  text: string;
+}
+
+/**
+ * The phase strip of the e1 frame (BRAND e1, identity 3.0): the number on a light block, then a dark bar cut on the
+ * right, as long as its text, with what the phase is about in Archivo as typed. Sizes follow the height.
+ */
+export function drawPhaseStrip(ctx: Ctx2D, info: PhaseStripInfo, box: Box): void {
+  const { x, y, w, h } = box;
+  const blockW = Math.round(h * 1.3);
+  const c = h * 0.38;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = card.phaseBlock;
+  ctx.fillRect(x, y, blockW, h);
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "center";
+  ctx.fillStyle = card.phaseInk;
+  const digits = String(info.number).padStart(2, "0");
+  ctx.font = HEAVY(sizeToFit(ctx, HEAVY, [digits], h * 0.66, blockW * 0.8));
+  ctx.fillText(digits, x + blockW / 2, y + h * 0.75);
+  const text = info.text.trim();
+  if (text) {
+    const pad = h * 0.36;
+    const room = Math.max(1, w - blockW - 2 * pad - c);
+    ctx.font = TITLE(Math.max(h * 0.42 * 0.75, sizeToFit(ctx, TITLE, [text], h * 0.42, room)));
+    const line = fitted(ctx, text, room);
+    const barW = Math.min(w - blockW, ctx.measureText(line).width + 2 * pad + c);
+    ctx.fillStyle = card.bar;
+    cutBar(ctx, x + blockW, y, barW, h, c);
+    ctx.textAlign = "left";
+    ctx.fillStyle = card.title;
+    ctx.fillText(line, x + blockW + pad, y + h * 0.66);
   }
   ctx.restore();
 }

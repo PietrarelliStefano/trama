@@ -16,6 +16,8 @@ export interface ExportLook {
   background: string;
   /** Text readable on the accent. */
   onAccent: string;
+  /** Whether the colour is the club's (`brand.color` or the crest's), not the brand amber used without one. */
+  club: boolean;
   /** The crest, decoded and ready to draw; null for none. */
   logo: CanvasImageSource | null;
   /** Natural size of the crest. */
@@ -53,18 +55,20 @@ export function visibleAccent(hex: string): string {
   return out;
 }
 
-/** A near-black with a hint of the club. */
-export const darkFrom = (accent: string) => mix(card.base, accent, 0.06);
+/** The graphite with a hint of the club (BRAND e1: graphite, not a tinted near-black). */
+export const darkFrom = (accent: string) => mix(card.base, accent, 0.03);
 
 /** The look from a club colour (brand amber when missing) and a decoded crest. */
 export function lookFrom(
   color: string | undefined,
   logo: { image: CanvasImageSource; width: number; height: number } | null = null,
 ): ExportLook {
-  const accent = visibleAccent(color && rgb(color) ? color : ui.dark.accent);
+  const club = Boolean(color && rgb(color));
+  const accent = visibleAccent(club ? color! : ui.dark.accent);
   const background = darkFrom(accent);
   return {
     accent,
+    club,
     background,
     onAccent: luminance(accent) > 0.3 ? background : card.lift,
     logo: logo?.image ?? null,

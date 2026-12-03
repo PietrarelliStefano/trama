@@ -40,6 +40,10 @@ export interface FrameLayout {
   banner: Box | null;
   /** Font size unit for texts: 1% of the frame's short side. */
   unit: number;
+  /** The e1 frame (`LayoutOptions.framed`): the banner is the phase strip under the board, and the wordmark has a box. */
+  framed: boolean;
+  /** The wordmark's box (e1 frame only). */
+  mark: Box | null;
 }
 
 export interface LayoutOptions {
@@ -50,10 +54,54 @@ export interface LayoutOptions {
   /** Width / height of the board drawing: the board then takes only the height it needs, and
    * title, board and caption are centred together (no empty bands in tall frames). */
   boardAspect?: number;
+  /**
+   * The e1 frame (BRAND e1, identity 3.0): graphite around the pitch, eyebrow and title above on the left, the phase
+   * strip and the caption under the pitch, the wordmark in the bottom-right corner. Texts align to the pitch.
+   */
+  framed?: boolean;
+}
+
+/** Width / height of the wordmark block (`@trama/tokens` `wordmarkPaths`). */
+const MARK_RATIO = 387.3 / 126;
+
+function framedLayout(width: number, height: number, options: LayoutOptions): FrameLayout {
+  const unit = Math.min(width, height) / 100;
+  const portrait = height > width * 1.05;
+  const pad = Math.round(unit * (portrait ? 6 : 4));
+  const gap = Math.round(unit * 2.4);
+  const titleH = options.title ? Math.round(unit * (portrait ? 12 : 9)) : 0;
+  const bannerH = options.banner ? Math.round(unit * (portrait ? 6.4 : 5.4)) : 0;
+  const captionH = options.caption ? Math.round(unit * (portrait ? 7.5 : 5.6)) : 0;
+  const markH = Math.round(unit * (portrait ? 3.6 : 3));
+  const footH = Math.max(captionH, markH);
+  const stack = (titleH ? titleH + gap : 0) + (bannerH ? gap + bannerH : 0) + gap + footH;
+  const availW = width - 2 * pad;
+  const availH = Math.max(1, height - 2 * pad - stack);
+  const aspect = options.boardAspect;
+  const boardH = aspect ? Math.min(availH, availW / aspect) : availH;
+  const boardW = aspect ? Math.min(availW, boardH * aspect) : availW;
+  const x = Math.round((width - boardW) / 2);
+  let y = Math.round((height - stack - boardH) / 2);
+  const title = titleH ? { x, y, w: boardW, h: titleH } : null;
+  if (titleH) y += titleH + gap;
+  const board = { x, y, w: boardW, h: boardH };
+  y += boardH;
+  let banner: Box | null = null;
+  if (bannerH) {
+    y += gap;
+    banner = { x, y, w: boardW, h: bannerH };
+    y += bannerH;
+  }
+  y += gap;
+  const markW = Math.round(markH * MARK_RATIO);
+  const caption = captionH ? { x, y, w: Math.max(1, boardW - markW - gap), h: captionH } : null;
+  const mark = { x: x + boardW - markW, y: y + footH - markH, w: markW, h: markH };
+  return { width, height, board, caption, title, banner, unit, framed: true, mark };
 }
 
 /** Where everything goes in a `width × height` frame. */
 export function frameLayout(width: number, height: number, options: LayoutOptions = {}): FrameLayout {
+  if (options.framed) return framedLayout(width, height, options);
   const unit = Math.min(width, height) / 100;
   const pad = Math.round(unit * 2.5);
   const portrait = height > width * 1.05;
@@ -70,5 +118,5 @@ export function frameLayout(width: number, height: number, options: LayoutOption
   const board = { x: 0, y, w: width, h: boardH };
   const caption = captionH ? { x: pad, y: y + boardH, w: width - 2 * pad, h: captionH } : null;
   const banner = bannerH ? { x: 0, y: height - bannerH, w: width, h: bannerH } : null;
-  return { width, height, board, caption, title, banner, unit };
+  return { width, height, board, caption, title, banner, unit, framed: false, mark: null };
 }

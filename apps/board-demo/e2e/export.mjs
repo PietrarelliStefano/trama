@@ -147,7 +147,9 @@ try {
   for (const f of result.frames)
     check(f.diff < MAX_DIFF, `criterio 6: fotogramma ${f.i}, pixel diversi ${(f.diff * 100).toFixed(2)}%`);
   check(
-    result.sensitivity.wrong > MAX_DIFF && result.sensitivity.wrong > result.sensitivity.right * 5,
+    // ×3 since the e1 frame (BRAND e1, I8): the pitch is inset in the graphite, so what moves in 0.4 s is a smaller
+    // share of the frame (×4–6 when the pitch filled it); the wrong instant still differs above the threshold.
+    result.sensitivity.wrong > MAX_DIFF && result.sensitivity.wrong > result.sensitivity.right * 3,
     `il confronto vede un istante sbagliato di 0,4 s (${(result.sensitivity.right * 100).toFixed(2)}% contro ${(result.sensitivity.wrong * 100).toFixed(2)}%)`,
   );
   check(

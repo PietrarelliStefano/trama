@@ -1,10 +1,19 @@
 /** Cards, banner and club theme of the export (STATO block B). */
 import { applyFormation, boardWithFormations, createBoard, formationPositions, sceneAt } from "@trama/board-core";
 import { contrast, luminance, type Ctx2D } from "@trama/board-render";
-import { card, ui } from "@trama/tokens";
+import { card, field, ui } from "@trama/tokens";
 import { describe, expect, it } from "vitest";
-import { drawBanner, drawLineupCard, drawTitleCard, formationOf, lineupOf, lineupPitch, titleCardOf } from "./cards";
-import { drawFrame, layoutFor } from "./frame";
+import {
+  drawBanner,
+  drawLineupCard,
+  drawPhaseStrip,
+  drawTitleCard,
+  formationOf,
+  lineupOf,
+  lineupPitch,
+  titleCardOf,
+} from "./cards";
+import { drawFrame, framedFor, layoutFor, splitCaption } from "./frame";
 import { frameLayout, frameSize } from "./layout";
 import { darkFrom, dominantColor, lookFrom, visibleAccent } from "./theme";
 import { introPlan } from "./video";
@@ -46,8 +55,10 @@ describe("club theme (MatchMind theme.ts)", () => {
     expect(visibleAccent("non un colore")).toBe(ui.dark.accent);
   });
 
-  it("uses the brand amber without a colour, a near-black tinted background, readable text on the accent", () => {
+  it("uses the brand amber without a colour, the graphite barely tinted, readable text on the accent", () => {
     expect(lookFrom(undefined).accent).toBe(ui.dark.accent);
+    expect(lookFrom(undefined).club).toBe(false);
+    expect(lookFrom("#E4572E").club).toBe(true);
     expect(luminance(darkFrom("#E4572E"))).toBeLessThan(0.02);
     for (const c of ["#E6AD46", "#2F6FDB", "#F2C230", "#FFFFFF", "#7A0019"]) {
       const l = lookFrom(c);
@@ -181,6 +192,17 @@ describe("line-up card", () => {
     }
   });
 
+  it("without a club colour the discs are team A of the Trama pitch, never the brand amber", () => {
+    const lineup = lineupOf(boardWithFormations("4-3-3", "4-4-2"), "A");
+    const plain = fakeCtx();
+    drawLineupCard(plain.ctx, lineup, 1920, 1080, lookFrom(undefined));
+    expect(plain.texts.find((t) => t.text === "1")!.fill).toBe(field.trama.teamAText);
+    expect(plain.texts.find((t) => t.text === "4-3-3")!.fill).toBe(card.title);
+    const club = fakeCtx();
+    drawLineupCard(club.ctx, lineup, 1920, 1080, lookFrom("#E4572E"));
+    expect(club.texts.find((t) => t.text === "4-3-3")!.fill).toBe("#E4572E");
+  });
+
   it("in tall frames the team attacks upwards: the keeper is at the bottom", () => {
     const lineup = lineupOf(boardWithFormations("4-3-3", "4-4-2"), "A");
     const { ctx, calls } = fakeCtx();
@@ -233,14 +255,119 @@ describe("numbered banner", () => {
     expect(calls.filter((c) => c[0] === "closePath").length).toBeGreaterThanOrEqual(3);
   });
 
-  it("is drawn by the export frame with the phase of the scene", () => {
+  it("is drawn by the export frame with the phase of the scene (older surfaces)", () => {
     const doc = boardWithFormations("4-3-3", "4-4-2", { title: "Pressing" });
+    doc.pitch.surface = "stripes";
     doc.phases.push({ id: "f1", duration: 2, hold: 1, positions: {}, annotations: [], caption: "Riaggressione" });
     const layout = layoutFor(doc, 1920, 1080, { banner: true });
     expect(layout.banner).not.toBeNull();
     const { ctx, texts } = fakeCtx();
     drawFrame(ctx, doc, sceneAt(doc, 10), layout, { banner: true });
     expect(texts.map((x) => x.text)).toEqual(expect.arrayContaining(["01", "PRESSING", "Riaggressione"]));
+  });
+});
+
+describe("e1 frame (BRAND e1)", () => {
+  const sizes = (["16:9", "9:16", "1:1", "4:5"] as const).map((a) => frameSize(a));
+
+  it("is used for boards on the Trama pitch, not with the stands nor on older surfaces", () => {
+    const doc = boardWithFormations("4-3-3", "4-4-2");
+    expect(doc.pitch.surface).toBe("trama");
+    expect(framedFor(doc)).toBe(true);
+    expect(framedFor(doc, { stadium: true })).toBe(false);
+    expect(framedFor({ pitch: { ...doc.pitch, surface: "stripes" } })).toBe(false);
+  });
+
+  it("insets the pitch and stacks title, pitch, strip and caption inside the frame, the wordmark in the corner", () => {
+    for (const { width, height } of sizes) {
+      const l = frameLayout(width, height, {
+        framed: true,
+        title: true,
+        banner: true,
+        caption: true,
+        boardAspect: 0.7,
+      });
+      const boxes = [l.title!, l.board, l.banner!, l.caption!, l.mark!];
+      for (const b of boxes) {
+        expect(b.x).toBeGreaterThan(0);
+        expect(b.y).toBeGreaterThan(0);
+        expect(b.x + b.w).toBeLessThan(width);
+        expect(b.y + b.h).toBeLessThan(height);
+      }
+      expect(l.title!.y + l.title!.h).toBeLessThanOrEqual(l.board.y);
+      expect(l.board.y + l.board.h).toBeLessThanOrEqual(l.banner!.y);
+      expect(l.banner!.y + l.banner!.h).toBeLessThanOrEqual(l.caption!.y);
+      // Texts align to the pitch; the wordmark ends at its right edge, beside the caption.
+      expect(l.title!.x).toBe(l.board.x);
+      expect(l.mark!.x + l.mark!.w).toBe(l.board.x + l.board.w);
+      expect(l.caption!.x + l.caption!.w).toBeLessThan(l.mark!.x);
+    }
+  });
+
+  it("puts the first line of the caption on the strip and the rest under it", () => {
+    const fits = (t: string) => t.length < 30;
+    expect(splitCaption("Cambio di gioco\nRegola: dopo il terzo passaggio", 4, fits)).toEqual({
+      strip: "Cambio di gioco",
+      rest: "Regola: dopo il terzo passaggio",
+    });
+    expect(splitCaption("Riaggressione", 2, fits)).toEqual({ strip: "Riaggressione", rest: "" });
+    expect(splitCaption("Una frase lunga che non entra nella striscia", 2, fits)).toEqual({
+      strip: "Fase 2",
+      rest: "Una frase lunga che non entra nella striscia",
+    });
+    expect(splitCaption("", 0, fits)).toEqual({ strip: "", rest: "" });
+  });
+
+  it("draws the graphite, the eyebrow and title, the phase strip, the caption and the wordmark", () => {
+    const doc = boardWithFormations("4-3-3", "4-4-2", { title: "Uscita dal basso" });
+    doc.phases.push({
+      id: "f1",
+      duration: 2,
+      hold: 1,
+      positions: {},
+      annotations: [],
+      caption: "Cambio di gioco\nRegola: dopo il terzo passaggio si può cambiare lato",
+    });
+    for (const { width, height } of sizes) {
+      const layout = layoutFor(doc, width, height, { banner: true, title: true });
+      expect(layout.framed).toBe(true);
+      const { ctx, calls, texts } = fakeCtx();
+      drawFrame(ctx, doc, sceneAt(doc, 10), layout, { banner: true, title: true });
+      expect(calls[0]).toEqual(["save"]);
+      expect(calls).toContainEqual(["fillRect", 0, 0, width, height]);
+      const t = texts.map((x) => x.text);
+      expect(t).toEqual(
+        expect.arrayContaining([
+          "Trama Board",
+          "Uscita dal basso",
+          "01",
+          "Cambio di gioco",
+          "Regola: dopo il terzo passaggio si può cambiare lato",
+        ]),
+      );
+      // Archivo as typed, never uppercase; the number on the light block.
+      expect(texts.find((x) => x.text === "Cambio di gioco")!.font).toContain("Archivo");
+      expect(texts.find((x) => x.text === "01")!.fill).toBe(card.phaseInk);
+      for (const x of texts) {
+        expect(x.x).toBeGreaterThanOrEqual(0);
+        expect(x.x).toBeLessThanOrEqual(width);
+        expect(x.y).toBeGreaterThan(0);
+        expect(x.y).toBeLessThan(height);
+      }
+      // The wordmark plate, in the brand amber.
+      expect(calls.some((c) => c[0] === "setTransform" && c[1] !== 1)).toBe(true);
+    }
+  });
+
+  it("draws the strip as long as its text, and the number alone without one", () => {
+    const long = fakeCtx();
+    drawPhaseStrip(long.ctx, { number: 7, text: "Pressing alto" }, { x: 10, y: 10, w: 900, h: 60 });
+    expect(long.texts.map((x) => x.text)).toEqual(["07", "Pressing alto"]);
+    const bar = long.calls.filter((c) => c[0] === "lineTo").map((c) => c[1] as number);
+    expect(Math.max(...bar)).toBeLessThan(900);
+    const alone = fakeCtx();
+    drawPhaseStrip(alone.ctx, { number: 0, text: " " }, { x: 10, y: 10, w: 900, h: 60 });
+    expect(alone.texts.map((x) => x.text)).toEqual(["00"]);
   });
 });
 

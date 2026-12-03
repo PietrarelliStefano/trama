@@ -156,12 +156,24 @@ Il filetto ambra della v2 è abbandonato: a metà altezza sembrava un testo barr
 
 ## 7. Video e social
 
-- Cartello iniziale: nome della lavagna in Archivo 700 come scritto (da I4; prima Barlow Condensed 800 maiuscolo) su fondo Lavagna,
-  occhiello di regia in Barlow, filetto ambra, stemma del club (Pro) o marchio Trama. Da I8 (§13): fondo grafite, campo Trama.
-- Social 9:16 (3.0, scelta e1): campo Trama, cartello in Archivo, banner numerato, Faro, marchio piccolo; mai fondo verde con l'arancio.
-- Sottotitolo della fase in pillola scura, Inter 600.
-- Banner numerato (da Trama Match): blocco del colore della squadra con il logo, numero a due cifre.
-- Marchio piccolo in basso a destra nel piano gratuito.
+- Cartello iniziale: nome della lavagna in Archivo 700 come scritto (da I4; prima Barlow Condensed 800 maiuscolo), occhiello di
+  regia in Barlow con il trattino nel colore del club (ambra senza), stemma del club (Pro). Da I8: fondo grafite (`card.base`, appena
+  tinto dal club), niente barra ambra lungo il bordo, marchio TRAMA piccolo in basso a destra. Stesso fondo e marchio per il cartello
+  formazione e per la convocazione come immagine.
+- Cartello formazione (I8): campo Trama (prato scuro senza strisce, linee di gesso). Dischi nel colore del club; senza colore del club
+  i dischi sono quelli della squadra A del campo Trama, mai ambra.
+- **Fotogramma e1** (I8, scelta e1; lavagne sul campo Trama, senza tribune): fondo grafite, campo rientrato con i margini, sopra
+  l'occhiello (nome della squadra A, altrimenti «Trama Board») e il titolo in Archivo a sinistra; sotto il campo la striscia della
+  fase: numero a due cifre in Barlow sul blocco chiaro e barra scura tagliata a destra, lunga quanto il testo, con la prima riga della
+  didascalia in Archivo come scritta; sotto ancora il resto della didascalia in Inter; marchio TRAMA in basso a destra. Una
+  didascalia di una sola riga troppo lunga va sotto intera e la striscia dice «Fase n». Vale per video e PNG, in ogni formato.
+  Le superfici vecchie (erba a strisce, scacchi, carta) e le lavagne con le tribune tengono il fotogramma a tutto campo con la banda
+  in basso «Regia».
+- Social 9:16 (3.0, scelta e1): il fotogramma e1 in verticale; mai fondo verde con l'arancio. I tre modelli di riferimento
+  (esercizio con regole, principio di gioco, azione da partita) escono da Board con `pnpm --filter board-demo social` in
+  `docs/identita/social/` (video e copertina).
+- Il marchio nei canvas è lo stesso dell'SVG (`wordmarkPaths` in `@trama/tokens`, con un test che li tiene uguali).
+- Nel piano gratuito «Fatto con Trama Board» sta a destra dell'occhiello nel fotogramma e1 (in basso a destra in quello a tutto campo).
 - Verticale 9:16 con il campo ruotato (squadra A verso l'alto).
 - Profili social: `@tramafootball` (da verificare su Instagram, TikTok, YouTube prima dell'apertura).
 

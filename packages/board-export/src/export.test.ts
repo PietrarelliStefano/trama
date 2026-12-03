@@ -166,7 +166,8 @@ describe("frame drawing", () => {
     expect(texts).toEqual(
       expect.arrayContaining(["Uscita dal basso", "Il portiere ha palla", "Fatto con Trama Board"]),
     );
-    expect(calls).toContainEqual(["fillRect", 0, layout.board.y, 1920, layout.board.h]);
+    const b = layout.board;
+    expect(calls).toContainEqual(["fillRect", b.x, b.y, b.w, b.h]);
   });
 
   it("turns the pitch upright in 9:16 (§16.3): the board takes most of the height", () => {

@@ -6,8 +6,9 @@
 import { sceneAt, totalDuration, type BoardDoc, type TeamId } from "@trama/board-core";
 import { ArrayBufferTarget as Mp4Target, Muxer as Mp4Muxer } from "mp4-muxer";
 import { ArrayBufferTarget as WebmTarget, Muxer as WebmMuxer } from "webm-muxer";
-import { CARD_FONTS, drawLineupCard, drawTitleCard, lineupOf, titleCardOf, type TitleCardInfo } from "./cards";
-import { drawFrame, layoutFor, type FrameOptions } from "./frame";
+import { drawLineupCard, drawTitleCard, lineupOf, titleCardOf, type TitleCardInfo } from "./cards";
+import { fontsReady } from "./fonts";
+import { drawFrame, framedFor, layoutFor, type FrameOptions } from "./frame";
 import { lookOf } from "./theme";
 import { it } from "./it";
 import { frameSize, type Aspect, type Resolution } from "./layout";
@@ -158,17 +159,6 @@ async function backpressure(encoder: VideoEncoder): Promise<void> {
   }
 }
 
-/** Waits for the suite's fonts before the first frame (§12), when the page has any. */
-async function fontsReady(cards: boolean): Promise<void> {
-  // In a worker `loadWorkerFonts` has already loaded every face it needs (and there `fonts.ready` may never
-  // settle in Chromium): only the page waits here.
-  const fonts = (globalThis as { document?: { fonts?: FontFaceSet } }).document?.fonts;
-  if (!fonts) return;
-  // A canvas uses only fonts already loaded: the weights of the cards are asked for by name.
-  if (cards) await Promise.all(CARD_FONTS.map((f) => fonts.load(f).catch(() => [])));
-  await fonts.ready;
-}
-
 /** Renders and encodes the whole board. Browser only (WebCodecs + OffscreenCanvas). */
 export async function exportVideo(doc: BoardDoc, options: VideoExportOptions = {}): Promise<VideoExport> {
   const aspect = options.aspect ?? doc.settings.aspect;
@@ -179,7 +169,8 @@ export async function exportVideo(doc: BoardDoc, options: VideoExportOptions = {
   if (options.signal?.aborted) throw abortError();
   const intro = introPlan(doc, options, fps);
   const branded = intro.length > 0 || options.banner === true || doc.settings.brand?.watermark === true;
-  await fontsReady(branded);
+  // The e1 frame draws its titles in the cards' fonts too.
+  await fontsReady(branded || framedFor(doc, options));
   const look = options.look ?? (branded ? await lookOf(doc) : undefined);
   const frameOptions: FrameOptions = look ? { ...options, look } : options;
 

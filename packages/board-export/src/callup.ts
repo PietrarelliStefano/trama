@@ -7,7 +7,8 @@
  * No `ctx.letterSpacing` (missing in Safari/WKWebView): the spaced headings go letter by letter.
  */
 import { luminance, type Ctx2D } from "@trama/board-render";
-import { card, cut, font } from "@trama/tokens";
+import { card, cut, font, wordmarkPaths } from "@trama/tokens";
+import { drawWordmark } from "./cards";
 import { fitText, type Measure } from "./caption";
 import type { Box } from "./layout";
 import { mix, type ExportLook } from "./theme";
@@ -157,8 +158,6 @@ export function drawCallupCard(ctx: Ctx2D, info: CallupCardInfo, w: number, h: n
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = look.background;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = look.accent;
-  cutBar(ctx, 0, h - 10 * s, w * 0.62, 10 * s, cut.lg * s);
 
   // Crest at the top right; the texts above the list keep clear of it.
   const crest = look.logo && look.logoSize ? (tall ? 190 : 150) * s : 0;
@@ -249,6 +248,14 @@ export function drawCallupCard(ctx: Ctx2D, info: CallupCardInfo, w: number, h: n
   // Footer: when the image was made (the call-up may change after it is sent).
   ctx.fillStyle = card.faint;
   ctx.font = TEXT(22 * s);
-  ctx.fillText(fitted(ctx, info.footer, right - left), left, footerY);
+  // The wordmark at the bottom right (BRAND e1), on the footer's line.
+  const markH = 34 * s;
+  const markW = drawWordmark(
+    ctx,
+    right - (wordmarkPaths.width / wordmarkPaths.height) * markH,
+    footerY - markH * 0.8,
+    markH,
+  );
+  ctx.fillText(fitted(ctx, info.footer, right - left - markW - 24 * s), left, footerY);
   ctx.restore();
 }
