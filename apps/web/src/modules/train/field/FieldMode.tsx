@@ -16,6 +16,7 @@ import { DetailText } from "../ExerciseView";
 import { Select, Tabs } from "@trama/ui";
 import { ArrowLeft } from "lucide-react";
 import { enqueue, flush, getCache, pending, setCache } from "./queue";
+import { reportFieldQueue } from "../../../saves";
 
 const t = it.modules.train.field;
 type Status = "present" | "late" | "absent";
@@ -106,7 +107,13 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
     } catch {
       // No network: the queue stays.
     }
-    setQueued((await pending()).length);
+    const left = (await pending()).length;
+    setQueued(left);
+    // F5: the rail's indicator counts these too, and sends them when the network is back.
+    reportFieldQueue(left, async () => {
+      await flush();
+      reportFieldQueue((await pending()).length);
+    });
   }, []);
 
   useEffect(() => {

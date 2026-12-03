@@ -2,10 +2,12 @@
  * Saves that carry the version read (docs/PIANO_CRITICITA.md, C2): when another device saved in between, the coach
  * chooses «Ricarica» (take what is stored) or «Tieni la mia» (save this on top of it). Never a silent overwrite:
  * closing the dialog without choosing leaves the changes here, not saved, with an Italian message.
+ * F5: every save goes through the register of `saves.ts` (one indicator for the whole app).
  */
 import { ConflictError } from "@trama/core-data";
 import type { ConflictChoice } from "@trama/ui";
 import { it } from "./it";
+import { conflictOpen, trackSave } from "./saves";
 
 export type ConflictOutcome<T> = { kind: "saved"; value: T } | { kind: "reloaded" };
 
@@ -20,11 +22,17 @@ export async function saveOrAsk<T>(
   },
 ): Promise<ConflictOutcome<T>> {
   try {
-    return { kind: "saved", value: await save() };
+    return { kind: "saved", value: await trackSave(save) };
   } catch (error) {
     if (!(error instanceof ConflictError)) throw error;
-    const choice = await opts.ask(opts.message);
-    if (choice === "keep") return { kind: "saved", value: await opts.keep() };
+    conflictOpen(true);
+    let choice: ConflictChoice;
+    try {
+      choice = await opts.ask(opts.message);
+    } finally {
+      conflictOpen(false);
+    }
+    if (choice === "keep") return { kind: "saved", value: await trackSave(opts.keep) };
     if (choice === "reload") {
       await opts.reload();
       return { kind: "reloaded" };

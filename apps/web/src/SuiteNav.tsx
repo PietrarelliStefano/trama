@@ -22,7 +22,19 @@ import {
   Sun,
   Users,
 } from "lucide-react";
-import { PhoneStrip, Rail, RailGroup, RailItem, RailMark, RailSpacer, RailSwitch, RailTabs, RailTool } from "@trama/ui";
+import {
+  PhoneStrip,
+  Rail,
+  RailGroup,
+  RailItem,
+  RailMark,
+  RailSpacer,
+  RailSwitch,
+  RailTabs,
+  RailTool,
+  SaveIndicator,
+} from "@trama/ui";
+import { useSaveStatus } from "./saves";
 import { useEffect, useState, type ReactNode } from "react";
 import { useBeta } from "./beta/beta";
 import { it } from "./it";
@@ -63,6 +75,8 @@ export function SuiteNav({ current }: { current: Section }) {
   const session = useSession();
   const [theme, setTheme] = useTheme();
   // The AI's week proposal keeps going in any section: the rail says when it is ready.
+  // F5: one indicator for every save (session, match plan, week, field queue).
+  const saveStatus = useSaveStatus();
   const aiWeek = useWeekJob();
   const { entitlements } = useRights();
   const coreActive = useCoreActive();
@@ -155,6 +169,7 @@ export function SuiteNav({ current }: { current: Section }) {
         ))}
 
         <RailSpacer />
+        <SaveIndicator state={saveStatus} />
         {beta.admin && (
           <RailItem
             href="#/admin"
@@ -206,6 +221,7 @@ export function SuiteNav({ current }: { current: Section }) {
 
       {/* Phone: the sections of what is open, «Cerca» and the assistant, at the top of the page. */}
       <PhoneStrip pages={strip} activeId={stripActive?.id}>
+        {saveStatus.kind !== "saved" && saveStatus.kind !== "idle" && <SaveIndicator state={saveStatus} />}
         <button type="button" className="ghost suite-strip-btn" aria-label={n.searchOpen} onClick={openCommands}>
           <Search className="rail-lucide" aria-hidden="true" />
         </button>
