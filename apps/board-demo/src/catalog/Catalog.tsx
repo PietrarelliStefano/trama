@@ -261,6 +261,13 @@ export function Catalog() {
             </Field>
           </FormGrid>
         </Block>
+        <Block name="Select">
+          <FieldRow>
+            <Field label={c.role}>
+              <Select placeholder="—" options={c.roles} defaultValue="def" />
+            </Field>
+          </FieldRow>
+        </Block>
         <Block name="InlineForm">
           <InlineForm onSubmit={(e) => e.preventDefault()}>
             <Input aria-label={c.todoPlaceholder} placeholder={c.todoPlaceholder} />

@@ -173,6 +173,74 @@
 .tu-select {
   padding-right: var(--trama-space-6);
 }
+/* The suite's select on a computer (E8): a button like the fields, the list under it like the «…» menus. */
+.tu-listselect {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+}
+.tu-listselect-button {
+  display: flex;
+  align-items: center;
+  gap: var(--trama-space-2);
+  padding-right: var(--trama-space-2);
+  text-align: left;
+  cursor: pointer;
+}
+.tu-listselect-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tu-listselect-button .tu-icon {
+  flex: none;
+  color: var(--trama-text-muted);
+}
+.tu-listselect-button[aria-expanded="true"] .tu-icon {
+  transform: rotate(180deg);
+}
+.tu-listselect-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 100%;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--trama-space-1);
+  list-style: none;
+  background: var(--trama-surface3);
+  border: 1px solid var(--trama-line);
+  box-shadow: var(--trama-shadow-panel);
+}
+.tu-listselect-list[hidden] {
+  display: none;
+}
+.tu-listselect-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--trama-space-3);
+  min-height: 36px;
+  padding: 0 var(--trama-space-3);
+  color: var(--trama-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tu-listselect-option.is-active {
+  background: var(--trama-surface2);
+}
+.tu-listselect-option[aria-selected="true"] {
+  font-weight: 600;
+}
+.tu-listselect-option .tu-icon {
+  color: var(--trama-select);
+}
 .tu-date {
   max-width: 11rem;
   font-variant-numeric: tabular-nums;

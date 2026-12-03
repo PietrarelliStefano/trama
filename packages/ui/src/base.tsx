@@ -10,10 +10,10 @@ import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
 import { it } from "./it";
+import { FieldLabelContext, type Option } from "./select";
 
 /** Class names joined, or undefined when there are none (no empty `class=""`). */
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ") || undefined;
@@ -108,12 +108,16 @@ export function Field({
   children: ReactNode;
   className?: string;
 }) {
+  const labelId = useId();
   return (
     <div className={cx("tu-field", grow && "tu-field--grow", wide && "tu-field--wide", className)}>
-      {/* The label wraps the control; hint and error stay outside, so they are not part of its name. */}
+      {/* The label wraps the control; hint and error stay outside, so they are not part of its name. A control that
+          is not a form element (the suite's select on a computer) takes its name from the label's id. */}
       <label className="tu-field-main">
-        <span className="tu-label">{label}</span>
-        {children}
+        <span className="tu-label" id={labelId}>
+          {label}
+        </span>
+        <FieldLabelContext.Provider value={labelId}>{children}</FieldLabelContext.Provider>
       </label>
       {hint && !error && <small className="tu-hint">{hint}</small>}
       {error && (
@@ -133,31 +137,7 @@ export function TextArea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
   return <textarea {...rest} className={cx("tu-input", "tu-textarea", className)} />;
 }
 
-export interface Option<V extends string = string> {
-  value: V;
-  label: string;
-}
-
-/** The system's select (good on phones), drawn like the other fields. */
-export function Select<V extends string = string>({
-  options,
-  placeholder,
-  className,
-  children,
-  ...rest
-}: SelectHTMLAttributes<HTMLSelectElement> & { options?: readonly Option<V>[]; placeholder?: string }) {
-  return (
-    <select {...rest} className={cx("tu-input", "tu-select", className)}>
-      {placeholder !== undefined && <option value="">{placeholder}</option>}
-      {options?.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-      {children}
-    </select>
-  );
-}
+export { Select, type Option } from "./select";
 
 /** A number with − and + (minutes, goals, RPE): typing works too; empty is null. */
 export function NumberStepper({
