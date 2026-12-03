@@ -3,7 +3,7 @@ import { boardView } from "../board";
 import { LIBRARY_CATEGORIES, type LibraryRow } from "../data";
 import { renderDocument, type Assets } from "../html";
 import { it } from "../it";
-import { absolute, APP_URL } from "../site";
+import { absolute, appCopyUrl } from "../site";
 import { BoardFrame } from "./BoardFrame";
 
 export const libraryPath = (slug: string) => `/libreria/${slug}`;
@@ -99,10 +99,11 @@ export function renderLibraryItem(row: LibraryRow, all: readonly LibraryRow[], a
       <h1>{row.title}</h1>
       <p className="lead">{row.summary}</p>
       <BoardFrame view={view} id="board-doc" />
-      <p>
-        <a className="button primary" href={APP_URL}>
+      <p className="actions">
+        <a className="button primary" href={appCopyUrl(row.slug)}>
           {it.library.open}
         </a>
+        <span className="muted">{it.library.openNote}</span>
       </p>
       {more.length > 0 && (
         <section aria-labelledby="altri">

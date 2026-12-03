@@ -3,6 +3,8 @@ import { it } from "./it";
 
 export const SITE_URL = "https://tramafootball.com";
 export const APP_URL = "https://tramafootball.app";
+/** The app's page that copies an exercise of the library into the user's boards (after the sign-in, S7). */
+export const appCopyUrl = (slug: string) => `${APP_URL}/#/esercizio/${slug}`;
 
 export type ProductKey = keyof typeof it.products;
 export const PRODUCT_KEYS = ["board", "train", "squad", "match"] as const satisfies readonly ProductKey[];

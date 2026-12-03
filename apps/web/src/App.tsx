@@ -22,9 +22,13 @@ const AdminPage = lazy(() => import("./modules/admin/AdminPage"));
 const PlansPage = lazy(() => import("./billing/PlansPage"));
 const ClubPage = lazy(() => import("./club/ClubPage"));
 const BoardPage = lazy(() => import("./modules/board/BoardPage").then((m) => ({ default: m.BoardPage })));
+const LibraryCopyPage = lazy(() =>
+  import("./modules/board/LibraryCopyPage").then((m) => ({ default: m.LibraryCopyPage })),
+);
 
 type Route =
   | { page: "board"; board: string }
+  | { page: "exercise"; slug: string }
   | { page: "team"; tab: TeamTab; player?: string }
   | { page: "today" }
   | { page: "admin" }
@@ -35,13 +39,16 @@ type Route =
 
 /**
  * Routes of the one app (hash routing: works from any static host): `#/` the boards, `#/b/<id>` one
- * board, `#/squadra` and `#/squadra/calendario` the core, `#/<route>` the other modules.
+ * board, `#/esercizio/<slug>` an exercise of the site's library, `#/squadra` and `#/squadra/calendario` the core, `#/<route>` the other modules.
  */
 function useRoute(): Route {
   const read = (): Route => {
     const h = location.hash;
     const m = /^#\/b\/([^/?#]+)/.exec(h);
     if (m) return { page: "board", board: decodeURIComponent(m[1]!) };
+    // An exercise of the site's public library, to copy into the user's boards (docs/PIANO_SITO.md S7).
+    const exercise = /^#\/esercizio\/([a-z0-9-]+)\/?$/.exec(h);
+    if (exercise) return { page: "exercise", slug: exercise[1]! };
     if (h.startsWith("#/oggi")) return { page: "today" };
     if (/^#\/admin(\/|$)/.test(h)) return { page: "admin" };
     if (/^#\/piani\/?$/.test(h)) return { page: "plans" };
@@ -150,6 +157,14 @@ function Pages() {
       <Suspense fallback={<Loading />}>
         <TodayPage />
       </Suspense>
+    );
+  if (route.page === "exercise")
+    return (
+      <ModuleGate module="board">
+        <Suspense fallback={<Loading />}>
+          <LibraryCopyPage slug={route.slug} />
+        </Suspense>
+      </ModuleGate>
     );
   if (route.page === "board")
     return (
