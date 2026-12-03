@@ -1,6 +1,7 @@
 /**
- * The suite's rail (plan 2.0, T4) as building blocks: the column on the left on a computer, the bar at the
- * bottom on a phone (≤ 900 px), with the strip at the top of the page for the sections and the tools. The app
+ * The suite's rail (plan 2.0, T4; Identità d1) as building blocks: a thin column of names on the left on a
+ * computer (the open item marked by a rule in its colour), the bar at the bottom on a phone (≤ 900 px, icon and
+ * name, no boxes), with the strip at the top of the page for the sections and the tools. The app
  * decides what goes in (products, team, sections, labels); these pieces only draw it. Colour per product
  * from the tokens (docs/BRAND.md §1).
  */
@@ -50,7 +51,8 @@ export function RailGroup({ children, label, team }: { children: ReactNode; labe
 type ItemProps = {
   color: RailColor;
   active?: boolean;
-  icon: ReactNode;
+  /** Shown only in the phone's bar: the column on a computer is text. */
+  icon?: ReactNode;
   title: ReactNode;
   hint?: ReactNode;
   /** The hint says that something is under way (the AI preparing the week). */
@@ -70,7 +72,7 @@ export function RailItem(props: ItemProps & ({ href: string } | { onClick: () =>
   );
   const body = (
     <>
-      <span className="tu-rail-icon">{icon}</span>
+      {icon && <span className="tu-rail-icon">{icon}</span>}
       <span className="tu-rail-text">
         <b>{title}</b>
         <small className={busy ? "is-busy" : undefined}>{hint}</small>

@@ -1,5 +1,19 @@
 /** `tokens.css` generated from the constants, so CSS and canvas never disagree. */
-import { cut, field, font, googleButton, motion, radius, shadow, space, type, ui, type UiRole } from "./tokens";
+import {
+  cut,
+  field,
+  font,
+  frame,
+  googleButton,
+  icon,
+  motion,
+  radius,
+  shadow,
+  space,
+  type,
+  ui,
+  type UiRole,
+} from "./tokens";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -51,6 +65,9 @@ export function tokensCss(): string {
     ),
     "--trama-motion-panel": `${motion.panel}ms`,
     "--trama-motion-tick": `${motion.tick}ms`,
+    "--trama-frame-rail": `${frame.rail}px`,
+    "--trama-icon-stroke": icon.stroke,
+    "--trama-icon-size": `${icon.size}px`,
     "--trama-motion-ease": `cubic-bezier(${motion.ease.join(", ")})`,
   };
   return (

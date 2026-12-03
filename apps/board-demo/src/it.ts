@@ -77,7 +77,6 @@ export const it = {
       teamHint: "2026/27 · Juniores",
       search: "Cerca",
       today: "Oggi",
-      todayHint: "il punto di oggi",
       train: "Train",
       trainHint: "l'AI prepara la settimana…",
       sections: [
@@ -86,7 +85,6 @@ export const it = {
         { id: "library", label: "Libreria", href: "#rail" },
       ],
       assistant: "Assistente",
-      assistantHint: "chiedi all'AI",
     },
     goals: "Gol",
     minutes: "Minuti",

@@ -1440,7 +1440,7 @@ body:not(:has(.tu-rail)) .assistant {
 /* ── The suite's shell: rail with the products, product colour, sections ───────────────────────── */
 .home:has(> .tu-rail) {
   --prod: var(--accent);
-  margin: 0 0 0 232px;
+  margin: 0 0 0 var(--trama-frame-rail);
   max-width: 1220px;
   padding-top: 22px;
   gap: 18px;
@@ -1454,9 +1454,8 @@ body:not(:has(.tu-rail)) .assistant {
 .home:has(> .tu-rail[data-product="board"]) {
   --prod: var(--trama-product-board);
 }
-/* The suite's mark and the product names in capitals (BRAND §10); the rail itself is @trama/ui. */
-.tu-rail-mark,
-.tu-rail-text b {
+/* The suite's mark in capitals (BRAND §10); the rail itself is @trama/ui. */
+.tu-rail-mark {
   text-transform: uppercase;
 }
 .page-in {
@@ -1523,17 +1522,6 @@ label.button,
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
-[data-theme="dark"] .home:has(> .tu-rail)::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto 232px;
-  height: 340px;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 100% at 78% 0%, color-mix(in srgb, var(--prod) 16%, transparent), transparent 72%),
-    radial-gradient(40% 80% at 8% 0%, color-mix(in srgb, var(--prod) 7%, transparent), transparent 70%);
-  z-index: -1;
-}
 [data-theme="dark"] .panel {
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
   box-shadow: var(--trama-shadow-panel);
@@ -1544,19 +1532,9 @@ label.button,
   transform: translateY(-1px);
 }
 
-@media (max-width: 900px) {
-  [data-theme="dark"] .home:has(> .tu-rail)::before {
-    inset: 0 0 auto 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .library-item:hover {
     transform: none;
-  }
-}
-@media print {
-  .home:has(> .tu-rail)::before {
-    display: none;
   }
 }
 

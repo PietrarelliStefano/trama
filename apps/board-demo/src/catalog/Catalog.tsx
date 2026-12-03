@@ -81,7 +81,7 @@ import {
   type Column,
   type Status,
 } from "@trama/ui";
-import { CalendarDays, LayoutDashboard, MessagesSquare, Plus, Search, Users, X } from "lucide-react";
+import { MessagesSquare, Plus, Search, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { stillScene } from "@trama/board-core";
 import { renderSvg } from "@trama/board-render";
@@ -90,6 +90,25 @@ import { it } from "../it";
 
 const c = it.catalog;
 type Player = (typeof c.players)[number];
+
+// The suite's drawn icons (Identità I6): one grid and one stroke, in the colour of the text around them.
+const LINE_ICONS = Object.entries(
+  import.meta.glob<string>("../../../../packages/tokens/icons/line/*.svg", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }),
+)
+  .map(([path, svg]) => ({ name: path.split("/").pop()!.replace(".svg", ""), svg }))
+  .sort(
+    (a, b) =>
+      Number(b.name.startsWith("product-")) - Number(a.name.startsWith("product-")) || a.name.localeCompare(b.name),
+  );
+const lineIcon = (name: string) => LINE_ICONS.find((i) => i.name === name)!.svg;
+
+function LineIcon({ name }: { name: string }) {
+  return <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: lineIcon(name) }} />;
+}
 
 function Block({ name, children }: { name: string; children: ReactNode }) {
   return (
@@ -557,7 +576,7 @@ export function Catalog() {
                   href="#rail"
                   color="team"
                   team
-                  icon={<Users aria-hidden="true" />}
+                  icon={<LineIcon name="roster" />}
                   title={c.rail.teamName}
                   hint={c.rail.teamHint}
                 />
@@ -566,20 +585,14 @@ export function Catalog() {
                 {c.rail.search}
               </RailTool>
               <RailGroup>
-                <RailItem
-                  href="#rail"
-                  color="today"
-                  icon={<LayoutDashboard aria-hidden="true" />}
-                  title={c.rail.today}
-                  hint={c.rail.todayHint}
-                />
+                <RailItem href="#rail" color="today" icon={<LineIcon name="today" />} title={c.rail.today} />
               </RailGroup>
               <RailGroup>
                 <RailItem
                   href="#rail"
                   color="train"
                   active
-                  icon={<CalendarDays aria-hidden="true" />}
+                  icon={<LineIcon name="product-train" />}
                   title={c.rail.train}
                   hint={c.rail.trainHint}
                   busy
@@ -593,10 +606,19 @@ export function Catalog() {
                 onClick={() => undefined}
                 icon={<MessagesSquare aria-hidden="true" />}
                 title={c.rail.assistant}
-                hint={c.rail.assistantHint}
               />
             </Rail>
           </div>
+        </Block>
+        <Block name="Icone">
+          <ul className="cat-icons">
+            {LINE_ICONS.map((i) => (
+              <li key={i.name}>
+                <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: i.svg }} />
+                <small>{i.name}</small>
+              </li>
+            ))}
+          </ul>
         </Block>
         <Block name="DurationBar">
           <DurationBar segments={c.segments} />

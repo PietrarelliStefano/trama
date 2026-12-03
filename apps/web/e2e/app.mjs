@@ -1108,7 +1108,7 @@ try {
     d.setDate(d.getDate() + n);
     return iso(d);
   };
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   await page.getByRole("tab", { name: "Calendario" }).click();
   for (const day of [at(-2), at(2), at(5)]) {
@@ -1192,7 +1192,7 @@ try {
   );
   // One card per player, from Squad › Rosa (22/11): data, availability, and Train's summary and evaluations.
   check(!(await nav.getByRole("tab", { name: "Giocatori" }).count()), "Train non ha più un elenco di giocatori suo");
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   const rowTre = page.locator("table.tu-table tr", { hasText: "Giocatore Tre" });
   await rowTre.getByRole("button", { name: "Modifica" }).click();
@@ -1486,7 +1486,7 @@ try {
   await page.goBack();
   await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
   // F11: staff invitation by link, accepted, then role and function changed.
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   if (SHOTS) {
     await page.waitForTimeout(500);
@@ -1756,7 +1756,7 @@ try {
   await designWeek("Più duelli 1c1");
   await page.getByRole("button", { name: /L'AI prepara la settimana… \d+ s/ }).waitFor({ timeout: 5000 });
   // Changing section does not stop it: the rail says when it is ready, the draft waits in Settimana.
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByText("settimana AI pronta").waitFor({ timeout: 10_000 });
   await nav.getByRole("link", { name: "Train" }).click();
   await page.getByText("Settimana proposta dall'AI").waitFor({ timeout: 5000 });
@@ -1901,7 +1901,7 @@ try {
   });
   check(docked, "l'assistente si apre dalla colonna e non copre la pagina");
   // The conversation is the app's: another page and back, it is still there; it is also in «Storico».
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   check(
     await page.locator(".bubble.from-assistant", { hasText: "in linea" }).isVisible(),
     "cambiando pagina l'assistente resta aperto con la conversazione",
@@ -2076,7 +2076,7 @@ try {
   check(true, "seduta spostata trascinandola su un altro giorno");
   await page.getByRole("button", { name: "Questa settimana" }).click();
   // Trama Squad base: call-up, line-up, result with cards, suspension registered.
-  await nav.getByRole("link", { name: /^Squad / }).click();
+  await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Partite" }).click();
   await page.locator(".library-item").first().waitFor({ timeout: 5000 });
   check((await page.locator(".library-item").count()) === 3, "le partite del calendario in Partite");

@@ -316,6 +316,15 @@ export const shadow = {
   modal: "0 24px 60px rgba(0, 0, 0, 0.5)",
 } as const;
 
+/**
+ * Icons (BRAND §6, Identità I6): one stroke for the suite's drawn icons (`icons/line/*.svg`, 24 px grid) and for
+ * `lucide-react`, which takes it from `--trama-icon-stroke`. `size` is the usual size on the page, in px.
+ */
+export const icon = { stroke: 1.75, size: 20, grid: 24 } as const;
+
+/** The suite's frame (Identità d1): width of the column of names on a computer, in px. */
+export const frame = { rail: 208 } as const;
+
 /** Smallest touch target on iPad, in px (BRAND §5). */
 export const touchTarget = 44;
 

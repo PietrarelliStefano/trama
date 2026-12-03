@@ -138,6 +138,14 @@ Icone delle app invariate rispetto al `BRAND.md` di TrainMind:
 - nome `TRAMA [FUNZIONE]` in Barlow Condensed 800 maiuscolo, la funzione nel colore dell'app;
 - versione a un colore con `currentColor`.
 
+Icone a tratto (Identità I6, 03/12): `packages/tokens/icons/line/`, griglia 24, tratto `icon.stroke` 1,75 (`--trama-icon-stroke`),
+estremi arrotondati, solo `currentColor` (un test le controlla tutte). Le cinque app (`product-board`, `-train`, `-squad`, `-match`,
+`-scout`) ridisegnano a tratto le forme scelte sopra (lavagnetta con la scia, cerchio a sette spicchi, distinta, campo, lente);
+le ricorrenti sono `session` (il cinesino), `match` (il pallone), `callup`, `board`, `load`, `roster` (la maglia), `calendar`,
+`exercise`, `principle`, `lineup`, `clip`, `rpe`, `today` (il nodo sul filo), `staff` (il fischietto). Tutto il resto resta
+`lucide-react`, con lo stesso spessore dal token. Le icone a colori sopra restano per il sito e le icone delle app; la colonna
+non le usa più.
+
 Marchi di terzi: l'unico è il pulsante «Continua con Google» nella versione standard delle linee guida di Google (dal 24/11): fondo bianco, bordo grigio, testo scuro (`googleButton` in `tokens.ts`, variabili `--trama-google-*`) e la «G» con i suoi colori originali (`packages/tokens/icons/google-g.svg`); non si ricolora e non si usa altrove.
 
 Marchio della suite (deciso il 20/11/2026 con il linguaggio «Regia», §10): `TRAMA` in Barlow Condensed **800 corsivo**
@@ -261,7 +269,7 @@ Regole: stili solo dalle variabili `--trama-*` e classi con il prefisso `tu-` (t
 | Campo (a1 «notte») | prato `#14281A` (lo stesso di Trama Match), niente strisce, linee gesso sottili, dischi piatti con anello; A chiara, B scura (`field.trama`). Predefinito delle lavagne nuove da I3; quello di oggi resta come stile «erba» | lega app, lavagna e video della partita in un'immagine sola; il campo verde a strisce con dischi blu e rossi è di tutti. Misurato il 03/12: il campo di oggi ha i numeri sul blu a 4,0:1 e A/B dello stesso grigio, il nuovo passa (≥ 4,6:1, A/B 1,9:1 in grigio) |
 | Titoli (b3) | **Archivo** (OFL, `@fontsource-variable/archivo`, asse della larghezza): titoli, sezioni, navigazione e finestre a larghezza piena, peso 680, mai in maiuscolo; cifre grandi, giorni MD, banner e numeri di fase al 62% | una famiglia sola per testo e numeri: toglie l'aria da «grafica sportiva» ai titoli senza perdere il condensato dove lo usa la TV. Barlow Condensed resta solo per il marchio, le barre di regia e, finché I4/I8 non li spostano, canvas ed export |
 | Oggi (c1 «il filo») | la settimana come una linea continua da lunedì alla partita: sedute come nodi, carico come altezza del filo (previsto tratteggiato, svolto pieno), partita come nodo ambra; sotto solo le cose da fare (I5, fatto: `MicrocycleProfile` su Oggi e Settimana) | «Trama» è il filo che lega settimana, lavagna e partita; i dati si disegnano, niente tessere col numerone |
-| Navigazione (d1) | colonna sottile solo testo, nomi in minuscolo, il colore dell'app come filetto accanto alla voce attiva; telefono: barra in basso senza riquadri attorno alle icone (I6) | la colonna con icone in riquadri è la cornice di ogni gestionale |
+| Navigazione (d1) | colonna sottile solo testo, nomi in minuscolo, il colore dell'app come filetto accanto alla voce attiva; telefono: barra in basso senza riquadri attorno alle icone (I6, fatto: larghezza `frame.rail` 208 px, nessuna icona sul computer, sul telefono le icone a tratto con il filetto in alto) | la colonna con icone in riquadri è la cornice di ogni gestionale |
 | Social (e1) | export 9:16 di Board su fondo grafite con il campo Trama, cartello in Archivo, banner numerato, Faro, marchio piccolo (I8) | «quello che vedi lo fai tu»; lontano dal verde con l'arancio dei concorrenti |
 
 Regole che si aggiungono:

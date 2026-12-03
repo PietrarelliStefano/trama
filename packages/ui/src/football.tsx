@@ -98,12 +98,9 @@ export function MicrocycleProfile({
           const [x, y] = at(i, value);
           const state = d.match ? "is-match" : d.real !== null && d.real > 0 ? "is-done" : d.today ? "is-today" : "";
           return (
-            <span
-              key={i}
-              className={cx("tu-profile-knot", state, !value && "is-empty")}
-              style={{ left: `${x}%`, top: `${y}%` }}
-              aria-hidden="true"
-            >
+            // The figure beside the knot, not inside it: it reads on the page's background, not the knot's.
+            <span key={i} className="tu-profile-point" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">
+              <span className={cx("tu-profile-knot", state, !value && "is-empty")} />
               {value > 0 && <span className="tu-profile-value">{Math.round(value)}</span>}
             </span>
           );
