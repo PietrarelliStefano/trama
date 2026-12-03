@@ -58,6 +58,15 @@ export interface TesterRow {
   originDetail: string | null;
 }
 
+/** The public beta (docs/PIANO_BETA_PUBBLICA.md, block 4): new organisations get the suite until `until`. */
+export interface BetaSettings {
+  open: boolean;
+  /** ISO, or null = no end. */
+  until: string | null;
+  aiCredits: number;
+  orgs: number;
+}
+
 /** What the AI cost this month (admin_ai_overview, migration 20261125150000_ai_credits). */
 export interface AiOverview {
   freeCapEur: number;

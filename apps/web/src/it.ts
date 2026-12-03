@@ -2112,6 +2112,18 @@ export const it = {
     dailyIntro: "Ultimi 28 giorni. Un giorno conta se c'è almeno un'azione vera: aprire e chiudere non conta.",
     dailyLabel: (max: number) => `Grafico dei tester attivi negli ultimi 28 giorni, al massimo ${max} in un giorno`,
     sunday: "In ambra le domeniche.",
+    /** The public beta (docs/PIANO_BETA_PUBBLICA.md, block 4). */
+    betaTitle: "Beta pubblica",
+    betaIntro: (orgs: number) =>
+      `Le società nuove ricevono Trama Train, Trama Squad e Trama Board gratis fino alla scadenza. Nella beta: ${orgs} società.`,
+    betaOpen: "Aperta alle società nuove",
+    betaUntil: "Scadenza dei diritti della beta",
+    betaUntilHint: "Vale subito per tutte le società della beta. Vuota: senza scadenza.",
+    betaCredits: "Crediti AI al mese per persona",
+    betaCreditsHint: "Il piano gratuito ne ha 20. La spesa conta nel tetto del piano gratuito.",
+    betaCreditsInvalid: "Scrivi un numero intero tra 0 e 1000.",
+    betaSave: "Salva la beta",
+    betaSaved: "Beta salvata.",
     aiTitle: "AI questo mese",
     aiIntro:
       "Quanto è costata l'AI dall'inizio del mese, per piano. Il tetto vale solo per il piano gratuito: raggiunto, l'AI gratuita si ferma fino al mese dopo; chi paga e l'amministratore non si fermano.",
@@ -2342,7 +2354,8 @@ export const it = {
     grantPlan: "dal piano",
     grantApply: "Applica",
     grantDone: "Moduli aggiornati",
-    grantCurrent: (tier: string, manual: boolean) => `${tier}${manual ? " · a mano" : ""}`,
+    grantCurrent: (tier: string, manual: boolean, beta = false) =>
+      `${tier}${manual ? " · a mano" : beta ? " · beta" : ""}`,
     // P3
     surveyTitle: "Quanto mancherebbe Trama",
     surveyIntro:

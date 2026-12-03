@@ -49,7 +49,8 @@ export type Limits = Record<string, LimitValue>;
  * standings) stays out and is given by hand (`entitlements`, source manual). Since 25/11 the AI of Train is in the free
  * plan too, with few monthly credits (`ai_credits_monthly`) and a cap in euro on what the free plan spends in a month
  * (`private.ai_settings`, migration 20261125150000_ai_credits): it spends Stefano's key. When Trama is sold, the free
- * plan goes back to board: free.
+ * plan goes back to board: free. Since 03/12 (public beta, docs/PIANO_BETA_PUBBLICA.md block 4) new organisations get Train,
+ * Squad and Board at the tier `free` with `source = 'beta'` from the database (private.beta_settings), not from this catalog.
  */
 export const FREE_GRANTS: readonly Grant[] = [
   { module: "board", tier: "free" },
