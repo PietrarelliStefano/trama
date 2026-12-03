@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "e2e": "node e2e/app.mjs"
+    "e2e": "node e2e/app.mjs",
+    "e2e:beta": "node e2e/beta.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

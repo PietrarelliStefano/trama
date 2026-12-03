@@ -309,7 +309,7 @@ main {
 .beta-note strong {
   margin-right: var(--trama-space-2);
   padding: 2px var(--trama-space-2);
-  border: 1px solid var(--trama-line);
+  border: 1px solid var(--trama-accent);
   color: var(--trama-text);
   font-weight: 600;
 }
@@ -563,75 +563,6 @@ main {
   margin-top: var(--trama-space-8);
 }
 
-/* ── plans ─────────────────────────────────────────────────────────── */
-
-.plans table {
-  width: 100%;
-  margin-top: var(--trama-space-6);
-  border-collapse: collapse;
-  font-size: 15px;
-}
-
-.plans th,
-.plans td {
-  padding: var(--trama-space-3) var(--trama-space-2);
-  border-bottom: 1px solid var(--trama-rule);
-  text-align: left;
-  vertical-align: top;
-}
-
-.plans tbody td {
-  font-variant-numeric: tabular-nums;
-}
-
-.plans thead th {
-  vertical-align: bottom;
-  font-weight: 600;
-}
-
-.plans thead th.chosen {
-  border-top: 3px solid var(--trama-accent);
-}
-
-.plans .plan-name,
-.plans .plan-note,
-.plans .plan-price {
-  display: block;
-}
-
-.plans .plan-name {
-  font-family: var(--trama-font-title);
-  font-size: 19px;
-  font-weight: 680;
-}
-
-.plans .plan-note {
-  color: var(--trama-text-muted);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.plans .plan-price {
-  margin-top: var(--trama-space-2);
-  font-family: var(--trama-font-figures);
-  font-stretch: 62%;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-/* Not a figure: no condensed type (BRAND §13). */
-.plans .plan-price.soon {
-  font-family: var(--trama-font-text);
-  font-stretch: 100%;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--trama-text-muted);
-}
-
-.plans h2 {
-  margin-top: var(--trama-space-8);
-}
-
 /* ── text pages ────────────────────────────────────────────────────── */
 
 .text {
@@ -720,15 +651,6 @@ main {
   /* The products are in the footer and in the home's rows: the header keeps one line. */
   .nav-product {
     display: none;
-  }
-
-  .plans table {
-    font-size: 14px;
-  }
-
-  .plans thead th:first-child,
-  .plans tbody th {
-    width: 38%;
   }
 }
 

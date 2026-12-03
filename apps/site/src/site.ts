@@ -28,7 +28,6 @@ export const VIDEO_SIZE = { width: 960, height: 600 } as const;
 export type StaticPage =
   | { kind: "home"; path: "/" }
   | { kind: "product"; path: string; product: ProductKey }
-  | { kind: "plans"; path: "/piani" }
   | { kind: "contacts"; path: "/contatti" }
   | { kind: "privacy"; path: "/privacy" }
   | { kind: "terms"; path: "/termini" }
@@ -38,14 +37,13 @@ export type StaticPage =
 export const STATIC_PAGES: readonly StaticPage[] = [
   { kind: "home", path: "/" },
   ...PRODUCT_KEYS.map((product) => ({ kind: "product" as const, path: it.products[product].path, product })),
-  { kind: "plans", path: "/piani" },
   { kind: "contacts", path: "/contatti" },
   { kind: "privacy", path: "/privacy" },
   { kind: "terms", path: "/termini" },
   { kind: "betaTerms", path: "/termini-beta" },
 ];
 
-/** The file a fixed page is written to: `/` → `index.html`, `/piani` → `piani.html` (served at `/piani`). */
+/** The file a fixed page is written to: `/` → `index.html`, `/contatti` → `contatti.html` (served at `/contatti`). */
 export const fileOf = (path: string): string => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
 
 /** Absolute address of a path of the site, for canonical links, Open Graph and the sitemap. */

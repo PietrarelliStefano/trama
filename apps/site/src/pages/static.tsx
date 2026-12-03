@@ -1,5 +1,4 @@
-/** The fixed pages (home, products, plans, contacts, privacy, terms, 404), written at build time. */
-import { LIMITS as PLAN_LIMITS, type LimitValue } from "@trama/plans";
+/** The fixed pages (home, products, contacts, privacy, terms, 404), written at build time. */
 import { boardView, type BoardView } from "../board";
 import { it } from "../it";
 import { renderDocument, type Assets } from "../html";
@@ -60,6 +59,9 @@ function Home({ hero }: { hero: BoardView }) {
     <>
       <section className="hero">
         <div className="hero-text">
+          <p className="beta-note">
+            <strong>{h.beta.label}</strong> {h.beta.text}
+          </p>
           <p className="eyebrow">{h.eyebrow}</p>
           <h1>
             {h.heading.map((line, i) => (
@@ -74,9 +76,6 @@ function Home({ hero }: { hero: BoardView }) {
               {it.cta.start}
             </a>
             <span className="muted">{it.cta.noCard}</span>
-          </p>
-          <p className="beta-note">
-            <strong>{h.beta.label}</strong> {h.beta.text}
           </p>
         </div>
         <div className="hero-board">
@@ -133,13 +132,10 @@ function Home({ hero }: { hero: BoardView }) {
         ))}
       </section>
 
-      <section className="closing" aria-labelledby="piani">
+      <section className="closing" aria-labelledby="gratis">
         <div>
-          <h2 id="piani">{h.plansHeading}</h2>
-          <p>{h.plansText}</p>
-          <p>
-            <a href="/piani">{h.plansLink}</a>
-          </p>
+          <h2 id="gratis">{h.freeHeading}</h2>
+          <p>{h.freeText}</p>
         </div>
         <div>
           <h2>{h.libraryHeading}</h2>
@@ -177,70 +173,6 @@ function Product({ product }: { product: ProductKey }) {
         </a>
         <span className="muted">{it.cta.noCard}</span>
       </p>
-    </section>
-  );
-}
-
-/** A cell of the comparison: the value of a limit of Trama Board, in words. */
-export function limitText(key: keyof typeof it.plans.limits, value: LimitValue): string {
-  const t = it.plans;
-  if (typeof value === "boolean") return (t.inverted as readonly string[]).includes(key) !== value ? t.yes : t.no;
-  if (value === -1) return t.unlimited;
-  return key === "export_max_height" ? t.height(value) : String(value);
-}
-
-function Plans() {
-  const t = it.plans;
-  const board = PLAN_LIMITS.board;
-  const keys = Object.keys(t.limits) as (keyof typeof t.limits)[];
-  const tierOf = (col: string) => (col === "free" ? board.free : board.pro) ?? {};
-  return (
-    <section className="plans">
-      <h1>{t.heading}</h1>
-      <p className="lead">{t.lead}</p>
-      <table aria-label={t.tableLabel}>
-        <thead>
-          <tr>
-            <th scope="col">{t.feature}</th>
-            {t.columns.map((c) => (
-              <th key={c.key} scope="col" className={c.key === "monthly" ? "chosen" : undefined}>
-                <span className="plan-name">{c.name}</span>
-                <span className="plan-note">{c.note}</span>
-                <span className={c.key === "free" ? "plan-price" : "plan-price soon"}>
-                  {c.key === "free" ? t.free : t.price}
-                </span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {keys.map((k) => (
-            <tr key={k}>
-              <th scope="row">{t.limits[k]}</th>
-              {t.columns.map((c) => {
-                const v = tierOf(c.key)[k];
-                return <td key={c.key}>{v === undefined ? "" : limitText(k, v)}</td>;
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="actions">
-        <a className="button primary" href={APP_URL}>
-          {t.start}
-        </a>
-        <span className="muted">{it.cta.noCard}</span>
-      </p>
-      <h2>{t.othersHeading}</h2>
-      <ul className="cards">
-        {t.others.map((o) => (
-          <li key={o.name}>
-            <h3>{o.name}</h3>
-            <p>{o.text}</p>
-            <p className="muted">{t.soon}</p>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -332,13 +264,6 @@ export function renderStaticPage(page: StaticPage, assets: Assets, year?: number
         hasVideo(page.product) ? { ...opts, scripts: [assets.video] } : opts,
       );
     }
-    case "plans":
-      return renderDocument(
-        { title: it.plans.title, description: it.plans.description, path: page.path },
-        <Plans />,
-        assets,
-        opts,
-      );
     case "contacts":
       return renderDocument(
         { title: it.contacts.title, description: it.contacts.description, path: page.path },

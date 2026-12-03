@@ -13,7 +13,7 @@
 `tramafootball.com` (oggi rimanda all'app): la vetrina della suite e le pagine pubbliche che portano traffico dai motori di ricerca
 e dai social. Tre cose:
 
-1. **Pagine di presentazione**: home, una pagina per prodotto (Board, Train, Squad, Match), piani, contatti, privacy e termini del sito.
+1. **Pagine di presentazione**: home, una pagina per prodotto (Board, Train, Squad, Match), contatti, privacy, termini del sito e termini della beta (`/piani` tolta durante la beta pubblica, `PIANO_BETA_PUBBLICA.md` blocco 5).
 2. **Lavagne condivise** (`/b/<slug>`): il link che l'allenatore manda alla squadra, letto senza account, con anteprima nei messaggi
    (titolo e immagine nelle chat), mai indicizzato.
 3. **Libreria pubblica** (`/libreria`): esercizi animati scelti da Trama, consultabili senza account e indicizzati. È la leva di
@@ -41,12 +41,13 @@ Senza variabili (CI, anteprime) le funzioni rispondono con libreria vuota e «la
 
 | Rotta | Pagina | Come | Indicizzata |
 |---|---|---|---|
-| `/` | home: Trama, i quattro prodotti, payoff, «Inizia gratis» verso l'app | fissa | sì |
+| `/` | home: Trama, i quattro prodotti, payoff, riga «Beta gratuita», «Entra gratis» verso l'app (era «Inizia gratis») | fissa | sì |
 | `/lavagna-tattica` | Trama Board | fissa | sì |
 | `/programmazione-allenamento` | Trama Train | fissa | sì |
 | `/gestione-squadra` | Trama Squad | fissa | sì |
 | `/analisi-video` | Trama Match | fissa | sì |
-| `/piani` | piani (Free, Pro, Coach, Club) da `@trama/plans`; prezzi dopo la corsia 4 | fissa | sì |
+| `/piani` | **durante la beta pubblica: 308 verso la home** (`PIANO_BETA_PUBBLICA.md` blocco 5, regola nella Build Output API); torna con i prezzi alla riapertura della vendita (corsia 4) | reindirizzamento | no |
+| `/termini-beta` | termini d'uso della beta (bozza, `PIANO_BETA_PUBBLICA.md` blocco 1) | fissa | sì |
 | `/libreria` | elenco degli esercizi pubblicati, raggruppati per categoria | funzione, cache 5 min | sì |
 | `/libreria/<slug>` | un esercizio: titolo, descrizione, anteprima SVG, lettore animato, «Aprila in Trama Board» | funzione, cache 5 min | sì |
 | `/b/<slug>` | lavagna condivisa dall'app (sola lettura, play e presentazione) | funzione, cache 60 s | **no** (`noindex`, esclusa da `robots.txt`) |
@@ -165,11 +166,11 @@ Il sito usa `@trama/board-core`, `board-render`, `board-player`, `plans`, `token
   ammessa sul sito da §10) che gira in ciclo senza comandi solo mentre è sullo schermo; con «riduci movimento» resta ferma alla prima
   fase. I video brevi delle righe restano per S6.
 - **Righe alternate** per i quattro prodotti (pastiglia con icona e filetto nel colore dell'app, payoff come titolo, tre punti
-  numerati), poi i **quattro passi** su una linea verticale, le **domande frequenti** con `<details>` (niente JavaScript), piani e
-  libreria affiancati, chiusura con «Inizia gratis». Una sola azione ambra grande per schermata.
-- **Piani:** tabella Gratuito / Pro mensile («Consigliato») / Pro annuale con le righe prese da `LIMITS.board` di `@trama/plans`
+  numerati), poi i **quattro passi** su una linea verticale, le **domande frequenti** con `<details>` (niente JavaScript), «Gratis durante la beta» e
+  libreria affiancati, chiusura con «Entra gratis» (fino al 03/12: piani e «Inizia gratis»). Una sola azione ambra grande per schermata.
+- **Piani** (tolta il 03/12 con la beta pubblica, `/piani` → home con 308; resta come traccia per la riapertura della vendita): tabella Gratuito / Pro mensile («Consigliato») / Pro annuale con le righe prese da `LIMITS.board` di `@trama/plans`
   (un test controlla che ogni limite abbia la sua etichetta); prezzi «in arrivo» finché non ci sono in Paddle (S7). Coach e Club «in arrivo».
-- **Telefono:** sotto i 640 px la testata tiene libreria, piani, tema e «Accedi»; i prodotti sono nel piè di pagina e nelle righe della home.
+- **Telefono:** sotto i 640 px la testata tiene libreria, tema e «Entra gratis» (fino al 03/12: piani e «Accedi»); i prodotti sono nel piè di pagina e nelle righe della home.
 - **Lettore:** i comandi di `<trama-board-player>` seguono il tema del sito.
 - Ragione sociale nel piè di pagina: `it.footer.company`, vuota finché Stefano non la dà.
 
@@ -217,6 +218,9 @@ Fatto, senza dipendere dai prezzi:
   resta il link dell'app `#/lavagna/<slug>` (che continua a funzionare). La variabile si mette quando il dominio del sito è attivo.
 
 Aspetta la corsia 4 (V6: prezzi e piano gratuito decisi da Stefano; V7: produzione):
+
+> 03/12/2026, beta pubblica (`PIANO_BETA_PUBBLICA.md` blocco 5): `/piani` è tolta e rimanda alla home con 308, «Entra gratis» è
+> l'unico invito all'azione e nessuna pagina parla di prezzi (test). Quando la vendita riapre, la pagina si ricostruisce da qui.
 
 - prezzi veri nella tabella di `/piani` (oggi «Prezzo in arrivo») e «Scegli Pro» verso la pagina dei piani dell'app
   (`#/piani`, che esiste solo a vendita accesa). Paddle calcola i prezzi per paese (IVA compresa): sul sito si scriveranno i

@@ -50,6 +50,16 @@ jobs:
       - run: pnpm --filter trama-web e2e
         env:
           SHOTS: ${{ runner.temp }}/e2e
+      # The public beta's path (docs/PIANO_BETA_PUBBLICA.md): site with ?da=ig-bio, sign-in by email link, terms,
+      # app, with Instagram's user agents on iOS and Android and Supabase simulated in the page.
+      - run: pnpm --filter trama-site build
+      - run: pnpm --filter trama-web exec vite build --outDir dist-beta
+        env:
+          VITE_SUPABASE_URL: https://ixlkssjompsffngpelxg.supabase.co
+          VITE_SUPABASE_KEY: sb_publishable_e2e
+      - run: pnpm --filter trama-web e2e:beta
+        env:
+          SHOTS: ${{ runner.temp }}/e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
