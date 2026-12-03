@@ -51,6 +51,11 @@ export function TermsGate({ children }: { children: ReactNode }) {
   return (
     <main className="login">
       <div className="login-card stack" role="dialog" aria-labelledby="terms-title" aria-modal="true">
+        {/* The suite's mark sets the width of the card, as on the sign-in page. */}
+        <p className="wordmark" aria-hidden="true">
+          <span className="wordmark-name">{it.suite}</span>
+          <span className="wordmark-sub">{it.suiteMark}</span>
+        </p>
         <h1 className="payoff" id="terms-title">
           {it.terms.title}
         </h1>

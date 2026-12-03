@@ -6,6 +6,9 @@ function signInReason(msg: string): string {
   if (/signups? not allowed|not allowed for this instance/i.test(msg)) return "questo account non è abilitato.";
   if (/access[_ ]denied|cancel/i.test(msg)) return "accesso annullato.";
   if (/provider is not enabled|unsupported provider/i.test(msg)) return "l'accesso con Google non è ancora attivo.";
+  // The email's link (docs/PIANO_BETA_PUBBLICA.md, block 2), opened late or twice.
+  if (/expired|invalid.*(token|otp|link)/i.test(msg))
+    return "il link dell'email non è valido o è scaduto. Chiedi una nuova email qui sotto.";
   return msg;
 }
 
@@ -1893,6 +1896,32 @@ export const it = {
     copy: "Copia il link",
     copied: "Link copiato: incollalo in Safari o Chrome",
     tryAnyway: "Prova comunque con Google",
+  },
+  /** Sign-in with a link by email (docs/PIANO_BETA_PUBBLICA.md, block 2). */
+  email: {
+    title: "Accedi con l'email",
+    label: "La tua email",
+    placeholder: "nome@esempio.it",
+    send: "Mandami il link",
+    or: "oppure con un link via email, senza password:",
+    inAppHint: (app: string) =>
+      `Dal browser di ${app} entri con l'email: ti mandiamo un link e un codice di 6 cifre, senza password.`,
+    otherWays: "Altri modi per entrare",
+    sent: (email: string) =>
+      `Ti abbiamo scritto a ${email}. Apri il link dell'email, oppure scrivi qui il codice di 6 cifre che trovi nella stessa email.`,
+    codeLabel: "Codice dell'email",
+    codeForm: "Entra con il codice",
+    enter: "Entra",
+    resend: "Rimanda l'email",
+    resendIn: (s: number) => `Rimanda tra ${s} s`,
+    change: "Usa un'altra email",
+    errors: {
+      invalid: "Controlla l'indirizzo email: sembra incompleto.",
+      rate: "Troppe richieste in poco tempo: aspetta un minuto e riprova.",
+      expired: "Il codice o il link non è valido o è scaduto: chiedi una nuova email.",
+      disabled: "L'accesso con l'email non è ancora attivo.",
+      other: (msg: string) => `Non è andata: ${msg}`,
+    },
   },
   /** Terms of the public beta, at the first sign-in (docs/PIANO_BETA_PUBBLICA.md, block 1). */
   terms: {
