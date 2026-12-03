@@ -256,6 +256,32 @@ function Text({ heading, paragraphs }: { heading: string; paragraphs: readonly s
   );
 }
 
+type LegalText = {
+  heading: string;
+  updated: string;
+  intro: string;
+  sections: readonly { heading: string; paragraphs: readonly string[] }[];
+};
+
+/** Privacy and the beta's terms: a heading, the version line, then numbered-free sections. */
+function Legal({ doc }: { doc: LegalText }) {
+  return (
+    <section className="text legal">
+      <h1>{doc.heading}</h1>
+      <p className="muted">{doc.updated}</p>
+      <p>{doc.intro}</p>
+      {doc.sections.map((s) => (
+        <section key={s.heading}>
+          <h2>{s.heading}</h2>
+          {s.paragraphs.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </section>
+      ))}
+    </section>
+  );
+}
+
 const organization = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -329,7 +355,7 @@ export function renderStaticPage(page: StaticPage, assets: Assets, year?: number
     case "privacy":
       return renderDocument(
         { title: it.privacy.title, description: it.privacy.description, path: page.path },
-        <Text heading={it.privacy.heading} paragraphs={it.privacy.paragraphs} />,
+        <Legal doc={it.privacy} />,
         assets,
         opts,
       );
@@ -337,6 +363,13 @@ export function renderStaticPage(page: StaticPage, assets: Assets, year?: number
       return renderDocument(
         { title: it.terms.title, description: it.terms.description, path: page.path },
         <Text heading={it.terms.heading} paragraphs={it.terms.paragraphs} />,
+        assets,
+        opts,
+      );
+    case "betaTerms":
+      return renderDocument(
+        { title: it.betaTerms.title, description: it.betaTerms.description, path: page.path },
+        <Legal doc={it.betaTerms} />,
         assets,
         opts,
       );
