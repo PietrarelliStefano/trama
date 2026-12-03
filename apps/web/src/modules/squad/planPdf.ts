@@ -54,9 +54,9 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
   const num = (id: string) => byId.get(id)?.number ?? null;
   const label = (id: string) => byId.get(id)?.label ?? "";
 
-  const font = (family: "text" | "display" | "extra", style: "normal" | "bold" = "bold") =>
+  const font = (family: "text" | "title" | "display" | "extra", style: "normal" | "bold" = "bold") =>
     doc.setFont(
-      family === "text" ? F.text : family === "display" ? F.display : F.displayExtra,
+      family === "text" ? F.text : family === "title" ? F.title : family === "display" ? F.display : F.displayExtra,
       family === "text" ? style : "bold",
     );
 
@@ -99,10 +99,10 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
     doc.setFontSize(big ? 9 : 8);
     doc.setTextColor(ui.dark.accentText);
     doc.text(T(t.kicker.toUpperCase()), M, big ? 9 : 6.5);
-    font("extra");
+    font("title");
     doc.setTextColor(ui.dark.text);
-    doc.setFontSize(big ? 26 : 13);
-    doc.text(T(input.title.toUpperCase()), M, big ? 21 : 12.5);
+    doc.setFontSize(big ? 22 : 12);
+    doc.text(T(input.title), M, big ? 21 : 12.5);
     if (big) {
       font("text", "normal");
       doc.setFontSize(9.5);
@@ -113,10 +113,10 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
   };
 
   const sectionTitle = (text: string, y: number) => {
-    font("extra");
-    doc.setFontSize(14);
+    font("title");
+    doc.setFontSize(13);
     doc.setTextColor(ui.light.text);
-    doc.text(T(text.toUpperCase()), M, y);
+    doc.text(T(text), M, y);
     doc.setFillColor(ui.light.accent);
     doc.rect(M, y + 1.6, 18, 1, "F");
     return y + 7;
@@ -177,10 +177,10 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
   const rx = px + pw + 8;
   const rw = W - M - rx;
   let ry = py + 4;
-  font("extra");
-  doc.setFontSize(14);
+  font("title");
+  doc.setFontSize(13);
   doc.setTextColor(ui.light.text);
-  doc.text(T(t.bench.toUpperCase()), rx, ry);
+  doc.text(T(t.bench), rx, ry);
   doc.setFillColor(ui.light.accent);
   doc.rect(rx, ry + 1.6, 14, 1, "F");
   ry += 9;
@@ -201,10 +201,10 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
   }
   if (input.penalties.length) {
     ry += 6;
-    font("extra");
-    doc.setFontSize(14);
+    font("title");
+    doc.setFontSize(13);
     doc.setTextColor(ui.light.text);
-    doc.text(T(t.penalties.toUpperCase()), rx, ry);
+    doc.text(T(t.penalties), rx, ry);
     doc.setFillColor(ui.light.accent);
     doc.rect(rx, ry + 1.6, 14, 1, "F");
     ry += 9;
@@ -245,10 +245,10 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
       doc.rect(M, y - 4, W - 2 * M, h, "F");
       doc.setFillColor(ui.light.accent);
       doc.rect(M, y - 4, 1.6, h, "F");
-      font("display");
-      doc.setFontSize(11);
+      font("title");
+      doc.setFontSize(10.5);
       doc.setTextColor(ui.light.accentText);
-      doc.text(T(c.title.toUpperCase()), M + 5, y + 1);
+      doc.text(T(c.title), M + 5, y + 1);
       font("text", "normal");
       doc.setFontSize(10);
       doc.setTextColor(ui.light.text);
@@ -275,10 +275,10 @@ export async function planPdf(input: PlanPdfInput): Promise<Blob> {
       const ihgt = d.image ? iwid * d.image.ratio : 0;
       const h = 9 + ihgt + note.length * 4.4 + 6;
       if (i > 0) ensure(h);
-      font("display");
-      doc.setFontSize(12);
+      font("title");
+      doc.setFontSize(11.5);
       doc.setTextColor(ui.light.text);
-      doc.text(T(d.title.toUpperCase()), M, y + 2);
+      doc.text(T(d.title), M, y + 2);
       y += 6;
       if (d.image) {
         doc.addImage(d.image.url, "PNG", M + (maxW - iwid) / 2, y, iwid, ihgt, undefined, "FAST");

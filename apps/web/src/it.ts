@@ -1417,7 +1417,7 @@ export const it = {
         download: "Scarica",
         close: "Chiudi",
         eyebrow: (team: string) => `${team} · Convocazione`,
-        against: (opponent: string) => `contro ${opponent}`,
+        against: (opponent: string) => `Contro ${opponent}`,
         noOpponent: "Partita",
         at: (time: string) => `ore ${time}`,
         meet: (time: string, place: string) =>

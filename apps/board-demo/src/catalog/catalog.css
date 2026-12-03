@@ -16,7 +16,8 @@ body {
 }
 .cat-group {
   margin: var(--trama-space-6) 0 0;
-  font: var(--trama-type-section-weight) 1.5rem / 1 var(--trama-font-display);
+  font: var(--trama-type-section-weight) 1.5rem / 1 var(--trama-font-title);
+  font-stretch: 100%;
 }
 .cat-block {
   padding: var(--trama-space-4);

@@ -13,8 +13,8 @@ export interface FontSource {
   unicodeRange?: string;
 }
 
-/** Families drawn by the exports (BRAND §4): board, captions, cards. */
-export const EXPORT_FAMILIES = ["Inter", "Barlow Condensed"] as const;
+/** Families drawn by the exports (BRAND §4, §13): board, captions, cards; Archivo for the titles from I4. */
+export const EXPORT_FAMILIES = ["Inter", "Barlow Condensed", "Archivo Variable"] as const;
 
 const unquote = (v: string) => v.trim().replace(/^["']|["']$/g, "");
 

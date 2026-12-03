@@ -97,7 +97,7 @@ input[type="range"] { flex: 1 1 160px; accent-color: var(--_accent); }
 }
 .phases button {
   border: 0; border-radius: 0; min-width: 0; flex: 1 1 0; padding: 4px 6px; white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis; border-bottom: 3px solid transparent; font: 700 0.95em ${font.display}; text-transform: uppercase;
+  text-overflow: ellipsis; border-bottom: 3px solid transparent; font: 600 0.95em ${font.title}; font-stretch: 100%;
 }
 .phases button:last-child { padding-right: ${cut.md + 6}px; }
 .phases button[aria-current="step"] { background: ${card.phaseBlock}; color: ${card.phaseInk}; border-bottom-color: var(--_accent); }

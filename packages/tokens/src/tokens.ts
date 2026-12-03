@@ -249,8 +249,9 @@ export const googleButton = {
 /** Fonts (BRAND §4): bundled from @fontsource (`fonts.css`), never from a CDN. */
 export const font = {
   /**
-   * Barlow Condensed: canvas, exports and the shirt numbers on the pitch until I4/I8 move them; in the pages only for
-   * the wordmark and the broadcast bars (identity 3.0, BRAND §13).
+   * Barlow Condensed (identity 3.0, BRAND §4 and §13): the wordmark, the Regia bars (eyebrows, numbered banner),
+   * numbers and texts on the pitch, phase number and clock of the player, figures in canvases and PDFs. Titles are
+   * Archivo (`title`) since I4; the e2e keeps the condensed letters to a closed list.
    */
   display: "'Barlow Condensed', 'Arial Narrow', Arial, sans-serif",
   /** Identity 3.0: titles, sections, navigation and dialogs. Archivo at full width. */

@@ -199,9 +199,8 @@ label.button.primary {
   background: var(--panel);
   box-shadow: inset 6px 0 0 var(--accent);
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
-  font: 800 1.6rem/1 var(--trama-font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: var(--trama-type-section-weight) 1.6rem/1 var(--trama-font-title);
+  font-stretch: 100%;
 }
 .notice {
   margin: 0;
@@ -374,10 +373,9 @@ input[type="checkbox"] {
 }
 .export legend {
   padding: 0;
-  font-family: var(--trama-font-display);
+  font-family: var(--trama-font-title);
+  font-stretch: 100%;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
   font-size: 13px;
 }
@@ -491,9 +489,8 @@ input[type="checkbox"] {
 .payoff {
   margin: 0;
   text-wrap: balance;
-  font: 700 1.6rem/1.08 var(--trama-font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  font: var(--trama-type-section-weight) 1.6rem/1.08 var(--trama-font-title);
+  font-stretch: 100%;
   color: var(--ink);
 }
 /* Sign-in: the standard Google button (Google's branding guidelines, light version; 24/11). */
@@ -1070,7 +1067,8 @@ ul.ratings button.on {
   padding-left: 8px;
 }
 .facts b {
-  font: 800 1.6rem/1.1 var(--trama-font-display, sans-serif);
+  font: 800 1.6rem/1.1 var(--trama-font-figures);
+  font-stretch: 62%;
 }
 .facts span {
   color: var(--muted);
@@ -1150,7 +1148,8 @@ ul.evaluations {
 }
 .tile-num {
   grid-row: span 2;
-  font: 800 1.6rem/1 var(--trama-font-display, sans-serif);
+  font: 800 1.6rem/1 var(--trama-font-figures);
+  font-stretch: 62%;
   align-self: center;
 }
 .tile-status {
@@ -1175,7 +1174,8 @@ ul.evaluations {
   font-size: 1.125rem;
 }
 .field-clock {
-  font: 800 4.5rem/1 var(--trama-font-display, sans-serif);
+  font: 800 4.5rem/1 var(--trama-font-figures);
+  font-stretch: 62%;
   font-variant-numeric: tabular-nums;
   min-width: 5ch;
   flex: 1 1 auto;
@@ -1258,7 +1258,8 @@ body:not(:has(.tu-rail)) .assistant {
   justify-content: center;
   gap: 16px;
   margin: 8px 0 16px;
-  font: 800 1.6rem/1.1 var(--trama-font-display);
+  font: 800 1.6rem/1.1 var(--trama-font-figures);
+  font-stretch: 62%;
   text-transform: uppercase;
 }
 .report-score b {
@@ -1610,7 +1611,8 @@ dialog {
 }
 .shirt-no {
   min-width: 2ch;
-  font: 800 1.6rem/1 var(--trama-font-display);
+  font: 800 1.6rem/1 var(--trama-font-figures);
+  font-stretch: 62%;
   color: var(--prod, var(--accent-text));
   text-align: right;
 }

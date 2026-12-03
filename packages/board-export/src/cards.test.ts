@@ -98,8 +98,8 @@ describe("title card", () => {
       expect(calls.slice(0, 2)).toEqual([["save"], ["setTransform", 1, 0, 0, 1, 0, 0]]);
       expect(calls).toContainEqual(["fillRect", 0, 0, width, height]);
       const joined = texts.map((t) => t.text).join(" ");
-      expect(joined).toContain("USCITA");
-      expect(joined).toContain("4-3-3 CONTRO 4-4-2");
+      expect(joined).toContain("Uscita");
+      expect(joined).toContain("4-3-3 contro 4-4-2");
       for (const t of texts) {
         expect(t.x).toBeGreaterThanOrEqual(0);
         expect(t.x).toBeLessThan(width);
@@ -107,7 +107,7 @@ describe("title card", () => {
         expect(t.y).toBeLessThan(height);
       }
       // The subtitle in the club colour, lifted when too dark to read on the background.
-      const sub = String(texts.find((t) => t.text === "4-3-3 CONTRO 4-4-2")!.fill);
+      const sub = String(texts.find((t) => t.text === "4-3-3 contro 4-4-2")!.fill);
       expect(luminance(sub)).toBeGreaterThan(luminance(look.accent));
       expect(contrast(sub, look.background)).toBeGreaterThanOrEqual(4.5);
     }
@@ -176,8 +176,8 @@ describe("line-up card", () => {
         expect(y as number).toBeGreaterThan(p.y);
         expect(y as number).toBeLessThan(p.y + p.h);
       }
-      expect(texts.map((t) => t.text)).toEqual(expect.arrayContaining(["4-3-3", "SQUADRA A", "1"]));
-      expect(texts.filter((t) => t.text.startsWith("GIOCATORE")).length).toBeGreaterThanOrEqual(11);
+      expect(texts.map((t) => t.text)).toEqual(expect.arrayContaining(["4-3-3", "Squadra A", "1"]));
+      expect(texts.filter((t) => t.text.startsWith("Giocatore")).length).toBeGreaterThanOrEqual(11);
     }
   });
 

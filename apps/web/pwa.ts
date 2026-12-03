@@ -26,7 +26,7 @@ const ON_REQUEST = [
   /board-export\/src\/video\.ts$/,
 ];
 const onRequest = (id: string) => ON_REQUEST.some((r) => r.test(id));
-const PDF_FONT = /^assets\/(Inter|BarlowCondensed)_[^/]+\.ttf$/;
+const PDF_FONT = /^assets\/(Inter|BarlowCondensed|Archivo)_[^/]+\.ttf$/;
 /** The video export worker (board-export, with its own copy of the muxers): on request too (C6). */
 const VIDEO_WORKER = /^assets\/video\.worker-[^/]+\.js$/;
 

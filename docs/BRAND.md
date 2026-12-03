@@ -97,9 +97,10 @@ Regole: **mai l'ambra come colore di una squadra**; numeri ed etichette sui disc
 
 | Uso | Carattere | Pesi |
 |---|---|---|
-| Titoli di pagina e di sezione, navigazione, finestre (3.0, §13) | **Archivo** a larghezza piena (asse `wdth` 100%) | 680 |
+| Titoli di pagina e di sezione, navigazione, finestre, titolo e pannelli dell'editor, schede del player (3.0, §13, I4) | **Archivo** a larghezza piena (asse `wdth` 100%), come scritti, mai in maiuscolo | 680 (600 le schede) |
+| Titoli nei canvas (cartello iniziale, formazione, avversario della convocazione) e nei PDF (seduta, lavagna, piano gara) (I4) | **Archivo** a larghezza piena; nei PDF il TTF statico 700 (`fonts/pdf/Archivo_700Bold.ttf`, jsPDF non legge l'asse) | 700 |
 | Cifre grandi, giorni MD, banner, numeri di fase (3.0, §13) | **Archivo** al 62% di larghezza, cifre tabellari | 700–800 |
-| Marchio, barre di regia; canvas, export e numeri sul campo finché I4/I8 non li spostano | **Barlow Condensed** | 700, 800 (maiuscolo per nomi e intestazioni) |
+| Marchio, barre di regia (occhielli dei cartelli e dei PDF, banner numerato della fase), numeri sui dischi e testi sul campo, numero di fase e tempo nel player, cifre nei canvas e nei PDF, data e ora della convocazione | **Barlow Condensed** | 700, 800 |
 | Tutto il resto dell'interfaccia, documenti, PDF | **Inter** | 400, 500, 600, 700 |
 | Numeri tabellari, dati, codice | Inter con `font-variant-numeric: tabular-nums` (JetBrains Mono solo per codice) | |
 
@@ -147,8 +148,8 @@ Il filetto ambra della v2 è abbandonato: a metà altezza sembrava un testo barr
 
 ## 7. Video e social
 
-- Cartello iniziale: nome della lavagna in Barlow Condensed 800 maiuscolo su fondo Lavagna, filetto ambra, stemma del club
-  (Pro) o marchio Trama. Da I8 (§13): titolo in Archivo su fondo grafite, campo Trama.
+- Cartello iniziale: nome della lavagna in Archivo 700 come scritto (da I4; prima Barlow Condensed 800 maiuscolo) su fondo Lavagna,
+  occhiello di regia in Barlow, filetto ambra, stemma del club (Pro) o marchio Trama. Da I8 (§13): fondo grafite, campo Trama.
 - Social 9:16 (3.0, scelta e1): campo Trama, cartello in Archivo, banner numerato, Faro, marchio piccolo; mai fondo verde con l'arancio.
 - Sottotitolo della fase in pillola scura, Inter 600.
 - Banner numerato (da Trama Match): blocco del colore della squadra con il logo, numero a due cifre.
@@ -264,7 +265,7 @@ Regole: stili solo dalle variabili `--trama-*` e classi con il prefisso `tu-` (t
 | Social (e1) | export 9:16 di Board su fondo grafite con il campo Trama, cartello in Archivo, banner numerato, Faro, marchio piccolo (I8) | «quello che vedi lo fai tu»; lontano dal verde con l'arancio dei concorrenti |
 
 Regole che si aggiungono:
-- Il condensato (Archivo al 62% o Barlow) solo nei posti ammessi: cifre grandi, giorni MD, banner, numeri di fase, cartelli video, marchio. L'elenco chiuso diventa un controllo e2e in I4.
+- Il condensato (Archivo al 62% o Barlow) solo nei posti ammessi: cifre grandi, giorni MD, banner, numeri di fase, cartelli video, marchio. L'elenco chiuso è un controllo dell'e2e dell'app dal 03/12 (I4, `CONDENSED_OK` in `apps/web/e2e/app.mjs`: pagine a 390 e 1280 px, editor e player con i loro shadow DOM); un componente fuori elenco fa fallire la prova.
 - Nessuna sfumatura colorata in testa alle pagine e nessun segno obliquo davanti ai titoli (inventario I0, N3 e D6): il segno resta dove marca una fase, la partita o il ciclo corrente.
 - Lavagne già salvate: tengono il loro aspetto (`surface` e colori delle squadre). Fatto in I3 il 03/12: superficie `trama` in `board/4`, migrazione 3 → 4 che cambia solo la versione, test; nell'editor «Trama» è la prima superficie e quella di prima resta «erba». Le importazioni da TrainMind restano a strisce.
 - I candidati non scelti restano solo nella tavola (`packages/tokens/src/identity-draft.ts`, che nessuna app legge).

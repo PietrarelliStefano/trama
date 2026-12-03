@@ -127,7 +127,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   border-radius: 0; clip-path: ${cutRight(cut.md)}; box-shadow: inset 6px 0 0 var(--_accent), var(--_shadow);
 }
 .title input {
-  font: 700 16px/1 ${font.text};
+  font: 680 16px/1 ${font.title}; font-stretch: 100%;
   color: var(--_ink); background: transparent; border: 0; min-width: 120px; width: 22ch; max-width: 40vw;
   padding: 6px 0; text-overflow: ellipsis;
 }
@@ -175,7 +175,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 /* Panel heading as a broadcast bar: amber rule on the left, in lower case (plan 2.0, T10). */
 .inspector h3 {
   margin: -12px -14px 0; padding: 12px 14px 12px 20px; background: var(--_glass-solid); box-shadow: inset 6px 0 0 var(--_accent);
-  font: 700 15px/1.2 ${font.text};
+  font: 680 15px/1.2 ${font.title}; font-stretch: 100%;
 }
 .inspector h3:not(:first-child) { margin-top: 6px; }
 .inspector h4, .flyout h4 { margin: 4px 0 0; font-size: 0.8rem; color: var(--_muted); font-weight: 600; }

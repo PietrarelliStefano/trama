@@ -26,10 +26,13 @@ import { mix, type ExportLook } from "./theme";
 const DISPLAY = (size: number) => `700 ${size}px ${font.display}`;
 const HEAVY = (size: number) => `800 ${size}px ${font.display}`;
 const TEXT = (size: number) => `400 ${size}px ${font.text}`;
+/** Identity 3.0 (BRAND §13, I4): titles, team and player names in Archivo, as typed; Barlow stays for the
+ * Regia bars (eyebrow, numbered banner) and the figures. */
+const TITLE = (size: number) => `700 ${size}px ${font.title}`;
 const TEXT_BOLD = (size: number) => `600 ${size}px ${font.text}`;
 
 /** Fonts used by cards and banner, to load before the first frame. */
-export const CARD_FONTS = [DISPLAY(40), HEAVY(40), TEXT(40), TEXT_BOLD(40)];
+export const CARD_FONTS = [DISPLAY(40), HEAVY(40), TEXT(40), TEXT_BOLD(40), TITLE(40)];
 
 const measurer =
   (ctx: Ctx2D, style: (size: number) => string): Measure =>
@@ -147,10 +150,8 @@ export function drawTitleCard(ctx: Ctx2D, info: TitleCardInfo, w: number, h: num
   // Either way the block of texts (and crest) is centred vertically.
   const left = (wide ? 120 / 1920 : 0.09) * w;
   const column = wide ? (860 / 1920) * w : w - 2 * left;
-  const title = fitText(info.title.toUpperCase(), column, (wide ? 190 : 150) * s, measurer(ctx, HEAVY), 2, 0.4);
-  const sub = info.subtitle.trim()
-    ? fitText(info.subtitle.toUpperCase(), column, 84 * s, measurer(ctx, DISPLAY), 2, 0.5)
-    : null;
+  const title = fitText(info.title, column, (wide ? 170 : 136) * s, measurer(ctx, TITLE), 2, 0.4);
+  const sub = info.subtitle.trim() ? fitText(info.subtitle, column, 72 * s, measurer(ctx, TITLE), 2, 0.5) : null;
   const body = info.text.trim() ? fitText(info.text, column, 30 * s, measurer(ctx, TEXT), 2, 0.7) : null;
   const titleLine = title.fontSize * 0.95;
   // Vertical steps from one baseline to the next.
@@ -187,14 +188,14 @@ export function drawTitleCard(ctx: Ctx2D, info: TitleCardInfo, w: number, h: num
   // Title: large, two lines at most, then smaller.
   y += toTitle;
   ctx.fillStyle = card.title;
-  ctx.font = HEAVY(title.fontSize);
+  ctx.font = TITLE(title.fontSize);
   title.lines.forEach((line, k) => ctx.fillText(line, left, y + k * titleLine));
   y += titleRows;
 
   if (sub) {
     y += toSub;
     ctx.fillStyle = accentText(look);
-    ctx.font = DISPLAY(sub.fontSize);
+    ctx.font = TITLE(sub.fontSize);
     sub.lines.forEach((line, k) => ctx.fillText(line, left, y + k * sub.fontSize * 0.95));
     y += subRows;
   }
@@ -449,11 +450,11 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
   ctx.fillStyle = accent;
   if (c.formation) ctx.fillText(c.formation, right, headerMid + 66 * s);
 
-  const team = c.team.toUpperCase();
+  const team = c.team;
   ctx.textAlign = "left";
   ctx.fillStyle = card.title;
   const room = right - formationWidth - textX - (c.formation ? 40 * s : 0);
-  ctx.font = HEAVY(sizeToFit(ctx, HEAVY, [team], (wide ? 92 : 80) * s, Math.max(1, room)));
+  ctx.font = TITLE(sizeToFit(ctx, TITLE, [team], (wide ? 80 : 68) * s, Math.max(1, room)));
   ctx.fillText(team, textX, headerMid + 66 * s);
 
   drawLineupPitch(ctx, p, s, look);
@@ -467,7 +468,7 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
     const [cx, cy] = onPitch(p, pl.x, pl.y);
     return { pl, cx, cy };
   });
-  const nameWidth = measurer(ctx, DISPLAY);
+  const nameWidth = measurer(ctx, TITLE);
   for (const { pl, cx, cy } of at) {
     ctx.save();
     ctx.shadowColor = card.shadow;
@@ -495,14 +496,14 @@ export function drawLineupCard(ctx: Ctx2D, c: LineupInfo, w: number, h: number, 
     let room = Math.min(260 * s, 2 * Math.min(cx - p.x, p.x + p.w - cx) - 12 * s);
     for (const o of at)
       if (o.pl !== pl && Math.abs(o.cy - cy) < r + LINEUP_NAME * s) room = Math.min(room, Math.abs(o.cx - cx) - 14 * s);
-    const fit = fitText(pl.name.toUpperCase(), Math.max(60 * s, room), LINEUP_NAME * s, nameWidth, 2, 0.66);
+    const fit = fitText(pl.name, Math.max(60 * s, room), LINEUP_NAME * s * 0.9, nameWidth, 2, 0.66);
     const lineH = fit.fontSize * 1.02;
     // Under the disc (also past the pitch's edge, inside the frame); above it when there is no room.
     const below = cy + r + 12 * s + lineH * fit.lines.length <= Math.min(h - 24 * s, p.y + p.h + 40 * s);
     const first = below ? cy + r + 8 * s + fit.fontSize * 0.86 : cy - r - 12 * s - lineH * (fit.lines.length - 1);
     ctx.save();
     ctx.textAlign = "center";
-    ctx.font = DISPLAY(fit.fontSize);
+    ctx.font = TITLE(fit.fontSize);
     ctx.shadowColor = card.shadow;
     ctx.shadowBlur = 6 * s;
     ctx.shadowOffsetY = 1 * s;

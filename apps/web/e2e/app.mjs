@@ -63,6 +63,65 @@ const amberControls = (page) =>
     return found;
   });
 /**
+ * Identity 3.0 (I4): the condensed letters (Barlow, or Archivo under 100 % width) only in a closed list of
+ * components: figures, shirt and phase numbers, MD days, banners and the mark. Anything else fails. Walks the
+ * board's Web Components too. Returns «selector: text» of the offenders.
+ */
+const CONDENSED_OK = [
+  // Figures and numbers.
+  ".tu-stepper-input",
+  ".tu-profile-value",
+  ".tu-shirt",
+  ".tu-step-num",
+  ".tu-duration-text",
+  ".tu-lineup-num",
+  ".tu-match-hero-count",
+  ".tu-stat-value",
+  ".facts b",
+  ".tile-num",
+  ".field-clock",
+  ".report-score",
+  ".shirt-no",
+  // MD days.
+  ".tu-profile-label",
+  ".tu-week-day-wd",
+  ".tu-week-day-num",
+  ".tu-week-day-today",
+  // The mark.
+  ".tu-rail-mark",
+  ".wordmark",
+  // Numbers and labels drawn on the pitch (SVG of the board and its thumbnails).
+  "svg text",
+  // In the player: phase number and clock.
+  ".caption .num",
+  ".time",
+].join(", ");
+const condensedOutside = (page) =>
+  page.evaluate((allowed) => {
+    const found = [];
+    const width = (v) =>
+      v.endsWith("%")
+        ? parseFloat(v)
+        : ({ "ultra-condensed": 50, "extra-condensed": 62.5, condensed: 75, "semi-condensed": 87.5 }[v] ?? 100);
+    const walk = (root) => {
+      for (const el of root.querySelectorAll("*")) {
+        if (el.shadowRoot) walk(el.shadowRoot);
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const st = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || st.visibility === "hidden") continue;
+        const first = st.fontFamily.split(",")[0].replace(/["']/g, "").trim();
+        const condensed = /Barlow/.test(first) || (/Archivo/.test(first) && width(st.fontStretch) < 100);
+        if (condensed && !el.closest(allowed))
+          found.push(
+            `${el.tagName.toLowerCase()}.${[...el.classList].join(".")}: ${el.textContent.trim().slice(0, 24)}`,
+          );
+      }
+    };
+    walk(document);
+    return [...new Set(found)];
+  }, CONDENSED_OK);
+/**
  * E8: the suite's Select. On a computer a button opens the suite's list (click on the option); on a phone, or for a
  * native select of the board's Web Components, `selectOption`. `choice` as for `selectOption`: a value or a label,
  * `{ label }`, `{ index }`. `loc` may be the button or the native select beside it; a label finds the button, the list
@@ -174,6 +233,8 @@ try {
   await page.waitForSelector(".tu-save.is-saved", { timeout: 5000 });
   check(true, "salvataggio automatico dopo la modifica");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-board.png` });
+  const condensedBoard = await condensedOutside(page);
+  check(condensedBoard.length === 0, `editor: condensato solo nei posti ammessi ${condensedBoard.join(" | ")}`);
 
   {
     const amber = await amberControls(page);
@@ -185,6 +246,8 @@ try {
   await page.locator(".tu-segment", { hasText: "Anteprima" }).click();
   check(await page.locator("trama-board-player").isVisible(), "«Anteprima» riproduce la lavagna con il player");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-player.png` });
+  const condensedPlayer = await condensedOutside(page);
+  check(condensedPlayer.length === 0, `player: condensato solo nei posti ammessi ${condensedPlayer.join(" | ")}`);
   await page.locator(".tu-segment", { hasText: "Modifica" }).click();
   // Phase camera (board/3): chosen in the phase's panel, saved in the board, followed in «Riproduci» and videos.
   await page.locator("trama-board-editor").getByLabel("Telecamera (Riproduci e video)").selectOption("ball2");
@@ -2365,6 +2428,7 @@ try {
   const sideways = [];
   // E1: one page header in every page, and its title never in capitals (the 2.0 rule: lower case).
   const loudTitles = [];
+  const condensedPages = new Set();
   for (const [name, hash] of phonePages) {
     await page.evaluate((h) => (location.hash = h), hash);
     await page.waitForTimeout(600);
@@ -2377,8 +2441,13 @@ try {
       return { text: h.textContent, loud: /\p{L}{2}/u.test(shown) && shown === shown.toUpperCase() };
     });
     if (title.missing || title.loud) loudTitles.push(`${name}: ${title.missing ? "senza PageHeader" : title.text}`);
+    for (const c of await condensedOutside(page)) condensedPages.add(`${name}: ${c}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-${name}.png`, fullPage: true });
   }
+  check(
+    condensedPages.size === 0,
+    `a 390 px condensato solo nei posti ammessi (cifre, giorni MD, banner, marchio) ${[...condensedPages].slice(0, 12).join(" | ")}`,
+  );
   check(sideways.length === 0, `a 390 px nessuna pagina scorre in orizzontale ${sideways.join(", ")}`);
   check(
     loudTitles.length === 0,
@@ -2456,6 +2525,7 @@ try {
   const smallTargets = new Set();
   const loudActions = [];
   const scrolls = [];
+  const condensedDesk = new Set();
   let textsChecked = 0;
   for (const width of [390, 820, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 860 });
@@ -2464,6 +2534,7 @@ try {
       await page.waitForTimeout(600);
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (extra > 0) scrolls.push(`${name}@${width} (+${extra} px)`);
+      if (width === 1280) for (const c of await condensedOutside(page)) condensedDesk.add(`${name}: ${c}`);
       if (SHOTS) {
         mkdirSync(`${SHOTS}/t11`, { recursive: true });
         await page.screenshot({ path: `${SHOTS}/t11/${name}-${width}.png`, fullPage: true });
@@ -2549,6 +2620,10 @@ try {
     }
   }
   check(scrolls.length === 0, `a 390, 820 e 1280 px, tema chiaro, nessuna pagina scorre di lato ${scrolls.join(", ")}`);
+  check(
+    condensedDesk.size === 0,
+    `a 1280 px condensato solo nei posti ammessi ${[...condensedDesk].slice(0, 12).join(" | ")}`,
+  );
   check(textsChecked > 1000, `contrasto misurato su ${textsChecked} testi`);
   check(
     lowContrast.size === 0,
