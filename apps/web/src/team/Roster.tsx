@@ -13,8 +13,8 @@ import {
   EmptyState,
   Field,
   FormGrid,
-  IconButton,
   Input,
+  Menu,
   Notice,
   PlayerNumber,
   Section,
@@ -25,7 +25,6 @@ import {
   type Column,
   type Status,
 } from "@trama/ui";
-import { X } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { it } from "../it";
 import { core } from "../store";
@@ -303,17 +302,15 @@ export function Roster({ team }: { team: Team }) {
       header: "",
       actions: true,
       cell: ({ player }) => (
-        <>
-          <Button size="sm" onClick={() => setEditing(player)}>
-            {it.roster.editShort}
-          </Button>
-          <IconButton
-            size="sm"
-            icon={X}
-            label={`${it.roster.remove}: ${playerName(player)}`}
-            onClick={() => void remove(player)}
-          />
-        </>
+        // One menu per row instead of two buttons repeated on every line (I7, anti-template N8).
+        <Menu
+          size="sm"
+          label={it.roster.moreOf(playerName(player))}
+          items={[
+            { label: it.roster.editShort, onSelect: () => setEditing(player) },
+            { label: it.roster.remove, danger: true, onSelect: () => void remove(player) },
+          ]}
+        />
       ),
     },
   ];

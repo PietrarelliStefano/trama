@@ -1724,6 +1724,7 @@ export const it = {
     count: (n: number) => (n === 1 ? "1 giocatore" : `${n} giocatori`),
     today: "Oggi",
     editShort: "Modifica",
+    moreOf: (name: string) => `Altre azioni: ${name}`,
     statusShort: "Stato e scheda",
     roles: { GK: "Portiere", DEF: "Difensore", MID: "Centrocampista", FWD: "Attaccante" },
     rolesPlural: { GK: "Portieri", DEF: "Difensori", MID: "Centrocampisti", FWD: "Attaccanti" },

@@ -311,11 +311,23 @@ svg[class~="lucide"],
   text-decoration-color: currentColor;
 }
 
+/* Plain information is a note in the margin (a thin rule, quiet text); warnings and errors keep their box. */
 .tu-notice {
   margin: 0;
+  max-width: 80ch;
+  padding: 2px 0 2px var(--trama-space-3);
+  border-left: 2px solid var(--trama-line);
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+  line-height: var(--trama-type-text-line);
+}
+.tu-notice--warn,
+.tu-notice--error {
+  max-width: none;
   padding: var(--trama-space-2) var(--trama-space-3);
-  border-left: 3px solid var(--trama-slate);
+  border-left-width: 3px;
   background: var(--trama-surface2);
+  color: var(--trama-text);
   font-size: var(--trama-type-text-size);
 }
 .tu-notice--warn {
@@ -742,15 +754,6 @@ svg[class~="lucide"],
   color: var(--trama-text-muted);
   font: 600 var(--trama-type-label-size) / 1 var(--trama-font-text);
 }
-/* The product's colour only in the slanted mark beside the breadcrumb (plan E1), as beside the section titles. */
-.tu-eyebrow::before {
-  content: "";
-  flex: none;
-  width: 12px;
-  height: 10px;
-  background: var(--prod, var(--trama-text-muted));
-  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
-}
 .tu-page-title {
   margin: 0;
   font: var(--trama-type-page-weight) var(--trama-type-page-size) / var(--trama-type-page-line)
@@ -796,14 +799,6 @@ svg[class~="lucide"],
   max-width: 70ch;
   color: var(--trama-text-muted);
   line-height: var(--trama-type-text-line);
-}
-/* The product's slanted mark beside the title (BRAND §5): the page sets --prod. */
-.tu-section-title::before {
-  content: "";
-  width: 12px;
-  height: 10px;
-  background: var(--prod, var(--trama-text-muted));
-  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
 }
 
 /* ── Rows ───────────────────────────────────────────────────────────────────────────────────── */
@@ -1035,29 +1030,38 @@ svg[class~="lucide"],
 }
 
 /* ── Stat and empty state ───────────────────────────────────────────────────────────────────── */
+/* A figure in a line of figures (anti-template, I7): the number and its label side by side, no box; the tone is
+   a dot in front of the label. */
 .tu-stat {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: var(--trama-space-3);
-  border-left: 3px solid var(--trama-line);
-  background: var(--trama-surface2);
-}
-.tu-stat--ok {
-  border-left-color: var(--trama-select);
-}
-.tu-stat--warn {
-  border-left-color: var(--trama-warning);
-}
-.tu-stat--out {
-  border-left-color: var(--trama-danger);
+  align-items: baseline;
+  gap: var(--trama-space-2);
+  min-width: 0;
 }
 .tu-stat-value {
-  font: var(--trama-type-data-md-weight) var(--trama-type-data-md-size) / var(--trama-type-data-md-line)
-    var(--trama-type-data-md-font);
-  font-stretch: var(--trama-type-data-md-stretch);
-  letter-spacing: var(--trama-type-data-md-tracking);
+  font: var(--trama-type-data-sm-weight) var(--trama-type-data-sm-size) / var(--trama-type-data-sm-line)
+    var(--trama-type-data-sm-font);
+  font-stretch: var(--trama-type-data-sm-stretch);
+  letter-spacing: var(--trama-type-data-sm-tracking);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tu-stat--ok .tu-stat-label::before,
+.tu-stat--warn .tu-stat-label::before,
+.tu-stat--out .tu-stat-label::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--trama-select);
+}
+.tu-stat--warn .tu-stat-label::before {
+  background: var(--trama-warning);
+}
+.tu-stat--out .tu-stat-label::before {
+  background: var(--trama-danger);
 }
 .tu-stat-unit {
   margin-left: 4px;
@@ -2159,9 +2163,10 @@ button.tu-card--add {
   color: var(--trama-text);
 }
 .tu-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--trama-space-2) var(--trama-space-6);
+  padding: var(--trama-space-2) 0;
 }
 .tu-product-dot {
   display: block;
@@ -2197,10 +2202,7 @@ button.tu-card--add {
   gap: 18px;
   padding: 20px calc(22px + var(--trama-cut-lg)) 20px 22px;
   border-left: 4px solid var(--trama-product-squad);
-  background:
-    linear-gradient(100deg, color-mix(in srgb, var(--trama-product-squad) 14%, transparent), transparent 55%),
-    var(--trama-panel);
-  box-shadow: var(--trama-shadow-panel);
+  background: var(--trama-panel);
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-lg)) 100%, 0 100%);
 }
 .tu-match-hero-vs {
@@ -2551,8 +2553,8 @@ button.tu-card--add {
   grid-column: 3;
   align-self: start;
 }
+/* Today: a rule in the product's colour along the top, no tinted ground (anti-template: no green ambience). */
 .tu-week-day.is-today {
-  background: color-mix(in srgb, var(--prod, var(--trama-accent)) 7%, var(--trama-panel));
   box-shadow: inset 0 3px 0 var(--prod, var(--trama-accent));
 }
 .tu-week-day.is-today .tu-week-day-num {

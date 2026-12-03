@@ -1,5 +1,4 @@
 import {
-  AddCard,
   Button,
   EmptyState,
   MediaCard,
@@ -330,10 +329,8 @@ export function Home() {
             action={<Button onClick={() => setCreating(true)}>{it.boardHome.newTile}</Button>}
           />
         ) : (
+          // The amber «Nuova lavagna» in the header is the way to add one: no dashed card repeating it (I7).
           <MediaGrid>
-            <li>
-              <AddCard onClick={() => setCreating(true)}>{it.boardHome.newTile}</AddCard>
-            </li>
             {shown.map((b) => (
               <MediaCard
                 key={b.id}

@@ -202,12 +202,12 @@ label.button.primary {
   font: var(--trama-type-section-weight) 1.6rem/1 var(--trama-font-title);
   font-stretch: 100%;
 }
+/* Plain information as a note in the margin, as `Notice` in @trama/ui (I7); a warning keeps its box. */
 .notice {
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--panel);
+  max-width: 80ch;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--line);
   color: var(--muted);
   font-size: 0.85rem;
 }
@@ -942,6 +942,23 @@ label.button {
   aspect-ratio: 4 / 3;
   background: var(--trama-surface2);
 }
+/* Phone (I7): each exercise a compact row, the drawing small on the left (the page was 16.000 px long). */
+@media (max-width: 640px) {
+  .library-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .home:has(> .tu-rail) .library-grid .library-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: start;
+    padding: 12px 0;
+  }
+  .library-card > .library-thumb {
+    grid-row: span 2;
+  }
+}
 .subs {
   margin-left: 14px;
   border-left: 2px solid var(--line);
@@ -950,40 +967,61 @@ label.button {
 .pick.sub {
   margin-left: 16px;
 }
+/* The season as a line (I7): cycles as stretches between ticks, names under the line; the chosen cycle drawn
+   thick in the product's colour; today a knot on the line, above the names so it never covers them. */
 .timeline {
   position: relative;
-  height: 46px;
-  background: var(--raised);
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--trama-cut-md)) 100%, 0 100%);
+  height: 52px;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--line);
 }
 .timeline .cycle {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: 0;
+  min-height: 44px;
   border: 0;
-  border-right: 2px solid var(--bg);
-  border-bottom: 3px solid transparent;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  padding: 0 6px;
+  padding: 26px 6px 0;
+  color: var(--muted);
   font-size: 0.75rem;
+  text-align: left;
 }
-.timeline .cycle.now {
+.timeline .cycle.now,
+.timeline .cycle.on {
+  color: var(--ink);
   font-weight: 700;
 }
-.timeline .cycle.on {
-  background: var(--ink);
-  color: var(--bg);
-  border-bottom-color: var(--accent);
+.timeline .cycle.on::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--prod, var(--ink));
 }
 .today-mark {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--accent);
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--bg);
   pointer-events: none;
 }
 ul.coverage {
@@ -1522,10 +1560,6 @@ label.button,
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
-[data-theme="dark"] .panel {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--panel)), var(--panel) 120px);
-  box-shadow: var(--trama-shadow-panel);
-}
 
 .library-item:hover {
   border-color: color-mix(in srgb, var(--prod, var(--accent)) 60%, var(--line));
@@ -1549,17 +1583,6 @@ dialog {
   border: 0;
   border-top: 2px solid var(--line);
   padding: 18px 20px 20px;
-}
-.home:has(> .tu-rail) .panel > h2::before,
-.home:has(> .tu-rail) .panel > .row > h2::before,
-.home:has(> .tu-rail) .panel > header h2::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 0.7em;
-  margin-right: 8px;
-  background: var(--prod, var(--accent));
-  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
 }
 
 .modes {
@@ -1789,7 +1812,10 @@ th {
 }
 /* Warnings: orange with an icon, never colour alone (docs/BRAND.md §3) */
 .notice.warn {
+  max-width: none;
+  padding: 10px 12px;
   border-left: 3px solid var(--trama-warning);
+  background: var(--panel);
 }
 .notice.warn::before {
   content: "⚠ ";

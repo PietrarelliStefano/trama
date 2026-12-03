@@ -1195,7 +1195,9 @@ try {
   await nav.getByRole("link", { name: /^Squad$/ }).click();
   await nav.getByRole("tab", { name: "Rosa" }).click();
   const rowTre = page.locator("table.tu-table tr", { hasText: "Giocatore Tre" });
-  await rowTre.getByRole("button", { name: "Modifica" }).click();
+  // I7: the row's actions sit in one menu.
+  await rowTre.getByRole("button", { name: "Altre azioni: Giocatore Tre" }).click();
+  await page.getByRole("menuitem", { name: "Modifica" }).click();
   check(
     (await page.getByLabel("Cognome").inputValue()) === "Giocatore Tre",
     "dalla rosa «Modifica» apre i dati del giocatore",

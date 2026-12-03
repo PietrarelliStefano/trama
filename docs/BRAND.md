@@ -120,7 +120,7 @@ caricati prima di disegnare.
 ## 5. Forme e spazi
 
 - Raggi: 6 px campi e pulsanti piccoli · 10 px pulsanti · 14 px pannelli · pillola (999 px) per titolo, velocità, didascalie.
-- Nell'app della suite (dal 21/11, scelta di Stefano: niente «rettangoli con i bordi tondi»): pannelli, schede e voci di menù a spigolo vivo, senza cornice (una riga in alto e il segno obliquo del prodotto accanto al titolo); campi e pulsanti secondari a 3 px; barre e passi con il taglio diagonale di §10. I raggi qui sopra restano per l'editor della lavagna.
+- Nell'app della suite (dal 21/11, scelta di Stefano: niente «rettangoli con i bordi tondi»): pannelli, schede e voci di menù a spigolo vivo, senza cornice (una riga in alto; dal 03/12, I7, niente segno obliquo accanto al titolo); campi e pulsanti secondari a 3 px; barre e passi con il taglio diagonale di §10. I raggi qui sopra restano per l'editor della lavagna.
 - Spaziatura su base 4 px (4, 8, 12, 16, 24, 32).
 - Ombre: pannelli flottanti `0 10px 30px rgba(0,0,0,.35)`; modali `0 24px 60px rgba(0,0,0,.5)`.
 - Bersagli di tocco ≥ 44 px su iPad.
@@ -274,6 +274,8 @@ Regole: stili solo dalle variabili `--trama-*` e classi con il prefisso `tu-` (t
 
 Regole che si aggiungono:
 - Il condensato (Archivo al 62% o Barlow) solo nei posti ammessi: cifre grandi, giorni MD, banner, numeri di fase, cartelli video, marchio. L'elenco chiuso è un controllo dell'e2e dell'app dal 03/12 (I4, `CONDENSED_OK` in `apps/web/e2e/app.mjs`: pagine a 390 e 1280 px, editor e player con i loro shadow DOM); un componente fuori elenco fa fallire la prova.
-- Nessuna sfumatura colorata in testa alle pagine e nessun segno obliquo davanti ai titoli (inventario I0, N3 e D6): il segno resta dove marca una fase, la partita o il ciclo corrente.
-- Lavagne già salvate: tengono il loro aspetto (`surface` e colori delle squadre). Fatto in I3 il 03/12: superficie `trama` in `board/4`, migrazione 3 → 4 che cambia solo la versione, test; nell'editor «Trama» è la prima superficie e quella di prima resta «erba». Le importazioni da TrainMind restano a strisce.
+- Nessuna sfumatura colorata in testa alle pagine e nessun segno obliquo davanti ai titoli (inventario I0, N3 e D6): il segno resta dove marca una fase, la partita o il ciclo corrente. Fatto in I7 il 03/12 (sezioni, occhielli e pannelli senza segno; testata della partita e pannelli senza sfumature né ombre).
+- Le cifre stanno in riga accanto alla loro etichetta (`Stat` e `StatGrid` dal 03/12: numero in Archivo al 62% e 24 px, etichetta a destra, il tono come pallino), mai come tessera col numerone; le informazioni (`Notice` e `.notice`) sono note a margine con un filetto, solo avvisi ed errori hanno il riquadro.
+- Nessun fondo colorato d'ambiente: il giorno di oggi nella settimana ha solo il filetto in alto del colore dell'app.
+- Lavagne già salvate: tengono il loro aspetto (`surface` e colori delle squadre). Fatto in I3 il 03/12: superficie `trama` in `board/4`, migrazione 3 → 4 che cambia solo la versione, test; nell'editor «Trama» è la prima superficie e quella di prima resta «erba». Le importazioni di lavagne da TrainMind restano a strisce; i disegni degli esercizi fatti dagli schemi (esercizi base, schemi di TrainMind, disegni indovinati dal testo) partono dal campo Trama dal 03/12 (I7, `fromTrainMind(…, { surface: "trama" })`).
 - I candidati non scelti restano solo nella tavola (`packages/tokens/src/identity-draft.ts`, che nessuna app legge).
