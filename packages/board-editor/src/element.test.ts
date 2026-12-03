@@ -123,6 +123,24 @@ describe("<trama-board-editor> layout of §16.1", () => {
     expect(el.doc.entities.length).toBeGreaterThanOrEqual(11);
   });
 
+  it("puts a template of space on the board from the same flyout (§7.3), undone in one step", () => {
+    const { el, $, $$ } = mount();
+    el.controller.addPhase();
+    $('.launcher[data-group="formations"]')!.click();
+    const spaces = $$(".flyout .space-grid button");
+    expect(spaces.length).toBeGreaterThanOrEqual(6);
+    expect(spaces.every((b) => b.querySelector("svg"))).toBe(true);
+    $('.flyout [data-space="possession"]')!.click();
+    expect($(".flyout")!.hidden).toBe(true);
+    expect([el.doc.pitch.w, el.doc.pitch.h]).toEqual([30, 25]);
+    expect(el.doc.phases).toHaveLength(1);
+    expect(el.controller.phase).toBe(0);
+    expect(el.doc.entities.filter((e) => e.team === "N")).toHaveLength(3);
+    el.controller.undo();
+    expect(el.doc.pitch.w).toBe(105);
+    expect(el.doc.phases).toHaveLength(2);
+  });
+
   it("cycles the playback speed and edits the title in its pill", () => {
     const { el, $ } = mount();
     const speed = $(".speed")!;

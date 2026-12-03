@@ -19,6 +19,9 @@ import {
   phaseStart,
   positionAt,
   sceneAt,
+  SPACE_KEYS,
+  spaceBoard,
+  spaceLabel,
   stillScene,
   totalDuration,
   type Annotation,
@@ -82,6 +85,9 @@ export function phaseWidth(seconds: number | null): number {
   if (seconds === null) return 96;
   return Math.round(Math.min(240, Math.max(96, 64 + 16 * seconds)));
 }
+
+/** Drawings of the space templates, made once on first use. */
+const SPACE_THUMBS: Partial<Record<(typeof SPACE_KEYS)[number], string>> = {};
 
 const pct = (v: number | undefined, fallback: number) => Math.round((v ?? fallback) * 100);
 
@@ -353,8 +359,15 @@ export class BoardEditorElement extends HTMLElement {
     const host = this.getBoundingClientRect();
     const r = anchor.getBoundingClientRect();
     this.flyout.style.left = `${r.right - host.left + 8}px`;
-    this.flyout.style.top = `${Math.max(8, r.top - host.top - 6)}px`;
+    this.flyout.style.maxHeight = "";
     this.flyout.hidden = false;
+    // A tall flyout (formations and spaces) moves up to fit, then scrolls inside the editor.
+    const gap = 8;
+    const room = host.height - 2 * gap;
+    const tall = room > 0 ? Math.min(this.flyout.scrollHeight, room) : 0;
+    const top = Math.max(gap, Math.min(r.top - host.top - 6, host.height - gap - tall));
+    this.flyout.style.top = `${top}px`;
+    if (room > 0) this.flyout.style.maxHeight = `${room}px`;
     anchor.setAttribute("aria-expanded", "true");
   }
 
@@ -400,7 +413,41 @@ export class BoardEditorElement extends HTMLElement {
           ),
         ),
       );
-    return [h("h4", { textContent: it.home }), grid("A"), h("h4", { textContent: it.away }), grid("B")];
+    return [
+      h("h4", { textContent: it.home }),
+      grid("A"),
+      h("h4", { textContent: it.away }),
+      grid("B"),
+      h("h4", { textContent: it.spaces }),
+      this.spacePicker(),
+    ];
+  }
+
+  /** Templates of spaces for exercises (§7.3), each with a drawing of the space. */
+  private spacePicker(): HTMLElement {
+    return h(
+      "div",
+      { class: "space-grid" },
+      ...SPACE_KEYS.map((k) => {
+        const { name, detail } = spaceLabel(k);
+        return h(
+          "button",
+          {
+            title: `${name} · ${detail}`,
+            "aria-label": `${name}, ${detail}`,
+            "data-space": k,
+            onclick: () => {
+              this.pause();
+              this.ctrl.applySpace(k);
+              this.closeFlyout();
+            },
+          },
+          h("span", { class: "img", html: (SPACE_THUMBS[k] ??= renderSvg(stillScene(spaceBoard(k), 0))) }),
+          h("span", { class: "name", textContent: name }),
+          h("span", { class: "detail", textContent: detail }),
+        );
+      }),
+    );
   }
 
   private get narrow(): boolean {
