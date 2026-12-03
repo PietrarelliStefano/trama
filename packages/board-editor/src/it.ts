@@ -184,7 +184,7 @@ export const it = {
     stripeGap: "Distanza delle strisce (m)",
     dashGap: "Spazio del tratteggio (m)",
     fillZone: "Colora l'area",
-    drawIn: "Si disegna mentre compare",
+    drawIn: "Si disegna e si ritrae a fine fase",
     formationsHint: "Moduli e spazi per esercitazioni sono nel pulsante «Moduli e spazi» della barra a sinistra.",
   },
   kinds: {
