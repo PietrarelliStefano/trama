@@ -10,6 +10,7 @@ import {
   ButtonLink,
   Card,
   DataTable,
+  DateField,
   EmptyState,
   Field,
   HeatGrid,
@@ -29,6 +30,7 @@ import {
   StatusDot,
   StepTrack,
   Summary,
+  Switch,
   Tabs,
   TextArea,
   TextLink,
@@ -43,6 +45,8 @@ import { useBeta } from "../../beta/beta";
 import {
   adminAiOverview,
   adminAiSetCap,
+  adminBetaSet,
+  adminBetaSettings,
   adminAnswer,
   adminDeleteFeedback,
   adminErrors,
@@ -239,10 +243,75 @@ function OverviewView() {
         <Cohorts o={o} />
       </Split>
       <SurveySection />
+      <PublicBeta />
       <AiCosts />
     </>
   );
 }
+
+/** The ISO end of a day in Rome (23:59:59 of `day`), as the database keeps the end of the beta. */
+const endOfDay = (day: string) => new Date(`${day}T23:59:59`).toISOString();
+
+/**
+ * The public beta (docs/PIANO_BETA_PUBBLICA.md, block 4): open or closed for new organisations, the end of the `beta` rights
+ * (applied at once to all of them) and the monthly AI credits per person.
+ */
+function PublicBeta() {
+  const toast = useToast();
+  const [reload, setReload] = useState(0);
+  const beta = useLoad(adminBetaSettings, [reload]);
+  const [open, setOpen] = useState(true);
+  const [until, setUntil] = useState("");
+  const [credits, setCredits] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const d = beta.data;
+  useEffect(() => {
+    if (!d) return;
+    setOpen(d.open);
+    setUntil(d.until ? isoDay(d.until) : "");
+    setCredits(String(d.aiCredits));
+  }, [d]);
+  if (beta.error) return <Notice tone="error">{a.loadError(beta.error)}</Notice>;
+  if (!d) return null;
+  const save = async () => {
+    const n = Number(credits);
+    if (!Number.isInteger(n) || n < 0 || n > 1000) return setError(a.betaCreditsInvalid);
+    setBusy(true);
+    setError("");
+    try {
+      await adminBetaSet(open, until ? endOfDay(until) : null, n);
+      toast(a.betaSaved);
+      setReload((x) => x + 1);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Section title={a.betaTitle} intro={a.betaIntro(d.orgs)}>
+      <Switch checked={open} onChange={setOpen} label={a.betaOpen} />
+      <Field label={a.betaUntil} hint={a.betaUntilHint}>
+        <DateField value={until} onChange={setUntil} aria-label={a.betaUntil} />
+      </Field>
+      <Field label={a.betaCredits} hint={a.betaCreditsHint} error={error || undefined}>
+        <Input inputMode="numeric" value={credits} onChange={(e) => setCredits(e.target.value)} />
+      </Field>
+      <p>
+        <Button disabled={busy} onClick={() => void save()}>
+          {a.betaSave}
+        </Button>
+      </p>
+    </Section>
+  );
+}
+
+/** «2027-06-30» of an ISO time, in the calendar day of this browser (the admin is in Rome). */
+const isoDay = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 const euro = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
 
@@ -779,7 +848,13 @@ function Grants({ detail, onSaved }: { detail: TesterDetail; onSaved: () => void
                 key={m}
                 label={a.grantModules[m]}
                 hint={
-                  right ? a.grantCurrent(right.active ? (a.tiers[right.tier] ?? right.tier) : a.off, manual) : a.off
+                  right
+                    ? a.grantCurrent(
+                        right.active ? (a.tiers[right.tier] ?? right.tier) : a.off,
+                        manual,
+                        right.source === "beta",
+                      )
+                    : a.off
                 }
               >
                 <Select
