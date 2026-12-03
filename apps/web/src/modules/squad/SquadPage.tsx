@@ -13,6 +13,7 @@ import { useEntitlement } from "../../rights";
 import { core } from "../../store";
 import { SuiteNav } from "../../SuiteNav";
 import { MatchPlanTab } from "./MatchPlan";
+import { SeasonStatsPage } from "./SeasonStats";
 import { Standings } from "./Standings";
 import { Callups } from "./match/Callups";
 import { countdown, loadMatch, STEPS, stepState, type MatchData, type Tab } from "./match/data";
@@ -45,7 +46,7 @@ export default function SquadPage() {
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
-  const sub = /^#\/partite\/(classifica|squalifiche)/.exec(hash)?.[1] ?? null;
+  const sub = /^#\/partite\/(classifica|squalifiche|statistiche)/.exec(hash)?.[1] ?? null;
   // A link to one match on one step (`#/partite/partita/<id>/<step>`, e.g. «Apri» in «Da fare»): that match, that
   // step; the address goes back to the page's.
   useEffect(() => {
@@ -100,7 +101,7 @@ export default function SquadPage() {
       <SuiteNav current="squad" />
       <PageHeader
         eyebrow={team ? t.eyebrow(team.name) : undefined}
-        title={sub ? it.nav.squad.standings : t.title}
+        title={sub === "statistiche" ? it.nav.squad.stats : sub ? it.nav.squad.standings : t.title}
         actions={team && !sub ? <ButtonLink href="#/squadra/calendario">{t.toCalendar}</ButtonLink> : undefined}
       />
       {loading ? (
@@ -117,7 +118,9 @@ export default function SquadPage() {
               {error}
             </p>
           )}
-          {sub ? (
+          {sub === "statistiche" ? (
+            <SeasonStatsPage team={team} />
+          ) : sub ? (
             <>
               <Standings team={team} canEdit={canEdit} />
               <Suspensions team={team} canEdit={canEdit} version={version} focus={sub === "squalifiche"} />

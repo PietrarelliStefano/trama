@@ -57,3 +57,19 @@ export function suspensionsDue(
   }
   return out;
 }
+
+/**
+ * Players one yellow card away from a suspension («diffidati», docs/SQUAD_BASE.md §4.3): the yellows counted as
+ * `suspensionsDue` counts them (two in one match are a sending-off and do not add up), over the same matches.
+ */
+export function cautioned(cards: readonly MatchCards[], rule: DisciplineRule): { playerId: string; yellows: number }[] {
+  const totals = new Map<string, number>();
+  for (const c of cards) {
+    if (c.red || c.yellow >= 2 || c.yellow <= 0) continue;
+    totals.set(c.playerId, (totals.get(c.playerId) ?? 0) + c.yellow);
+  }
+  return [...totals]
+    .filter(([, n]) => rule.yellowLimit > 1 && n % rule.yellowLimit === rule.yellowLimit - 1)
+    .map(([playerId, yellows]) => ({ playerId, yellows }))
+    .sort((a, b) => a.playerId.localeCompare(b.playerId));
+}

@@ -11,7 +11,9 @@ import {
   readProfile,
   readReview,
   readWeekPlan,
+  seasonStats,
   type MatchReview,
+  type SeasonStats,
   type TrainProfile,
   type WeekPlan,
 } from "@trama/method";
@@ -951,6 +953,30 @@ export class MemoryCoreData implements CoreApi {
       ...this.matchPlayers.filter((m) => m.eventId !== eventId),
       ...list.filter((x) => x.goals || x.assists || x.yellow || x.red).map((x) => ({ eventId, ...x })),
     ];
+  }
+
+  /** As the database's `season_stats` (F3): the same pure function on the rows of this team. */
+  async seasonStats(teamId: string, from: string, to: string, competition: string | null = null): Promise<SeasonStats> {
+    const events = this.events.filter((e) => e.teamId === teamId);
+    const ids = new Set(events.map((e) => e.id));
+    return seasonStats({
+      from,
+      to,
+      competition,
+      players: this.players.filter((p) => p.teamId === teamId),
+      events: events.map((e) => ({
+        id: e.id,
+        kind: e.kind,
+        date: e.startsAt.slice(0, 10),
+        competition: e.match?.competition ?? null,
+        goalsFor: e.match?.goalsFor ?? null,
+        goalsAgainst: e.match?.goalsAgainst ?? null,
+      })),
+      attendance: this.attendance.filter((a) => ids.has(a.eventId)),
+      callups: this.callups.filter((c) => ids.has(c.eventId)),
+      lineups: [...this.lineups].filter(([id]) => ids.has(id)).map(([eventId, d]) => ({ eventId, slots: d.slots })),
+      figures: this.matchPlayers.filter((m) => ids.has(m.eventId)),
+    });
   }
 
   async getDisciplineRule(teamId: string): Promise<DisciplineRuleRow> {

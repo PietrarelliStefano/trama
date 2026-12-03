@@ -17,7 +17,7 @@ Aggiungere le otto funzioni che mancano e non dipendono da ciò che è in attesa
 |---|---|---|---|
 | F1 | Convocazione come immagine ✅ 03/12 | — | 1–2 |
 | F2 | Rosa da CSV o incollata da Excel ✅ 03/12 | — | 1 |
-| F3 | Statistiche di stagione | — | 2 |
+| F3 | Statistiche di stagione ✅ 03/12 | — | 2 |
 | ~~F4~~ | ~~Promemoria per lo staff~~ rimandato (Stefano, 27/11) | — | — |
 | F5 | Stato della connessione e dei salvataggi in coda | C2 di `PIANO_CRITICITA.md` | 1 |
 
@@ -38,7 +38,7 @@ Aggiungere le otto funzioni che mancano e non dipendono da ciò che è in attesa
 - **Logica:** pura in `core-data` (accanto a `ical.ts`), con test su file con BOM, punto e virgola, virgolette, righe vuote.
 - **Accettazione:** e2e: incolla di 20 righe da un foglio → 20 giocatori in rosa; limite del piano rispettato dal database.
 
-### F3 — Statistiche di stagione
+### F3 — Statistiche di stagione (fatto il 03/12, vedi `docs/STATO.md`)
 - **Obiettivo:** vedere su una pagina ciò che oggi si registra partita per partita.
 - **Requisiti:** Partite › «Stagione»: per giocatore presenze, minuti, gol, assist, ammonizioni, espulsioni, percentuale di allenamenti; diffidati e squalificati in evidenza; per la squadra gol fatti e subiti, punti, andamento. Ordinabile, filtrabile per competizione, con stampa.
 - **Modello dati:** nessuna tabella nuova; RPC `season_stats(p_team, p_season)` sui dati di `match_players`, presenze ed eventi, con gli stessi permessi dello staff. Stessa funzione pura in `@trama/method` e in `MemoryCoreData`, con test di confronto.

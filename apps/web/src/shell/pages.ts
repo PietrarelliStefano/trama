@@ -64,6 +64,13 @@ export const PRODUCT_PAGES: readonly PageLink[] = [
     match: /^#\/partite(\/(stampa|report)\/.*)?$/,
   },
   {
+    id: "stats",
+    label: n.squad.stats,
+    href: "#/partite/statistiche",
+    owner: "squad",
+    keywords: k.stats,
+  },
+  {
     id: "standings",
     label: n.squad.standings,
     href: "#/partite/classifica",
