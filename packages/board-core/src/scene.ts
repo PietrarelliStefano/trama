@@ -536,6 +536,21 @@ function revealTime(doc: BoardDoc, k: number, at: number, before: boolean): numb
   return phaseStart(doc, k) + at * moveDuration(doc, k);
 }
 
+/**
+ * Share of a «draw» annotation still drawn while it retracts on leaving phase `i` (§4.3): 1 until
+ * the last `fade` seconds of the phase, then down to 0 at its end. It never starts before the
+ * drawing is complete. No retraction in the last phase (the board ends there) or when the next
+ * phase has an annotation with the same id (it stays on the pitch).
+ */
+function retraction(doc: BoardDoc, i: number, id: string, from: number, fade: number, t: number): number {
+  if (fade <= 0 || i >= doc.phases.length - 1) return 1;
+  if (doc.phases[i + 1]!.annotations.some((a) => a.id === id)) return 1;
+  const end = phaseStart(doc, i) + moveDuration(doc, i) + doc.phases[i]!.hold;
+  const start = Math.max(end - fade, from + fade);
+  if (end <= start) return 1;
+  return clamp01((end - t) / (end - start));
+}
+
 function fadeIn(t: number, from: number, fade: number): number {
   if (fade <= 0) return t >= from ? 1 : 0;
   return clamp01((t - from) / fade);
@@ -595,7 +610,13 @@ function buildScene(doc: BoardDoc, point: TimelinePoint, options: SceneOptions, 
       if (progress <= 0) continue;
       // «draw» (§4.3, v0.2): fully opaque, drawn along its path while `progress` goes 0 → 1.
       const drawMode = reveal.mode === "draw" && (a.type === "arrow" || a.type === "line" || a.type === "connect");
-      const item = sceneAnnotation(a, drawMode ? 1 : progress, where, visible, drawMode ? progress : undefined);
+      // …and retracted along the same path at the end of the phase, unless the next phase keeps it.
+      const drawn =
+        drawMode && !still && k === i
+          ? Math.min(progress, retraction(doc, i, a.id, from, reveal.fade, time))
+          : progress;
+      if (drawn <= 0) continue;
+      const item = sceneAnnotation(a, drawMode ? 1 : progress, where, visible, drawMode ? drawn : undefined);
       if (item) annotations.push(item);
     }
   }

@@ -4,6 +4,7 @@ import { createBoard } from "./create";
 import { richBoard } from "./fixtures";
 import { connectEntities, removeEntities, updateAnnotationEverywhere } from "./ops";
 import { connectOrder, sceneAt, stillScene, type SceneAnnotation } from "./scene";
+import { totalDuration } from "./timeline";
 import type { BoardDoc } from "./types";
 import { validateBoard } from "./validate";
 
@@ -213,6 +214,50 @@ describe("reveal «draw» and purity", () => {
     expect(a).toMatchObject({ opacity: 1 });
     expect(a.type === "arrow" && a.drawn).toBeCloseTo(0.5, 5);
     expect(stillScene(doc, 1).annotations.find((x) => x.id === "p1")).toMatchObject({ drawn: 1 });
+  });
+
+  it("retracts drawn arrows along their path at the end of the phase", () => {
+    const doc = richBoard();
+    const arrow = doc.phases[1]!.annotations[0]!;
+    doc.phases[1]!.annotations[0] = { ...arrow, reveal: { at: 0, fade: 1, mode: "draw" } };
+    // Phase f2 goes from 1 s to 3.6 s (2 s of movement, 0.6 s of hold).
+    const drawnAt = (t: number) => {
+      const a = sceneAt(doc, t).annotations.find((x) => x.id === "p1");
+      return a?.type === "arrow" ? a.drawn : undefined;
+    };
+    expect(drawnAt(2)).toBe(1);
+    expect(drawnAt(2.6)).toBe(1);
+    expect(drawnAt(3.1)).toBeCloseTo(0.5, 5);
+    expect(drawnAt(3.59)!).toBeLessThan(0.02);
+    expect(drawnAt(3.6)).toBeUndefined();
+    // Still images and thumbnails show it whole.
+    expect(stillScene(doc, 1).annotations.find((x) => x.id === "p1")).toMatchObject({ drawn: 1 });
+    // A short phase: the arrow is drawn first, then retracts.
+    doc.phases[1] = { ...doc.phases[1]!, duration: 1, hold: 0.5 };
+    expect(drawnAt(2)).toBe(1);
+    expect(drawnAt(2.25)).toBeCloseTo(0.5, 5);
+  });
+
+  it("keeps the drawn arrow when the next phase has it too, and in the last phase", () => {
+    const doc = richBoard();
+    const arrow = { ...doc.phases[1]!.annotations[0]!, reveal: { at: 0, fade: 1, mode: "draw" as const } };
+    doc.phases[1]!.annotations[0] = arrow;
+    doc.phases[2]!.annotations.push(arrow);
+    const a = sceneAt(doc, 3.5).annotations.find((x) => x.id === "p1");
+    expect(a?.type === "arrow" && a.drawn).toBe(1);
+
+    const last = doc.phases.length - 1;
+    doc.phases[last]!.annotations.push({ ...arrow, id: "pz" });
+    const end = totalDuration(doc) - 0.01;
+    const z = sceneAt(doc, end).annotations.find((x) => x.id === "pz");
+    expect(z?.type === "arrow" && z.drawn).toBe(1);
+  });
+
+  it("fading annotations are not retracted", () => {
+    const doc = richBoard();
+    const a = sceneAt(doc, 3.55).annotations.find((x) => x.id === "r1")!;
+    expect(a.opacity).toBe(1);
+    expect(a.type === "arrow" && a.drawn).toBeUndefined();
   });
 
   it("criterion 13: playing the board never changes the document", () => {
