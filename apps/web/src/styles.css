@@ -451,8 +451,13 @@ input[type="checkbox"] {
 .login-card .error {
   margin-top: 16px;
 }
-.login-card .google-button {
+.login-card .google-button,
+.login-card .email-login {
   margin-top: 32px;
+}
+/* The email below Google: closer, a second way in. */
+.login-card .google-button + .email-login {
+  margin-top: 12px;
 }
 .wordmark {
   margin: 0;

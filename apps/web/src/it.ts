@@ -9,6 +9,17 @@ function signInReason(msg: string): string {
   return msg;
 }
 
+/** Supabase's answers to the email code, in Italian. */
+function emailReason(msg: string): string {
+  if (/rate limit|only request this after|security purposes/i.test(msg))
+    return "hai chiesto troppi codici di fila. Aspetta un minuto e riprova.";
+  if (/expired|invalid.*(token|otp)|token.*invalid/i.test(msg))
+    return "il codice è sbagliato o scaduto. Controlla l'ultima email ricevuta o chiedine uno nuovo.";
+  if (/invalid.*email|validate email|email.*invalid/i.test(msg)) return "l'indirizzo email non è valido.";
+  if (/sending|smtp|mail/i.test(msg)) return "non siamo riusciti a mandare l'email. Riprova tra poco.";
+  return signInReason(msg);
+}
+
 export const it = {
   app: "Trama Board",
   suite: "Trama",
@@ -1884,6 +1895,8 @@ export const it = {
   inApp: {
     title: (app: string) => `Sei nel browser di ${app}`,
     text: "Google non permette di accedere da qui. Apri questa pagina in Safari o Chrome e accedi da lì: ci vuole un attimo.",
+    textEmail:
+      "Google non permette di accedere da qui: accedi con l'email qui sotto, oppure apri questa pagina in Safari o Chrome.",
     ios: (app: string) =>
       app === "Instagram"
         ? "Tocca ··· in alto a destra e scegli «Apri nel browser esterno»."
@@ -1895,6 +1908,22 @@ export const it = {
     tryAnyway: "Prova comunque con Google",
   },
   signInError: (msg: string) => `Accesso non riuscito: ${signInReason(msg)}`,
+  /** Sign-in with a code sent by email: works in every browser, Instagram's included. */
+  emailLogin: {
+    open: "Accedi con l'email",
+    email: "Email",
+    send: "Mandami il codice",
+    sending: "Invio…",
+    sent: (email: string) => `Ti abbiamo mandato un codice a ${email}. Scrivilo qui sotto: vale un'ora.`,
+    spam: "Non lo trovi? Guarda nello spam o nelle promozioni.",
+    code: "Codice",
+    verify: "Accedi",
+    verifying: "Accesso…",
+    resend: "Mandami un altro codice",
+    resent: "Codice nuovo inviato.",
+    otherEmail: "Usa un'altra email",
+    error: (msg: string) => `Accesso non riuscito: ${emailReason(msg)}`,
+  },
   importLocal: (n: number) =>
     n === 1
       ? "C'è 1 lavagna salvata solo su questo dispositivo."

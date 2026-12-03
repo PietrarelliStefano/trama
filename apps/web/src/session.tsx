@@ -17,6 +17,13 @@ export interface Session {
   authError: string;
   /** Goes to Google to sign in; comes back to the same page. */
   signInWithGoogle(): Promise<void>;
+  /**
+   * Emails a one-time code (creates the account the first time). A code, not a link: the link would open in the
+   * phone's browser, while the PKCE verifier stays where the request started (Instagram's browser, for example).
+   */
+  sendEmailCode(email: string): Promise<void>;
+  /** Signs in with the emailed code; the session arrives through onAuthStateChange. */
+  verifyEmailCode(email: string, code: string): Promise<void>;
   signOut(): Promise<void>;
 }
 
@@ -98,6 +105,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           provider: "google",
           options: { redirectTo: location.origin + location.pathname },
         });
+        if (error) throw error;
+      },
+      async sendEmailCode(email) {
+        const { error } = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+        if (error) throw error;
+      },
+      async verifyEmailCode(email, code) {
+        const { error } = await supabase!.auth.verifyOtp({ email, token: code, type: "email" });
         if (error) throw error;
       },
       async signOut() {

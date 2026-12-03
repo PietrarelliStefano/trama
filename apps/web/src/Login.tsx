@@ -1,12 +1,14 @@
 /**
- * The only page shown before signing in (decision of 20/11/2026): the suite's mark, its payoff and
- * «Continua con Google». Nothing of the app is visible until the account is known.
+ * The only page shown before signing in (decision of 20/11/2026): the suite's mark, its payoff,
+ * «Continua con Google» and the code by email. Nothing of the app is visible until the account is known.
  */
 import googleG from "@trama/tokens/icons/google-g.svg";
 import { Button, Notice } from "@trama/ui";
 import { motion, MotionConfig } from "motion/react";
 import { lazy, Suspense, useState } from "react";
 import { it } from "./it";
+import { EmailLogin } from "./login/EmailLogin";
+import { EMAIL_LOGIN } from "./login/emailCode";
 import { chromeIntent, inAppBrowser } from "./login/inAppBrowser";
 import { useSession } from "./session";
 
@@ -60,9 +62,11 @@ export function Login() {
           {inApp && !anyway && (
             <div className="stack" role="region" aria-label={it.inApp.title(inApp.app)}>
               <Notice tone="warn">
-                <strong>{it.inApp.title(inApp.app)}.</strong> {it.inApp.text}{" "}
+                <strong>{it.inApp.title(inApp.app)}.</strong> {EMAIL_LOGIN ? it.inApp.textEmail : it.inApp.text}{" "}
                 {inApp.os === "ios" ? it.inApp.ios(inApp.app) : it.inApp.android}
               </Notice>
+              {/* Inside Instagram the email code is the way in that works without leaving the app. */}
+              {EMAIL_LOGIN && <EmailLogin open />}
               {intent && (
                 <a className="button primary" href={intent}>
                   {it.inApp.openChrome}
@@ -91,6 +95,7 @@ export function Login() {
               <span>{it.signInGoogle}</span>
             </button>
           )}
+          {EMAIL_LOGIN && (!inApp || anyway) && <EmailLogin />}
         </motion.div>
       </main>
     </MotionConfig>
