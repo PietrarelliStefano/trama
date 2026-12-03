@@ -1,0 +1,128 @@
+/** The HTML document of every page: head for search engines and chats, header, footer (docs/PIANO_SITO.md §3). */
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { it } from "./it";
+import { absolute, APP_URL, PRODUCT_KEYS } from "./site";
+
+/** The built files a page links to (Vite manifest): one stylesheet, the board player when a page shows a board. */
+export interface Assets {
+  css: string;
+  player: string;
+}
+
+export interface Head {
+  title: string;
+  description: string;
+  /** Path of the page on the site; absent = no canonical link (pages that are not indexed). */
+  path?: string;
+  /** `noindex`: shared boards and error pages. */
+  noindex?: boolean;
+  /** JSON-LD objects (schema.org). */
+  jsonLd?: readonly object[];
+  /** Open Graph type, `website` by default. */
+  ogType?: "website" | "article";
+}
+
+/** JSON for a `<script>` block: `<` escaped so a title cannot close the tag. */
+export const scriptJson = (value: unknown): string => JSON.stringify(value).replace(/</g, "\\u003c");
+
+function SiteHeader() {
+  return (
+    <header className="site-header">
+      <a className="brand" href="/">
+        {it.brand}
+      </a>
+      <nav aria-label={it.nav.label}>
+        <ul>
+          {PRODUCT_KEYS.map((k) => (
+            <li key={k}>
+              <a href={it.products[k].path}>{it.products[k].name}</a>
+            </li>
+          ))}
+          <li>
+            <a href="/libreria">{it.nav.library}</a>
+          </li>
+          <li>
+            <a href="/piani">{it.nav.plans}</a>
+          </li>
+          <li>
+            <a className="primary" href={APP_URL}>
+              {it.nav.signIn}
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+  );
+}
+
+function SiteFooter({ year }: { year: number }) {
+  return (
+    <footer className="site-footer" aria-label={it.footer.label}>
+      <ul>
+        <li>
+          <a href="/piani">{it.nav.plans}</a>
+        </li>
+        <li>
+          <a href="/libreria">{it.nav.library}</a>
+        </li>
+        <li>
+          <a href="/contatti">{it.footer.contacts}</a>
+        </li>
+        <li>
+          <a href="/privacy">{it.footer.privacy}</a>
+        </li>
+        <li>
+          <a href="/termini">{it.footer.terms}</a>
+        </li>
+      </ul>
+      <p>{it.footer.rights(year)}</p>
+    </footer>
+  );
+}
+
+/** A whole page as an HTML string. `scripts` are the module scripts the page needs (the player). */
+export function renderDocument(
+  head: Head,
+  body: ReactNode,
+  assets: Assets,
+  options: { scripts?: readonly string[]; year?: number } = {},
+): string {
+  const year = options.year ?? new Date().getFullYear();
+  const url = head.path === undefined ? undefined : absolute(head.path);
+  const page = renderToStaticMarkup(
+    <html lang="it">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{head.title}</title>
+        <meta name="description" content={head.description} />
+        {head.noindex && <meta name="robots" content="noindex" />}
+        {url && <link rel="canonical" href={url} />}
+        <meta property="og:site_name" content={it.brand} />
+        <meta property="og:locale" content="it_IT" />
+        <meta property="og:type" content={head.ogType ?? "website"} />
+        <meta property="og:title" content={head.title} />
+        <meta property="og:description" content={head.description} />
+        {url && <meta property="og:url" content={url} />}
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href={assets.css} />
+        {options.scripts?.map((src) => (
+          <script key={src} type="module" src={src} />
+        ))}
+        {head.jsonLd?.map((data, i) => (
+          <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(data) }} />
+        ))}
+      </head>
+      <body>
+        <a className="skip" href="#contenuto">
+          {it.skip}
+        </a>
+        <SiteHeader />
+        <main id="contenuto">{body}</main>
+        <SiteFooter year={year} />
+      </body>
+    </html>,
+  );
+  return `<!doctype html>${page}`;
+}

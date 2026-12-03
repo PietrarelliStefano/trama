@@ -1,0 +1,120 @@
+/*
+ * Layout only, with today's tokens (docs/PIANO_SITO.md S1): the look of the site (S5) waits for the new tokens
+ * of the identity lane (I2). Colours, fonts and spaces only from @trama/tokens.
+ */
+@import "@trama/tokens/fonts.css";
+@import "@trama/tokens/tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--trama-bg);
+  color: var(--trama-text);
+  font-family: var(--trama-font-text);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--trama-font-display);
+  line-height: 1.1;
+}
+
+a {
+  color: var(--trama-accent-text);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--trama-focus);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: var(--trama-space-4);
+  top: var(--trama-space-4);
+}
+
+.site-header,
+main,
+.site-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--trama-space-4);
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--trama-space-4);
+}
+
+.site-header ul,
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--trama-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brand {
+  font-family: var(--trama-font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.primary,
+.button.primary {
+  display: inline-block;
+  padding: var(--trama-space-2) var(--trama-space-4);
+  background: var(--trama-accent);
+  color: var(--trama-accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.muted,
+figcaption {
+  color: var(--trama-text-muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--trama-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.cards > li {
+  padding: var(--trama-space-4);
+  background: var(--trama-surface1);
+}
+
+.board-frame {
+  margin: 0;
+}
+
+.board-preview svg,
+.board-frame trama-board-player {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.site-footer {
+  border-top: 1px solid var(--trama-rule);
+}
