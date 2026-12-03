@@ -75,6 +75,9 @@ function Home({ hero }: { hero: BoardView }) {
             </a>
             <span className="muted">{it.cta.noCard}</span>
           </p>
+          <p className="beta-note">
+            <strong>{h.beta.label}</strong> {h.beta.text}
+          </p>
         </div>
         <div className="hero-board">
           <BoardFrame view={hero} id="hero-doc" loop label={h.where} />

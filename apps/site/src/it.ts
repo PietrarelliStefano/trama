@@ -38,6 +38,8 @@ export const it = {
     /** Index of the heading line in the accent colour. */
     accentLine: 1,
     lead: "Una trama sola: programmi la settimana, disegni l'esercizio, prepari la partita e la rivedi.",
+    /** Beta (03/12): who arrives from Instagram knows what they are trying. */
+    beta: { label: "Beta", text: "Si usa gratis, e le segnalazioni dei primi allenatori decidono cosa arriva dopo." },
     where: "Nel browser, su computer, iPad e telefono. Trama Match sul Mac.",
     heroLabel: "Un'azione disegnata con Trama Board",
     rowsLabel: "Le app della suite",

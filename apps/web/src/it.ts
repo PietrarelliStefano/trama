@@ -1880,6 +1880,20 @@ export const it = {
   cloudNotice: (email: string) => `Lavagne salvate nel tuo account (${email}): le ritrovi su ogni dispositivo.`,
   signOut: "Esci",
   signInGoogle: "Continua con Google",
+  /** In the browser built into Instagram, Facebook, TikTok…: Google refuses to sign in there. */
+  inApp: {
+    title: (app: string) => `Sei nel browser di ${app}`,
+    text: "Google non permette di accedere da qui. Apri questa pagina in Safari o Chrome e accedi da lì: ci vuole un attimo.",
+    ios: (app: string) =>
+      app === "Instagram"
+        ? "Tocca ··· in alto a destra e scegli «Apri nel browser esterno»."
+        : "Tocca il menu dell'app (··· o la freccia) e scegli «Apri in Safari» o «Apri nel browser».",
+    android: "Tocca «Apri in Chrome» qui sotto, oppure ⋮ in alto a destra e «Apri nel browser».",
+    openChrome: "Apri in Chrome",
+    copy: "Copia il link",
+    copied: "Link copiato: incollalo in Safari o Chrome",
+    tryAnyway: "Prova comunque con Google",
+  },
   signInError: (msg: string) => `Accesso non riuscito: ${signInReason(msg)}`,
   importLocal: (n: number) =>
     n === 1

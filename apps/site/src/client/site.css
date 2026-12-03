@@ -300,6 +300,20 @@ main {
   margin-block: var(--trama-space-6);
 }
 
+.beta-note {
+  max-width: 52ch;
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+}
+
+.beta-note strong {
+  margin-right: var(--trama-space-2);
+  padding: 2px var(--trama-space-2);
+  border: 1px solid var(--trama-line);
+  color: var(--trama-text);
+  font-weight: 600;
+}
+
 /* ── home: product rows ────────────────────────────────────────────── */
 
 .rows {
