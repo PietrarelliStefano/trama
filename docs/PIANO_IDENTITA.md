@@ -4,6 +4,9 @@ Stato al 03/12/2026, su `trama` (`d84cf0c`) e `trama-match` (`ceb008f`). Origine
 allenatori (`docs/ROADMAP.md` §5). Viene dopo il piano 2.0 (T1–T11) e il piano estetico (E1–E8), entrambi chiusi: quelli hanno reso
 l'interfaccia **coerente**, questo la rende **riconoscibile**. Lo stesso file sta in `docs/` dei due repo: ognuno esegue i suoi blocchi.
 
+> **Chiuso il 03/12/2026**: I0–I9 in `trama`, IM1–IM3 in `trama-match` (PR trama-match #49, #50, #51). Resta il controllo di IM1–IM3
+> nella finestra del Mac (`trama-match/docs/STATO.md`).
+
 ## Obiettivo
 
 Staccare Trama in modo netto dal «template delle app di calcio»: una schermata di Trama, messa accanto a una di Cutback, di iTaktiki
