@@ -106,4 +106,11 @@ export const it = {
     future: "il benessere non si inserisce per un giorno futuro",
     database: (msg: string) => `Operazione non riuscita: ${msg}`,
   },
+  roster: {
+    noLastName: "manca il cognome",
+    badNumber: (v: string) => `numero «${v}» non valido, lasciato vuoto`,
+    badYear: (v: string) => `anno «${v}» non riconosciuto, lasciato vuoto`,
+    badFoot: (v: string) => `piede «${v}» non riconosciuto, lasciato vuoto`,
+    badRole: (v: string) => `ruolo «${v}» non riconosciuto, lasciato vuoto`,
+  },
 } as const;

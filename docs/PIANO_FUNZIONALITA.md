@@ -16,7 +16,7 @@ Aggiungere le otto funzioni che mancano e non dipendono da ciò che è in attesa
 | PR | Funzione | Dipende da | Sessioni |
 |---|---|---|---|
 | F1 | Convocazione come immagine | — | 1–2 |
-| F2 | Rosa da CSV o incollata da Excel | — | 1 |
+| F2 | Rosa da CSV o incollata da Excel ✅ 03/12 | — | 1 |
 | F3 | Statistiche di stagione | — | 2 |
 | ~~F4~~ | ~~Promemoria per lo staff~~ rimandato (Stefano, 27/11) | — | — |
 | F5 | Stato della connessione e dei salvataggi in coda | C2 di `PIANO_CRITICITA.md` | 1 |
@@ -31,7 +31,7 @@ Aggiungere le otto funzioni che mancano e non dipendono da ciò che è in attesa
 - **Accettazione:** test del disegno (nessun testo fuori dal riquadro con 30 nomi); e2e: immagine scaricata nei due formati, nessuna richiesta di rete durante la creazione.
 - **Documento:** `docs/SQUAD_BASE.md`, nuova sezione.
 
-### F2 — Rosa da CSV o incollata da Excel
+### F2 — Rosa da CSV o incollata da Excel (fatto il 03/12, vedi `docs/STATO.md`)
 - **Obiettivo:** un collega carica 20 giocatori in un minuto senza il backup di TrainMind.
 - **Requisiti:** in Squadra › «Importa o ripristina», file CSV o testo incollato; riconoscimento del separatore e delle colonne (cognome, nome, numero, ruolo, piede, anno di nascita) con abbinamento modificabile; riepilogo prima di importare, come per il backup.
 - **Regole:** solo l'anno di nascita (una data completa si riduce all'anno); ruoli tradotti con `roleOf`; doppioni per cognome, nome e anno segnalati, mai sovrascritti.

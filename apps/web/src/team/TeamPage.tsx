@@ -8,6 +8,7 @@ import { useCoreActive } from "../rights";
 import { PlayerCard } from "./PlayerCard";
 import { Calendar } from "./Calendar";
 import { seasonOf } from "./dates";
+import { ImportRoster } from "./ImportRoster";
 import { ImportTrainMind } from "./ImportTrainMind";
 import { backupFileName, teamBackup } from "./backup";
 import { Account } from "./Account";
@@ -106,6 +107,15 @@ export function TeamPage({ tab, player }: { tab: TeamTab; player?: string }) {
       ) : !team || importing ? (
         <div className="stack narrow">
           {!team && <CreateTeam />}
+          {team && (
+            <ImportRoster
+              team={team}
+              onDone={() => {
+                setImporting(false);
+                location.hash = "#/squadra";
+              }}
+            />
+          )}
           <ImportTrainMind onStart={() => setImporting(true)} onClose={() => setImporting(false)} />
           <RestoreBackup onStart={() => setImporting(true)} onDone={() => setImporting(false)} />
         </div>
