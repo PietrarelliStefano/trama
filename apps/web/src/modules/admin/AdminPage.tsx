@@ -43,6 +43,26 @@ import { useEffect, useMemo, useState } from "react";
 import { it } from "../../it";
 import { useBeta } from "../../beta/beta";
 import {
+  adminBetaAccess,
+  adminInvite,
+  adminInvites,
+  adminUninvite,
+  adminWaitlist,
+  adminWaitlistDismiss,
+  adminWaitlistInvite,
+} from "../../beta/inviteAdmin";
+import {
+  CATEGORIES,
+  parseEmails,
+  ROLES,
+  validCohort,
+  type AccessMode,
+  type Invite,
+  type WaitCategory,
+  type WaitRole,
+  type WaitRow,
+} from "../../beta/access";
+import {
   adminAiOverview,
   adminAiSetCap,
   adminBetaSet,
@@ -136,12 +156,13 @@ const stepTrack = (row: Pick<TesterRow, "steps">) => {
   );
 };
 
-type View = "overview" | "testers" | "features" | "funnel" | "inbox" | "errors" | "tester";
+type View = "overview" | "testers" | "invites" | "features" | "funnel" | "inbox" | "errors" | "tester";
 
 /** The sections of the dashboard and their addresses (`#/admin/<path>`). */
 const SECTIONS: readonly { view: Exclude<View, "tester">; path: string; label: string }[] = [
   { view: "overview", path: "", label: a.overview },
   { view: "testers", path: "tester", label: a.testers },
+  { view: "invites", path: "inviti", label: a.invitesNav },
   { view: "features", path: "funzioni", label: a.features },
   { view: "funnel", path: "imbuto", label: a.funnel },
   { view: "inbox", path: "segnalazioni", label: a.inbox },
@@ -184,6 +205,7 @@ export default function AdminPage() {
           )}
           {view === "overview" && <OverviewView />}
           {view === "testers" && <TestersView />}
+          {view === "invites" && <InvitesView />}
           {view === "features" && <FeaturesView />}
           {view === "funnel" && <FunnelView />}
           {view === "inbox" && <InboxView />}
@@ -192,6 +214,207 @@ export default function AdminPage() {
         </Stack>
       )}
     </div>
+  );
+}
+
+// ── Inviti (docs/BETA_INVITO.md) ──────────────────────────────────────────
+
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString("it-IT");
+
+function InvitesView() {
+  const [reload, setReload] = useState(0);
+  return (
+    <>
+      <InviteList reload={reload} onChange={() => setReload((x) => x + 1)} />
+      <WaitList reload={reload} onChange={() => setReload((x) => x + 1)} />
+    </>
+  );
+}
+
+function InviteList({ reload, onChange }: { reload: number; onChange: () => void }) {
+  const toast = useToast();
+  const [ask, confirmDialog] = useConfirm();
+  const list = useLoad(adminInvites, [reload]);
+  const [emails, setEmails] = useState("");
+  const [cohort, setCohort] = useState("ondata-1");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (list.error) return <Notice tone="error">{a.loadError(list.error)}</Notice>;
+  const rows = list.data;
+  if (!rows) return <Notice>{it.modules.loading}</Notice>;
+
+  const add = async () => {
+    const { valid, invalid } = parseEmails(emails);
+    if (invalid.length) return setError(a.inviteInvalid(invalid.join(", ")));
+    if (!valid.length) return setError(a.inviteEmailsHint);
+    if (!validCohort(cohort)) return setError(a.inviteCohortInvalid);
+    setBusy(true);
+    setError("");
+    try {
+      const r = await adminInvite(valid, cohort, note.trim() || null);
+      toast(a.inviteAdded(r.added.length, r.existing.length));
+      setEmails("");
+      setNote("");
+      onChange();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async (email: string) => {
+    if (!(await ask(a.inviteRemoveConfirm(email), { danger: true }))) return;
+    try {
+      await adminUninvite(email);
+      toast(a.inviteRemoved);
+      onChange();
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
+
+  const columns: Column<Invite>[] = [
+    { key: "email", header: a.inviteCols.email, cell: (r) => r.email, primary: true },
+    { key: "cohort", header: a.inviteCols.cohort, cell: (r) => r.cohort },
+    { key: "invited", header: a.inviteCols.invited, cell: (r) => shortDay(r.invitedAt) },
+    {
+      key: "state",
+      header: a.inviteCols.state,
+      cell: (r) => (r.usedAt ? a.inviteUsed(shortDay(r.usedAt)) : a.inviteWaiting),
+    },
+    {
+      key: "actions",
+      header: "",
+      actions: true,
+      cell: (r) =>
+        r.used ? null : (
+          <Button variant="quiet" onClick={() => void remove(r.email)}>
+            {a.inviteRemove}
+          </Button>
+        ),
+    },
+  ];
+  return (
+    <Section title={a.invitesTitle} intro={a.invitesIntro(rows.filter((r) => r.used).length, rows.length)}>
+      <Field label={a.inviteEmails} hint={a.inviteEmailsHint} error={error || undefined}>
+        <TextArea rows={3} value={emails} onChange={(e) => setEmails(e.target.value)} />
+      </Field>
+      <Field label={a.inviteCohort} hint={a.inviteCohortHint}>
+        <Input value={cohort} onChange={(e) => setCohort(e.target.value.trim().toLowerCase())} />
+      </Field>
+      <Field label={a.inviteNote}>
+        <Input value={note} onChange={(e) => setNote(e.target.value)} />
+      </Field>
+      <p>
+        <Button disabled={busy} onClick={() => void add()}>
+          {a.inviteAdd}
+        </Button>
+      </p>
+      <DataTable
+        label={a.invitesTitle}
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.email}
+        rowTone={(r) => (r.used ? "muted" : undefined)}
+        empty={<EmptyState title={a.inviteNone} />}
+      />
+      {confirmDialog}
+    </Section>
+  );
+}
+
+function WaitList({ reload, onChange }: { reload: number; onChange: () => void }) {
+  const toast = useToast();
+  const [role, setRole] = useState<WaitRole | "">("");
+  const [category, setCategory] = useState<WaitCategory | "">("");
+  const [cohort, setCohort] = useState("ondata-2");
+  const list = useLoad(() => adminWaitlist(role || null, category || null), [role, category, reload]);
+  if (list.error) return <Notice tone="error">{a.loadError(list.error)}</Notice>;
+  const rows = list.data;
+  if (!rows) return <Notice>{it.modules.loading}</Notice>;
+  const acc = it.access;
+
+  const act = async (action: () => Promise<void>, done: string) => {
+    try {
+      await action();
+      toast(done);
+      onChange();
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
+  const invite = (r: WaitRow) => {
+    if (!validCohort(cohort)) return toast(a.inviteCohortInvalid);
+    void act(() => adminWaitlistInvite(r.userId, cohort), a.waitInvited(r.email));
+  };
+
+  const columns: Column<WaitRow>[] = [
+    {
+      key: "person",
+      header: a.waitCols.person,
+      primary: true,
+      cell: (r) => (
+        <>
+          {r.email}
+          {r.expectation && <span className="muted"> · {r.expectation}</span>}
+        </>
+      ),
+    },
+    {
+      key: "profile",
+      header: a.waitCols.profile,
+      cell: (r) =>
+        [r.role && acc.roles[r.role], r.category && acc.categories[r.category]].filter(Boolean).join(" · ") || "—",
+    },
+    { key: "origin", header: a.waitCols.origin, cell: (r) => r.origin ?? "—" },
+    { key: "when", header: a.waitCols.when, cell: (r) => shortDay(r.createdAt) },
+    { key: "state", header: a.waitCols.state, cell: (r) => a.waitStates[r.status] },
+    {
+      key: "actions",
+      header: "",
+      actions: true,
+      cell: (r) =>
+        r.status === "waiting" ? (
+          <>
+            <Button onClick={() => invite(r)}>{a.waitInvite}</Button>{" "}
+            <Button variant="quiet" onClick={() => void act(() => adminWaitlistDismiss(r.userId), a.waitDismissed)}>
+              {a.waitDismiss}
+            </Button>
+          </>
+        ) : null,
+    },
+  ];
+  return (
+    <Section title={a.waitTitle} intro={a.waitIntro(rows.filter((r) => r.status === "waiting").length)}>
+      <Field label={a.waitRole}>
+        <Select
+          value={role}
+          onChange={(e) => setRole(e.target.value as WaitRole | "")}
+          placeholder={a.waitAllRoles}
+          options={ROLES.map((r) => ({ value: r, label: acc.roles[r] }))}
+        />
+      </Field>
+      <Field label={a.waitCategory}>
+        <Select
+          value={category}
+          onChange={(e) => setCategory(e.target.value as WaitCategory | "")}
+          placeholder={a.waitAllCategories}
+          options={CATEGORIES.map((c) => ({ value: c, label: acc.categories[c] }))}
+        />
+      </Field>
+      <Field label={a.waitCohort} hint={a.inviteCohortHint}>
+        <Input value={cohort} onChange={(e) => setCohort(e.target.value.trim().toLowerCase())} />
+      </Field>
+      <DataTable
+        label={a.waitTitle}
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.userId}
+        rowTone={(r) => (r.status === "waiting" ? undefined : "muted")}
+        empty={<EmptyState title={a.waitNone} />}
+      />
+    </Section>
   );
 }
 
@@ -289,8 +512,29 @@ function PublicBeta() {
       setBusy(false);
     }
   };
+  const setMode = async (mode: AccessMode) => {
+    if (mode === d.accessMode || busy) return;
+    setBusy(true);
+    try {
+      await adminBetaAccess(mode);
+      toast(a.accessSaved(mode === "open"));
+      setReload((x) => x + 1);
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Section title={a.betaTitle} intro={a.betaIntro(d.orgs)}>
+      <Field label={a.accessMode} hint={a.accessModeHint}>
+        <Segmented
+          label={a.accessMode}
+          value={d.accessMode}
+          onChange={(m) => void setMode(m as AccessMode)}
+          options={(["invite", "open"] as const).map((m) => ({ value: m, label: a.accessModes[m] }))}
+        />
+      </Field>
       <Switch checked={open} onChange={setOpen} label={a.betaOpen} />
       <Field label={a.betaUntil} hint={a.betaUntilHint}>
         <DateField value={until} onChange={setUntil} aria-label={a.betaUntil} />

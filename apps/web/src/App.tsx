@@ -16,6 +16,7 @@ import { BetaProvider, CrashBoundary } from "./beta/beta";
 import { AcceptPlayerInvite } from "./players/AcceptPlayerInvite";
 import { players } from "./store";
 import { TermsGate } from "./terms/TermsGate";
+import { AccessGate } from "./beta/AccessGate";
 
 const TodayPage = lazy(() => import("./today/TodayPage"));
 const Assistant = lazy(() => import("./modules/train/ai/Assistant"));
@@ -309,11 +310,14 @@ function Gate() {
   // Signed in with no page asked for: «Oggi», or the player's app for players and guardians (before the terms: players have
   // their own consents).
   if (accounts && user && (hash === "" || hash === "#")) return <Home />;
-  // Everything below is the staff's suite: it opens only after the beta's terms (docs/PIANO_BETA_PUBBLICA.md, block 1).
+  // Everything below is the staff's suite: only for admitted accounts (invite-only beta, docs/BETA_INVITO.md), then only
+  // after the beta's terms (docs/PIANO_BETA_PUBBLICA.md, block 1).
   return (
-    <TermsGate>
-      <Suite setHash={setHash} />
-    </TermsGate>
+    <AccessGate>
+      <TermsGate>
+        <Suite setHash={setHash} />
+      </TermsGate>
+    </AccessGate>
   );
 }
 

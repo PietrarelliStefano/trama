@@ -5,6 +5,7 @@
 > `PIANO_BETA_PUBBLICA.md`: termini, accesso con link via email, provenienza `?da=`, diritti `beta` e sito senza prezzi restano;
 > cambia **chi entra**. Corsia 8 di `ROADMAP.md` §0.
 > Blocco 1 (database) fatto il 04/12: migrazione `20261204150000_beta_invite.sql`, test `zz_beta_invite.sql`; scelte in R5bis–R5quater e §4–5.
+> In produzione dal 04/12 in modalità `invite`. Blocco 2 (app) fatto il 04/12: §6.
 > Riferimenti: `BETA_ADMIN.md` (tester, coorti, dashboard), `PIANO_SITO.md`, `STATO.md` del 04/12.
 
 ---
@@ -159,11 +160,19 @@ misura d'uso (`BETA_ADMIN.md`, elenco chiuso): `waitlist_joined`, `invite_used`.
 
 ## 6. App
 
-- `apps/web/src/beta/access.ts`: legge `my_access()` subito dopo la sessione; `AccessGate` prima di `TermsGate`.
-- Schermata `WaitlistPage` (componenti di `@trama/ui`, stringhe in `it.ts`): titolo «Trama è in beta su invito», due righe di
-  spiegazione, il modulo di R6, «Chiedimi l'invito», poi stato «Sei in lista dal …» con «Esci». Link «Hai ricevuto un invito con
-  un'altra email? Esci ed entra con quella».
-- Dashboard: sezioni «Inviti» e «Lista d'attesa» nella pagina admin esistente, interruttore `access_mode` nel pannello della beta.
+- `apps/web/src/beta/access.ts` (puro: tipi, `parseEmails`, `validCohort`, chiamate dell'account) e
+  `apps/web/src/beta/AccessGate.tsx`: legge `my_access()` subito dopo la sessione, prima di `TermsGate` e di tutto ciò che
+  crea lo spazio personale. Ammesso → la suite; giocatore o genitore → `#/io`; un invito dello staff in sospeso
+  (`trama.invite`) → passa, perché accettarlo ammette (R5ter); errore → «Riprova»; altrimenti la lista d'attesa.
+- Lista d'attesa (nella stessa scheda dell'accesso, stringhe in `it.access`): titolo «Trama è in beta su invito», il modulo di
+  R6 con la casella dell'informativa (senza casella il pulsante resta spento), «Chiedimi l'invito», poi «Sei in lista dal …» con
+  «Aggiorna la richiesta» e «Toglimi dalla lista»; stati «invitato» (ricarica) e «scartato». La provenienza è il `?da=` del
+  browser o quello dei metadati dell'accesso via email. Sotto: «Hai ricevuto un invito con un indirizzo diverso? Esci ed entra
+  con quello dell'invito», ed «Esci».
+- Dashboard (`#/admin/inviti`, chiamate in `apps/web/src/beta/inviteAdmin.ts`, righe di esempio senza account): «Invitati»
+  (email incollate in blocco, coorte, nota; elenco con stato e «Togli» per gli inviti non usati) e «Lista d'attesa» (filtri per
+  ruolo e categoria, coorte per gli inviti dalla lista, «Invita» e «Scarta»). Nella «Beta pubblica» della panoramica, «Chi può
+  entrare»: «Su invito» / «Aperta a tutti» (`admin_beta_access`).
 - Nessun cambiamento per chi è già dentro.
 
 ## 7. Casi limite
@@ -176,8 +185,7 @@ misura d'uso (`BETA_ADMIN.md`, elenco chiuso): `waitlist_joined`, `invite_used`.
 - **Account eliminato**: `beta_access`, `beta_waitlist` cascano; l'invito resta con `used_by` nullo (si può togliere).
 - **Link inoltrato**: il link non dà accesso da solo, conta l'email: inoltrarlo porta solo in lista d'attesa.
 - **Organizzazione condivisa**: uno staff invitato in una squadra da un tester ammesso entra con l'invito dello staff (F11): il
-  link dello staff vale come ammissione (`reason = 'invite'`, coorte del tester che invita). Da verificare nel codice degli inviti
-  dello staff prima di scrivere la migrazione.
+  link dello staff vale come ammissione (`reason = 'staff'`, coorte del tester che invita; R5ter).
 - **`access_mode` da `open` a `invite`**: chi è entrato nel frattempo resta ammesso (righe `reason = 'open'`).
 - **Fine della beta**: invariata (`until`, diritti `beta` che scadono, preavviso di 30 giorni).
 
@@ -200,12 +208,12 @@ misura d'uso (`BETA_ADMIN.md`, elenco chiuso): `waitlist_joined`, `invite_used`.
 Un ramo e una PR per blocco, merge con la CI verde, in ordine:
 
 1. **Database** (fatto il 04/12): migrazione, RPC, test RLS (`zz_beta_invite.sql`), copia + `db:restore-check` + `db:push`.
-2. **App**: `AccessGate`, `WaitlistPage`, dashboard (inviti, lista d'attesa, interruttore), e2e.
+2. **App** (fatto il 04/12): `AccessGate`, lista d'attesa, dashboard (inviti, lista d'attesa, interruttore), e2e.
 3. **Sito e testi**: `SITE_ACCESS`, inviti all'azione, badge, FAQ, informativa e termini, `TERMS_VERSION`.
 
-Fino al blocco 1 in produzione, se servisse fermare subito gli spontanei: `admin_beta_set(false, …)` chiude l'ingresso nella beta
-(i nuovi account ricevono solo i diritti gratuiti), non l'accesso all'app.
-
+Il blocco 1 è in produzione: senza invito non si crea nulla, anche prima che l'app del blocco 2 mostri la lista d'attesa. I diritti
+`beta` dei nuovi ammessi richiedono `open = true` («Aperta alle società nuove» nella dashboard): con l'interruttore spento un
+invitato entra con i soli diritti gratuiti.
 ---
 
 ## 10. Richiesta d'invito dal sito, senza account (aggiunta del 04/12, pomeriggio)
@@ -301,13 +309,17 @@ del sito, non una chiave di Supabase. Nel database non arriva mai l'IP in chiaro
 5. Informativa con «Richiesta d'invito»; `TERMS_VERSION` alzata.
 
 ### Blocchi aggiornati
-- **1** (database): come sopra, già sul ramo `claude/beta-invito-db`.
+- **1** (database): fatto, in produzione dal 04/12.
 - **1bis** (database, dopo l'1): `invite_requests`, limiti, `request_invite`, unione nella lista dell'admin, `my_access` che vede le
   richieste dal sito.
-- **2** (app): come sopra, più «Invita» che manda l'email d'accesso e «Rimanda l'invito».
+- **2** (app): fatto il 04/12 (§6), prima dell'1bis perché pronto. Restano, con l'1bis: «Invita» che manda l'email d'accesso,
+  «Rimanda l'invito» e le richieste dal sito nella lista della dashboard.
 - **3** (sito e testi): come sopra, più la pagina `/invito` con il modulo e `POST /invito`; il modello «Magic Link» riscritto.
 
-Ordine: **1 → 1bis → 3 → 2**. Il sito con il modulo viene prima dell'app perché i social partono subito e il link in bio deve
+Ordine: **1 → 1bis → 3 → 2** (il 2 è arrivato prima, vedi sopra; il resto resta in quest'ordine). Il sito con il modulo viene prima dell'app perché i social partono subito e il link in bio deve
 portare al modulo. **Attenzione (R5quater):** con il blocco 1 in produzione l'app di oggi fallisce per chi non è ammesso
 (`ensure_personal_org` rifiutata). Quindi le migrazioni 1 e 1bis si applicano con `access_mode = 'open'`, e si passa a `invite`
 solo quando il blocco 2 è su `main` e pubblicato. Nel frattempo le richieste dal sito si raccolgono già.
+Com'è andata: il blocco 1 è stato applicato il 04/12 in modalità `invite` (prima che questa sezione arrivasse su `main`), con il
+solo account di Stefano, ammesso; il blocco 2 è stato unito subito dopo, quindi la finestra in cui l'app falliva per un account
+nuovo è durata il tempo della sua CI. Le migrazioni dell'1bis si applicano senza toccare `access_mode`.
