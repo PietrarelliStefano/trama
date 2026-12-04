@@ -69,8 +69,10 @@ export interface BetaSettings {
   accessMode: "invite" | "open";
   invites: number;
   invitesUsed: number;
-  /** People waiting for an invitation. */
+  /** People waiting for an invitation (app and site, one per address). */
   waiting: number;
+  /** Requests from the site taken in an hour, in all (docs/BETA_INVITO.md §10). */
+  requestCap?: number;
 }
 
 /** What the AI cost this month (admin_ai_overview, migration 20261125150000_ai_credits). */

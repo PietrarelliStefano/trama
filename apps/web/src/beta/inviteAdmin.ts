@@ -34,6 +34,8 @@ const demoInvites: Invite[] = [
 
 const demoWaitlist: WaitRow[] = [
   {
+    kind: "account",
+    fromSite: true,
     userId: "demo-w1",
     email: "mister.d@example.test",
     role: "coach",
@@ -45,6 +47,8 @@ const demoWaitlist: WaitRow[] = [
     updatedAt: "2026-12-05T08:00:00Z",
   },
   {
+    kind: "account",
+    fromSite: false,
     userId: "demo-w2",
     email: "vice.e@example.test",
     role: "assistant",
@@ -54,6 +58,19 @@ const demoWaitlist: WaitRow[] = [
     status: "waiting",
     createdAt: "2026-12-05T12:00:00Z",
     updatedAt: "2026-12-05T12:00:00Z",
+  },
+  {
+    kind: "site",
+    fromSite: true,
+    userId: null,
+    email: "preparatore.f@example.test",
+    role: "fitness",
+    category: "u19",
+    expectation: "Carichi della settimana.",
+    origin: "ig-bio",
+    status: "waiting",
+    createdAt: "2026-12-05T15:00:00Z",
+    updatedAt: "2026-12-05T15:00:00Z",
   },
 ];
 
@@ -92,3 +109,38 @@ export async function adminWaitlistDismiss(userId: string): Promise<void> {
 export async function adminBetaAccess(mode: AccessMode): Promise<void> {
   if (supabase) await rpc(supabase, "admin_beta_access", { p_mode: mode });
 }
+
+/** Invites a request from the site (its address goes among the invited). */
+export async function adminRequestInvite(email: string, cohort: string): Promise<void> {
+  if (supabase) await rpc(supabase, "admin_request_invite", { p_email: email, p_cohort: cohort });
+}
+
+export async function adminRequestDismiss(email: string): Promise<void> {
+  if (supabase) await rpc(supabase, "admin_request_dismiss", { p_email: email });
+}
+
+/** Deletes a request from the site, when the person asks for it. */
+export async function adminRequestDelete(email: string): Promise<void> {
+  if (supabase) await rpc(supabase, "admin_request_delete", { p_email: email });
+}
+
+export async function adminRequestCap(cap: number): Promise<void> {
+  if (supabase) await rpc(supabase, "admin_request_cap", { p_cap: cap });
+}
+
+/**
+ * The access email to an invited address (docs/BETA_INVITO.md §10, «Invita» and «Rimanda l'invito»): the same email as the
+ * sign-in by link, from the administrator's browser (it does not touch the administrator's own session). The person opens the
+ * link and is in, admitted because the address is among the invited.
+ */
+export async function sendInviteEmail(email: string): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: true, emailRedirectTo: APP_ORIGIN, data: { da: "invito" } },
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** Where the invitation's link goes: the app's own address (the dashboard runs inside it). */
+const APP_ORIGIN = typeof location === "undefined" ? "https://tramafootball.app/" : `${location.origin}/`;

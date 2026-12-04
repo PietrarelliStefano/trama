@@ -50,9 +50,15 @@ import {
   adminWaitlist,
   adminWaitlistDismiss,
   adminWaitlistInvite,
+  adminRequestCap,
+  adminRequestDelete,
+  adminRequestDismiss,
+  adminRequestInvite,
+  sendInviteEmail,
 } from "../../beta/inviteAdmin";
 import {
   CATEGORIES,
+  INVITE_LINK,
   parseEmails,
   ROLES,
   validCohort,
@@ -238,11 +244,29 @@ function InviteList({ reload, onChange }: { reload: number; onChange: () => void
   const [emails, setEmails] = useState("");
   const [cohort, setCohort] = useState("ondata-1");
   const [note, setNote] = useState("");
+  const [send, setSend] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   if (list.error) return <Notice tone="error">{a.loadError(list.error)}</Notice>;
   const rows = list.data;
   if (!rows) return <Notice>{it.modules.loading}</Notice>;
+
+  const resend = async (email: string) => {
+    try {
+      await sendInviteEmail(email);
+      toast(a.inviteSent(email));
+    } catch (e) {
+      toast(a.inviteSendError((e as Error).message));
+    }
+  };
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(INVITE_LINK);
+      toast(a.inviteLinkCopied);
+    } catch {
+      toast(INVITE_LINK);
+    }
+  };
 
   const add = async () => {
     const { valid, invalid } = parseEmails(emails);
@@ -253,7 +277,14 @@ function InviteList({ reload, onChange }: { reload: number; onChange: () => void
     setError("");
     try {
       const r = await adminInvite(valid, cohort, note.trim() || null);
-      toast(a.inviteAdded(r.added.length, r.existing.length));
+      // The access email only to the new ones: who was already invited gets «Rimanda l'invito» from the list.
+      const failed: string[] = [];
+      if (send) for (const email of r.added) await sendInviteEmail(email).catch(() => failed.push(email));
+      toast(
+        failed.length
+          ? a.inviteSendFailed(failed.join(", "))
+          : a.inviteAdded(r.added.length, r.existing.length, send && r.added.length > 0),
+      );
       setEmails("");
       setNote("");
       onChange();
@@ -289,9 +320,14 @@ function InviteList({ reload, onChange }: { reload: number; onChange: () => void
       actions: true,
       cell: (r) =>
         r.used ? null : (
-          <Button variant="quiet" onClick={() => void remove(r.email)}>
-            {a.inviteRemove}
-          </Button>
+          <>
+            <Button variant="quiet" onClick={() => void resend(r.email)}>
+              {a.inviteResend}
+            </Button>{" "}
+            <Button variant="quiet" onClick={() => void remove(r.email)}>
+              {a.inviteRemove}
+            </Button>
+          </>
         ),
     },
   ];
@@ -306,9 +342,13 @@ function InviteList({ reload, onChange }: { reload: number; onChange: () => void
       <Field label={a.inviteNote}>
         <Input value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
+      <Switch checked={send} onChange={setSend} label={a.inviteSendNow} />
       <p>
         <Button disabled={busy} onClick={() => void add()}>
           {a.inviteAdd}
+        </Button>{" "}
+        <Button variant="quiet" onClick={() => void copyLink()}>
+          {a.inviteCopyLink}
         </Button>
       </p>
       <DataTable
@@ -326,6 +366,7 @@ function InviteList({ reload, onChange }: { reload: number; onChange: () => void
 
 function WaitList({ reload, onChange }: { reload: number; onChange: () => void }) {
   const toast = useToast();
+  const [ask, confirmDialog] = useConfirm();
   const [role, setRole] = useState<WaitRole | "">("");
   const [category, setCategory] = useState<WaitCategory | "">("");
   const [cohort, setCohort] = useState("ondata-2");
@@ -344,9 +385,25 @@ function WaitList({ reload, onChange }: { reload: number; onChange: () => void }
       toast((e as Error).message);
     }
   };
+  /** Among the invited (account row or request from the site), then the access email: the person is in with the link. */
   const invite = (r: WaitRow) => {
     if (!validCohort(cohort)) return toast(a.inviteCohortInvalid);
-    void act(() => adminWaitlistInvite(r.userId, cohort), a.waitInvited(r.email));
+    void act(async () => {
+      if (r.kind === "account" && r.userId) await adminWaitlistInvite(r.userId, cohort);
+      else await adminRequestInvite(r.email, cohort);
+      await sendInviteEmail(r.email).catch((e: Error) => {
+        throw new Error(a.inviteSendError(e.message));
+      });
+    }, a.waitInvited(r.email));
+  };
+  const dismiss = (r: WaitRow) =>
+    void act(
+      () => (r.kind === "account" && r.userId ? adminWaitlistDismiss(r.userId) : adminRequestDismiss(r.email)),
+      a.waitDismissed,
+    );
+  const remove = async (r: WaitRow) => {
+    if (!(await ask(a.waitDeleteConfirm(r.email), { danger: true }))) return;
+    void act(() => adminRequestDelete(r.email), a.waitDeleted);
   };
 
   const columns: Column<WaitRow>[] = [
@@ -357,6 +414,10 @@ function WaitList({ reload, onChange }: { reload: number; onChange: () => void }
       cell: (r) => (
         <>
           {r.email}
+          <span className="muted">
+            {" "}
+            · {r.kind === "site" ? a.waitFromSite : r.fromSite ? a.waitFromBoth : a.waitFromApp}
+          </span>
           {r.expectation && <span className="muted"> · {r.expectation}</span>}
         </>
       ),
@@ -374,15 +435,23 @@ function WaitList({ reload, onChange }: { reload: number; onChange: () => void }
       key: "actions",
       header: "",
       actions: true,
-      cell: (r) =>
-        r.status === "waiting" ? (
-          <>
-            <Button onClick={() => invite(r)}>{a.waitInvite}</Button>{" "}
-            <Button variant="quiet" onClick={() => void act(() => adminWaitlistDismiss(r.userId), a.waitDismissed)}>
-              {a.waitDismiss}
+      cell: (r) => (
+        <>
+          {r.status === "waiting" && (
+            <>
+              <Button onClick={() => invite(r)}>{a.waitInvite}</Button>{" "}
+              <Button variant="quiet" onClick={() => dismiss(r)}>
+                {a.waitDismiss}
+              </Button>{" "}
+            </>
+          )}
+          {r.kind === "site" && (
+            <Button variant="quiet" onClick={() => void remove(r)}>
+              {a.waitDelete}
             </Button>
-          </>
-        ) : null,
+          )}
+        </>
+      ),
     },
   ];
   return (
@@ -410,11 +479,42 @@ function WaitList({ reload, onChange }: { reload: number; onChange: () => void }
         label={a.waitTitle}
         columns={columns}
         rows={rows}
-        rowKey={(r) => r.userId}
+        rowKey={(r) => r.userId ?? `site:${r.email}`}
         rowTone={(r) => (r.status === "waiting" ? undefined : "muted")}
         empty={<EmptyState title={a.waitNone} />}
       />
+      <RequestCap reload={reload} />
+      {confirmDialog}
     </Section>
+  );
+}
+
+/** How many requests an hour the site takes in all (a reel that spreads: raise it). */
+function RequestCap({ reload }: { reload: number }) {
+  const toast = useToast();
+  const beta = useLoad(adminBetaSettings, [reload]);
+  const [cap, setCap] = useState("");
+  const [error, setError] = useState("");
+  const current = beta.data?.requestCap;
+  useEffect(() => {
+    if (current !== undefined) setCap(String(current));
+  }, [current]);
+  if (current === undefined) return null;
+  const save = async () => {
+    const n = Number(cap);
+    if (!Number.isInteger(n) || n < 0 || n > 10000) return setError(a.requestCapInvalid);
+    setError("");
+    try {
+      await adminRequestCap(n);
+      toast(a.requestCapSaved);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <Field label={a.requestCap} hint={a.requestCapHint} error={error || undefined}>
+      <Input inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value)} onBlur={() => void save()} />
+    </Field>
   );
 }
 
