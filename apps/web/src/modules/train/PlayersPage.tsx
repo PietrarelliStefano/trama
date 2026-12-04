@@ -3,7 +3,7 @@
  * weekly load, days unavailable, quick ratings), the evaluations on the organisation's form with the
  * comparison of two, and the print page for families and the club (no wellness, no staff notes).
  */
-import { DataTable, DateField, Section, Select } from "@trama/ui";
+import { DataTable, DateField, Facts, Section, Select, SparkBars } from "@trama/ui";
 import type { Evaluation, EvaluationCriterion, EvaluationTemplate, Player, Team } from "@trama/core-data";
 import { playerName } from "@trama/core-data";
 import { compareEvaluations, type PlayerSummary } from "@trama/method";
@@ -27,31 +27,25 @@ async function period(team: Team): Promise<{ from: string; to: string }> {
 }
 
 function SummaryView({ s }: { s: PlayerSummary }) {
-  const max = Math.max(1, ...s.weeklyLoad.map((w) => w.load));
   return (
     <div className="stack">
-      <div className="facts">
-        <div>
-          <b>{s.trainings.pct === null ? "—" : `${s.trainings.pct}%`}</b>
-          <span>{t.attendance(s.trainings.present + s.trainings.late, s.trainings.taken)}</span>
-        </div>
-        <div>
-          <b>{s.matches.minutes}′</b>
-          <span>{t.matches(s.matches.played, s.matches.starts, s.matches.called)}</span>
-        </div>
-        <div>
-          <b>{s.matches.goals}</b>
-          <span>{t.goals(s.matches.assists)}</span>
-        </div>
-        <div>
-          <b>{s.unavailableDays}</b>
-          <span>{t.unavailable}</span>
-        </div>
-        <div>
-          <b>{s.ratings.mean ?? "—"}</b>
-          <span>{t.ratings(s.ratings.count, s.ratings.byValue)}</span>
-        </div>
-      </div>
+      <Facts
+        items={[
+          {
+            key: "attendance",
+            value: s.trainings.pct === null ? "—" : `${s.trainings.pct}%`,
+            label: t.attendance(s.trainings.present + s.trainings.late, s.trainings.taken),
+          },
+          {
+            key: "minutes",
+            value: `${s.matches.minutes}′`,
+            label: t.matches(s.matches.played, s.matches.starts, s.matches.called),
+          },
+          { key: "goals", value: s.matches.goals, label: t.goals(s.matches.assists) },
+          { key: "unavailable", value: s.unavailableDays, label: t.unavailable },
+          { key: "ratings", value: s.ratings.mean ?? "—", label: t.ratings(s.ratings.count, s.ratings.byValue) },
+        ]}
+      />
       {Object.keys(s.trainings.absences).length > 0 && (
         <p className="muted">
           {t.absences}:{" "}
@@ -61,15 +55,14 @@ function SummaryView({ s }: { s: PlayerSummary }) {
         </p>
       )}
       <h3>{t.weeklyLoad}</h3>
-      <div className="spark" role="img" aria-label={t.weeklyLoad}>
-        {s.weeklyLoad.map((w) => (
-          <i
-            key={w.monday}
-            title={`${w.monday}: ${Math.round(w.load)} UA`}
-            style={{ height: `${(w.load / max) * 100}%` }}
-          />
-        ))}
-      </div>
+      <SparkBars
+        label={t.weeklyLoad}
+        bars={s.weeklyLoad.map((w) => ({
+          key: w.monday,
+          value: w.load,
+          title: `${w.monday}: ${Math.round(w.load)} UA`,
+        }))}
+      />
     </div>
   );
 }

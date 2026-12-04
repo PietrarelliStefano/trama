@@ -464,3 +464,111 @@ export function PairBars({
     </svg>
   );
 }
+
+export interface SeasonStretch {
+  key: string;
+  name: string;
+  /** Where the stretch starts and how long it is, as shares of the season (0–1). */
+  start: number;
+  length: number;
+  /** Tooltip: the name with its dates. */
+  title: string;
+  /** The stretch that holds today (bold). */
+  now?: boolean;
+}
+
+/**
+ * The season as a line: cycles as stretches between ticks, names under the line, the chosen one drawn thick
+ * in the product's colour; today a knot on the line, above the names so it never covers them.
+ */
+export function SeasonLine({
+  stretches,
+  selected,
+  today,
+  onSelect,
+}: {
+  stretches: readonly SeasonStretch[];
+  selected?: string | undefined;
+  /** Today as a share of the season, or nothing when today is outside it. */
+  today?: number | undefined;
+  onSelect: (key: string) => void;
+}) {
+  return (
+    <div className="tu-season" role="list">
+      {stretches.map((s) => (
+        <button
+          key={s.key}
+          type="button"
+          role="listitem"
+          className={cx("tu-season-cycle", s.key === selected && "is-on", s.now && "is-now")}
+          style={{ left: `${s.start * 100}%`, width: `${s.length * 100}%` }}
+          title={s.title}
+          onClick={() => onSelect(s.key)}
+        >
+          {s.name}
+        </button>
+      ))}
+      {today !== undefined && <i className="tu-season-today" style={{ left: `${today * 100}%` }} />}
+    </div>
+  );
+}
+
+export interface ShareRow {
+  key: string;
+  label: ReactNode;
+  value: number;
+  /** What is written at the end of the row («40′»). */
+  valueLabel: string;
+  /** Drawn in the product's colour (a principle in evidence in the cycle). */
+  highlighted?: boolean;
+}
+
+/** One bar per row against the largest value: the minutes each principle had in the cycle. */
+export function ShareBars({ rows }: { rows: readonly ShareRow[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return (
+    <ul className="tu-shares">
+      {rows.map((r) => (
+        <li key={r.key} className={cx(r.highlighted && "is-highlighted")}>
+          <span className="tu-shares-label">{r.label}</span>
+          <span className="tu-shares-bar">
+            <i style={{ width: `${(Math.max(0, r.value) / max) * 100}%` }} />
+          </span>
+          <span className="tu-shares-value">{r.valueLabel}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A row of thin bars, one per week: the load of a player over the season. */
+export function SparkBars({
+  bars,
+  label,
+}: {
+  bars: readonly { key: string; value: number; title: string }[];
+  label: string;
+}) {
+  const max = Math.max(1, ...bars.map((b) => b.value));
+  return (
+    <div className="tu-spark" role="img" aria-label={label}>
+      {bars.map((b) => (
+        <i key={b.key} title={b.title} style={{ height: `${(Math.max(0, b.value) / max) * 100}%` }} />
+      ))}
+    </div>
+  );
+}
+
+/** Big figures with a line of text under them, each with the product's mark on the left (a player's season). */
+export function Facts({ items }: { items: readonly { key: string; value: ReactNode; label: ReactNode }[] }) {
+  return (
+    <div className="tu-facts">
+      {items.map((f) => (
+        <div key={f.key}>
+          <b className="tu-facts-value">{f.value}</b>
+          <span className="tu-facts-label">{f.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}

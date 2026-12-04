@@ -64,6 +64,10 @@ import {
   Menu,
   MicrocycleProfile,
   PairBars,
+  Facts,
+  SeasonLine,
+  ShareBars,
+  SparkBars,
   Notice,
   NumberStepper,
   PageHeader,
@@ -187,6 +191,25 @@ function Overlays() {
       {confirmDialog}
       {conflictDialog}
     </FieldRow>
+  );
+}
+
+function SeasonLineDemo() {
+  const [on, setOn] = useState("c3");
+  return (
+    <SeasonLine
+      stretches={c.season.map(([key, name, start, length, dates]) => ({
+        key,
+        name,
+        start,
+        length,
+        title: `${name} · ${dates}`,
+        now: key === "c3",
+      }))}
+      selected={on}
+      today={0.58}
+      onSelect={setOn}
+    />
   );
 }
 
@@ -492,6 +515,31 @@ export function Catalog() {
           <div className="cat-pitch">
             <PitchThumb doc={board} label={c.pitchLabel} />
           </div>
+        </Block>
+        <Block name="SeasonLine">
+          <SeasonLineDemo />
+        </Block>
+        <Block name="ShareBars">
+          <ShareBars
+            rows={c.shares.map(([key, label, value, highlighted]) => ({
+              key,
+              label,
+              value,
+              valueLabel: `${value}′`,
+              highlighted,
+            }))}
+          />
+        </Block>
+        <Block name="Facts · SparkBars">
+          <Facts items={c.facts.map(([key, value, label]) => ({ key, value, label }))} />
+          <SparkBars
+            label={c.sparkLabel}
+            bars={[320, 410, 380, 0, 450, 520, 300, 480, 390, 410].map((ua, i) => ({
+              key: String(i),
+              value: ua,
+              title: c.sparkTitle(i + 1, ua),
+            }))}
+          />
         </Block>
         <Block name="DrawingThumb">
           <FieldRow>
