@@ -52,9 +52,15 @@ describe("fixed pages", () => {
         assets,
       );
       expect(html.match(/<h2>/g)!.length).toBeGreaterThanOrEqual(6);
-      expect(html).toMatch(/bozza/i);
+      // Complete text: the controller is named and no placeholder in [square brackets] is left.
+      expect(html).toContain("Stefano Pietrarelli");
+      expect(html).not.toMatch(/\[[^\]]*(titolare|nome|fornitore)[^\]]*\]/i);
     }
-    expect(it.betaTerms.updated).toContain("2026-12-03");
+    // Same date as TERMS_VERSION in apps/web/src/terms/terms.ts: a new text is accepted again by everyone.
+    expect(it.betaTerms.updated).toContain("2026-12-04");
+    for (const name of ["Vercel", "Supabase", "Resend", "Google", "Anthropic"]) {
+      expect(JSON.stringify(it.privacy), name).toContain(name);
+    }
   });
 
   test("titles and descriptions are all different", () => {
