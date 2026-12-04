@@ -5,12 +5,14 @@
 import { MoreHorizontal, X } from "lucide-react";
 import {
   createContext,
+  forwardRef,
   useCallback,
   useContext,
   useEffect,
   useId,
   useRef,
   useState,
+  type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -256,6 +258,47 @@ export function Drawer({
       <div className="tu-drawer-body tu-stack">{children}</div>
       {actions && <div className="tu-actions tu-drawer-foot">{actions}</div>}
     </aside>
+  );
+}
+
+/**
+ * A wide panel on the right for a whole piece of work (the session opened from the week), not modal: the page
+ * beside it stays usable. The content brings its own header (`SheetHead`), which stays on top while it scrolls.
+ * A ref and extra attributes go to the panel, so the app can animate it. Full screen under 900 px.
+ */
+export const Sheet = forwardRef<HTMLElement, HTMLAttributes<HTMLElement>>(function Sheet({ className, ...rest }, ref) {
+  return <aside ref={ref} {...rest} className={cx("tu-sheet", className)} />;
+});
+
+/** The header of a `Sheet`: the title, the ✕ always in its corner (on a phone too), what follows under them. */
+export function SheetHead({
+  title,
+  onClose,
+  closeLabel = it.close,
+  children,
+}: {
+  title: ReactNode;
+  onClose: () => void;
+  /** Tooltip and accessible name of the ✕ (with its shortcut). */
+  closeLabel?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="tu-sheet-head">
+      <div className="tu-sheet-title-row">
+        <h2 className="tu-sheet-title">{title}</h2>
+        <button
+          type="button"
+          className="tu-btn tu-btn--secondary tu-icon-btn"
+          aria-label={it.close}
+          title={closeLabel}
+          onClick={onClose}
+        >
+          <X className="tu-icon" aria-hidden="true" />
+        </button>
+      </div>
+      {children}
+    </div>
   );
 }
 

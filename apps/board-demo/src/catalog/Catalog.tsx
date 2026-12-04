@@ -26,6 +26,8 @@ import {
   NavFooter,
   NavItem,
   NavList,
+  Sheet,
+  SheetHead,
   SideLayout,
   ProductDot,
   Split,
@@ -45,6 +47,7 @@ import {
   RailTabs,
   RailTool,
   Dialog,
+  DrawingThumb,
   Drawer,
   DurationBar,
   EmptyState,
@@ -60,6 +63,7 @@ import {
   MonthGrid,
   Menu,
   MicrocycleProfile,
+  PairBars,
   Notice,
   NumberStepper,
   PageHeader,
@@ -136,6 +140,7 @@ function Commands() {
 function Overlays() {
   const [dialog, setDialog] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const [ask, confirmDialog] = useConfirm();
   const [askConflict, conflictDialog] = useConflict();
   const toast = useToast();
@@ -145,6 +150,7 @@ function Overlays() {
       <Button onClick={() => void ask(c.confirmText, { action: c.takeOff, danger: true })}>{c.openConfirm}</Button>
       <Button onClick={() => void askConflict(c.conflictText)}>{c.openConflict}</Button>
       <Button onClick={() => setDrawer(true)}>{c.openDrawer}</Button>
+      <Button onClick={() => setSheet(true)}>{c.openSheet}</Button>
       <Button onClick={() => toast(c.toast, "ok")}>{c.openToast}</Button>
       <Dialog
         open={dialog}
@@ -172,6 +178,12 @@ function Overlays() {
         <p>{c.drawerText}</p>
         <DurationBar segments={c.segments} />
       </Drawer>
+      {sheet && (
+        <Sheet aria-label={c.sheetTitle}>
+          <SheetHead title={c.sheetTitle} onClose={() => setSheet(false)} />
+          <p>{c.sheetText}</p>
+        </Sheet>
+      )}
       {confirmDialog}
       {conflictDialog}
     </FieldRow>
@@ -317,7 +329,7 @@ export function Catalog() {
         <Block name="Menu">
           <Menu items={c.menu.map((m) => ({ ...m, onSelect: () => undefined }))} />
         </Block>
-        <Block name="Dialog · ConfirmDialog · ConflictDialog · Drawer · Toast">
+        <Block name="Dialog · ConfirmDialog · ConflictDialog · Drawer · Sheet · Toast">
           <Overlays />
         </Block>
 
@@ -479,6 +491,30 @@ export function Catalog() {
         <Block name="PitchThumb">
           <div className="cat-pitch">
             <PitchThumb doc={board} label={c.pitchLabel} />
+          </div>
+        </Block>
+        <Block name="DrawingThumb">
+          <FieldRow>
+            <DrawingThumb svg={boardSvgMarkup} />
+            <DrawingThumb svg={null} emptyText={c.thumbEmpty} />
+          </FieldRow>
+        </Block>
+        <Block name="PairBars">
+          <div style={{ maxWidth: 420 }}>
+            <PairBars
+              tone="load"
+              label={c.pairsLabel}
+              slots={6}
+              pairs={c.pairs.map(([key, planned, real, date, monotony]) => ({
+                key,
+                first: planned,
+                second: real,
+                firstTitle: c.pairsPlanned(planned),
+                secondTitle: c.pairsReal(real),
+                lines: [date, monotony],
+                warn: [false, Number(monotony) > 2],
+              }))}
+            />
           </div>
         </Block>
         <Block name="LineupPitch">

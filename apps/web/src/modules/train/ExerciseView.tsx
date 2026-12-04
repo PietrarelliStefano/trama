@@ -4,6 +4,7 @@
  */
 import type { Exercise } from "@trama/method";
 import type { BoardPlayerElement } from "@trama/board-player";
+import { DrawingThumb } from "@trama/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { it } from "../../it";
 import { PlayerHost } from "../board/hosts";
@@ -59,12 +60,7 @@ export function DetailText({ exercise: e, large = false }: { exercise: Exercise;
                 {st.description && <div className="tu-pre-line">{st.description}</div>}
                 {(() => {
                   const b = stepBoard(st, st.title || e.name);
-                  return b ? (
-                    <div
-                      className="thumb step-drawing"
-                      dangerouslySetInnerHTML={{ __html: boardSvg(b, st.title || e.name) }}
-                    />
-                  ) : null;
+                  return b ? <DrawingThumb svg={boardSvg(b, st.title || e.name)} /> : null;
                 })()}
               </li>
             ))}

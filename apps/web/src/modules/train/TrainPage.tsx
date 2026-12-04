@@ -61,9 +61,11 @@ import {
   Menu,
   MicrocycleProfile,
   Notice,
+  PairBars,
   PageHeader,
   RpeMeter,
   Section,
+  Sheet,
   Split,
   StatusDot,
   TimeField,
@@ -273,45 +275,31 @@ function LoadTrend({ team, monday }: { team: Team; monday: string }) {
     };
   }, [team, monday]);
   if (weeks.length < 2) return null;
-  const max = Math.max(1, ...weeks.flatMap((w) => [w.planned, w.real]));
-  const W = TREND_WEEKS * 56;
-  const H = 110;
   return (
     <Section title={t.trend} label={t.trend}>
-      <svg className="load-chart" viewBox={`0 0 ${W} ${H + 32}`} role="img" aria-label={t.trend}>
-        {weeks.map((w, k) => {
-          const x = (TREND_WEEKS - weeks.length + k) * 56 + 8;
-          const hp = (w.planned / max) * H;
-          const hr = (w.real / max) * H;
-          return (
-            <g key={w.monday}>
-              <rect className="bar-planned" x={x} y={H - hp} width={18} height={hp} rx={2}>
-                <title>{`${t.planned}: ${t.ua(w.planned)}`}</title>
-              </rect>
-              <rect className="bar-real" x={x + 20} y={H - hr} width={18} height={hr} rx={2}>
-                <title>{`${t.real}: ${t.ua(w.real)}`}</title>
-              </rect>
-              <text x={x + 19} y={H + 13} textAnchor="middle" className="bar-label">
-                {shortDate(w.monday)}
-              </text>
-              <text
-                x={x + 19}
-                y={H + 27}
-                textAnchor="middle"
-                className={`bar-label${(w.monotony ?? 0) > 2 ? " warn-text" : ""}`}
-              >
-                {w.monotony ? w.monotony.toFixed(1) : "—"}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+      <PairBars
+        tone="load"
+        label={t.trend}
+        slots={TREND_WEEKS}
+        pairs={weeks.map((w) => ({
+          key: w.monday,
+          first: w.planned,
+          second: w.real,
+          firstTitle: `${t.planned}: ${t.ua(w.planned)}`,
+          secondTitle: `${t.real}: ${t.ua(w.real)}`,
+          lines: [shortDate(w.monday), w.monotony ? w.monotony.toFixed(1) : "—"],
+          warn: [false, (w.monotony ?? 0) > 2],
+        }))}
+      />
       <p className="muted small">{t.trendNote}</p>
     </Section>
   );
 }
 
 const TREND_WEEKS = 6;
+
+/** The session's side panel, animated in from the right and out again when closed. */
+const MotionSheet = motion.create(Sheet);
 
 /** Week change: the days slide in from the side the coach is moving to (explains which way time went). */
 const weekSlide: Variants = {
@@ -877,9 +865,8 @@ export default function TrainPage() {
             </WeekStage>
             <AnimatePresence>
               {opened && (
-                <motion.aside
+                <MotionSheet
                   key="session-sheet"
-                  className="session-sheet"
                   aria-label={t.session}
                   data-event={opened.event.id}
                   initial={{ x: "100%", opacity: 0.6 }}
@@ -909,7 +896,7 @@ export default function TrainPage() {
                       />
                     </motion.div>
                   </AnimatePresence>
-                </motion.aside>
+                </MotionSheet>
               )}
             </AnimatePresence>
             {week && !week.items.length && (

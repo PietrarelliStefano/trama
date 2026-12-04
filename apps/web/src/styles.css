@@ -211,31 +211,6 @@ label.button.primary {
   color: var(--muted);
   font-size: 0.85rem;
 }
-.grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
-}
-.card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.thumb svg {
-  width: 100%;
-  height: auto;
-}
-.card:hover,
-.card:focus-within {
-  border-color: var(--line);
-  box-shadow: inset 0 -4px 0 var(--prod, var(--accent));
-}
 dialog {
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -702,19 +677,6 @@ table.list input.tiny:not([type="radio"]):not([type="file"]) {
   border: 0;
   padding: 0;
 }
-.load-chart {
-  width: 100%;
-  max-width: 560px;
-  height: auto;
-}
-.bar-real {
-  fill: var(--accent);
-  background: var(--accent);
-}
-.bar-label {
-  fill: var(--muted);
-  font-size: 10px;
-}
 
 .grow {
   flex: 1;
@@ -749,28 +711,12 @@ dialog.full {
   flex: 1;
   min-height: 0;
 }
-.thumb {
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  display: block;
-  line-height: 0;
-  background: var(--field);
-  width: 120px;
-  aspect-ratio: 105 / 68;
-  flex: none;
-  border-radius: 3px;
-  overflow: hidden;
-  background: var(--raised);
-}
-.thumb svg,
 .drawing svg,
 .print-drawing svg {
   display: block;
   width: 100%;
   height: auto;
 }
-.thumb.empty,
 .drawing.empty {
   display: grid;
   place-items: center;
@@ -1457,12 +1403,6 @@ body:not(:has(.tu-rail)) .assistant {
   min-width: 0;
 }
 
-.bar-negative {
-  fill: var(--danger);
-}
-.bar-positive {
-  fill: var(--select);
-}
 .badge.warn {
   background: var(--danger);
   color: var(--trama-danger-ink);
@@ -1552,7 +1492,6 @@ button,
 a.button,
 label.button,
 .panel,
-.card,
 .library-item {
   transition:
     border-color 0.15s ease,
@@ -1674,11 +1613,7 @@ label.button.small {
   padding: 4px 10px;
 }
 
-/* ── Trama Train · Settimana (22/11/2026): week switcher, board of the seven days, session sheet, load chart ── */
-:root {
-  /* Width of the session sheet: also read by the assistant, which the shell mounts outside the week page. */
-  --sheet-w: clamp(520px, 46vw, 720px);
-}
+/* ── Trama Train · Settimana (22/11/2026): week switcher, board of the seven days, the session sheet is `Sheet` of @trama/ui ── */
 
 .week-bar {
   display: flex;
@@ -1690,99 +1625,20 @@ label.button.small {
 .week-bar .cycle-line {
   margin: 0;
 }
-/* The session opens in a sheet on the right; the week stays visible and clickable beside it */
-.session-sheet {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  width: var(--sheet-w);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--panel);
-  border-left: 1px solid var(--line);
-  box-shadow: var(--trama-shadow-modal);
-}
-.week-page .session-sheet > div > .panel {
-  padding: 0 24px 40px;
-  border: 0;
-  clip-path: none;
-  background: none;
-  box-shadow: none;
-}
-.sheet-close {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  font-size: 1.1rem;
-  line-height: 1;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--panel);
-  color: var(--ink);
-  cursor: pointer;
-}
-.sheet-close:hover {
-  background: var(--line);
-}
-.week-page .session-sheet .panel > .row.between:first-child {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  margin: 0 -24px 4px;
-  padding: 14px 24px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-  flex-wrap: nowrap;
-  align-items: flex-start;
-}
-.week-page .session-sheet .panel > .row.between:first-child h2 {
-  min-width: 0;
-  margin: 0;
-}
-body:has(.assistant) .session-sheet,
+body:has(.assistant) .tu-sheet,
 body:has(.assistant) .tu-drawer {
   right: var(--assistant-w);
 }
 
-/* Load: planned as an outlined target, real as the solid bar inside it */
-.week-page .load-chart {
-  max-width: none;
-}
 .load-lead {
   margin: 0;
   font: 700 1rem/1.3 var(--trama-font-text);
-}
-
-.week-page .load-chart .bar-planned {
-  fill: color-mix(in srgb, var(--ink) 7%, transparent);
-  stroke: color-mix(in srgb, var(--ink) 32%, transparent);
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 32%, transparent);
-}
-.week-page .bar-label {
-  font: 600 11px var(--trama-font-text);
 }
 
 @media (max-width: 900px) {
   /* The sheet covers the screen: the assistant waits until it is closed. */
   body:has(.week-page.sheet-open) .assistant {
     display: none;
-  }
-  .session-sheet {
-    width: 100%;
-    border-left: 0;
-  }
-  .week-page .session-sheet > div > .panel {
-    padding: 0 16px 32px;
-  }
-  .week-page .session-sheet .panel > .row.between:first-child {
-    margin: 0 -16px 4px;
-    padding: 12px 16px;
   }
 }
 
@@ -1831,7 +1687,7 @@ th {
   body:has(.assistant) .home:has(> .tu-rail) {
     margin-right: 0;
   }
-  body:has(.assistant) .session-sheet,
+  body:has(.assistant) .tu-sheet,
   body:has(.assistant) .tu-drawer {
     right: 0;
   }

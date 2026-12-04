@@ -1,5 +1,6 @@
 /** Small pieces shared by the session's parts (plan 2.0, T6: SessionPanel split, same behaviour). */
 import { type Exercise, type SuggestContext, type SuggestReason, type Weekday } from "@trama/method";
+import { DrawingThumb } from "@trama/ui";
 import { useEffect, useMemo, useRef } from "react";
 import { it } from "../../../it";
 import { boardSvg, exerciseBoard } from "../exercises";
@@ -9,11 +10,12 @@ const s = it.modules.train.sessionEdit;
 
 export function Preview({
   exercise,
-  className = "thumb",
+  fill = false,
   onOpen,
 }: {
   exercise: Exercise;
-  className?: string;
+  /** As wide as its column (the details of an exercise) instead of the small drawing of a row. */
+  fill?: boolean;
   /** Opens the exercise full screen when the drawing is touched. */
   onOpen?: () => void;
 }) {
@@ -21,18 +23,19 @@ export function Preview({
     const b = exerciseBoard(exercise);
     return b ? boardSvg(b, exercise.name) : null;
   }, [exercise]);
-  if (!svg) return <div className={`${className} empty`}>{s.noDrawing}</div>;
-  if (onOpen)
-    return (
-      <button
-        type="button"
-        className={className}
-        aria-label={s.fullscreenOf(exercise.name)}
-        onClick={onOpen}
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
+  if (fill)
+    return svg ? (
+      <div className="drawing" dangerouslySetInnerHTML={{ __html: svg }} />
+    ) : (
+      <div className="drawing empty">{s.noDrawing}</div>
     );
-  return <div className={className} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return (
+    <DrawingThumb
+      svg={svg}
+      emptyText={s.noDrawing}
+      {...(onOpen ? { onOpen, openLabel: s.fullscreenOf(exercise.name) } : {})}
+    />
+  );
 }
 
 /** Days a session can go to: not the match day; for a move not its own day nor a day that has a training. */

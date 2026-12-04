@@ -127,7 +127,7 @@ try {
         "nella conferma il fuoco parte da «Annulla»",
       );
       await ask.getByRole("button", { name: "Togli" }).click();
-      await page.getByRole("button", { name: "Apri il pannello" }).click();
+      await page.getByRole("button", { name: "Apri il pannello", exact: true }).click();
       check(await page.locator(".tu-drawer").isVisible(), "il pannello laterale si apre");
       await page.keyboard.press("Escape");
       check(!(await page.locator(".tu-drawer").count()), "Esc chiude il pannello laterale");
@@ -135,6 +135,10 @@ try {
         (await page.evaluate(() => document.activeElement?.textContent)) === "Apri il pannello",
         "il fuoco torna al pulsante che ha aperto il pannello",
       );
+      await page.getByRole("button", { name: "Apri il pannello largo" }).click();
+      check(await page.locator(".tu-sheet .tu-sheet-title").isVisible(), "il pannello largo si apre con il titolo");
+      await page.locator(".tu-sheet").getByRole("button", { name: "Chiudi" }).click();
+      check(!(await page.locator(".tu-sheet").count()), "la X chiude il pannello largo");
       await page.getByRole("button", { name: "Apri ⌘K" }).click();
       const palette = page.getByRole("dialog", { name: "Trova e apri" });
       await palette.getByRole("combobox").fill("ros");
