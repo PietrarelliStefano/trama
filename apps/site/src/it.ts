@@ -27,23 +27,21 @@ export const it = {
   cta: {
     start: "Entra gratis",
     noCard: "Nessuna carta richiesta",
-    discover: "Scopri",
   },
   home: {
     title: "Trama Football: la suite per chi allena e analizza il calcio",
     description:
       "Lavagna tattica animata, programmazione della settimana, gestione della squadra e analisi video: Trama Board, Trama Train, Trama Squad e Trama Match in una suite sola.",
-    eyebrow: "Per chi allena e analizza il calcio",
     heading: ["La settimana.", "La lavagna.", "La partita."],
     /** Index of the heading line in the accent colour. */
     accentLine: 1,
-    lead: "Una trama sola: programmi la settimana, disegni l'esercizio, prepari la partita e la rivedi.",
+    lead: "Programmi la settimana, disegni l'esercizio, prepari la partita. Tutto nello stesso posto.",
     /** The public beta (block 5): above the heading, who arrives from Instagram knows what they are trying. */
     beta: {
       label: "Beta gratuita",
-      text: "Tutta la suite gratis, e le segnalazioni dei primi allenatori decidono cosa arriva dopo.",
+      text: "Per chi allena e analizza il calcio",
     },
-    where: "Nel browser, su computer, iPad e telefono. Trama Match sul Mac.",
+    where: "Nel browser, su computer, iPad e telefono.",
     heroLabel: "Un'azione disegnata con Trama Board",
     rowsLabel: "Le app della suite",
     stepsHeading: ["Dall'idea al campo,", "in quattro passi"],
@@ -54,30 +52,30 @@ export const it = {
       },
       {
         title: "Metti la tua squadra",
-        text: "Numeri, ruoli e colori della tua squadra, uguali nella seduta e nella partita.",
+        text: "Numeri, ruoli e colori restano gli stessi nella seduta e nella partita.",
       },
       {
         title: "Collega l'idea",
-        text: "Ogni esercizio porta un principio di gioco: la settimana mostra cosa stai allenando.",
+        text: "Ogni esercizio ha il suo principio di gioco: la settimana mostra cosa stai allenando.",
       },
       {
         title: "Mostra cosa succede",
-        text: "Fase per fase, con frecce, Faro e Focus: in campo, in video o in spogliatoio.",
+        text: "Fase per fase, in campo, in video o nello spogliatoio.",
       },
     ],
     faqHeading: "Domande frequenti",
     faq: [
       {
         q: "Quanto costa?",
-        a: "Niente: durante la beta Trama Board, Trama Train e Trama Squad si usano gratis, senza carta. Quando la beta finirà lo diremo almeno 30 giorni prima, e nessuno passa a qualcosa di diverso senza sceglierlo.",
+        a: "Niente: durante la beta si usa gratis, senza carta. Quando finirà lo diremo almeno 30 giorni prima, e nulla cambia senza che tu lo scelga.",
       },
       {
         q: "Serve installare qualcosa?",
-        a: "No: Trama Board, Trama Train e Trama Squad funzionano nel browser, su computer, iPad e telefono. Trama Match è un'app per Mac, perché analizza il video sul tuo computer.",
+        a: "No: lavagna, settimana e squadra funzionano nel browser, su computer, iPad e telefono. Solo l'analisi video (Trama Match) è un'app per Mac.",
       },
       {
         q: "Posso usarlo al campo senza rete?",
-        a: "Sì: la seduta del giorno si apre in modalità campo anche senza connessione, con i tempi degli esercizi e le lavagne.",
+        a: "Sì: la seduta del giorno si apre anche senza connessione, con i tempi degli esercizi e le lavagne.",
       },
       {
         q: "Uso già TrainMind: perdo il mio lavoro?",
@@ -85,20 +83,19 @@ export const it = {
       },
       {
         q: "Dove stanno i dati della mia squadra?",
-        a: "Su server nell'Unione europea. Dei giocatori minorenni si registra solo l'anno di nascita, e le partite di Trama Match restano sul tuo Mac.",
+        a: "Su server nell'Unione europea. Dei minorenni si registra solo l'anno di nascita; i video delle partite restano sul tuo Mac.",
       },
       {
         q: "Posso mandare un esercizio ai giocatori?",
-        a: "Sì: un link in sola lettura che si apre senza account, oppure il video, l'immagine o il PDF esportati da Trama Board.",
+        a: "Sì: con un link che si apre senza account, oppure con il video, l'immagine o il PDF.",
       },
     ],
     freeHeading: "Gratis durante la beta",
-    freeText:
-      "Settimana, sedute, lavagne animate, convocazioni e distinta: tutta la suite, gratis, con un account Google o un link via email.",
+    freeText: "Settimana, sedute, lavagne, convocazioni e distinta. Entri con Google o con un link via email.",
     libraryHeading: "Esercizi animati, gratis",
-    libraryText: "Una raccolta di esercizi da guardare e riprodurre senza account, pronti da aprire in Trama Board.",
+    libraryText: "Da guardare senza account e da copiare tra le tue lavagne.",
     libraryLink: "Apri la libreria",
-    closing: "Prova Trama con la tua prossima settimana.",
+    closing: "Prova con la tua prossima settimana.",
   },
   products: {
     board: {
@@ -107,8 +104,9 @@ export const it = {
       path: "/lavagna-tattica",
       title: "Trama Board: lavagna tattica animata per il calcio",
       description:
-        "Disegna esercizi e situazioni di gioco, falli muovere fase per fase ed esporta il video per la squadra. Nel browser, su computer e iPad.",
+        "Disegna esercizi e situazioni di gioco, falli muovere fase per fase ed esporta il video per la squadra.",
       payoff: "Dalla lavagna al video per la squadra.",
+      more: "Scopri la lavagna",
       points: [
         "Giocatori, pallone e attrezzi che si muovono fase per fase",
         "Video, immagini e PDF pronti da mandare alla squadra",
@@ -121,8 +119,9 @@ export const it = {
       path: "/programmazione-allenamento",
       title: "Trama Train: programmazione dell'allenamento e della stagione",
       description:
-        "La settimana di allenamento con carichi, presenze e prontezza, le sedute con le lavagne e la stagione costruita sui tuoi principi di gioco.",
+        "Carichi, presenze e prontezza della settimana, sedute con le lavagne e una stagione costruita sui tuoi principi di gioco.",
       payoff: "Il tuo metodo, non una stagione preconfezionata.",
+      more: "Scopri la settimana",
       points: [
         "Settimana con i giorni dalla partita, carichi e prontezza",
         "Sedute con esercizi, lavagne e stampa per il campo",
@@ -134,9 +133,9 @@ export const it = {
       name: "Trama Squad",
       path: "/gestione-squadra",
       title: "Trama Squad: gestione della squadra, convocazioni e distinta",
-      description:
-        "Rosa, calendario, convocazioni, distinta, risultati e squalifiche della tua squadra, collegati alla settimana di allenamento.",
+      description: "Rosa, calendario, convocazioni, distinta, risultati e squalifiche, collegati alla settimana.",
       payoff: "Sai chi c'è prima di venerdì.",
+      more: "Scopri la squadra",
       points: [
         "Convocazioni e distinta dalla disponibilità della settimana",
         "Risultati, minuti, gol e cartellini",
@@ -148,9 +147,9 @@ export const it = {
       name: "Trama Match",
       path: "/analisi-video",
       title: "Trama Match: analisi video della partita",
-      description:
-        "L'analisi della partita sul tuo Mac: eventi, clip e report, collegati ai principi che alleni durante la settimana.",
+      description: "Eventi, clip e report della partita sul tuo Mac, collegati ai principi che alleni in settimana.",
       payoff: "La partita analizzata, non solo guardata.",
+      more: "Scopri l'analisi video",
       points: [
         "Analisi del video sul Mac, senza caricare la partita",
         "Clip ed eventi per principio di gioco",
@@ -328,7 +327,7 @@ export const it = {
     description:
       "Esercizi di calcio animati da guardare e riprodurre senza account: riscaldamento, possesso, costruzione, finalizzazione, transizioni, difesa e palle inattive.",
     heading: "Libreria di esercizi",
-    lead: "Esercizi animati scelti da Trama: guardali fase per fase, senza account, e aprili in Trama Board per farli tuoi.",
+    lead: "Esercizi animati da guardare fase per fase, senza account, e da copiare tra le tue lavagne.",
     empty: "Gli esercizi arrivano presto.",
     categories: {
       riscaldamento: "Riscaldamento",
@@ -355,9 +354,9 @@ export const it = {
   },
   /** What each video of the app shows (the caption under it). */
   videos: {
-    board: "Trama Board: una nuova fase, i difensori che si allargano, poi «Riproduci».",
-    train: "Trama Train: la settimana tipo e una seduta aperta con gli esercizi disegnati.",
-    squad: "Trama Squad: un allenamento in calendario, tutti presenti con un tocco e l'RPE.",
+    board: "Una nuova fase: i difensori si allargano, poi «Riproduci».",
+    train: "La settimana tipo e una seduta con gli esercizi disegnati.",
+    squad: "Un allenamento in calendario: tutti presenti con un tocco.",
   },
   og: {
     siteAlt: "Trama Football: la settimana, la lavagna, la partita.",
