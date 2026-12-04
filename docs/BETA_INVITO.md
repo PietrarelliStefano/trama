@@ -4,6 +4,7 @@
 > che si popolano con materiale creato dall'app; decisione nel primo trimestre 2027»). Sostituisce la beta aperta a tutti di
 > `PIANO_BETA_PUBBLICA.md`: termini, accesso con link via email, provenienza `?da=`, diritti `beta` e sito senza prezzi restano;
 > cambia **chi entra**. Corsia 8 di `ROADMAP.md` §0.
+> Blocco 1 (database) fatto il 04/12: migrazione `20261204150000_beta_invite.sql`, test `zz_beta_invite.sql`; scelte in R5bis–R5quater e §4–5.
 > Riferimenti: `BETA_ADMIN.md` (tester, coorti, dashboard), `PIANO_SITO.md`, `STATO.md` del 04/12.
 
 ---
@@ -41,6 +42,14 @@ può creare organizzazioni, lavagne o richieste AI nemmeno chiamando l'API.
   **non** caccia chi è già entrato. Per fermare un tester si usa lo stato `paused` di `beta_testers` (già previsto).
 - R4. L'ordine delle schermate dopo il login: ammissione → termini → app. I termini si accettano solo da ammessi.
 - R5. L'email che conta è quella dell'account Supabase (`auth.users.email`), non una digitata dall'utente.
+- R5bis (04/12, blocco 1). **Giocatori e genitori** (invito del giocatore, `#/io`) non sono ammessi e non ne hanno bisogno:
+  non creano organizzazioni né lavagne. `my_access()` restituisce `player: true` per chi è membro con ruolo `player` o
+  `guardian`, e l'app li manda alle loro pagine senza passare dalla lista d'attesa (blocco 2).
+- R5ter (04/12, blocco 1). **Staff invitato in una squadra**: accettare l'invito dello staff (`accept_invite`) ammette l'account
+  (`reason = 'staff'`) con la coorte del tester che ha invitato.
+- R5quater (04/12, blocco 1). **Ordine delle chiamate nell'app**: oggi l'app chiama `ensure_personal_org` subito dopo il login;
+  con il controllo nel database fallirebbe per chi non è ammesso. Nel blocco 2 `my_access()` va chiamata **prima** di
+  qualsiasi lettura della squadra o dello spazio personale, e `AccessGate` sta prima dei provider della suite.
 
 ### Lista d'attesa
 - R6. La schermata «Trama è in beta su invito» chiede, tutto facoltativo tranne il consenso:
@@ -96,7 +105,7 @@ create table private.beta_invites (
 create table private.beta_access (
   user_id     uuid primary key references auth.users (id) on delete cascade,
   admitted_at timestamptz not null default now(),
-  reason      text not null check (reason in ('invite', 'admin', 'grandfathered', 'open'))
+  reason      text not null check (reason in ('invite', 'admin', 'grandfathered', 'open', 'staff'))
 );
 
 create table private.beta_waitlist (
@@ -115,8 +124,11 @@ create table private.beta_waitlist (
 - La migrazione inserisce in `private.beta_access` tutti gli account esistenti con `reason = 'grandfathered'` (al 04/12 sono
   Stefano, i colleghi della coorte `colleghi` e gli eventuali spontanei dal 03/12: Stefano li rivede nella dashboard e può
   metterli in `paused`).
-- `private.is_admitted(uid)`: vero se c'è una riga in `beta_access`. Funzione `stable`, nello schema `private` come le altre
-  funzioni delle policy.
+- `private.is_admitted(uid)`: vero se c'è una riga in `beta_access`, se l'account è amministratore o se `access_mode = 'open'`.
+  Funzione `stable`, nello schema `private` come le altre funzioni delle policy. `create_org` e `ai_begin` usano
+  `private.require_admitted()`, che con la beta aperta (o per un amministratore) **registra** l'ammissione, così chi entra
+  mentre è aperta resta dentro quando torna su invito.
+- `beta_waitlist` ha anche `privacy_at` (quando ha spuntato l'informativa): `join_waitlist` rifiuta senza la casella.
 
 ### Dove si applica il controllo
 - `public.ensure_personal_org` e `public.create_org`: errore `42501` «accesso su invito» se `not private.is_admitted(auth.uid())`.
@@ -125,20 +137,22 @@ create table private.beta_waitlist (
   organizzazione).
 - `api/ai.ts` → `ai_begin`: rifiuto per chi non è ammesso (oggi passa dai diritti, quindi è già coperto se non c'è organizzazione:
   il controllo esplicito resta come seconda barriera).
-- `private.orgs_grant_free`: entra in `beta_orgs` chi crea l'organizzazione da ammesso (la condizione su `open` diventa
-  `is_admitted` del creatore). Con `access_mode = 'open'` ogni nuovo account è ammesso, quindi il comportamento del 03/12 torna
-  identico.
+- `private.orgs_grant_free`: entra in `beta_orgs` chi crea l'organizzazione da ammesso **e** con l'ingresso nella beta aperto
+  (l'interruttore `open` del 03/12 resta: chiuso, i nuovi ammessi hanno solo i diritti gratuiti). Con `access_mode = 'open'` e
+  `open` acceso il comportamento del 03/12 torna identico.
+- `ai_begin`: la funzione di prima è diventata `private.ai_begin_base` (non chiamabile dall'API) e `public.ai_begin` la chiama
+  dopo il controllo.
 
 ## 5. API (RPC)
 
 | Funzione | Chi | Cosa fa |
 |---|---|---|
-| `my_access()` → `{ admitted, mode, waitlist: { since, status } \| null }` | utente | Se l'account non ha ancora una riga in `beta_access` e vale una condizione di R2, la crea (e segna `beta_invites.used_*`, crea `beta_testers` con coorte e `source = 'invited'`). Idempotente. |
-| `join_waitlist(role, category, expectation, origin)` | utente non ammesso | Crea o aggiorna la propria riga; email dall'account. |
+| `my_access()` → `{ admitted, mode, player, waitlist: { since, status } \| null }` | utente | Se l'account non ha ancora una riga in `beta_access` e vale una condizione di R2, la crea (e segna `beta_invites.used_*`, crea `beta_testers` con coorte e `source = 'invited'`). Idempotente. |
+| `join_waitlist(role, category, expectation, origin, privacy)` | utente non ammesso | Crea o aggiorna la propria riga; email dall'account; provenienza normalizzata come `beta_origin`, tenuta quella della prima volta; senza `privacy = true` rifiuta. |
 | `leave_waitlist()` | utente | Cancella la propria riga. |
 | `admin_invites()` / `admin_invite(emails text[], cohort, note)` / `admin_uninvite(email)` | admin | Elenco, aggiunta (ignora i doppioni, restituisce aggiunti e già presenti), rimozione solo se `used_at` è nullo. |
 | `admin_waitlist(role?, category?)` / `admin_waitlist_invite(user_id, cohort)` / `admin_waitlist_dismiss(user_id)` | admin | Elenco con filtri; invito = riga in `beta_invites` con l'email dell'account + `status = 'invited'`; scarto. |
-| `admin_beta_set(...)` | admin | Aggiunge `p_access_mode`. |
+| `admin_beta_access(mode)` | admin | `invite` o `open` (funzione a parte, così `admin_beta_set` non cambia firma). `admin_beta_settings()` aggiunge `accessMode`, `invites`, `invitesUsed`, `waiting`. |
 
 Tutte `security definer`, `search_path = ''`, `revoke` da `anon`; le admin iniziano con `private.require_admin()`. Eventi della
 misura d'uso (`BETA_ADMIN.md`, elenco chiuso): `waitlist_joined`, `invite_used`.
@@ -170,7 +184,7 @@ misura d'uso (`BETA_ADMIN.md`, elenco chiuso): `waitlist_joined`, `invite_used`.
 ## 8. Criteri di accettazione
 
 1. Un account con email non invitata, dopo il login, vede solo la lista d'attesa; `create_org`, `ensure_personal_org`, insert su
-   `boards` e `/api/ai` rifiutano anche chiamati direttamente (test RLS in `supabase/tests/beta_invite.sql`).
+   `boards` e `/api/ai` rifiutano anche chiamati direttamente (test RLS in `supabase/tests/zz_beta_invite.sql`).
 2. Un'email aggiunta dall'admin entra con Google e con il link via email, accetta i termini e ha Train, Squad e Board `beta`, con
    la coorte dell'invito.
 3. Gli account esistenti al momento della migrazione non vedono nessun cambiamento.
@@ -185,9 +199,9 @@ misura d'uso (`BETA_ADMIN.md`, elenco chiuso): `waitlist_joined`, `invite_used`.
 
 Un ramo e una PR per blocco, merge con la CI verde, in ordine:
 
-1. **Database**: migrazione, RPC, test RLS (`beta_invite.sql`), copia + `db:restore-check` + `db:push`.
+1. **Database** (fatto il 04/12): migrazione, RPC, test RLS (`zz_beta_invite.sql`), copia + `db:restore-check` + `db:push`.
 2. **App**: `AccessGate`, `WaitlistPage`, dashboard (inviti, lista d'attesa, interruttore), e2e.
 3. **Sito e testi**: `SITE_ACCESS`, inviti all'azione, badge, FAQ, informativa e termini, `TERMS_VERSION`.
 
-Fino al merge del blocco 1, se servisse fermare subito gli spontanei: `admin_beta_set(false, …)` chiude l'ingresso nella beta
+Fino al blocco 1 in produzione, se servisse fermare subito gli spontanei: `admin_beta_set(false, …)` chiude l'ingresso nella beta
 (i nuovi account ricevono solo i diritti gratuiti), non l'accesso all'app.
