@@ -116,8 +116,8 @@ il link via email deve essere la prima scelta.
 - Provenienza: un'etichetta tra poche fisse, legata all'account del tester, che dice da dove è arrivato, non cosa fa; rientra nella
   misura d'uso (`BETA_ADMIN.md` B7, legittimo interesse con opposizione) e la segue: chi si oppone non la registra.
 - Termini: si salvano versione e data dell'accettazione, nient'altro.
-- Link via email: l'email dell'account c'era già con Google; Supabase la usa per spedire il link (SMTP con Resend, mittente sul
-  dominio, §6).
+- Link via email: l'email dell'account c'era già con Google; Supabase la usa per spedire il link (SMTP con Resend, mittente
+  `team@tramafootball.com`, §6).
 
 ## 5. Fuori da qui
 
