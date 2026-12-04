@@ -1924,6 +1924,7 @@ svg[class~="lucide"],
   position: relative;
   display: flex;
   align-items: center;
+  gap: 10px;
   min-height: 44px;
   padding: 6px 12px;
   border-left: 2px solid transparent;
@@ -1966,15 +1967,16 @@ svg[class~="lucide"],
 .tu-rail-item.is-active {
   border-left-color: var(--tu-c);
 }
-/* Text only on a computer: the drawn icons are for the phone's bar. */
+/* The drawn icon beside the name, in the app's colour (04/12, Stefano: the same icons as the phone's bar). */
 .tu-rail-icon {
-  display: none;
+  display: grid;
+  flex: none;
   place-items: center;
-  color: inherit;
+  color: var(--tu-c);
 }
 .tu-rail-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   display: block;
 }
 .tu-rail-text {
@@ -2006,10 +2008,11 @@ svg[class~="lucide"],
   font-weight: 600;
 }
 /* Sections of the open item, indented under it: the open one in the text's colour. */
+/* Under the item's name: 2 px rule + 12 px padding + 20 px icon + 10 px gap, less the links' own 12 px. */
 .tu-rail-tabs {
   display: flex;
   flex-direction: column;
-  margin: 0 0 10px 14px;
+  margin: 0 0 10px 32px;
 }
 .tu-rail-tabs a {
   color: var(--trama-text-muted);
@@ -2126,7 +2129,11 @@ svg[class~="lucide"],
     border-top-color: var(--tu-c);
   }
   .tu-rail-icon {
-    display: grid;
+    color: inherit;
+  }
+  .tu-rail-icon svg {
+    width: 24px;
+    height: 24px;
   }
   .tu-rail-text {
     max-width: 100%;
