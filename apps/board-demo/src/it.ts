@@ -181,6 +181,24 @@ export const it = {
     pairsPlanned: (n: number) => `Previsto: ${n} UA`,
     pairsReal: (n: number) => `Svolto: ${n} UA`,
     thumbEmpty: "Nessun disegno",
+    season: [
+      ["c1", "Ciclo 1", 0, 0.24, "01/07 – 27/07"],
+      ["c2", "Ciclo 2", 0.24, 0.26, "28/07 – 24/08"],
+      ["c3", "Ciclo 3", 0.5, 0.25, "25/08 – 21/09"],
+      ["c4", "Ciclo 4", 0.75, 0.25, "22/09 – 19/10"],
+    ] as const,
+    shares: [
+      ["p1", "Riaggressione", 42, true],
+      ["p2", "Uscita dal basso", 33, false],
+      ["p3", "Difesa della porta", 18, false],
+    ] as const,
+    sparkLabel: "Carico settimanale del giocatore",
+    sparkTitle: (week: number, ua: number) => `Settimana ${week}: ${ua} UA`,
+    facts: [
+      ["att", "92%", "presenze: 23 su 25"],
+      ["min", "612′", "8 partite, 7 da titolare"],
+      ["goal", "3", "gol, 2 assist"],
+    ] as const,
     pitchLabel: "Uscita dal basso",
     cards: {
       bench: "Panchina",

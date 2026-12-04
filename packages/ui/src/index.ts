@@ -61,6 +61,7 @@ export type { Column, Product } from "./structure";
 export {
   DrawingThumb,
   DurationBar,
+  Facts,
   LineupPitch,
   MatchHero,
   MatchSteps,
@@ -68,9 +69,21 @@ export {
   PairBars,
   PitchThumb,
   PlayerNumber,
+  SeasonLine,
+  ShareBars,
+  SparkBars,
   StatusDot,
 } from "./football";
-export type { BarPair, DurationSegment, MatchStep, PitchPlayer, ProfileDay, Status } from "./football";
+export type {
+  BarPair,
+  DurationSegment,
+  MatchStep,
+  PitchPlayer,
+  ProfileDay,
+  SeasonStretch,
+  ShareRow,
+  Status,
+} from "./football";
 export { CommandPalette, filterCommands, SaveIndicator } from "./command";
 export type { Command, SaveState } from "./command";
 export { MonthGrid, monthDays, shiftMonth } from "./MonthGrid";

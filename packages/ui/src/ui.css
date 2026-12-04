@@ -1178,6 +1178,127 @@ svg[class~="lucide"],
 .tu-pairs-label.is-warn {
   fill: var(--trama-warning);
 }
+/* The season as a line (SeasonLine). */
+.tu-season {
+  position: relative;
+  height: 52px;
+}
+.tu-season::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--trama-line);
+}
+.tu-season-cycle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-height: 44px;
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--trama-line);
+  border-radius: 0;
+  background: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 26px 6px 0;
+  color: var(--trama-text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+.tu-season-cycle.is-now,
+.tu-season-cycle.is-on {
+  color: var(--trama-text);
+  font-weight: 700;
+}
+.tu-season-cycle.is-on::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--prod, var(--trama-text));
+}
+.tu-season-today {
+  position: absolute;
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--trama-text);
+  box-shadow: 0 0 0 3px var(--trama-bg);
+  pointer-events: none;
+}
+/* Minutes per principle (ShareBars). */
+.tu-shares {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.tu-shares li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 4ch;
+  gap: 10px;
+  align-items: center;
+}
+.tu-shares-bar {
+  height: 10px;
+  background: var(--trama-panel-raised);
+}
+.tu-shares-bar i {
+  display: block;
+  height: 100%;
+  background: var(--trama-text-muted);
+}
+.tu-shares .is-highlighted .tu-shares-bar i {
+  background: var(--prod, var(--trama-select));
+}
+.tu-shares-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* A player's weekly load (SparkBars) and season figures (Facts). */
+.tu-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 80px;
+  border-bottom: 1px solid var(--trama-line);
+}
+.tu-spark i {
+  flex: 1;
+  background: var(--trama-text-muted);
+  min-height: 1px;
+}
+.tu-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.tu-facts > div {
+  display: flex;
+  flex-direction: column;
+  border-left: 3px solid var(--prod, var(--trama-line));
+  padding-left: 8px;
+}
+.tu-facts-value {
+  font: 800 1.6rem/1.1 var(--trama-font-figures);
+  font-stretch: 62%;
+}
+.tu-facts-label {
+  color: var(--trama-text-muted);
+  font-size: 0.85rem;
+}
 .tu-profile {
   margin: 0;
   min-width: 0;

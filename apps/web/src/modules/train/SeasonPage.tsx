@@ -3,7 +3,19 @@
  * (weight 1–3), and the coverage of the principles in the cycle: minutes of exercise per principle from
  * the sessions of the calendar, highlighted principles first.
  */
-import { Button, DateField, Drawer, isoToDmy, Notice, Section, Select, useConfirm, useToast } from "@trama/ui";
+import {
+  Button,
+  DateField,
+  Drawer,
+  isoToDmy,
+  Notice,
+  SeasonLine,
+  Section,
+  Select,
+  ShareBars,
+  useConfirm,
+  useToast,
+} from "@trama/ui";
 import type { Cycle, Season, Team } from "@trama/core-data";
 import {
   addDays,
@@ -287,25 +299,24 @@ function Coverage({ team, cycle, data, canEdit }: { team: Team; cycle: Cycle; da
     .filter((r) => r.weight > 0 || r.total > 0)
     .filter((r) => !data.principles.find((p) => p.id === r.principleId)?.parentId || r.weight > 0)
     .sort((a, b) => b.weight - a.weight || b.total - a.total);
-  const max = Math.max(1, ...shown.map((r) => r.total));
   return (
     <>
       <Section title={t.coverage} label={t.coverage} intro={t.coverageIntro(Math.round(result.total))}>
         {!shown.length && <p className="muted">{t.noCoverage}</p>}
-        <ul className="coverage">
-          {shown.map((r) => (
-            <li key={r.principleId} className={r.weight ? "highlighted" : ""}>
-              <span className="cov-name">
+        <ShareBars
+          rows={shown.map((r) => ({
+            key: r.principleId,
+            label: (
+              <>
                 {name(r.principleId)}
                 {r.weight > 0 && <span className="badge">{t.weightLabel(r.weight)}</span>}
-              </span>
-              <span className="cov-bar">
-                <i style={{ width: `${(r.total / max) * 100}%` }} />
-              </span>
-              <span className="cov-min">{t.minutes(r.total)}</span>
-            </li>
-          ))}
-        </ul>
+              </>
+            ),
+            value: r.total,
+            valueLabel: t.minutes(r.total),
+            highlighted: r.weight > 0,
+          }))}
+        />
         {result.unmatched > 0 && <p className="muted small">{t.unmatched(Math.round(result.unmatched))}</p>}
       </Section>
       <SeenInMatches
@@ -434,26 +445,19 @@ export function SeasonPage({ team, canEdit }: { team: Team; canEdit: boolean }) 
           )}
         </div>
         {notice && <p className="notice">{notice}</p>}
-        <div className="timeline" role="list">
-          {season.cycles.map((c) => (
-            <button
-              key={c.id}
-              role="listitem"
-              className={`cycle${c.id === cycle?.id ? " on" : ""}${c.id === currentCycle?.id ? " now" : ""}`}
-              style={{
-                left: `${((days(season.startsOn, c.startsOn) - 1) / total) * 100}%`,
-                width: `${(days(c.startsOn, c.endsOn) / total) * 100}%`,
-              }}
-              title={`${c.name} · ${shortDate(c.startsOn)} – ${shortDate(c.endsOn)}`}
-              onClick={() => setSelected(c.id)}
-            >
-              {c.name}
-            </button>
-          ))}
-          {now >= season.startsOn && now <= season.endsOn && (
-            <i className="today-mark" style={{ left: `${((days(season.startsOn, now) - 1) / total) * 100}%` }} />
-          )}
-        </div>
+        <SeasonLine
+          stretches={season.cycles.map((c) => ({
+            key: c.id,
+            name: c.name,
+            start: (days(season.startsOn, c.startsOn) - 1) / total,
+            length: days(c.startsOn, c.endsOn) / total,
+            title: `${c.name} · ${shortDate(c.startsOn)} – ${shortDate(c.endsOn)}`,
+            now: c.id === currentCycle?.id,
+          }))}
+          selected={cycle?.id}
+          today={now >= season.startsOn && now <= season.endsOn ? (days(season.startsOn, now) - 1) / total : undefined}
+          onSelect={setSelected}
+        />
         {canEdit && nextStart <= season.endsOn && (
           <div className="row">
             <button

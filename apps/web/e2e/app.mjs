@@ -77,7 +77,7 @@ const CONDENSED_OK = [
   ".tu-lineup-num",
   ".tu-match-hero-count",
   ".tu-stat-value",
-  ".facts b",
+  ".tu-facts-value",
   ".tile-num",
   ".field-clock",
   ".report-score",
@@ -936,18 +936,18 @@ try {
   check(true, "sotto-principio aggiunto");
   await page.getByRole("tab", { name: "Stagione" }).click();
   await page.getByRole("button", { name: "Crea la stagione" }).click();
-  await page.locator(".timeline .cycle").first().waitFor({ timeout: 10000 });
-  check((await page.locator(".timeline .cycle").count()) >= 12, "stagione divisa in cicli da 4 settimane");
-  check(await page.locator(".timeline .cycle.now").isVisible(), "il ciclo di oggi è segnato");
+  await page.locator(".tu-season-cycle").first().waitFor({ timeout: 10000 });
+  check((await page.locator(".tu-season-cycle").count()) >= 12, "stagione divisa in cicli da 4 settimane");
+  check(await page.locator(".tu-season-cycle.is-now").isVisible(), "il ciclo di oggi è segnato");
   // The cycle is read only; «Modifica il ciclo» opens a side panel that saves by itself (plan 2.0, T7).
   await page.getByRole("button", { name: "Modifica il ciclo" }).click();
   await page.getByLabel("Riaggressione", { exact: true }).check();
   await page.locator(".tu-toast", { hasText: "Ciclo salvato." }).first().waitFor({ timeout: 5000 });
   await page.keyboard.press("Escape");
-  const cov = page.locator("ul.coverage li.highlighted", { hasText: "Riaggressione" });
+  const cov = page.locator("ul.tu-shares li.is-highlighted", { hasText: "Riaggressione" });
   await cov.waitFor({ timeout: 5000 });
   check(
-    /[1-9]\d*′/.test(await cov.locator(".cov-min").textContent()),
+    /[1-9]\d*′/.test(await cov.locator(".tu-shares-value").textContent()),
     "copertura: minuti sul principio in evidenza dalle sedute",
   );
   // Match → Train: the summary of an analysed match (as Trama Match sends it) shows what to train.
@@ -997,11 +997,11 @@ try {
     tpl.schema === "trama-season/1" && tpl.cycles.length >= 12 && !JSON.stringify(tpl).includes("Giocatore"),
     "modello di stagione esportato senza date né giocatori",
   );
-  const cyclesBefore = await page.locator(".timeline .cycle").count();
+  const cyclesBefore = await page.locator(".tu-season-cycle").count();
   await page.getByLabel("Importa un modello").setInputFiles(tplPath);
   await page.getByText(/Modello importato/).waitFor({ timeout: 5000 });
   check(
-    (await page.locator(".timeline .cycle").count()) === cyclesBefore,
+    (await page.locator(".tu-season-cycle").count()) === cyclesBefore,
     "modello importato: i cicli che non stanno nella stagione non si aggiungono",
   );
   await page.getByRole("tab", { name: "Settimana" }).click();
@@ -1350,9 +1350,9 @@ try {
   });
   await page.clock.setSystemTime(sunday);
   await page.getByRole("tab", { name: "Stagione e valutazioni" }).click();
-  await page.locator(".facts").waitFor({ timeout: 5000 });
-  await page.waitForFunction(() => /su \d+ voti rapidi/.test(document.querySelector(".facts")?.textContent ?? ""));
-  const facts = await page.locator(".facts").textContent();
+  await page.locator(".tu-facts").waitFor({ timeout: 5000 });
+  await page.waitForFunction(() => /su \d+ voti rapidi/.test(document.querySelector(".tu-facts")?.textContent ?? ""));
+  const facts = await page.locator(".tu-facts").textContent();
   await page.clock.setSystemTime(Date.now());
   check(facts.includes("su 1 voti rapidi"), `il riepilogo conta i voti rapidi (${facts})`);
   for (const score of ["3", "4"]) {
