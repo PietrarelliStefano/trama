@@ -2,7 +2,8 @@
 # Uso: python3 mix.py events.json video.mp4 out.mp4 [musica.mp3]
 import json, subprocess, sys
 ev = json.load(open(sys.argv[1])); video = sys.argv[2]; out = sys.argv[3]; music = sys.argv[4] if len(sys.argv) > 4 else None
-vol = {'whoosh': 0.35, 'kick': 0.8, 'pop': 0.45, 'tick': 0.35, 'tile': 0.45, 'no': 0.4, 'yes': 0.45}
+# Kept low on purpose (04/12, Stefano: «gli effetti sono troppo forzati»): the music carries the rhythm.
+vol = {'whoosh': 0.18, 'kick': 0.4, 'pop': 0.25, 'tick': 0.18, 'tile': 0.25, 'no': 0.3, 'yes': 0.3}
 T = ev['total']
 inputs = ['-i', video]; fx, vo = [], []
 graph = []

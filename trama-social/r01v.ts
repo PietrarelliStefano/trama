@@ -102,10 +102,9 @@ const end: Segment = { dur: Math.max(2.8, voB + 1.2), draw: (ctx, t) => {
 } };
 
 const ev: { t: number; s: string }[] = [{ t: O, s: `vo:out/${name}-voA.wav` }];
+// Sound kept sparse: a soft kick on each pass and one whoosh into the rules card. No notes, ticks or taps on the texts.
 [2, 3, 4].forEach((i) => ev.push({ t: startOf(doc, i), s: 'kick' }));
-ev.push({ t: 0.5, s: 'whoosh' }, { t: startOf(doc, 4) + 0.9, s: 'pop' }, { t: startOf(doc, 5) + 1.5, s: 'yes' }, { t: L - 0.3, s: 'whoosh' });
-RULES.forEach((_, i) => ev.push({ t: L + 0.25 + i * 0.35, s: 'tick' }));
-ev.push({ t: L + rules.dur - 0.3, s: 'whoosh' }, { t: L + rules.dur + 0.1, s: 'tile' }, { t: L + rules.dur + 0.25, s: `vo:out/${name}-voB.wav` });
+ev.push({ t: L - 0.3, s: 'whoosh' }, { t: L + rules.dur + 0.25, s: `vo:out/${name}-voB.wav` });
 const { total } = await render([main, rules, end], `out/${name}-video.mp4`);
 fs.writeFileSync(`out/${name}-events.json`, JSON.stringify({ total, ev }, null, 1));
 console.log(name, 'total', total.toFixed(2), 'T', [T1, T2, T3, T4, L].map((x) => x.toFixed(2)).join(' '));
