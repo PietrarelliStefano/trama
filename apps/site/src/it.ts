@@ -110,7 +110,7 @@ export const it = {
       points: [
         "Giocatori, pallone e attrezzi che si muovono fase per fase",
         "Video, immagini e PDF pronti da mandare alla squadra",
-        "Link in sola lettura e modalità presentazione",
+        "Un link per i giocatori e la modalità presentazione",
       ],
     },
     train: {
@@ -123,7 +123,7 @@ export const it = {
       payoff: "Il tuo metodo, non una stagione preconfezionata.",
       more: "Scopri la settimana",
       points: [
-        "Settimana con i giorni dalla partita, carichi e prontezza",
+        "La settimana costruita sulla partita, con carichi e prontezza",
         "Sedute con esercizi, lavagne e stampa per il campo",
         "Principi di gioco, stagione e valutazioni",
       ],
@@ -139,7 +139,7 @@ export const it = {
       points: [
         "Convocazioni e distinta dalla disponibilità della settimana",
         "Risultati, minuti, gol e cartellini",
-        "Squalifiche e statistiche della stagione",
+        "Squalifiche e numeri della stagione",
       ],
     },
     match: {
@@ -152,7 +152,7 @@ export const it = {
       more: "Scopri l'analisi video",
       points: [
         "Analisi del video sul Mac, senza caricare la partita",
-        "Clip ed eventi per principio di gioco",
+        "Eventi e clip divisi per principio di gioco",
         "Dalla partita alla settimana di allenamento",
       ],
     },

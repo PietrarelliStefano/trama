@@ -603,6 +603,11 @@ main {
   max-width: 860px;
 }
 
+/* One product per page: the title smaller than the home's, so the picture shows sooner. */
+.product h1 {
+  font-size: clamp(36px, 4.8vw, 60px);
+}
+
 .product .row-points {
   margin-top: var(--trama-space-6);
 }
