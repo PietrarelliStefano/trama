@@ -9,7 +9,7 @@ import { it } from "./it";
 import { renderNotFound, renderStaticPage } from "./pages/static";
 import { outputConfig, robotsTxt, SECURITY_HEADERS } from "./server/output";
 import { LIST_CACHE, respond, SHARED_CACHE, sitemapXml } from "./server/respond";
-import { absolute, APP_URL, fileOf, STATIC_PAGES, VIDEO_PRODUCTS, videoFiles } from "./site";
+import { absolute, APP_URL, fileOf, SITE_ACCESS, STATIC_PAGES, VIDEO_PRODUCTS, videoFiles } from "./site";
 
 const assets = { css: "/assets/site.css", player: "/assets/player.js", video: "/assets/video.js" };
 const doc = demoBoard();
@@ -57,7 +57,7 @@ describe("fixed pages", () => {
       expect(html).not.toMatch(/\[[^\]]*(titolare|nome|fornitore)[^\]]*\]/i);
     }
     // Same date as TERMS_VERSION in apps/web/src/terms/terms.ts: a new text is accepted again by everyone.
-    expect(it.betaTerms.updated).toContain("2026-12-04");
+    expect(it.betaTerms.updated).toContain("2026-12-05");
     for (const name of ["Vercel", "Supabase", "Resend", "Google", "Anthropic"]) {
       expect(JSON.stringify(it.privacy), name).toContain(name);
     }
@@ -101,23 +101,28 @@ describe("fixed pages", () => {
     const html = renderStaticPage(STATIC_PAGES[0]!, assets);
     expect(html.match(/<span class="accent">/g)).toHaveLength(2);
     expect(html).toContain('data-loop=""');
-    expect(html).toContain(`<p class="beta-note"><strong>${it.home.beta.label}</strong>`);
+    expect(html).toContain(`<p class="beta-note"><strong>${it.home.betaInvite.label}</strong>`);
     expect(html).toContain("<details>");
     expect(html.match(/class="button primary"/g)).toHaveLength(2);
   });
 
-  test("public beta: «Entra gratis» is the only call to action, «Beta gratuita» above the heading", () => {
+  test("beta on invitation: «Chiedi l'invito» towards /invito is the only main action, «Beta su invito» above the heading", () => {
+    expect(SITE_ACCESS).toBe("invite");
     const home = renderStaticPage(STATIC_PAGES[0]!, assets);
-    const hero = home.slice(home.indexOf('class="hero-text"'), home.indexOf("</h1>"));
-    expect(hero).toContain(`<p class="beta-note"><strong>Beta gratuita</strong>`);
+    const hero = home.slice(home.indexOf('class="hero-text"'), home.indexOf("</p></div>"));
+    expect(hero).toContain(`<p class="beta-note"><strong>Beta su invito</strong>`);
+    // Who already has an invitation goes straight to the app.
+    expect(hero).toContain(`<a class="muted" href="${APP_URL}">Hai un invito? Entra</a>`);
+    expect(home).toContain("<summary>Come si entra?</summary>");
     for (const page of STATIC_PAGES) {
       const html = renderStaticPage(page, assets);
       const ctas = [...html.matchAll(/<a class="(?:button )?primary" href="([^"]+)">([^<]+)<\/a>/g)];
       expect(ctas.length, page.path).toBeGreaterThan(0);
       for (const [, href, text] of ctas) {
-        expect(text, page.path).toBe("Entra gratis");
-        expect(href, page.path).toBe(APP_URL);
+        expect(text, page.path).toBe("Chiedi l&#x27;invito");
+        expect(href, page.path).toBe("/invito");
       }
+      expect(html, page.path).not.toContain("Entra gratis");
     }
   });
 
@@ -281,7 +286,6 @@ describe("library (/libreria)", () => {
     expect(reply.body).toContain('<meta property="og:type" content="article"/>');
     expect(reply.body).toContain("<svg");
     expect(reply.body).toContain(`<script type="module" src="${assets.player}" fetchpriority="low">`);
-    expect(reply.body).toContain(`href="${APP_URL}"`);
     expect(reply.body).toContain('href="https://tramafootball.app/#/esercizio/rondo-4-contro-2"');
     expect(reply.body).toContain(it.library.open);
     expect(reply.body).toContain('href="/libreria/rondo-4-contro-2-largo"');

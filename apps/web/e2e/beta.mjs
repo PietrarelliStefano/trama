@@ -1,5 +1,5 @@
 /**
- * The public beta end to end (docs/PIANO_BETA_PUBBLICA.md): from the site with `?da=ig-bio` → «Entra gratis» → the sign-in page
+ * The public beta end to end (docs/PIANO_BETA_PUBBLICA.md): from the site with `?da=ig-bio` → «Hai un invito? Entra» → the sign-in page
  * → the link by email → the beta's terms → the suite, with the tester's origin and the beta's rights. Supabase is simulated with
  * `page.route` (nothing leaves the machine: every request to the project's host is answered here), the site and the app are
  * served from their builds under their real addresses, so the CSP and the links are the production ones. Runs with the real
@@ -13,6 +13,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -20,6 +21,7 @@ const { chromium } = require("playwright");
 const ROOT = new URL("../../..", import.meta.url).pathname;
 const APP_DIR = join(ROOT, "apps/web/dist-beta");
 const SITE_DIR = join(ROOT, "apps/site/.vercel/output/static");
+const SITE_FUNCTION = join(ROOT, "apps/site/.vercel/output/functions/render.func/index.mjs");
 const SUPABASE = "https://ixlkssjompsffngpelxg.supabase.co";
 const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -33,8 +35,9 @@ const UA = {
     "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
 };
 
-for (const dir of [APP_DIR, SITE_DIR])
+for (const dir of [APP_DIR, SITE_DIR, SITE_FUNCTION])
   if (!existsSync(dir)) throw new Error(`Manca la build in ${dir}: vedi le istruzioni in cima al file`);
+const site = await import(pathToFileURL(SITE_FUNCTION).href);
 
 let failed = false;
 const check = (ok, label) => {
@@ -125,6 +128,19 @@ function fakeSupabase({ invited = true } = {}) {
       };
     return state.org;
   };
+  // The database as the site's function sees it (request_invite): requests by address, 3 an hour per fingerprint.
+  state.siteRequests = [];
+  const siteData = {
+    sharedBoard: async () => null,
+    library: async () => [],
+    libraryItem: async () => null,
+    requestInvite: async (r) => {
+      if (state.siteRequests.filter((x) => x.clientHash === r.clientHash).length >= 3)
+        return { ok: false, limited: true };
+      state.siteRequests.push(r);
+      return { ok: true };
+    },
+  };
   const rpc = {
     my_access: () => ({ admitted: state.invited, mode: "invite", player: false, waitlist: state.waitlist }),
     join_waitlist: (args) => {
@@ -177,6 +193,8 @@ function fakeSupabase({ invited = true } = {}) {
   };
   return {
     state,
+    siteData,
+    siteHash: "e".repeat(64),
     async handle(route) {
       const req = route.request();
       const url = new URL(req.url());
@@ -243,8 +261,14 @@ async function context(fake, options) {
       ? route.fulfill({ status: 200, contentType: f.type, headers: appCsp, body: f.body })
       : route.fulfill({ status: 404, body: "" });
   });
-  await ctx.route("https://tramafootball.com/**", (route) => {
-    const f = file(SITE_DIR, new URL(route.request().url()).pathname, true);
+  await ctx.route("https://tramafootball.com/**", async (route) => {
+    const req = route.request();
+    if (req.method() === "POST" && new URL(req.url()).pathname === "/invito") {
+      // The site's function, from its build: the request for an invitation with the simulated database of the site.
+      const reply = await site.inviteAnswer(req.postData() ?? "", fake.siteHash, fake.siteData);
+      return route.fulfill({ status: reply.status, headers: reply.headers, body: reply.body });
+    }
+    const f = file(SITE_DIR, new URL(req.url()).pathname, true);
     return f
       ? route.fulfill({ status: 200, contentType: f.type, body: f.body })
       : route.fulfill({ status: 404, body: "" });
@@ -294,9 +318,11 @@ async function journey(name, ua, via) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
-  // From the site, as from the link in the Instagram bio.
+  // From the site, as from the link in the Instagram bio: the beta is on invitation, who has one uses «Hai un invito? Entra».
   await page.goto("https://tramafootball.com/?da=ig-bio");
-  const cta = page.locator("main a.primary", { hasText: "Entra gratis" }).first();
+  const ask = page.locator("main a.primary", { hasText: "Chiedi l'invito" }).first();
+  check((await ask.getAttribute("href")) === "/invito", `${name}: l'azione principale del sito è «Chiedi l'invito»`);
+  const cta = page.locator("main a", { hasText: "Hai un invito? Entra" }).first();
   await page.waitForFunction(() =>
     [...document.querySelectorAll("a")].some((a) => a.href.startsWith("https://tramafootball.app/?da=ig-bio")),
   );
@@ -346,7 +372,7 @@ async function journey(name, ua, via) {
   await app.getByLabel("Ho letto e accetto i termini della beta e l'informativa privacy").check();
   await accept.click();
   await app.waitForFunction(() => !document.querySelector("#terms-title"));
-  check(fake.state.terms?.version === "2026-12-04", `${name}: termini accettati con la versione`);
+  check(fake.state.terms?.version === "2026-12-05", `${name}: termini accettati con la versione`);
   check(!app.url().includes("token_hash"), `${name}: indirizzo ripulito`);
   await app.waitForFunction(() => document.querySelector(".tu-rail, nav"));
   // The suite active: the three products of the beta in the app's column.
@@ -433,7 +459,65 @@ async function waitlistJourney(name, ua) {
   await ctx.close();
 }
 
+/**
+ * The request for an invitation from the site, without an account (docs/BETA_INVITO.md §10), in the browser of Instagram: the
+ * form at /invito with the origin of the link, what is missing said on the same page, then «Sei in lista»; the fourth request
+ * in an hour from the same visitor is stopped.
+ */
+async function siteRequest(name, ua) {
+  const fake = fakeSupabase({ invited: false });
+  const ctx = await context(fake, { userAgent: ua, viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("https://tramafootball.com/?da=ig-bio");
+  await page.locator("main a.primary", { hasText: "Chiedi l'invito" }).first().click();
+  await page.waitForURL("https://tramafootball.com/invito");
+  await page.getByRole("heading", { name: "Chiedi l'invito" }).waitFor();
+  await shot(page, `${name}-1-modulo`);
+  await page.getByLabel("La tua email").fill("Allenatore@Esempio.test");
+  await page.getByLabel("Il tuo ruolo").selectOption("coach");
+  await page.getByLabel("La categoria che segui").selectOption("youth");
+  await page.getByLabel("Cosa ti aspetti da Trama").fill("Programmare la settimana.");
+  // Without the privacy box the browser does not send the form: nothing saved.
+  await page.getByRole("button", { name: "Chiedi l'invito" }).click();
+  check(
+    page.url().endsWith("/invito") && fake.state.siteRequests.length === 0,
+    `${name}: senza l'informativa non parte`,
+  );
+  await page.getByLabel("Ho letto l'informativa privacy").check();
+  await page.getByRole("button", { name: "Chiedi l'invito" }).click();
+  await page.getByRole("heading", { name: "Sei in lista" }).waitFor();
+  check(
+    (await page.textContent("main"))?.includes("allenatore@esempio.test") ?? false,
+    `${name}: «Sei in lista» con l'indirizzo`,
+  );
+  const r = fake.state.siteRequests[0] ?? {};
+  check(
+    r.email === "allenatore@esempio.test" && r.role === "coach" && r.category === "youth",
+    `${name}: richiesta salvata senza account`,
+  );
+  check(r.origin === "ig-bio", `${name}: con la provenienza del link (${r.origin})`);
+  check(/^[0-9a-f]{64}$/.test(r.clientHash ?? ""), `${name}: con l'impronta, non l'IP`);
+  await shot(page, `${name}-2-in-lista`);
+  for (const n of [2, 3, 4]) {
+    await page.goto("https://tramafootball.com/invito");
+    await page.getByLabel("La tua email").fill(`prova${n}@esempio.test`);
+    await page.getByLabel("Ho letto l'informativa privacy").check();
+    await page.getByRole("button", { name: "Chiedi l'invito" }).click();
+    await page.waitForLoadState();
+  }
+  check(
+    (await page.textContent("main"))?.includes("riprova tra un'ora") ?? false,
+    `${name}: la quarta richiesta in un'ora è fermata`,
+  );
+  check(fake.state.siteRequests.length === 3, `${name}: tre richieste salvate (${fake.state.siteRequests.length})`);
+  check(errors.length === 0, `${name}: nessun errore nella pagina${errors.length ? ` (${errors.join("; ")})` : ""}`);
+  await ctx.close();
+}
+
 if (process.argv[2] !== "login") {
+  await siteRequest("invito-instagram-ios", UA.instagramIos);
   await journey("instagram-ios", UA.instagramIos, "link");
   await journey("instagram-android", UA.instagramAndroid, "code");
   await waitlistJourney("lista-instagram-android", UA.instagramAndroid);

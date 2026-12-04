@@ -36,6 +36,26 @@ export interface SiteData {
   library(): Promise<LibraryRow[]>;
   /** One published exercise; `null` when unknown or taken out. */
   libraryItem(slug: string): Promise<LibraryRow | null>;
+  /**
+   * A request for an invitation from the site (docs/BETA_INVITO.md §10, `request_invite`): `limited` over the hourly limits.
+   * Throws when the database cannot take it.
+   */
+  requestInvite(request: InviteRequest): Promise<InviteResult>;
+}
+
+/** What `request_invite` receives: the fields already checked by the site, the fingerprint of the visitor's IP. */
+export interface InviteRequest {
+  email: string;
+  role: string | null;
+  category: string | null;
+  expectation: string | null;
+  origin: string | null;
+  clientHash: string;
+}
+
+export interface InviteResult {
+  ok: boolean;
+  limited?: boolean;
 }
 
 /** An exercise's slug, as the database checks it. */
@@ -79,22 +99,58 @@ export function supabaseData(env: SupabaseEnv, fetchImpl: typeof fetch = fetch):
       const rows = (await res.json()) as SharedBoardRow[];
       return rows[0] ?? null;
     },
+    async requestInvite(r) {
+      const res = await fetchImpl(`${env.url}/rest/v1/rpc/request_invite`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          p_email: r.email,
+          p_role: r.role,
+          p_category: r.category,
+          p_expectation: r.expectation,
+          p_origin: r.origin,
+          p_client_hash: r.clientHash,
+          p_privacy: true,
+        }),
+      });
+      if (!res.ok) throw new DataError(`request_invite: HTTP ${res.status}`);
+      return (await res.json()) as InviteResult;
+    },
   };
 }
 
-/** No project configured: nothing is shared. */
+/** No project configured: nothing is shared, and a request for an invitation cannot be kept. */
 export const emptyData: SiteData = {
   sharedBoard: async () => null,
   library: async () => [],
   libraryItem: async () => null,
+  requestInvite: async () => {
+    throw new DataError("request_invite: nessun progetto configurato");
+  },
 };
 
-/** Data kept in memory, for the tests and the local preview (`pnpm --filter trama-site serve`). */
-export function memoryData(shared: Record<string, SharedBoardRow>, library: readonly LibraryRow[] = []): SiteData {
+/**
+ * Data kept in memory, for the tests and the local preview (`pnpm --filter trama-site serve`). The requests for an invitation
+ * go into `requests` (the last one per address), with the database's limit of 3 an hour per fingerprint.
+ */
+export function memoryData(
+  shared: Record<string, SharedBoardRow>,
+  library: readonly LibraryRow[] = [],
+  requests: InviteRequest[] = [],
+): SiteData {
   const sorted = [...library].sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title));
+  const hits: string[] = [];
   return {
     sharedBoard: async (slug) => shared[slug] ?? null,
     library: async () => sorted,
     libraryItem: async (slug) => sorted.find((r) => r.slug === slug) ?? null,
+    async requestInvite(r) {
+      if (hits.filter((h) => h === r.clientHash).length >= 3) return { ok: false, limited: true };
+      hits.push(r.clientHash);
+      const i = requests.findIndex((x) => x.email === r.email);
+      if (i >= 0) requests[i] = { ...r, origin: requests[i]!.origin ?? r.origin };
+      else requests.push(r);
+      return { ok: true };
+    },
   };
 }

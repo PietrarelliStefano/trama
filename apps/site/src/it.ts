@@ -23,10 +23,16 @@ export const it = {
     /** Company name and seat (BOARDMIND_PROGETTAZIONE §16.4): shown when Stefano gives them. */
     company: "",
   },
-  /** «Entra gratis» is the site's only call to action (public beta, docs/PIANO_BETA_PUBBLICA.md block 5). */
+  /**
+   * The call to action: «Entra gratis» with the beta open to all (docs/PIANO_BETA_PUBBLICA.md block 5), «Chiedi l'invito» and
+   * «Hai un invito? Entra» with the beta on invitation (docs/BETA_INVITO.md, `SITE_ACCESS` in site.ts).
+   */
   cta: {
     start: "Entra gratis",
     noCard: "Nessuna carta richiesta",
+    invite: "Chiedi l'invito",
+    haveInvite: "Hai un invito? Entra",
+    enter: "Entra",
   },
   home: {
     title: "Trama Football: la suite per chi allena e analizza il calcio",
@@ -40,6 +46,10 @@ export const it = {
     beta: {
       label: "Beta gratuita",
       text: "Per chi allena e analizza il calcio",
+    },
+    betaInvite: {
+      label: "Beta su invito",
+      text: "Gratis, per chi allena e analizza il calcio",
     },
     where: "Nel browser, su computer, iPad e telefono.",
     heroLabel: "Un'azione disegnata con Trama Board",
@@ -64,6 +74,11 @@ export const it = {
       },
     ],
     faqHeading: "Domande frequenti",
+    /** First of the questions while the beta is on invitation. */
+    faqInvite: {
+      q: "Come si entra?",
+      a: "Per ora Trama è in beta su invito: chiedi l'invito con la tua email. Quando si libera un posto ti scriviamo, e con quella email entri con Google o con il link che ti mandiamo.",
+    },
     faq: [
       {
         q: "Quanto costa?",
@@ -92,6 +107,8 @@ export const it = {
     ],
     freeHeading: "Gratis durante la beta",
     freeText: "Settimana, sedute, lavagne, convocazioni e distinta. Entri con Google o con un link via email.",
+    freeTextInvite:
+      "Settimana, sedute, lavagne, convocazioni e distinta. Si entra su invito: poi con Google o con un link via email.",
     libraryHeading: "Esercizi animati, gratis",
     libraryText: "Da guardare senza account e da copiare tra le tue lavagne.",
     libraryLink: "Apri la libreria",
@@ -159,6 +176,55 @@ export const it = {
       ],
     },
   },
+  /** The request for an invitation without an account (docs/BETA_INVITO.md §10). */
+  invite: {
+    title: "Chiedi l'invito alla beta · Trama Football",
+    description:
+      "Trama Football è in beta gratuita su invito: lascia la tua email e ti scriviamo quando si libera un posto. Nessun account, nessuna carta.",
+    eyebrow: "Beta su invito",
+    heading: "Chiedi l'invito",
+    lead: "Trama è in beta gratuita su invito. Lasciaci la tua email e due righe su di te: gli inviti partono a ondate, e ti scriviamo quando c'è posto.",
+    email: "La tua email",
+    emailHint: "Con questa email entrerai: con Google o con il link che ti mandiamo.",
+    role: "Il tuo ruolo",
+    category: "La categoria che segui",
+    choose: "Scegli (facoltativo)",
+    roles: {
+      coach: "Allenatore",
+      assistant: "Vice o collaboratore",
+      fitness: "Preparatore",
+      analyst: "Analista",
+      other: "Altro",
+    },
+    categories: {
+      grassroots: "Scuola calcio",
+      youth: "Settore giovanile",
+      u19: "Juniores",
+      senior_amateur: "Prima squadra dilettanti",
+      other: "Altro",
+    },
+    expectation: "Cosa ti aspetti da Trama",
+    expectationHint: "Facoltativo, al massimo 280 caratteri.",
+    /** Followed by the link «informativa privacy»: the label reads «Ho letto l'informativa privacy». */
+    privacy: "Ho letto l'",
+    privacyLink: "informativa privacy",
+    honeypot: "Non compilare questo campo",
+    submit: "Chiedi l'invito",
+    have: "Hai già un invito?",
+    haveLink: "Entra nell'app",
+    problems: {
+      email: "Scrivi un indirizzo email valido.",
+      privacy: "Per chiedere l'invito spunta la casella dell'informativa privacy.",
+    },
+    limited: "Troppe richieste in questo momento: riprova tra un'ora.",
+    unavailable: "Non riusciamo a salvare la richiesta in questo momento: riprova tra qualche minuto.",
+    doneTitle: "Sei in lista · Trama Football",
+    doneHeading: "Sei in lista",
+    done: (email: string) =>
+      `Ti scriviamo a ${email} quando si libera un posto. Con quell'indirizzo entrerai, con Google o con il link dell'email.`,
+    doneMore: "Nel frattempo puoi guardare gli esercizi della libreria, senza account.",
+    doneLibrary: "Apri la libreria",
+  },
   contacts: {
     title: "Contatti · Trama Football",
     description: "Come scrivere a Trama Football per domande, prove della suite e proposte per le società.",
@@ -175,7 +241,7 @@ export const it = {
     title: "Informativa privacy · Trama Football",
     description: "Come Trama Football tratta i dati di chi visita il sito e di chi usa l'app durante la beta gratuita.",
     heading: "Informativa privacy",
-    updated: "Versione del 4 dicembre 2026, in attesa della revisione di un consulente privacy.",
+    updated: "Versione del 5 dicembre 2026, in attesa della revisione di un consulente privacy.",
     intro:
       "Questa informativa vale per il sito tramafootball.com e per l'app tramafootball.app durante la beta gratuita. Riguarda chi visita il sito e chi crea un account; i dati dei giocatori inseriti dall'allenatore hanno regole loro, scritte più sotto.",
     sections: [
@@ -190,7 +256,21 @@ export const it = {
         heading: "Il sito",
         paragraphs: [
           "Il sito non usa cookie e non misura le visite. Le pagine si leggono senza account. Il fornitore che ospita il sito (Vercel) registra per pochi giorni i dati tecnici delle richieste, come l'indirizzo IP, per sicurezza e funzionamento.",
-          "Se arrivi da un link con un'indicazione della provenienza (per esempio da Instagram), il sito la passa all'app quando premi «Entra gratis»: è un'etichetta come «ig-bio», non un dato su di te.",
+          "Se arrivi da un link con un'indicazione della provenienza (per esempio da Instagram), il sito la passa all'app e alla richiesta d'invito: è un'etichetta come «ig-bio», non un dato su di te.",
+        ],
+      },
+      {
+        heading: "Richiesta d'invito dal sito",
+        paragraphs: [
+          "Durante la beta su invito puoi chiedere l'invito dal sito senza creare un account. Trattiamo l'indirizzo email, il ruolo, la categoria e il testo che scrivi, la provenienza e la data: solo per mandarti l'invito e per scegliere a chi mandarlo per primo.",
+          "Base giuridica: la tua richiesta (art. 6, par. 1, lett. b del GDPR). I dati restano fino all'invito o alla fine della beta; puoi chiederne la cancellazione quando vuoi scrivendo a ciao@tramafootball.com.",
+          "Per fermare gli invii automatici il sito calcola un'impronta dell'indirizzo IP (non l'indirizzo): serve solo a limitare le richieste per ora e si cancella dopo 24 ore.",
+        ],
+      },
+      {
+        heading: "Lista d'attesa nell'app",
+        paragraphs: [
+          "Se entri nell'app senza invito, puoi metterti in lista d'attesa con il tuo account: trattiamo l'email dell'account, il ruolo, la categoria, il testo che scrivi, la provenienza e la data, con la stessa base giuridica e la stessa durata della richiesta dal sito. Puoi toglierti dalla lista dall'app o eliminare l'account.",
         ],
       },
       {
@@ -273,7 +353,7 @@ export const it = {
     title: "Termini della beta · Trama Football",
     description: "Le condizioni per usare gratis Trama Board, Trama Train e Trama Squad durante la beta.",
     heading: "Termini della beta",
-    updated: "Versione 2026-12-04 (4 dicembre 2026, in attesa della revisione di un consulente privacy).",
+    updated: "Versione 2026-12-05 (5 dicembre 2026, in attesa della revisione di un consulente privacy).",
     intro:
       "Usando l'app tramafootball.app durante la beta accetti queste condizioni. Le accetti al primo accesso; se cambiano, te le chiediamo di nuovo.",
     sections: [
@@ -287,6 +367,7 @@ export const it = {
         heading: "Cos'è la beta",
         paragraphs: [
           "Trama Football è in prova: Trama Board, Trama Train e Trama Squad si usano gratis, con i limiti indicati nell'app. Le funzioni possono cambiare, arrivare o sparire mentre le miglioriamo con le segnalazioni di chi le usa.",
+          "Durante la beta si entra su invito: l'invito vale per l'indirizzo email a cui lo mandiamo, non si cede e non si vende. Chi è entrato resta dentro anche se l'invito viene tolto, salvo violazione di questi termini.",
         ],
       },
       {

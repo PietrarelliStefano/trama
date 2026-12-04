@@ -28,7 +28,7 @@ const wanted = {
   mailer_otp_length: 6,
   mailer_subjects_magic_link: "Il tuo accesso a Trama",
   mailer_templates_magic_link_content: read("accesso.html"),
-  mailer_subjects_confirmation: "Conferma la tua email ed entra in Trama",
+  mailer_subjects_confirmation: "Il tuo invito a Trama: conferma la tua email ed entra",
   mailer_templates_confirmation_content: read("primo-accesso.html"),
 };
 

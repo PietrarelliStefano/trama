@@ -574,6 +574,91 @@ main {
   margin-top: var(--trama-space-6);
 }
 
+/* ── the request for an invitation (docs/BETA_INVITO.md §10) ──────────────── */
+
+.invite-form {
+  display: grid;
+  gap: var(--trama-space-4);
+  max-width: 34rem;
+  margin-block: var(--trama-space-6);
+}
+
+.invite-form .field {
+  display: grid;
+  gap: var(--trama-space-1);
+}
+
+.invite-form .field > span {
+  font-size: var(--trama-type-label-size);
+  font-weight: 600;
+}
+
+.invite-form small {
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+}
+
+.invite-form input:not([type="checkbox"]),
+.invite-form select,
+.invite-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--trama-space-2) var(--trama-space-3);
+  border: 1px solid var(--trama-rule);
+  border-radius: var(--trama-radius-sm);
+  background: var(--trama-surface1);
+  color: var(--trama-text);
+  font: inherit;
+}
+
+.invite-form :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--trama-focus);
+  outline-offset: 1px;
+}
+
+.invite-form [aria-invalid="true"] {
+  border-color: var(--trama-danger);
+}
+
+.invite-form .check {
+  display: flex;
+  gap: var(--trama-space-2);
+  align-items: flex-start;
+}
+
+.invite-form .check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--trama-accent);
+}
+
+.invite-form .form-error {
+  margin: 0;
+  color: var(--trama-danger);
+  font-weight: 600;
+}
+
+.invite-form .actions {
+  margin-top: 0;
+}
+
+.invite-form button.primary {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The field people never see: robots fill it (honeypot). */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* ── the app's videos (S6) ─────────────────────────────────────────── */
 
 .app-video {

@@ -5,7 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** The date of the draft on the site (apps/site/src/it.ts, betaTerms.updated). */
-export const TERMS_VERSION = "2026-12-04";
+export const TERMS_VERSION = "2026-12-05";
 
 /** Where the texts are: the site (VITE_SITE_URL in production, its own domain otherwise). */
 export const termsLinks = (site: string) => {

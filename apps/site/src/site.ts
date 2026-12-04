@@ -3,6 +3,12 @@ import { it } from "./it";
 
 export const SITE_URL = "https://tramafootball.com";
 export const APP_URL = "https://tramafootball.app";
+/**
+ * Who can enter (docs/BETA_INVITO.md): `invite` = «Chiedi l'invito» towards /invito and «Hai un invito? Entra» towards the app;
+ * `open` = «Entra gratis» as in the public beta of 03/12. Change it together with `access_mode` in the database.
+ */
+export const SITE_ACCESS: "invite" | "open" = "invite";
+
 /** The app's page that copies an exercise of the library into the user's boards (after the sign-in, S7). */
 export const appCopyUrl = (slug: string) => `${APP_URL}/#/esercizio/${slug}`;
 
@@ -32,6 +38,7 @@ export const VIDEO_SIZE = { width: 960, height: 600 } as const;
 export type StaticPage =
   | { kind: "home"; path: "/" }
   | { kind: "product"; path: string; product: ProductKey }
+  | { kind: "invite"; path: "/invito" }
   | { kind: "contacts"; path: "/contatti" }
   | { kind: "privacy"; path: "/privacy" }
   | { kind: "terms"; path: "/termini" }
@@ -41,6 +48,7 @@ export type StaticPage =
 export const STATIC_PAGES: readonly StaticPage[] = [
   { kind: "home", path: "/" },
   ...PRODUCT_KEYS.map((product) => ({ kind: "product" as const, path: it.products[product].path, product })),
+  { kind: "invite", path: "/invito" },
   { kind: "contacts", path: "/contatti" },
   { kind: "privacy", path: "/privacy" },
   { kind: "terms", path: "/termini" },
