@@ -246,9 +246,9 @@ const shot = async (page, name) => {
 export { browser, check, context, fakeSupabase, shot, UA };
 
 /** The sign-in page as each browser sees it. */
-async function loginPage(name, ua) {
+async function loginPage(name, ua, viewport = { width: 390, height: 844 }) {
   const fake = fakeSupabase();
-  const ctx = await context(fake, { userAgent: ua, viewport: { width: 390, height: 844 } });
+  const ctx = await context(fake, { userAgent: ua, viewport });
   const page = await ctx.newPage();
   await page.goto("https://tramafootball.app/");
   await page.getByRole("button", { name: "Mandami il link" }).waitFor();
@@ -258,6 +258,8 @@ async function loginPage(name, ua) {
 
 if (process.argv[2] === "login") {
   for (const [name, ua] of Object.entries(UA)) await loginPage(name, ua);
+  // On a desk: the mark and the pitch at full width.
+  await loginPage("desk", undefined, { width: 1440, height: 900 });
   await browser.close();
   process.exit(failed ? 1 : 0);
 }
@@ -287,7 +289,7 @@ async function journey(name, ua, via) {
   const send = page.getByRole("button", { name: "Mandami il link" });
   await send.waitFor();
   const inApp = /Instagram/.test(ua);
-  const google = page.locator(".google-button");
+  const google = page.locator(".tu-google-button");
   check(
     inApp ? !(await google.isVisible()) : await google.isVisible(),
     `${name}: Google ${inApp ? "in secondo piano" : "in alto"}`,

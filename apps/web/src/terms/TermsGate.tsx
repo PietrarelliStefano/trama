@@ -2,7 +2,7 @@
  * Before the suite opens (docs/PIANO_BETA_PUBBLICA.md, block 1): the beta's terms and the privacy notice, accepted once per
  * version. Without acceptance the app does not open. Without accounts (development, in-memory tests) there is nothing to accept.
  */
-import { Button, Notice } from "@trama/ui";
+import { Button, EntryCard, EntryPage, EntryText, Notice, Payoff, Wordmark } from "@trama/ui";
 import { useEffect, useState, type ReactNode } from "react";
 import { it } from "../it";
 import { SITE_URL } from "../modules/board/library";
@@ -49,16 +49,13 @@ export function TermsGate({ children }: { children: ReactNode }) {
   };
 
   return (
-    <main className="login">
-      <div className="login-card stack" role="dialog" aria-labelledby="terms-title" aria-modal="true">
+    <EntryPage>
+      <EntryCard role="dialog" aria-labelledby="terms-title" aria-modal="true">
         {/* The suite's mark sets the width of the card, as on the sign-in page. */}
-        <p className="wordmark" aria-hidden="true">
-          <span className="wordmark-name">{it.suite}</span>
-          <span className="wordmark-sub">{it.suiteMark}</span>
-        </p>
-        <h1 className="payoff" id="terms-title">
+        <Wordmark as="p" name={it.suite} sub={it.suiteMark} />
+        <Payoff as="h1" id="terms-title">
           {it.terms.title}
-        </h1>
+        </Payoff>
         <div className="stack">
           {state === "error" ? (
             <>
@@ -67,7 +64,7 @@ export function TermsGate({ children }: { children: ReactNode }) {
             </>
           ) : (
             <>
-              <p className="muted">{it.terms.intro}</p>
+              <EntryText>{it.terms.intro}</EntryText>
               <p>
                 <a href={links.terms} target="_blank" rel="noreferrer">
                   {it.terms.termsLink}
@@ -91,7 +88,7 @@ export function TermsGate({ children }: { children: ReactNode }) {
             {it.signOut}
           </Button>
         </div>
-      </div>
-    </main>
+      </EntryCard>
+    </EntryPage>
   );
 }
