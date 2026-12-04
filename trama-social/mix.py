@@ -20,7 +20,10 @@ for i, e in enumerate(ev['ev']):
         inputs += ['-i', f"audio/{e['s']}.wav"]
         graph.append(f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={vol[e['s']]},adelay={ms}|{ms}[s{i}]")
         fx.append(f"[s{i}]")
-graph.append(f"{''.join(vo)}amix=inputs={len(vo)}:normalize=0,apad,atrim=0:{T},asplit=3[voice][key1][key2]")
+if vo:
+    graph.append(f"{''.join(vo)}amix=inputs={len(vo)}:normalize=0,apad,atrim=0:{T},asplit=3[voice][key1][key2]")
+else:  # reels without a voice (PIANO_SOCIAL v3): silence in its place, so effects and music are not ducked
+    graph.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{T},asplit=3[voice][key1][key2]")
 graph.append(f"{''.join(fx)}amix=inputs={len(fx)}:normalize=0,apad,atrim=0:{T}[fxraw]")
 graph.append("[fxraw][key1]sidechaincompress=threshold=0.03:ratio=4:attack=5:release=250[fx]")
 if music:
