@@ -7,3 +7,4 @@ packages/tokens/tokens.css
 packages/method/src/data/*.json
 packages/method/fixtures/*.json
 packages/lineup/fixtures/*.json
+trama-social/
