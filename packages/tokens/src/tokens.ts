@@ -321,8 +321,8 @@ export const shadow = {
  */
 export const icon = { stroke: 1.75, size: 20, grid: 24 } as const;
 
-/** The suite's frame (Identità d1): width of the column of names on a computer, in px. */
-export const frame = { rail: 208 } as const;
+/** The suite's frame (Identità d1): width of the column of icons and names on a computer, in px. */
+export const frame = { rail: 232 } as const;
 
 /** Smallest touch target on iPad, in px (BRAND §5). */
 export const touchTarget = 44;
