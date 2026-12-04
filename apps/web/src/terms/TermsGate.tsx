@@ -8,7 +8,8 @@ import { it } from "../it";
 import { SITE_URL } from "../modules/board/library";
 import { useSession } from "../session";
 import { supabase } from "../store";
-import { accepted, acceptTerms, myTerms, termsLinks } from "./terms";
+import { myBeta } from "../beta/api";
+import { accepted, acceptTerms, mayEnter, myTerms, termsLinks } from "./terms";
 
 type State = "loading" | "ask" | "ok" | "error";
 
@@ -23,10 +24,13 @@ export function TermsGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!supabase || !user) return;
     let alive = true;
-    myTerms(supabase).then(
-      (mine) => alive && setState(accepted(mine) ? "ok" : "ask"),
-      () => alive && setState("error"),
-    );
+    // The admin is asked only when the terms are not accepted, so testers pay one call.
+    myTerms(supabase)
+      .then(async (mine) => accepted(mine) || mayEnter(mine, (await myBeta()).admin))
+      .then(
+        (ok) => alive && setState(ok ? "ok" : "ask"),
+        () => alive && setState("error"),
+      );
     return () => {
       alive = false;
     };
