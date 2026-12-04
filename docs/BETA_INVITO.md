@@ -350,3 +350,24 @@ solo quando il blocco 2 è su `main` e pubblicato. Nel frattempo le richieste da
 Com'è andata: il blocco 1 è stato applicato il 04/12 in modalità `invite` (prima che questa sezione arrivasse su `main`), con il
 solo account di Stefano, ammesso; il blocco 2 è stato unito subito dopo, quindi la finestra in cui l'app falliva per un account
 nuovo è durata il tempo della sua CI. Le migrazioni dell'1bis si applicano senza toccare `access_mode`.
+
+## 11. Prova dal telefono, dopo la pubblicazione (rifinitura, 05/12)
+
+Decisione di Stefano del 05/12: prima di funzioni nuove si prova tutto il giro dal telefono e si corregge. Ordine di
+pubblicazione: `SITE_IP_PEPPER` nel progetto Vercel del sito (fatto il 05/12), migrazione dell'1bis, #248 → #249 → #250,
+`pnpm auth:email`, poi «Chi può entrare» → «Su invito». Con una casella email di prova (non quella dell'admin):
+
+1. **Sito dal browser di Instagram** (link in bio con `?da=ig-bio`): si vede «Beta su invito», «Chiedi l'invito» apre `/invito`.
+2. **Richiesta**: senza la casella dell'informativa non parte; con la casella → «Sei in lista» con l'indirizzo. In dashboard la
+   riga «dal sito» con provenienza `ig-bio`.
+3. **Ingresso senza invito**: dall'app con la stessa email → «Sei in lista dal …» (nessuno spazio creato, nessun errore).
+4. **Invito**: in dashboard «Invita» sulla riga → arriva «Il tuo accesso a Trama» (o «Il tuo invito a Trama» se l'account non
+   esiste), da `team@tramafootball.com`; controllare che non finisca nello spam.
+5. **Link dell'email** aperto in Safari (non in Instagram) → termini della beta (versione 2026-12-05) → suite con Train, Squad e
+   Board; in dashboard l'invito risulta «entrato il …».
+6. **Codice di 6 cifre** dentro il browser di Instagram, con una seconda casella: stesso risultato.
+7. **Limite**: quattro richieste di fila dallo stesso telefono → la quarta dice «riprova tra un'ora».
+8. **Pagina d'accesso dell'app**: si legge «Trama è in beta su invito… Chiedi l'invito», e il link porta a `/invito`.
+
+Ogni cosa che non va diventa una correzione su un ramo suo; i testi si cambiano in `apps/site/src/it.ts`, `apps/web/src/it.ts` e
+`supabase/email/`.

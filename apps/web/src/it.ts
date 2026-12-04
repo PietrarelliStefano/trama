@@ -142,6 +142,9 @@ export const it = {
   suiteMark: "Football",
   payoff: "La settimana, la lavagna, la partita. Una trama sola.",
   loginIntro: "Accedi per ritrovare settimana, partite e lavagne della squadra su ogni dispositivo.",
+  /** While the beta is on invitation (docs/BETA_INVITO.md); with `access_mode = 'open'` this line goes. */
+  loginInvite: "Trama è in beta su invito: entra con l'email a cui è arrivato l'invito. Non ce l'hai?",
+  loginInviteLink: "Chiedi l'invito",
   /** Navigation of the suite: one app, a section per module. */
   nav: {
     label: "Prodotti della suite",

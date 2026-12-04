@@ -222,7 +222,8 @@ export const it = {
     doneHeading: "Sei in lista",
     done: (email: string) =>
       `Ti scriviamo a ${email} quando si libera un posto. Con quell'indirizzo entrerai, con Google o con il link dell'email.`,
-    doneMore: "Nel frattempo puoi guardare gli esercizi della libreria, senza account.",
+    doneMore:
+      "L'email arriverà da team@tramafootball.com: se non la vedi, guarda anche nello spam. Nel frattempo puoi guardare gli esercizi della libreria, senza account.",
     doneLibrary: "Apri la libreria",
   },
   contacts: {
