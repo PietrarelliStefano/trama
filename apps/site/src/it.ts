@@ -71,7 +71,7 @@ export const it = {
       },
       {
         q: "Serve installare qualcosa?",
-        a: "No: lavagna, settimana e squadra funzionano nel browser, su computer, iPad e telefono. Solo l'analisi video (Trama Match) è un'app per Mac.",
+        a: "No: lavagna, settimana e squadra funzionano nel browser, su computer, iPad e telefono.",
       },
       {
         q: "Posso usarlo al campo senza rete?",
@@ -83,7 +83,7 @@ export const it = {
       },
       {
         q: "Dove stanno i dati della mia squadra?",
-        a: "Su server nell'Unione europea. Dei minorenni si registra solo l'anno di nascita; i video delle partite restano sul tuo Mac.",
+        a: "Su server nell'Unione europea. Dei minorenni si registra solo l'anno di nascita.",
       },
       {
         q: "Posso mandare un esercizio ai giocatori?",
@@ -97,6 +97,8 @@ export const it = {
     libraryLink: "Apri la libreria",
     closing: "Prova con la tua prossima settimana.",
   },
+  /** Trama Match is not part of the public beta: said on its row of the home and on its page, without «Entra gratis». */
+  notInBeta: "Non fa parte della beta: arriverà più avanti.",
   products: {
     board: {
       pill: "Lavagna",

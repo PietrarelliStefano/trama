@@ -8,6 +8,7 @@ import {
   absolute,
   APP_URL,
   hasVideo,
+  inBeta,
   PRODUCT_KEYS,
   SITE_URL,
   VIDEO_SIZE,
@@ -94,6 +95,7 @@ function Home({ hero }: { hero: BoardView }) {
                 </p>
                 <h2>{p.payoff}</h2>
                 <p>{p.description}</p>
+                {!inBeta(k) && <p className="soon">{it.notInBeta}</p>}
                 <p>
                   <a href={p.path}>{p.more}</a>
                 </p>
@@ -161,12 +163,16 @@ function Product({ product }: { product: ProductKey }) {
       </p>
       <h1>{p.payoff}</h1>
       <p className="lead">{p.description}</p>
-      <p className="actions">
-        <a className="button primary" href={APP_URL}>
-          {it.cta.start}
-        </a>
-        <span className="muted">{it.cta.noCard}</span>
-      </p>
+      {inBeta(product) ? (
+        <p className="actions">
+          <a className="button primary" href={APP_URL}>
+            {it.cta.start}
+          </a>
+          <span className="muted">{it.cta.noCard}</span>
+        </p>
+      ) : (
+        <p className="soon">{it.notInBeta}</p>
+      )}
       {hasVideo(product) && <AppVideo product={product} />}
       <Points points={p.points} />
     </section>
@@ -218,16 +224,17 @@ const organization = {
   logo: absolute("/favicon.svg"),
 };
 
-const application = (name: string, description: string, path: string) => ({
+/** `beta`: free in the browser now; otherwise (Trama Match) a Mac app still to come, with no offer. */
+const application = (name: string, description: string, path: string, beta = true) => ({
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name,
   description,
   url: absolute(path),
   applicationCategory: "SportsApplication",
-  operatingSystem: "Web",
+  operatingSystem: beta ? "Web" : "macOS",
   inLanguage: "it",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  ...(beta ? { offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" } } : {}),
 });
 
 /** One fixed page as HTML. */
@@ -253,7 +260,7 @@ export function renderStaticPage(page: StaticPage, assets: Assets, year?: number
           title: p.title,
           description: p.description,
           path: page.path,
-          jsonLd: [application(p.name, p.description, page.path)],
+          jsonLd: [application(p.name, p.description, page.path, inBeta(page.product))],
         },
         <Product product={page.product} />,
         assets,
