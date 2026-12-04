@@ -98,7 +98,7 @@ export const it = {
     closing: "Prova con la tua prossima settimana.",
   },
   /** Trama Match is not part of the public beta: said on its row of the home and on its page, without «Entra gratis». */
-  notInBeta: "Non fa parte della beta: arriverà più avanti, come app per Mac.",
+  notInBeta: "Non fa parte della beta: arriverà più avanti.",
   products: {
     board: {
       pill: "Lavagna",

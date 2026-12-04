@@ -386,12 +386,18 @@ describe("videos of the app (S6)", () => {
   test("Trama Match is not in the beta: said on its row and page, no «Entra gratis» nor free offer in its page", () => {
     const match = /<article class="row product-match">([\s\S]*?)<\/article>/.exec(home)![1]!;
     expect(match).toContain(it.notInBeta);
-    const page = renderStaticPage(STATIC_PAGES.find((p) => p.kind === "product" && p.product === "match")!, assets);
+    const page = renderStaticPage(
+      STATIC_PAGES.find((p) => p.kind === "product" && p.product === "match")!,
+      assets,
+    );
     const main = page.slice(page.indexOf("<main"), page.indexOf("</main>"));
     expect(main).toContain(it.notInBeta);
     expect(main).not.toContain('class="button primary"');
     expect(page).not.toContain('"offers"');
-    const board = renderStaticPage(STATIC_PAGES.find((p) => p.kind === "product" && p.product === "board")!, assets);
+    const board = renderStaticPage(
+      STATIC_PAGES.find((p) => p.kind === "product" && p.product === "board")!,
+      assets,
+    );
     expect(board).not.toContain(it.notInBeta);
     expect(board).toContain('"offers"');
   });
