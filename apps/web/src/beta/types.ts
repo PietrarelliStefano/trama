@@ -65,6 +65,12 @@ export interface BetaSettings {
   until: string | null;
   aiCredits: number;
   orgs: number;
+  /** Who can enter (docs/BETA_INVITO.md): the invited only, or anyone. */
+  accessMode: "invite" | "open";
+  invites: number;
+  invitesUsed: number;
+  /** People waiting for an invitation. */
+  waiting: number;
 }
 
 /** What the AI cost this month (admin_ai_overview, migration 20261125150000_ai_credits). */
