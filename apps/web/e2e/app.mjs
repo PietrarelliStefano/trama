@@ -78,8 +78,8 @@ const CONDENSED_OK = [
   ".tu-match-hero-count",
   ".tu-stat-value",
   ".tu-facts-value",
-  ".tile-num",
-  ".field-clock",
+  ".tu-presence-num",
+  ".tu-onfield-clock",
   ".report-score",
   ".shirt-no",
   // MD days.
@@ -1376,7 +1376,7 @@ try {
   await nav.getByRole("link", { name: "Train" }).click();
   await page.locator("button.tu-day-card").first().click();
   await page.getByRole("link", { name: "In campo" }).click();
-  await page.locator(".tile").first().waitFor({ timeout: 5000 });
+  await page.locator(".tu-presence").first().waitFor({ timeout: 5000 });
   check(
     (await page.evaluate(() => document.documentElement.dataset.theme)) === "light",
     "modalità campo con il tema chiaro",
@@ -1385,6 +1385,7 @@ try {
   await page.getByRole("button", { name: /^Giocatore Quattro: / }).click();
   await page.getByRole("button", { name: /^Giocatore Quattro: / }).click();
   await page.getByText("Tutto salvato").waitFor({ timeout: 5000 });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/campo-presenze.png` });
   await page.context().setOffline(true);
   await page.getByRole("button", { name: /^Giocatore Cinque: / }).click();
   await page.getByText("Senza rete · 1 da inviare").waitFor({ timeout: 5000 });
@@ -1392,6 +1393,7 @@ try {
   await page.getByRole("tab", { name: "Fine seduta" }).click();
   await page.getByRole("group", { name: "RPE di Giocatore Tre" }).getByRole("button", { name: "7" }).click();
   await page.getByText("Senza rete · 2 da inviare").waitFor({ timeout: 5000 });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/campo-fine.png` });
   // F5: one indicator in the rail counts the field queue and a change of the week made offline; back online
   // everything is sent and the count goes back to zero.
   await page.getByRole("link", { name: "Torna alla settimana" }).click();
@@ -1436,12 +1438,12 @@ try {
   await page.getByRole("button", { name: "Avvia" }).first().click();
   await page.waitForTimeout(1200);
   await page.getByRole("button", { name: "Pausa" }).first().click();
-  check(/^0:0[1-9]/.test(await page.locator(".field-clock").first().textContent()), "timer dell'esercizio");
+  check(/^0:0[1-9]/.test(await page.locator(".tu-onfield-clock").first().textContent()), "timer dell'esercizio");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-campo.png` });
   // E7: on the pitch the player of the board is the large one: «Pausa» and «Da capo» share a full line, targets of
   // 56 px, the speed in the «…» menu.
   const fieldPlayer = await page.evaluate(() => {
-    const root = document.querySelector(".field-exercise trama-board-player")?.shadowRoot;
+    const root = document.querySelector(".tu-onfield-card trama-board-player")?.shadowRoot;
     const box = (s) => root?.querySelector(s)?.getBoundingClientRect();
     const play = box(".play");
     const restart = box(".restart");
@@ -1460,13 +1462,13 @@ try {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 860 });
       await page
-        .locator(".field-exercise")
+        .locator(".tu-onfield-card")
         .first()
         .screenshot({ path: `${SHOTS}/campo-esercizio-${width}.png` });
     }
     await page.setViewportSize({ width: 1280, height: 860 });
   }
-  await page.locator(".field-head a").click();
+  await page.locator(".tu-onfield-head a").click();
   await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
   await page.locator("button.tu-day-card").first().click();
   const info = await page.locator(".tu-sheet .muted", { hasText: "RPE reale" }).first().textContent();

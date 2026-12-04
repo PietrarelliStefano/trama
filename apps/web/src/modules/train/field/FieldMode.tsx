@@ -13,7 +13,18 @@ import { core } from "../../../store";
 import { PlayerHost } from "../../board/hosts";
 import { exerciseBoard } from "../exercises";
 import { DetailText } from "../ExerciseView";
-import { Select, Tabs } from "@trama/ui";
+import {
+  FieldCard,
+  FieldClock,
+  FieldHead,
+  FieldLayout,
+  PresenceGrid,
+  PresenceTile,
+  RpeScale,
+  Select,
+  SyncState,
+  Tabs,
+} from "@trama/ui";
 import { ArrowLeft } from "lucide-react";
 import { enqueue, flush, getCache, pending, setCache } from "./queue";
 import { reportFieldQueue } from "../../../saves";
@@ -201,16 +212,14 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
   return (
-    <div className="field-mode">
-      <header className="field-head">
+    <FieldLayout>
+      <FieldHead>
         <a href="#/settimana" className="button ghost" aria-label={it.modules.train.sessionEdit.backToWeek}>
           <ArrowLeft aria-hidden="true" />
         </a>
         <b className="grow">{data.title}</b>
-        <span className={`sync ${queued ? "waiting" : "ok"}`} role="status">
-          {!online ? t.offline(queued) : queued ? t.toSend(queued) : t.allSaved}
-        </span>
-      </header>
+        <SyncState waiting={!!queued}>{!online ? t.offline(queued) : queued ? t.toSend(queued) : t.allSaved}</SyncState>
+      </FieldHead>
       {/* The same pieces as the session (plan 2.0, T6): Tabs of @trama/ui, the exercise's text of ExerciseView. */}
       <Tabs
         label={t.sections}
@@ -227,29 +236,28 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
       )}
 
       {tab === "attendance" && (
-        <div className="tiles">
+        <PresenceGrid>
           {data.players.map((p) => {
             const s = data.attendance[p.id]?.status;
             return (
-              <div key={p.id} className={`tile ${s ?? "none"}`}>
-                <button
-                  className="tile-main"
-                  aria-label={t.tapAttendance(p.name, s ? t.status[s] : t.notTaken)}
-                  onClick={() => {
-                    const next: Status = s ? NEXT[s] : "present";
-                    void update(
-                      (d) => ({
-                        ...d,
-                        attendance: { ...d.attendance, [p.id]: { status: next, rpe: d.attendance[p.id]?.rpe ?? null } },
-                      }),
-                      ["attendance", { eventId, playerId: p.id, status: next }],
-                    );
-                  }}
-                >
-                  <span className="tile-num">{p.number ?? ""}</span>
-                  <span className="tile-name">{p.name}</span>
-                  <span className="tile-status">{s ? t.status[s] : t.notTaken}</span>
-                </button>
+              <PresenceTile
+                key={p.id}
+                number={p.number ?? ""}
+                name={p.name}
+                status={s ?? "none"}
+                statusLabel={s ? t.status[s] : t.notTaken}
+                label={t.tapAttendance(p.name, s ? t.status[s] : t.notTaken)}
+                onClick={() => {
+                  const next: Status = s ? NEXT[s] : "present";
+                  void update(
+                    (d) => ({
+                      ...d,
+                      attendance: { ...d.attendance, [p.id]: { status: next, rpe: d.attendance[p.id]?.rpe ?? null } },
+                    }),
+                    ["attendance", { eventId, playerId: p.id, status: next }],
+                  );
+                }}
+              >
                 {data.doc.groups.length > 1 && (s === "present" || s === "late") && (
                   <Select
                     aria-label={t.groupOf(p.name)}
@@ -283,10 +291,10 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
                     ))}
                   </Select>
                 )}
-              </div>
+              </PresenceTile>
             );
           })}
-        </div>
+        </PresenceGrid>
       )}
 
       {tab === "exercises" &&
@@ -299,7 +307,7 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
               const board = exerciseBoard(e);
               const s = elapsed(k);
               return (
-                <article key={k} className="field-exercise stack">
+                <FieldCard key={k} className="stack">
                   <div className="row between">
                     <b>{e.name}</b>
                     <span className="muted">{t.planned(e.minutes)}</span>
@@ -307,9 +315,7 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
                   {board && <PlayerHost doc={board} large />}
                   <DetailText exercise={e} large />
                   <div className="row">
-                    <span className="field-clock" aria-label={t.timerOf(e.name)}>
-                      {clock(s)}
-                    </span>
+                    <FieldClock label={t.timerOf(e.name)}>{clock(s)}</FieldClock>
                     <button
                       className="big"
                       onClick={() => {
@@ -331,7 +337,7 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
                       {running ? t.pause : s ? t.resume : t.start}
                     </button>
                   </div>
-                </article>
+                </FieldCard>
               );
             })}
           </section>
@@ -348,28 +354,20 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
               return (
                 <li key={p.id} className="stack tight">
                   <b>{p.name}</b>
-                  <div className="rpe-grid" role="group" aria-label={t.rpeOf(p.name)}>
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => (
-                      <button
-                        key={v}
-                        className={a.rpe === v ? "on" : ""}
-                        aria-pressed={a.rpe === v}
-                        onClick={() =>
-                          void update(
-                            (d) => ({ ...d, attendance: { ...d.attendance, [p.id]: { ...a, rpe: v } } }),
-                            ["rpe", { eventId, playerId: p.id, rpe: v }],
-                          )
-                        }
-                      >
-                        {v}
-                      </button>
-                    ))}
-                  </div>
+                  <RpeScale
+                    label={t.rpeOf(p.name)}
+                    value={a.rpe}
+                    onChange={(v) =>
+                      void update(
+                        (d) => ({ ...d, attendance: { ...d.attendance, [p.id]: { ...a, rpe: v } } }),
+                        ["rpe", { eventId, playerId: p.id, rpe: v }],
+                      )
+                    }
+                  />
                   <div className="row tight">
                     {([1, 2, 3] as const).map((v) => (
                       <button
                         key={v}
-                        className={rating === v ? "on" : ""}
                         aria-pressed={rating === v}
                         aria-label={it.modules.train.sessionEdit.rateAs(
                           p.name,
@@ -411,6 +409,6 @@ export function FieldMode({ team, eventId }: { team: Team; eventId: string }) {
           </label>
         </div>
       )}
-    </div>
+    </FieldLayout>
   );
 }

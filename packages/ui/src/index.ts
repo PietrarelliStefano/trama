@@ -25,6 +25,17 @@ export { maskHm, parseHm } from "./time";
 export { ConfirmDialog, ConflictDialog, useConfirm, useConflict } from "./ConfirmDialog";
 export type { ConfirmOptions, ConflictChoice } from "./ConfirmDialog";
 export { TextDialog } from "./TextDialog";
+export {
+  FieldCard,
+  FieldClock,
+  FieldHead,
+  FieldLayout,
+  PresenceGrid,
+  PresenceTile,
+  RpeScale,
+  SyncState,
+} from "./field";
+export type { PresenceStatus } from "./field";
 export { Dialog, Drawer, Menu, Sheet, SheetHead, Tabs, ToastProvider, useToast } from "./overlay";
 export type { MenuItem, TabItem } from "./overlay";
 export {

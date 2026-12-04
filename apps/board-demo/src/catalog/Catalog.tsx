@@ -65,6 +65,14 @@ import {
   MicrocycleProfile,
   PairBars,
   Facts,
+  FieldCard,
+  FieldClock,
+  FieldHead,
+  FieldLayout,
+  PresenceGrid,
+  PresenceTile,
+  RpeScale,
+  SyncState,
   SeasonLine,
   ShareBars,
   SparkBars,
@@ -89,6 +97,7 @@ import {
   type Column,
   type Status,
 } from "@trama/ui";
+import type { PresenceStatus } from "@trama/ui";
 import { MessagesSquare, Plus, Search, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { stillScene } from "@trama/board-core";
@@ -191,6 +200,48 @@ function Overlays() {
       {confirmDialog}
       {conflictDialog}
     </FieldRow>
+  );
+}
+
+function FieldDemo() {
+  const [state, setState] = useState<Record<string, PresenceStatus>>(
+    Object.fromEntries(c.presence.map(([key, , , status]) => [key, status])),
+  );
+  const [rpe, setRpe] = useState<number | null>(7);
+  const labels: Record<PresenceStatus, string> = Object.fromEntries(
+    c.presence.map(([, , , status, label]) => [status, label]),
+  ) as Record<PresenceStatus, string>;
+  const next: Record<PresenceStatus, PresenceStatus> = {
+    none: "present",
+    present: "late",
+    late: "absent",
+    absent: "present",
+  };
+  return (
+    <FieldLayout>
+      <FieldHead>
+        <b>{c.fieldTitle}</b>
+        <SyncState waiting={false}>{c.fieldSaved}</SyncState>
+        <SyncState waiting>{c.fieldWaiting}</SyncState>
+      </FieldHead>
+      <PresenceGrid>
+        {c.presence.map(([key, number, name]) => (
+          <PresenceTile
+            key={key}
+            number={number}
+            name={name}
+            status={state[key]!}
+            statusLabel={labels[state[key]!]}
+            label={c.presenceLabel(name, labels[state[key]!])}
+            onClick={() => setState((s) => ({ ...s, [key]: next[s[key]!] }))}
+          />
+        ))}
+      </PresenceGrid>
+      <FieldCard>
+        <FieldClock label={c.fieldClockLabel}>4:12</FieldClock>
+      </FieldCard>
+      <RpeScale label={c.rpeLabel} value={rpe} onChange={setRpe} />
+    </FieldLayout>
   );
 }
 
@@ -515,6 +566,9 @@ export function Catalog() {
           <div className="cat-pitch">
             <PitchThumb doc={board} label={c.pitchLabel} />
           </div>
+        </Block>
+        <Block name="FieldLayout · FieldHead · SyncState · PresenceTile · FieldCard · FieldClock · RpeScale">
+          <FieldDemo />
         </Block>
         <Block name="SeasonLine">
           <SeasonLineDemo />

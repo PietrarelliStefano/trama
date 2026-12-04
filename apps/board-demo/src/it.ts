@@ -192,6 +192,18 @@ export const it = {
       ["p2", "Uscita dal basso", 33, false],
       ["p3", "Difesa della porta", 18, false],
     ] as const,
+    fieldTitle: "Possesso a tre zone",
+    fieldSaved: "Tutto salvato",
+    fieldWaiting: "Senza rete · 2 da inviare",
+    presence: [
+      ["p4", 4, "Giocatore Quattro", "present", "presente"],
+      ["p7", 7, "Giocatore Sette", "late", "in ritardo"],
+      ["p9", 9, "Giocatore Nove", "absent", "assente"],
+      ["p11", 11, "Giocatore Undici", "none", "non segnato"],
+    ] as const,
+    presenceLabel: (name: string, state: string) => `${name}: ${state}`,
+    fieldClockLabel: "Tempo dell'esercizio",
+    rpeLabel: "RPE di Giocatore Quattro",
     sparkLabel: "Carico settimanale del giocatore",
     sparkTitle: (week: number, ua: number) => `Settimana ${week}: ${ua} UA`,
     facts: [
