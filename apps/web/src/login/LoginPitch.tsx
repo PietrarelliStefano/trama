@@ -5,9 +5,13 @@
  */
 import { sceneAt, totalDuration } from "@trama/board-core";
 import { buildDrawList, drawListToCanvas } from "@trama/board-render";
+import { EntryPitch, EntryStage, EntryVeil } from "@trama/ui";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
 import { loginAction } from "./action";
+
+const MotionPitch = motion.create(EntryPitch);
+const MotionVeil = motion.create(EntryVeil);
 
 /** Seconds the camera takes to tilt; the action starts when it lands. */
 const TILT = 1.2;
@@ -67,9 +71,8 @@ export default function LoginPitch() {
   const fit = Math.min(1.18, (0.94 * vw) / pitchW);
   const tilted = phone ? { rotateX: 50, y: -0.03 * vh, scale: fit } : { rotateX: 52, y: 0.16 * vh, scale: fit };
   return (
-    <div className="login-stage" aria-hidden="true">
-      <motion.div
-        className="login-pitch"
+    <EntryStage>
+      <MotionPitch
         // Centred by the CSS, not by a transform: a translation after the perspective would move the vanishing point.
         style={{ transformPerspective: 1100, aspectRatio: `${view.w} / ${view.h}` }}
         initial={reduced ? tilted : above}
@@ -77,13 +80,12 @@ export default function LoginPitch() {
         transition={{ duration: TILT, ease }}
       >
         <canvas ref={canvas} />
-      </motion.div>
-      <motion.div
-        className="login-veil"
+      </MotionPitch>
+      <MotionVeil
         initial={{ opacity: reduced ? 1 : 0.55 }}
         animate={{ opacity: 1 }}
         transition={{ duration: TILT, ease }}
       />
-    </div>
+    </EntryStage>
   );
 }

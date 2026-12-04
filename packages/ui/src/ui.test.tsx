@@ -419,9 +419,9 @@ describe("ui.css (BRAND §10, plan 2.0)", () => {
     expect(own.filter(([, , v]) => !/^var\(--trama-[\w-]+\)$/.test(v!.trim()))).toEqual([]);
   });
 
-  it("no upper case except the MD days", () => {
+  it("no upper case except the brand and the MD days", () => {
     const lines = css.split("\n").filter((l) => l.includes("text-transform: uppercase"));
-    expect(lines.every((l) => l.includes("MD days"))).toBe(true);
+    expect(lines.every((l) => l.includes("MD days") || l.includes("the brand"))).toBe(true);
   });
 
   it("every class is ours (tu-) so the apps' styles never collide", () => {
