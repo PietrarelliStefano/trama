@@ -1299,6 +1299,87 @@ svg[class~="lucide"],
   color: var(--trama-text-muted);
   font-size: 0.85rem;
 }
+/* The assistant (assistant.tsx): a right column the page makes room for (--assistant-w, also read by the apps);
+   a sheet on phones and narrow tablets. */
+:root {
+  --assistant-w: 400px;
+}
+.tu-assistant {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  width: var(--assistant-w);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--trama-panel);
+  border-left: 1px solid var(--trama-line);
+  overflow: hidden;
+}
+body:has(.tu-assistant) .tu-sheet,
+body:has(.tu-assistant) .tu-drawer {
+  right: var(--assistant-w);
+}
+.tu-chat-log {
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tu-bubble {
+  padding: 8px 10px;
+  border-radius: 3px;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+.tu-bubble.is-user {
+  background: var(--trama-panel-raised);
+  align-self: flex-end;
+  max-width: 85%;
+}
+.tu-bubble.is-assistant {
+  border: 1px solid var(--trama-line);
+}
+.tu-chat-suggestion,
+.tu-chat-thread-open {
+  font: inherit;
+  color: var(--trama-text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  min-height: 38px;
+  padding: 6px 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.tu-chat-thread {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--trama-line);
+  padding-top: 6px;
+}
+.tu-chat-thread-open {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  white-space: normal;
+}
+.tu-chat-thread.is-current .tu-chat-thread-title {
+  font-weight: 600;
+}
+.tu-chat-thread-meta {
+  color: var(--trama-text-muted);
+}
 /* Field mode (field.tsx): phone or iPad on the pitch, light theme, targets of 56 px at least. */
 .tu-onfield {
   max-width: 900px;
@@ -1743,6 +1824,16 @@ svg[class~="lucide"],
   white-space: nowrap;
 }
 @media (max-width: 900px) {
+  /* The assistant covers the page until it is closed with its ✕; drawers and sheets take the whole width. */
+  .tu-assistant {
+    width: 100%;
+    border-left: 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  body:has(.tu-assistant) .tu-sheet,
+  body:has(.tu-assistant) .tu-drawer {
+    right: 0;
+  }
   .tu-drawer,
   .tu-sheet {
     width: 100%;

@@ -1910,11 +1910,11 @@ try {
   await page.getByRole("button", { name: "Assistente" }).click();
   await page.getByLabel("Domanda all'assistente").fill("Come va il carico?");
   await page.getByRole("button", { name: "Invia" }).click();
-  await page.locator(".bubble.from-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
+  await page.locator(".tu-bubble.is-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
   check(true, "l'assistente risponde");
   // Docked on the right: the page makes room for it, nothing of the page is under the panel.
   const docked = await page.evaluate(() => {
-    const a = document.querySelector(".assistant").getBoundingClientRect();
+    const a = document.querySelector(".tu-assistant").getBoundingClientRect();
     const home = document.querySelector(".home").getBoundingClientRect();
     return home.right <= a.left + 1 && !document.querySelector(".assistant-open");
   });
@@ -1922,27 +1922,27 @@ try {
   // The conversation is the app's: another page and back, it is still there; it is also in «Storico».
   await nav.getByRole("link", { name: /^Squad$/ }).click();
   check(
-    await page.locator(".bubble.from-assistant", { hasText: "in linea" }).isVisible(),
+    await page.locator(".tu-bubble.is-assistant", { hasText: "in linea" }).isVisible(),
     "cambiando pagina l'assistente resta aperto con la conversazione",
   );
-  await page.locator(".assistant").getByRole("button", { name: "Storico" }).click();
-  await page.locator(".chat-thread", { hasText: "Come va il carico?" }).waitFor({ timeout: 5000 });
+  await page.locator(".tu-assistant").getByRole("button", { name: "Storico" }).click();
+  await page.locator(".tu-chat-thread", { hasText: "Come va il carico?" }).waitFor({ timeout: 5000 });
   check(true, "la conversazione è nello storico");
-  await page.locator(".chat-thread-open", { hasText: "Come va il carico?" }).click();
+  await page.locator(".tu-chat-thread-open", { hasText: "Come va il carico?" }).click();
   await nav.getByRole("link", { name: "Train" }).click();
-  await page.locator(".bubble.from-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
+  await page.locator(".tu-bubble.is-assistant", { hasText: "in linea" }).waitFor({ timeout: 5000 });
   // As a member of the staff: it proposes changes to the sessions, the coach applies them, the week shows them.
   await page.getByLabel("Domanda all'assistente").fill("Lavora da staff sulla prossima settimana");
   await page.getByRole("button", { name: "Invia" }).click();
   const card = page.locator(".staff-card").last();
   await card.waitFor({ timeout: 5000 });
   check(
-    (await card.locator("li").count()) === 3 && !(await page.locator(".bubble", { hasText: "```trama" }).count()),
+    (await card.locator("li").count()) === 3 && !(await page.locator(".tu-bubble", { hasText: "```trama" }).count()),
     "l'assistente propone le modifiche alle sedute in una scheda, senza mostrare il codice",
   );
   await card.getByRole("button", { name: "Applica" }).click();
   await card.getByText("✓ 3 modifiche applicate").waitFor({ timeout: 5000 });
-  await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
+  await page.locator(".tu-assistant").getByRole("button", { name: "Chiudi" }).click();
   await page.getByRole("button", { name: "Settimana successiva" }).click();
   await page.locator("button.tu-day-card", { hasText: "Ripresa staff" }).click();
   check(
@@ -2434,7 +2434,7 @@ try {
   const floating = await page.evaluate(() =>
     [...document.querySelectorAll("body *")]
       .filter((e) => getComputedStyle(e).position === "fixed" && e.getBoundingClientRect().width > 0)
-      .filter((e) => !e.closest(".tu-rail, .assistant, .tu-sheet, .tu-toasts, .tu-drawer, dialog"))
+      .filter((e) => !e.closest(".tu-rail, .tu-assistant, .tu-sheet, .tu-toasts, .tu-drawer, dialog"))
       .map((e) => e.className),
   );
   check(floating.length === 0, `nessun elemento flottante sopra i contenuti ${floating.join(", ")}`);
@@ -2537,9 +2537,9 @@ try {
   await page.waitForTimeout(300);
   if (SHOTS) {
     await page.locator(".tu-strip").getByRole("button", { name: "Assistente" }).click();
-    await page.locator(".assistant").waitFor({ timeout: 5000 });
+    await page.locator(".tu-assistant").waitFor({ timeout: 5000 });
     await page.screenshot({ path: `${SHOTS}/phone-assistente.png` });
-    await page.locator(".assistant").getByRole("button", { name: "Chiudi" }).click();
+    await page.locator(".tu-assistant").getByRole("button", { name: "Chiudi" }).click();
   }
 
   // Identity 3.0 (I0): the same pages at 1280 px in the dark theme, next to phone-*.png (390, dark) and t11/ (light).

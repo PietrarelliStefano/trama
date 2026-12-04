@@ -139,6 +139,10 @@ try {
       check(await page.locator(".tu-sheet .tu-sheet-title").isVisible(), "il pannello largo si apre con il titolo");
       await page.locator(".tu-sheet").getByRole("button", { name: "Chiudi" }).click();
       check(!(await page.locator(".tu-sheet").count()), "la X chiude il pannello largo");
+      await page.getByRole("button", { name: "Apri l'assistente" }).click();
+      check(await page.locator(".tu-assistant .tu-bubble").first().isVisible(), "l'assistente si apre a destra");
+      await page.locator(".tu-assistant").getByRole("button", { name: "Chiudi" }).click();
+      check(!(await page.locator(".tu-assistant").count()), "la X chiude l'assistente");
       await page.getByRole("button", { name: "Apri ⌘K" }).click();
       const palette = page.getByRole("dialog", { name: "Trova e apri" });
       await palette.getByRole("combobox").fill("ros");

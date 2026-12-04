@@ -5,7 +5,7 @@
  * the next week's proposal («Trasforma in settimana»). Mounted once by the suite's shell on every page.
  */
 import type { Team } from "@trama/core-data";
-import { IconButton } from "@trama/ui";
+import { AssistantDock, ChatBubble, ChatLog, ChatSuggestion, ChatThread, IconButton } from "@trama/ui";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { it } from "../../../it";
@@ -81,7 +81,7 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
   // Closed, nothing on the page: it opens from the suite's rail (SuiteNav), never from a floating button.
   if (!chat.open) return null;
   return (
-    <aside className="assistant panel stack" aria-label={t.assistant}>
+    <AssistantDock label={t.assistant}>
       <div className="row between">
         <h2>{t.assistant}</h2>
         <div className="row tight">
@@ -97,39 +97,42 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
         </div>
       </div>
       {chat.showHistory ? (
-        <div className="assistant-log stack tight" aria-label={t.savedChats}>
+        <ChatLog aria-label={t.savedChats}>
           <h3>{t.savedChats}</h3>
           {!chat.history.length && <p className="muted">{t.noChats}</p>}
           {chat.history.map((c) => (
-            <div key={c.id} className={`row between chat-thread${c.id === chat.threadId ? " on" : ""}`}>
-              <button className="ghost grow chat-thread-open" onClick={() => void loadChat(c.id)}>
-                <span>{c.title || t.untitled}</span>
-                <small className="muted">{when(c.updatedAt)}</small>
-              </button>
-              <button className="ghost" aria-label={t.deleteChat} onClick={() => void deleteChat(c.id)}>
-                ✕
-              </button>
-            </div>
+            <ChatThread
+              key={c.id}
+              title={c.title || t.untitled}
+              meta={when(c.updatedAt)}
+              current={c.id === chat.threadId}
+              onOpen={() => void loadChat(c.id)}
+              actions={
+                <button className="ghost" aria-label={t.deleteChat} onClick={() => void deleteChat(c.id)}>
+                  ✕
+                </button>
+              }
+            />
           ))}
-        </div>
+        </ChatLog>
       ) : (
         <>
           <p className="muted small">{t.assistantNote}</p>
           {credits && <p className="muted small assistant-credits">{credits}</p>}
-          <div className="assistant-log stack tight">
+          <ChatLog>
             {!chat.messages.length && (
               <div className="stack tight">
                 {t.suggestions.map((s) => (
-                  <button key={s} className="ghost suggestion" onClick={() => void sendChat(team, s)}>
+                  <ChatSuggestion key={s} onClick={() => void sendChat(team, s)}>
                     {s}
-                  </button>
+                  </ChatSuggestion>
                 ))}
               </div>
             )}
             {chat.messages.map((m, k) => {
               const streaming = chat.busy && k === chat.messages.length - 1;
               return (
-                <div key={k} className={`bubble from-${m.role}`}>
+                <ChatBubble key={k} from={m.role === "user" ? "user" : "assistant"}>
                   {(m.role === "assistant" ? staffText(m.content) : m.content) || (streaming ? t.thinking : "")}
                   {m.role === "assistant" &&
                     !streaming &&
@@ -172,11 +175,11 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
                         </button>
                       </div>
                     )}
-                </div>
+                </ChatBubble>
               );
             })}
             <div ref={end} />
-          </div>
+          </ChatLog>
           {chat.error && (
             <p className="error" role="alert">
               {chat.error}
@@ -208,6 +211,6 @@ export default function Assistant({ team, canPlan = true }: { team: Team; canPla
           </form>
         </>
       )}
-    </aside>
+    </AssistantDock>
   );
 }
