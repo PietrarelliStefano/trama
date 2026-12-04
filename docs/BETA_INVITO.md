@@ -191,3 +191,109 @@ Un ramo e una PR per blocco, merge con la CI verde, in ordine:
 
 Fino al merge del blocco 1, se servisse fermare subito gli spontanei: `admin_beta_set(false, …)` chiude l'ingresso nella beta
 (i nuovi account ricevono solo i diritti gratuiti), non l'accesso all'app.
+
+---
+
+## 10. Richiesta d'invito dal sito, senza account (aggiunta del 04/12, pomeriggio)
+
+> Decisione di Stefano del 04/12: i social partono subito per far conoscere l'account e riempire la lista d'attesa. Creare un
+> account solo per chiedere l'invito è un passaggio di troppo per chi arriva da un reel. **Questa sezione cambia §2 punto 3, R6–R8,
+> R14 e R17 dove dicono il contrario.** Il blocco 1 (database, `beta_waitlist` legata all'account) resta com'è: questa è un'aggiunta
+> in una tabella a parte (blocco 1bis), più il modulo nel blocco 3.
+
+### Come funziona
+1. Sul sito «Chiedi l'invito» apre `/invito`: un modulo con email (obbligatoria), ruolo, categoria, «Cosa ti aspetti da Trama»
+   (massimo 280 caratteri) e la casella dell'informativa. Nessun account e nessun login.
+2. «Invia» → `POST /invito` sul server del sito (`apps/site/src/server`), che chiama la RPC `request_invite` con la chiave pubblica
+   e l'impronta dell'indirizzo IP del visitatore. Risposta: «Sei in lista. Ti scriviamo a … quando si libera un posto».
+3. Nella dashboard la lista d'attesa mostra insieme le richieste dal sito e quelle dall'app (`beta_waitlist`), con la provenienza.
+4. **«Invita» manda anche l'email d'accesso**: crea la riga in `beta_invites` e la dashboard chiama `signInWithOtp` per
+   quell'indirizzo (stesso SMTP Resend, modello «Magic Link»). La persona apre il link ed è dentro, ammessa perché l'email è tra gli
+   invitati. Resta «Copia il link» per mandarlo a mano.
+5. Chi entra nell'app senza invito vede la schermata della lista d'attesa del blocco 2 (quella legata all'account): stessa lista,
+   nessun doppione se l'email è già tra le richieste dal sito.
+
+Il modello «Magic Link» va riscritto per funzionare anche come invito («Ecco il tuo accesso a Trama. Apri il link per entrare
+nella beta»), con `pnpm auth:email`.
+
+### Requisiti
+- R18. `/invito` è una pagina del sito indicizzabile, con la provenienza `?da=` letta da `origin.ts` e inviata con il modulo.
+- R19. Una riga per email (minuscole, spazi tolti): una nuova richiesta con la stessa email aggiorna i campi e mantiene la data
+  della prima.
+- R20. Protezioni contro lo spam, tutte nel database e senza chiavi segrete (`STATO.md`, 19/11: la chiave segreta non si usa):
+  - campo nascosto «sito web» (honeypot): se è pieno, il server del sito risponde «fatto» e non chiama la RPC;
+  - al massimo 3 richieste all'ora per impronta IP e **30 all'ora in totale**; oltre, «Riprova più tardi»;
+  - email con un formato plausibile, lunghezza ≤ 254.
+  
+  Se lo spam arriva lo stesso: Cloudflare Turnstile sul modulo (decisione da prendere allora, serve un segreto sul server del sito).
+- R21. Email non verificata: chi scrive l'email di un altro lo mette solo in lista. L'invito fa entrare **solo chi accede con
+  quella casella**, quindi non dà accesso a nessuno. L'email d'accesso dell'invito parte solo quando Stefano preme «Invita».
+- R22. Privacy: l'informativa aggiunge «Richiesta d'invito»: email, ruolo, categoria, testo e provenienza, su richiesta
+  dell'interessato (art. 6.1.b), conservati fino all'invito o alla fine della beta; cancellazione scrivendo a
+  ciao@tramafootball.com o dal link in fondo all'email d'invito. L'impronta IP serve solo al limite orario e si cancella dopo 24
+  ore. `TERMS_VERSION` sale.
+
+### Modello dati (migrazione nuova, dopo quella del blocco 1)
+
+```sql
+create table private.invite_requests (
+  email       text primary key check (email = lower(btrim(email)) and char_length(email) <= 254 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  role        text null check (role in ('coach', 'assistant', 'fitness', 'analyst', 'other')),
+  category    text null check (category in ('grassroots', 'youth', 'u19', 'senior_amateur', 'other')),
+  expectation text null check (expectation is null or char_length(expectation) <= 280),
+  origin      text null check (origin is null or origin ~ '^[a-z0-9][a-z0-9-]{0,39}$'),
+  privacy_at  timestamptz not null,
+  status      text not null default 'waiting' check (status in ('waiting', 'invited', 'dismissed')),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create table private.invite_request_hits (
+  client_hash text not null,          -- sha256(IP + SITE_IP_PEPPER), computed by the site's server
+  at          timestamptz not null default now()
+);
+create index on private.invite_request_hits (at);
+-- purged with the hourly job trama-beta-refresh: rows older than 24 hours
+```
+
+### API
+
+| Funzione | Chi | Cosa fa |
+|---|---|---|
+| `request_invite(email, role, category, expectation, origin, client_hash, privacy)` → `{ ok, already }` | `anon` | Controlla i limiti di R20, poi inserisce o aggiorna la riga. Senza `privacy` rifiuta. Restituisce `already = true` se l'email era già in lista o tra gli invitati, senza dire altro (non rivela chi è dentro). |
+| `admin_waitlist(...)` | admin | Diventa l'unione di `beta_waitlist` (account) e `invite_requests` (sito), con colonna `kind` e senza doppioni per email. |
+| `admin_request_invite(email, cohort)` / `admin_request_dismiss(email)` | admin | Invito o scarto di una richiesta dal sito; l'invito scrive in `beta_invites`. |
+
+`request_invite` è `security definer` ed è l'unica funzione nuova eseguibile da `anon`. Il server del sito calcola
+`client_hash = sha256(IP da x-forwarded-for + SITE_IP_PEPPER)`: `SITE_IP_PEPPER` è una variabile d'ambiente del solo progetto Vercel
+del sito, non una chiave di Supabase. Nel database non arriva mai l'IP in chiaro.
+
+### Casi limite
+- **Email già invitata o già dentro**: risposta identica a una richiesta nuova («Sei in lista»): non si rivela chi usa Trama.
+- **Richiesta dal sito, poi accesso all'app con la stessa email prima dell'invito**: l'app mostra «Sei in lista dal …» (la RPC
+  `my_access` guarda anche `invite_requests` per email).
+- **Invitato che non apre l'email**: il link scade come ogni link d'accesso. Entra comunque dal sito con Google o email, perché
+  conta l'email, non il link. «Rimanda l'invito» nella dashboard.
+- **Molte richieste in un giorno** (un reel che gira): il limite di 30 all'ora rallenta, non perde nessuno. Sopra soglia il
+  modulo dice «Riprova tra un'ora». Se succede, il limite si alza dalla dashboard (`beta_settings.request_hourly_cap`).
+
+### Criteri di accettazione
+1. Da `tramafootball.com/invito?da=ig-bio`, nel browser di Instagram, si chiede l'invito senza account; la riga appare nella
+   dashboard con provenienza `ig-bio`.
+2. Campo nascosto pieno, 4 richieste dallo stesso IP in un'ora o 31 in tutto: nessuna riga in più e risposta coerente.
+3. «Invita» su una richiesta dal sito: arriva l'email d'accesso. Con il link la persona entra, accetta i termini e ha la suite
+   `beta` con la coorte scelta.
+4. Nessun IP in chiaro nel database; le impronte spariscono dopo 24 ore.
+5. Informativa con «Richiesta d'invito»; `TERMS_VERSION` alzata.
+
+### Blocchi aggiornati
+- **1** (database): come sopra, già sul ramo `claude/beta-invito-db`.
+- **1bis** (database, dopo l'1): `invite_requests`, limiti, `request_invite`, unione nella lista dell'admin, `my_access` che vede le
+  richieste dal sito.
+- **2** (app): come sopra, più «Invita» che manda l'email d'accesso e «Rimanda l'invito».
+- **3** (sito e testi): come sopra, più la pagina `/invito` con il modulo e `POST /invito`; il modello «Magic Link» riscritto.
+
+Ordine: **1 → 1bis → 3 → 2**. Il sito con il modulo viene prima dell'app perché i social partono subito e il link in bio deve
+portare al modulo. **Attenzione (R5quater):** con il blocco 1 in produzione l'app di oggi fallisce per chi non è ammesso
+(`ensure_personal_org` rifiutata). Quindi le migrazioni 1 e 1bis si applicano con `access_mode = 'open'`, e si passa a `invite`
+solo quando il blocco 2 è su `main` e pubblicato. Nel frattempo le richieste dal sito si raccolgono già.
