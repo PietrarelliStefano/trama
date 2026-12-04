@@ -1,0 +1,37 @@
+{
+  "web": [
+    "apps/web",
+    "packages/board-core",
+    "packages/board-editor",
+    "packages/board-export",
+    "packages/board-player",
+    "packages/board-render",
+    "packages/board-store",
+    "packages/contracts",
+    "packages/core-data",
+    "packages/lineup",
+    "packages/method",
+    "packages/plans",
+    "packages/tokens",
+    "packages/ui",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.base.json",
+    "scripts/vercel-ignore.mjs",
+    "scripts/vercel-paths.json"
+  ],
+  "site": [
+    "apps/site",
+    "packages/board-core",
+    "packages/board-player",
+    "packages/board-render",
+    "packages/tokens",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.base.json",
+    "scripts/vercel-ignore.mjs",
+    "scripts/vercel-paths.json"
+  ]
+}
