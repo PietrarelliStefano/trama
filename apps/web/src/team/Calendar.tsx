@@ -5,6 +5,8 @@
 import {
   DataTable,
   DateField,
+  EventList,
+  EventRow,
   monthDays,
   MonthGrid,
   Segmented,
@@ -559,34 +561,38 @@ export function Calendar({ team }: { team: Team }) {
         </p>
       )}
       {shown.length > 0 && (
-        <ul className="events">
+        <EventList>
           {shown.map((e) => (
-            <li key={e.id} className={`event ${e.kind}${open?.id === e.id ? " on" : ""}`}>
-              <button className="event-main" onClick={() => setOpen(open?.id === e.id ? null : e)}>
-                <span className="event-day">{dayLabel(e.startsAt)}</span>
-                <span className="event-time">{localParts(e.startsAt).time}</span>
-                <span className="event-title">{titleOf(e)}</span>
-                {e.location && <span className="muted">{e.location}</span>}
-              </button>
-              <button
-                className="ghost danger"
-                aria-label={`${it.calendar.remove}: ${titleOf(e)}`}
-                onClick={async () => {
-                  if (!(await askConfirm(it.calendar.confirmRemove, { action: it.ui.remove, danger: true }))) return;
-                  try {
-                    await core.deleteEvent(e.id);
-                    if (open?.id === e.id) setOpen(null);
-                    await reload();
-                  } catch (err) {
-                    setError((err as Error).message);
-                  }
-                }}
-              >
-                {it.calendar.remove}
-              </button>
-            </li>
+            <EventRow
+              key={e.id}
+              kind={e.kind}
+              current={open?.id === e.id}
+              day={dayLabel(e.startsAt)}
+              time={localParts(e.startsAt).time}
+              title={titleOf(e)}
+              place={e.location || undefined}
+              onOpen={() => setOpen(open?.id === e.id ? null : e)}
+              actions={
+                <button
+                  className="ghost danger"
+                  aria-label={`${it.calendar.remove}: ${titleOf(e)}`}
+                  onClick={async () => {
+                    if (!(await askConfirm(it.calendar.confirmRemove, { action: it.ui.remove, danger: true }))) return;
+                    try {
+                      await core.deleteEvent(e.id);
+                      if (open?.id === e.id) setOpen(null);
+                      await reload();
+                    } catch (err) {
+                      setError((err as Error).message);
+                    }
+                  }}
+                >
+                  {it.calendar.remove}
+                </button>
+              }
+            />
           ))}
-        </ul>
+        </EventList>
       )}
       {open && <AttendancePanel key={open.id} event={open} players={players} onClose={() => setOpen(null)} />}
       {adding && (

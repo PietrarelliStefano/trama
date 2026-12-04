@@ -1,5 +1,6 @@
 /** The read-only link of a board (§9.1, v0.2): create, copy, open, revoke. */
 import type { BoardStore } from "@trama/board-store";
+import { DropMenu } from "@trama/ui";
 import { useEffect, useState } from "react";
 import { it } from "../../it";
 import { SITE_URL } from "./library";
@@ -47,63 +48,60 @@ export function ShareBoard({
   };
 
   return (
-    <details className="share" name="board-menu">
-      <summary>{it.share}</summary>
-      <div className="menu">
-        <p className="muted small">{it.shareNote}</p>
-        {store.kind === "local" && <p className="muted small">{it.shareLocal}</p>}
-        {slug === null && (
+    <DropMenu className="share" name="board-menu" label={it.share}>
+      <p className="muted small">{it.shareNote}</p>
+      {store.kind === "local" && <p className="muted small">{it.shareLocal}</p>}
+      {slug === null && (
+        <button
+          onClick={() =>
+            run(async () => {
+              // The link shows what is stored: write the latest edit first.
+              await flush();
+              setSlug(await store.shareBoard(boardId));
+            })
+          }
+        >
+          {it.shareCreate}
+        </button>
+      )}
+      {slug && (
+        <>
+          <label className="field">
+            <span>{it.shareLink}</span>
+            <input readOnly value={url(slug)} onFocus={(e) => e.target.select()} />
+          </label>
           <button
             onClick={() =>
               run(async () => {
-                // The link shows what is stored: write the latest edit first.
-                await flush();
-                setSlug(await store.shareBoard(boardId));
+                await navigator.clipboard.writeText(url(slug));
+                setCopied(true);
               })
             }
           >
-            {it.shareCreate}
+            {copied ? it.shareCopied : it.shareCopy}
           </button>
-        )}
-        {slug && (
-          <>
-            <label className="field">
-              <span>{it.shareLink}</span>
-              <input readOnly value={url(slug)} onFocus={(e) => e.target.select()} />
-            </label>
-            <button
-              onClick={() =>
-                run(async () => {
-                  await navigator.clipboard.writeText(url(slug));
-                  setCopied(true);
-                })
-              }
-            >
-              {copied ? it.shareCopied : it.shareCopy}
-            </button>
-            <a className="button ghost" href={url(slug)} target="_blank" rel="noreferrer">
-              {it.shareOpen}
-            </a>
-            <button
-              className="ghost danger"
-              onClick={() =>
-                run(async () => {
-                  await store.unshareBoard(boardId);
-                  setSlug(null);
-                  setCopied(false);
-                })
-              }
-            >
-              {it.shareRevoke}
-            </button>
-          </>
-        )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
-    </details>
+          <a className="button ghost" href={url(slug)} target="_blank" rel="noreferrer">
+            {it.shareOpen}
+          </a>
+          <button
+            className="ghost danger"
+            onClick={() =>
+              run(async () => {
+                await store.unshareBoard(boardId);
+                setSlug(null);
+                setCopied(false);
+              })
+            }
+          >
+            {it.shareRevoke}
+          </button>
+        </>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </DropMenu>
   );
 }

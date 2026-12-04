@@ -69,7 +69,13 @@ import {
   ChatLog,
   ChatSuggestion,
   ChatThread,
+  DropMenu,
+  EventList,
+  EventRow,
   Facts,
+  ProgressRow,
+  ToolBar,
+  ToolBarTitle,
   FieldCard,
   FieldClock,
   FieldHead,
@@ -213,6 +219,45 @@ function Overlays() {
       {confirmDialog}
       {conflictDialog}
     </FieldRow>
+  );
+}
+
+function ToolBarDemo() {
+  const [title, setTitle] = useState<string>(c.boardTitle);
+  return (
+    <div style={{ minHeight: 230 }}>
+      <ToolBar>
+        <Button variant="quiet">{c.back}</Button>
+        <ToolBarTitle aria-label={c.titleLabel} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <DropMenu label={c.exportMenu} name="catalog-menu">
+          <Button variant="quiet">{c.exportVideo}</Button>
+          <Button variant="quiet">{c.exportPng}</Button>
+          <Button variant="quiet">{c.exportPdf}</Button>
+        </DropMenu>
+      </ToolBar>
+      <ProgressRow label={c.exporting} value={0.4} action={<Button>{c.cancelJob}</Button>} />
+    </div>
+  );
+}
+
+function EventsDemo() {
+  const [open, setOpen] = useState<string | null>("e1");
+  return (
+    <EventList>
+      {c.events.map(([key, kind, day, time, title, place]) => (
+        <EventRow
+          key={key}
+          kind={kind}
+          current={open === key}
+          day={day}
+          time={time}
+          title={title}
+          place={place || undefined}
+          onOpen={() => setOpen(open === key ? null : key)}
+          actions={<Button variant="quiet">{c.removeEvent}</Button>}
+        />
+      ))}
+    </EventList>
   );
 }
 
@@ -591,6 +636,12 @@ export function Catalog() {
           <div className="cat-pitch">
             <PitchThumb doc={board} label={c.pitchLabel} />
           </div>
+        </Block>
+        <Block name="ToolBar · ToolBarTitle · DropMenu · ProgressRow">
+          <ToolBarDemo />
+        </Block>
+        <Block name="EventList · EventRow">
+          <EventsDemo />
         </Block>
         <Block name="ChatLog · ChatBubble · ChatSuggestion · ChatThread">
           <div style={{ maxWidth: 400 }}>

@@ -315,7 +315,7 @@ try {
   await page.locator("trama-board-editor").waitFor();
 
   // Club theme and cards (STATO block B): a crest, the title card, a line-up and the banner in the video.
-  const menu = page.locator(".export .menu");
+  const menu = page.locator(".export .tu-dropmenu-panel");
   if (!(await menu.isVisible())) await page.locator("summary", { hasText: "Esporta" }).click();
   const crest = Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="140"><path d="M5 5h110v70L60 135 5 75z" fill="#C8102E"/></svg>',
@@ -472,9 +472,9 @@ try {
   await page.getByRole("tab", { name: "Calendario" }).click();
   await page.getByRole("button", { name: "Aggiungi evento" }).click();
   await page.getByRole("button", { name: "Salva", exact: true }).click();
-  await page.locator(".event").first().waitFor({ timeout: 5000 });
-  check((await page.locator(".event-title").first().textContent()) === "Allenamento", "allenamento in calendario");
-  await page.locator(".event-main").first().click();
+  await page.locator(".tu-event").first().waitFor({ timeout: 5000 });
+  check((await page.locator(".tu-event-title").first().textContent()) === "Allenamento", "allenamento in calendario");
+  await page.locator(".tu-event-main").first().click();
   await page.getByRole("button", { name: "Tutti presenti" }).click();
   await page.getByLabel("RPE: Giocatore Uno").fill("7");
   await pick(page.getByLabel("Presenze: Giocatore Due"), "late");
@@ -491,7 +491,7 @@ try {
     "vista mese: l'allenamento di oggi nel giorno",
   );
   check(
-    (await page.locator(".event-title").allTextContents()).join() === "Allenamento",
+    (await page.locator(".tu-event-title").allTextContents()).join() === "Allenamento",
     "vista mese: gli eventi del giorno scelto",
   );
   await page.getByRole("button", { name: "Mese dopo" }).click();
@@ -504,7 +504,7 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-calendario-mese.png`, fullPage: true });
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.locator(".tu-segment", { hasText: "Elenco" }).click();
-  await page.locator(".event").first().waitFor({ timeout: 5000 });
+  await page.locator(".tu-event").first().waitFor({ timeout: 5000 });
   // iCal import (core): the league's fixtures, imported twice without duplicates.
   const ics = Buffer.from(
     [
@@ -533,8 +533,8 @@ try {
       .waitFor({ timeout: 5000 });
   }
   check(
-    (await page.locator(".event", { hasText: "Squadra Alfa" }).count()) === 1 &&
-      (await page.locator(".event", { hasText: "Squadra Beta" }).count()) === 1,
+    (await page.locator(".tu-event", { hasText: "Squadra Alfa" }).count()) === 1 &&
+      (await page.locator(".tu-event", { hasText: "Squadra Beta" }).count()) === 1,
     "calendario iCal importato due volte senza doppioni, partite riconosciute",
   );
 

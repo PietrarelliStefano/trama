@@ -247,72 +247,6 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: column;
 }
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  flex-wrap: wrap;
-  /* Above the editor, so the export menu opens over the pitch. */
-  position: relative;
-  z-index: 10;
-  box-shadow: inset 6px 0 0 var(--accent);
-}
-.bar .title {
-  flex: 1 1 200px;
-  font: 700 1.05rem/1.2 var(--trama-font-text);
-}
-.export,
-.share {
-  position: relative;
-}
-.export summary,
-.share summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-}
-.export summary::-webkit-details-marker,
-.share summary::-webkit-details-marker {
-  display: none;
-}
-.export .menu,
-.share .menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px;
-  min-width: 260px;
-  max-height: calc(100vh - 80px);
-  overflow-y: auto;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow:
-    inset 0 4px 0 var(--accent),
-    var(--trama-shadow-panel);
-}
-.export .menu button,
-.share .menu button {
-  text-align: left;
-}
-.progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--line);
-}
-.progress progress {
-  flex: 1;
-  accent-color: var(--accent);
-}
 .workspace {
   flex: 1;
   min-height: 0;
@@ -616,57 +550,6 @@ table.list input.tiny:not([type="radio"]):not([type="file"]) {
   width: 18px;
   height: 18px;
   accent-color: var(--select);
-}
-.events {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.event {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--line);
-  border-radius: 3px;
-  padding: 4px 8px;
-}
-.event.match {
-  border-left-color: var(--accent);
-}
-.event.training {
-  border-left-color: var(--select);
-}
-.event.on {
-  border-color: var(--ink);
-}
-.event-main {
-  flex: 1;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  background: none;
-  border: 0;
-  text-align: left;
-  color: var(--ink);
-  cursor: pointer;
-  min-height: 40px;
-}
-.event-day {
-  font-weight: 700;
-  min-width: 7.5em;
-  text-transform: capitalize;
-}
-.event-time {
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-.event-title {
-  font-weight: 600;
 }
 
 /* ── Trama Train: the week (block 5) ── */
@@ -1055,7 +938,7 @@ body:not(:has(.tu-rail)) .tu-assistant {
 }
 
 /* Trama Board v0.2: shared link, presentation */
-.share .menu .field input {
+.share .tu-dropmenu-panel .field input {
   width: 100%;
 }
 .presentation {
@@ -1407,21 +1290,6 @@ th {
     display: block;
     overflow-x: auto;
     max-width: 100%;
-  }
-  /* Calendar: day, time and title wrap inside the row instead of pushing the delete button out. */
-  .event-main {
-    min-width: 0;
-    flex-wrap: wrap;
-    gap: 2px 12px;
-  }
-  .event-day {
-    min-width: 0;
-  }
-  .event-title {
-    flex-basis: 100%;
-  }
-  .event > .danger {
-    flex-shrink: 0;
   }
 }
 /* Session teams: the move menu stays a small ↔ button, the names keep the width (23/11). */

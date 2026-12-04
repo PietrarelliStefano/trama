@@ -25,6 +25,7 @@ export { maskHm, parseHm } from "./time";
 export { ConfirmDialog, ConflictDialog, useConfirm, useConflict } from "./ConfirmDialog";
 export type { ConfirmOptions, ConflictChoice } from "./ConfirmDialog";
 export { TextDialog } from "./TextDialog";
+export { DropMenu, EventList, EventRow, ProgressRow, ToolBar, ToolBarTitle } from "./toolbar";
 export { AssistantDock, ChatBubble, ChatLog, ChatSuggestion, ChatThread } from "./assistant";
 export {
   FieldCard,
