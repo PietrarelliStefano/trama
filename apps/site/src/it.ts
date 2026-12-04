@@ -167,21 +167,23 @@ export const it = {
     email: "ciao@tramafootball.com",
   },
   /**
-   * Privacy of the site and of the app during the public beta (docs/PIANO_BETA_PUBBLICA.md, block 1): a DRAFT for Stefano and
-   * then the privacy consultant. Words in [square brackets] are still to be filled in.
+   * Privacy of the site and of the app during the public beta (docs/PIANO_BETA_PUBBLICA.md, block 1). Complete text of
+   * 04/12/2026 with Stefano as controller (natural person, free personal project), awaiting the privacy consultant's review.
+   * When it changes, raise TERMS_VERSION in apps/web/src/terms/terms.ts.
    */
   privacy: {
     title: "Informativa privacy · Trama Football",
     description: "Come Trama Football tratta i dati di chi visita il sito e di chi usa l'app durante la beta gratuita.",
     heading: "Informativa privacy",
-    updated: "Bozza del 3 dicembre 2026, da rileggere prima della pubblicazione definitiva.",
+    updated: "Versione del 4 dicembre 2026, in attesa della revisione di un consulente privacy.",
     intro:
       "Questa informativa vale per il sito tramafootball.com e per l'app tramafootball.app durante la beta gratuita. Riguarda chi visita il sito e chi crea un account; i dati dei giocatori inseriti dall'allenatore hanno regole loro, scritte più sotto.",
     sections: [
       {
         heading: "Chi tratta i dati",
         paragraphs: [
-          "Titolare del trattamento: [nome, indirizzo e codice fiscale o partita IVA del titolare]. Contatti: ciao@tramafootball.com.",
+          "Titolare del trattamento è Stefano Pietrarelli, persona fisica. Trama Football è un suo progetto personale, offerto gratis durante la beta: non c'è una società dietro il servizio.",
+          "Per qualsiasi richiesta sui tuoi dati scrivi a ciao@tramafootball.com.",
         ],
       },
       {
@@ -195,14 +197,17 @@ export const it = {
         heading: "L'account dell'app",
         paragraphs: [
           "Per entrare usi un account Google o il link che ti mandiamo per email. Trattiamo il tuo indirizzo email, il nome e l'immagine del profilo Google se scegli Google, la data di iscrizione e degli accessi, la versione dei termini che hai accettato e quando.",
+          "Se scegli Google, è Google a verificare chi sei e a comunicarci email, nome e immagine del profilo; per ciò che fa Google vale anche la sua informativa.",
           "Base giuridica: esecuzione del servizio che hai chiesto (art. 6, par. 1, lett. b del GDPR).",
         ],
       },
       {
-        heading: "I dati della tua squadra",
+        heading: "I dati della tua squadra e dei giocatori",
         paragraphs: [
-          "Lavagne, sedute, settimane, rosa, calendario, presenze e partite li inserisci tu: li trattiamo solo per farti usare l'app e non li guardiamo. Per i giocatori minorenni l'app registra solo l'anno di nascita.",
-          "Se inserisci dati di giocatori, li tratti tu (o la tua società) come titolare; noi li conserviamo per tuo conto. Inserisci solo ciò che serve all'attività sportiva e non scrivere diagnosi nelle note.",
+          "Lavagne, sedute, settimane, rosa, calendario, presenze e partite li inserisci tu: li trattiamo solo per farti usare l'app e non li guardiamo.",
+          "Per i dati dei giocatori il titolare sei tu (o la tua società); il gestore di Trama li tratta per tuo conto come responsabile del trattamento (art. 28 del GDPR), alle condizioni scritte nei «Termini della beta».",
+          "L'app chiede il minimo: per i giocatori bastano nome o soprannome e, per i minorenni, solo l'anno di nascita. Durante la beta i giocatori non hanno un account e non inseriscono dati: li inserisce solo lo staff.",
+          "I valori di benessere (per esempio fatica, sonno, dolori) sono dati relativi alla salute: l'app non li salva senza un consenso registrato per quel giocatore (del genitore, per i minorenni), li mostra solo allo staff tecnico e li cancella dopo 12 mesi. Non scrivere diagnosi nelle note.",
         ],
       },
       {
@@ -216,29 +221,39 @@ export const it = {
       {
         heading: "Assistente AI",
         paragraphs: [
-          "Le funzioni con l'intelligenza artificiale mandano al fornitore del servizio AI solo ciò che serve alla richiesta, senza nomi dei giocatori né dati di benessere. Il fornitore non usa questi dati per addestrare i suoi modelli.",
+          "Le funzioni con l'intelligenza artificiale mandano ad Anthropic, il fornitore del servizio AI, solo ciò che serve alla richiesta, senza nomi dei giocatori né dati di benessere. Anthropic non usa questi dati per addestrare i suoi modelli.",
         ],
       },
       {
         heading: "Dove stanno i dati e chi li riceve",
         paragraphs: [
-          "Database e file: Supabase, server nell'Unione europea (Francoforte). Sito e funzioni: Vercel. Email di accesso: Resend. Assistente AI: [fornitore del servizio AI]. Sono fornitori che trattano i dati per nostro conto, con accordi di trattamento. Non vendiamo dati e non li usiamo per pubblicità.",
+          "Database e file: Supabase, server nell'Unione europea (Francoforte). Sito e funzioni dell'app: Vercel. Email di accesso: Resend, nell'Unione europea. Accesso con Google: Google. Assistente AI: Anthropic. Sono fornitori che trattano i dati per conto del titolare, con accordi di trattamento. Non vendiamo dati e non li usiamo per pubblicità.",
+          "Vercel, Google e Anthropic hanno sede negli Stati Uniti, quindi alcuni dati possono uscire dall'Unione europea. Il trasferimento si basa sulla decisione di adeguatezza UE-USA (Data Privacy Framework) per i fornitori che vi aderiscono e sulle clausole contrattuali standard della Commissione europea previste dai loro accordi (artt. 45 e 46 del GDPR).",
         ],
       },
       {
         heading: "Per quanto tempo",
         paragraphs: [
-          "Account e dati della squadra: finché usi l'app; se elimini l'account si cancellano. Misura d'uso: 12 mesi. Errori tecnici: 90 giorni. Segnalazioni: finché servono a rispondere, al massimo fino alla fine della beta.",
+          "Account e dati della squadra: finché usi l'app; se elimini l'account si cancellano. Benessere: 12 mesi. Misura d'uso: 12 mesi. Errori tecnici: 90 giorni. Segnalazioni: finché servono a rispondere, al massimo fino alla fine della beta.",
+          "Il titolare tiene copie di sicurezza cifrate del database per poter ripristinare i dati in caso di guasto; ogni copia si cancella entro 30 giorni.",
+        ],
+      },
+      {
+        heading: "Se la beta finisce o cambia gestore",
+        paragraphs: [
+          "Se la beta chiude, ti avvisiamo almeno 30 giorni prima, nell'app e per email, così puoi esportare i tuoi dati; poi li cancelliamo.",
+          "Se in futuro il servizio passasse a una società o a un altro gestore, i tuoi dati non passeranno senza che tu lo scelga: ti chiederemo, con almeno 30 giorni di preavviso, se vuoi spostare il tuo account. Gli account di chi non accetta si cancellano alla chiusura della beta.",
         ],
       },
       {
         heading: "I tuoi diritti",
         paragraphs: [
-          "Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità dei dati e opporti al trattamento scrivendo a ciao@tramafootball.com. Puoi eliminare l'account dall'app. Hai diritto di presentare reclamo al Garante per la protezione dei dati personali.",
+          "Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità dei dati e opporti al trattamento scrivendo a ciao@tramafootball.com. Puoi esportare i tuoi dati ed eliminare l'account dall'app. Hai diritto di presentare reclamo al Garante per la protezione dei dati personali.",
         ],
       },
     ],
   },
+
   /** The site's own terms (pages and library), unchanged by the beta. */
   terms: {
     title: "Termini del sito · Trama Football",
@@ -250,17 +265,24 @@ export const it = {
     ],
   },
   /**
-   * Terms of the public beta, accepted in the app at the first sign-in (docs/PIANO_BETA_PUBBLICA.md, block 1). A DRAFT for
-   * Stefano. When they change, the app's TERMS_VERSION goes up and everyone accepts them again.
+   * Terms of the public beta, accepted in the app at the first sign-in (docs/PIANO_BETA_PUBBLICA.md, block 1). Complete text
+   * of 04/12/2026, awaiting the privacy consultant's review. When they change, the app's TERMS_VERSION goes up (same date as
+   * `updated`) and everyone accepts them again.
    */
   betaTerms: {
     title: "Termini della beta · Trama Football",
     description: "Le condizioni per usare gratis Trama Board, Trama Train e Trama Squad durante la beta.",
     heading: "Termini della beta",
-    updated: "Versione 2026-12-03 (bozza del 3 dicembre 2026, da rileggere prima della pubblicazione definitiva).",
+    updated: "Versione 2026-12-04 (4 dicembre 2026, in attesa della revisione di un consulente privacy).",
     intro:
       "Usando l'app tramafootball.app durante la beta accetti queste condizioni. Le accetti al primo accesso; se cambiano, te le chiediamo di nuovo.",
     sections: [
+      {
+        heading: "Chi gestisce il servizio",
+        paragraphs: [
+          "Trama Football è gestito da Stefano Pietrarelli, persona fisica, come progetto personale e gratuito. Non c'è una società dietro il servizio e la beta non ha scopo commerciale. Contatti: ciao@tramafootball.com.",
+        ],
+      },
       {
         heading: "Cos'è la beta",
         paragraphs: [
@@ -289,7 +311,18 @@ export const it = {
       {
         heading: "I dati dei giocatori",
         paragraphs: [
-          "Se inserisci dati di giocatori, sei tu (o la tua società) a rispondere di averli raccolti in modo corretto. Inserisci solo ciò che serve all'attività sportiva; per i minorenni l'app registra solo l'anno di nascita. Non scrivere diagnosi né dati sanitari nelle note e nelle segnalazioni.",
+          "Se inserisci dati di giocatori, sei tu (o la tua società) il titolare: rispondi di averli raccolti in modo corretto e di aver informato i giocatori e, per i minorenni, i genitori.",
+          "Inserisci il minimo: nome o soprannome e, per i minorenni, solo l'anno di nascita. I valori di benessere si salvano solo dopo aver registrato nell'app il consenso del giocatore (del genitore, per i minorenni). Non scrivere diagnosi né dati sanitari nelle note e nelle segnalazioni.",
+        ],
+      },
+      {
+        heading: "Trattamento per tuo conto (art. 28 del GDPR)",
+        paragraphs: [
+          "Per i dati dei giocatori il gestore è tuo responsabile del trattamento. Questi termini sono l'accordo tra te e il gestore: le tue istruzioni sono l'uso che fai dell'app.",
+          "Il gestore tratta quei dati solo per farti usare l'app e non li guarda; chi può accedervi è tenuto alla riservatezza. I dati viaggiano cifrati, il database sta nell'Unione europea e ogni squadra vede solo i propri dati, con regole controllate nel database.",
+          "Autorizzi in via generale l'uso dei fornitori elencati nell'informativa privacy; se se ne aggiunge o cambia uno ti avvisiamo nell'app e puoi opporti smettendo di usare il servizio.",
+          "Il gestore ti aiuta a rispondere alle richieste dei giocatori (accesso, rettifica, cancellazione), ti avvisa senza ingiustificato ritardo se si verifica una violazione dei dati che ti riguarda e ti dà le informazioni che servono a dimostrare il rispetto di queste regole.",
+          "Quando elimini l'account o la beta finisce, i dati si cancellano; prima puoi esportarli dall'app. Le copie di sicurezza si cancellano entro 30 giorni.",
         ],
       },
       {
@@ -299,15 +332,16 @@ export const it = {
         ],
       },
       {
-        heading: "Fine dell'uso",
+        heading: "Fine dell'uso e cambio di gestore",
         paragraphs: [
-          "Puoi smettere quando vuoi ed eliminare l'account dall'app: i tuoi dati si cancellano. Se la beta chiude senza un seguito, ti lasciamo il tempo di esportare i dati prima di cancellarli.",
+          "Puoi smettere quando vuoi ed eliminare l'account dall'app: i tuoi dati si cancellano. Se la beta chiude, ti avvisiamo almeno 30 giorni prima per lasciarti il tempo di esportare i dati, poi li cancelliamo.",
+          "Se in futuro il servizio passasse a una società o a un altro gestore, il tuo account non passerà senza che tu lo scelga: te lo chiederemo con almeno 30 giorni di preavviso, e gli account di chi non accetta si cancellano alla chiusura della beta.",
         ],
       },
       {
         heading: "Privacy, legge e contatti",
         paragraphs: [
-          "Come trattiamo i dati è scritto nell'informativa privacy. Questi termini sono regolati dalla legge italiana; restano salvi i diritti che la legge ti riconosce come consumatore. Per qualsiasi domanda: ciao@tramafootball.com. Gestore del servizio: [nome, indirizzo e codice fiscale o partita IVA].",
+          "Come trattiamo i dati è scritto nell'informativa privacy. Questi termini sono regolati dalla legge italiana; restano salvi i diritti che la legge ti riconosce come consumatore. Per qualsiasi domanda: ciao@tramafootball.com.",
         ],
       },
     ],

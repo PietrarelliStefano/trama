@@ -325,7 +325,7 @@ async function journey(name, ua, via) {
   await app.getByLabel("Ho letto e accetto i termini della beta e l'informativa privacy").check();
   await accept.click();
   await app.waitForFunction(() => !document.querySelector("#terms-title"));
-  check(fake.state.terms?.version === "2026-12-03", `${name}: termini accettati con la versione`);
+  check(fake.state.terms?.version === "2026-12-04", `${name}: termini accettati con la versione`);
   check(!app.url().includes("token_hash"), `${name}: indirizzo ripulito`);
   await app.waitForFunction(() => document.querySelector(".tu-rail, nav"));
   // The suite active: the three products of the beta in the app's column.
