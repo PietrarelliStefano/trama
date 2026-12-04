@@ -666,7 +666,7 @@ try {
     timeout: 5000,
   });
   check(true, "«Annulla» su una seduta nuova mai salvata la toglie");
-  await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
+  await page.locator(".tu-sheet").waitFor({ state: "detached", timeout: 5000 });
   await page.locator("button.tu-day-card").first().click();
   check(
     (await page.locator("ol.exercise-list li").count()) >= 3,
@@ -712,7 +712,7 @@ try {
   await sessionAttendance.getByText("Presenze salvate").waitFor({ timeout: 5000 });
   check(true, "presenze e RPE segnati dentro la seduta di Train");
   // As TrainMind's «Dopo la seduta»: saved as «Svolta», its exercises go in the library and the week shows it.
-  const sheet = page.locator(".session-sheet");
+  const sheet = page.locator(".tu-sheet");
   await pick(sheet.getByRole("combobox", { name: /^Stato/ }), { label: "Svolta" });
   await sheet.getByRole("button", { name: "Salva", exact: true }).click();
   await page.locator(".tu-toast", { hasText: /Seduta salvata, \d+ esercizi in libreria\./ }).waitFor({ timeout: 5000 });
@@ -779,11 +779,11 @@ try {
   // The session is a sheet over the right side of the page: the ✕ in its header is always on screen (22/11), and
   // Esc closes it too, giving the week back.
   check(
-    await page.locator(".session-sheet").getByRole("button", { name: "Chiudi" }).isVisible(),
+    await page.locator(".tu-sheet").getByRole("button", { name: "Chiudi" }).isVisible(),
     "la seduta aperta ha sempre il pulsante per chiuderla",
   );
   await page.keyboard.press("Escape");
-  await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
+  await page.locator(".tu-sheet").waitFor({ state: "detached", timeout: 5000 });
   const ready = page.locator("li.tu-row", { hasText: "Giocatore Tre" });
   check((await ready.textContent()).includes("Nessun consenso"), "senza consenso la prontezza è grigia e lo dice");
   // E3: one action for the missing consents; each player ticked on its own (only Tre here).
@@ -876,7 +876,7 @@ try {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta.png`, fullPage: true });
   if (SHOTS) await page.locator(".teams").screenshot({ path: `${SHOTS}/app-squadre-seduta.png` });
   // Plan 2.0, T6: the session on its own page (#/settimana/seduta/<id>), and back to the week with it open.
-  const sessionTitle = (await page.locator(".session-sheet h2").first().textContent())
+  const sessionTitle = (await page.locator(".tu-sheet h2").first().textContent())
     .replace(/^\s*MD[+-]?\d?\s*/, "")
     .replace(/Svolta$/, "")
     .trim();
@@ -890,7 +890,7 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-seduta-pagina.png`, fullPage: true });
   await page.getByRole("link", { name: "Torna alla settimana" }).click();
-  await page.locator(".session-sheet").waitFor({ timeout: 5000 });
+  await page.locator(".tu-sheet").waitFor({ timeout: 5000 });
   check(true, "dalla pagina della seduta si torna alla settimana con la seduta aperta");
   await page.getByRole("link", { name: "Stampa" }).click();
   await page.locator(".print-exercise").first().waitFor({ timeout: 5000 });
@@ -981,7 +981,7 @@ try {
   );
   await seenRow.getByRole("button", { name: "Riaggressione" }).click();
   check(
-    await page.locator("svg.seen-trend rect.bar-negative").first().isVisible(),
+    await page.locator("svg.tu-pairs--clips rect.tu-pairs-first").first().isVisible(),
     "andamento del principio partita per partita",
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-visti-in-partita.png`, fullPage: true });
@@ -1469,7 +1469,7 @@ try {
   await page.locator(".field-head a").click();
   await page.locator("button.tu-day-card").first().waitFor({ timeout: 5000 });
   await page.locator("button.tu-day-card").first().click();
-  const info = await page.locator(".panel .muted", { hasText: "RPE reale" }).first().textContent();
+  const info = await page.locator(".tu-sheet .muted", { hasText: "RPE reale" }).first().textContent();
   check(
     info.includes("RPE reale: 7") && info.includes("3 presenti"),
     `presenze e RPE del campo nella seduta (${info})`,
@@ -1869,7 +1869,7 @@ try {
   await page.locator("li.exercise-row", { hasText: "Centrale AI" }).waitFor({ timeout: 5000 });
   check((await page.locator("li.exercise-row").count()) === 2, "esercizi della seduta generati dall'AI");
   check(
-    (await page.locator("li.exercise-row .thumb svg").count()) === 2,
+    (await page.locator("li.exercise-row .tu-thumb svg").count()) === 2,
     "gli esercizi nuovi dell'AI arrivano con il disegno sulla lavagna",
   );
   // The AI on single pieces (parity with TrainMind): one exercise more, one replaced, drawing, adapted session.
@@ -2048,7 +2048,7 @@ try {
   await copied.click();
   // As TrainMind: the day changes in «Modifica», with «Salva».
   await page.getByRole("tab", { name: "Modifica" }).click();
-  const daySelect = page.locator(".session-sheet").getByRole("combobox", { name: /^Giorno/ });
+  const daySelect = page.locator(".tu-sheet").getByRole("combobox", { name: /^Giorno/ });
   const current = await valueOf(daySelect);
   const other = (await optionValues(daySelect)).find((v) => v !== current);
   await pick(daySelect, other);
@@ -2073,7 +2073,7 @@ try {
   await page.waitForFunction((n) => document.querySelectorAll("button.tu-day-card").length === n + 1, cardsBefore);
   check(true, "seduta spostata su un altro giorno e duplicata dalla seduta aperta");
   await page.keyboard.press("Escape");
-  await page.locator(".session-sheet").waitFor({ state: "detached", timeout: 5000 });
+  await page.locator(".tu-sheet").waitFor({ state: "detached", timeout: 5000 });
   const durata = page.locator("button.tu-day-card", { hasText: "Durata AI" });
   const fromDay = await dayOf(durata);
   const emptyDay = page
@@ -2361,7 +2361,7 @@ try {
         `Oggi: «Apri» porta alla partita e al suo passo (${href})`,
       );
     } else if (/^#\/settimana\/seduta\//.test(href)) {
-      await page.locator(".session-sheet").waitFor({ timeout: 5000 });
+      await page.locator(".tu-sheet").waitFor({ timeout: 5000 });
       check(true, `Oggi: «Apri» porta alla seduta (${href})`);
       await page.keyboard.press("Escape");
     } else if (/^#\/settimana\/dopo-partita\//.test(href)) {
@@ -2386,7 +2386,7 @@ try {
   check((await stripSession.count()) === 1, "Oggi: i giorni con una seduta portano alla seduta");
   if (await stripSession.count()) {
     await stripSession.click();
-    await page.locator(".session-sheet").waitFor({ timeout: 5000 });
+    await page.locator(".tu-sheet").waitFor({ timeout: 5000 });
     check(true, "da Oggi la seduta si apre con un clic");
     await page.keyboard.press("Escape");
     // The address of a session on «Dopo» (24/11, from «Da fare»): the panel opens on attendance and RPE.
@@ -2395,7 +2395,7 @@ try {
     await page.getByRole("region", { name: "Da fare" }).waitFor({ timeout: 10_000 });
     const stripHref = await page.locator('a.tu-profile-link[href^="#/settimana/seduta/"]').first().getAttribute("href");
     await page.evaluate((h) => (location.hash = h), `${stripHref}/dopo`);
-    await page.locator(".session-sheet").getByText("Presenze e RPE").first().waitFor({ timeout: 5000 });
+    await page.locator(".tu-sheet").getByText("Presenze e RPE").first().waitFor({ timeout: 5000 });
     check(true, "un collegamento a una seduta apre direttamente presenze e RPE");
     await page.keyboard.press("Escape");
     await nav.getByRole("link", { name: "Oggi" }).click();
@@ -2432,7 +2432,7 @@ try {
   const floating = await page.evaluate(() =>
     [...document.querySelectorAll("body *")]
       .filter((e) => getComputedStyle(e).position === "fixed" && e.getBoundingClientRect().width > 0)
-      .filter((e) => !e.closest(".tu-rail, .assistant, .session-sheet, .tu-toasts, .tu-drawer, dialog"))
+      .filter((e) => !e.closest(".tu-rail, .assistant, .tu-sheet, .tu-toasts, .tu-drawer, dialog"))
       .map((e) => e.className),
   );
   check(floating.length === 0, `nessun elemento flottante sopra i contenuti ${floating.join(", ")}`);

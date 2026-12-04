@@ -13,6 +13,7 @@ import {
   SaveIndicator,
   Section,
   Select,
+  SheetHead,
   Tabs,
   useConfirm,
   useConflict,
@@ -656,21 +657,21 @@ export function SessionPanel({
   const header = (
     <>
       {!page && (
-        <div className="row between">
-          <h2>
-            {savedMeta.md && (
-              <Chip kind={(MD_INFO[savedMeta.md as keyof typeof MD_INFO]?.kind as DayKind | undefined) ?? null}>
-                {savedMeta.md}
-              </Chip>
-            )}{" "}
-            {savedMeta.title || t.session}
-            {outcome.status === "done" && <span className="badge">{s.held}</span>}
-          </h2>
-          {/* Always in the corner of the sticky header, on a phone too (22/11: «non ho modo di chiudere»). */}
-          <button className="sheet-close" onClick={() => void close()} aria-label={t.close} title={`${t.close} (Esc)`}>
-            ✕
-          </button>
-        </div>
+        <SheetHead
+          title={
+            <>
+              {savedMeta.md && (
+                <Chip kind={(MD_INFO[savedMeta.md as keyof typeof MD_INFO]?.kind as DayKind | undefined) ?? null}>
+                  {savedMeta.md}
+                </Chip>
+              )}{" "}
+              {savedMeta.title || t.session}
+              {outcome.status === "done" && <span className="badge">{s.held}</span>}
+            </>
+          }
+          onClose={() => void close()}
+          closeLabel={`${t.close} (Esc)`}
+        />
       )}
       <div className="row sheet-actions">
         {/* E4: one main action (to the pitch; in «Modifica» and «Dopo» it is their «Salva»), the others in a neutral
@@ -1354,7 +1355,7 @@ export function SessionPanel({
   );
 
   return (
-    <section className={page ? "stack session-page" : "panel stack"} aria-label={t.session}>
+    <section className={page ? "stack session-page" : "stack"} aria-label={t.session}>
       {header}
       {tab === "sheet" && sheet}
       {tab === "sheet" && (

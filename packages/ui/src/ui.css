@@ -595,6 +595,42 @@ svg[class~="lucide"],
   padding: var(--trama-space-3) var(--trama-space-6);
   border-top: 1px solid var(--trama-rule);
 }
+.tu-sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  width: clamp(520px, 46vw, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--trama-space-6) 40px;
+  background: var(--trama-panel);
+  border-left: 1px solid var(--trama-line);
+  box-shadow: var(--trama-shadow-modal);
+}
+.tu-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--trama-space-3);
+  margin: 0 calc(-1 * var(--trama-space-6)) var(--trama-space-1);
+  padding: 14px var(--trama-space-6);
+  background: var(--trama-panel);
+  border-bottom: 1px solid var(--trama-line);
+}
+.tu-sheet-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--trama-space-3);
+}
+.tu-sheet-title {
+  min-width: 0;
+  margin: 0;
+}
 @keyframes tu-drawer-in {
   from {
     transform: translateX(24px);
@@ -1090,6 +1126,58 @@ svg[class~="lucide"],
 
 /* ── Football ───────────────────────────────────────────────────────────────────────────────── */
 /* The week's thread (identity 3.0, «il filo»): the line stretches, knots and texts are HTML on top of it. */
+/* The small drawing of an exercise beside its name (DrawingThumb). */
+.tu-thumb {
+  display: block;
+  flex: none;
+  width: 120px;
+  aspect-ratio: 105 / 68;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  line-height: 0;
+  background: var(--trama-panel-raised);
+}
+.tu-thumb svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tu-thumb.is-empty {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--trama-line);
+  color: var(--trama-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+/* Two bars per week or per match (PairBars): the week's load, or a principle's clips match by match. */
+.tu-pairs {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tu-pairs--load .tu-pairs-first {
+  fill: color-mix(in srgb, var(--trama-text) 7%, transparent);
+  stroke: color-mix(in srgb, var(--trama-text) 32%, transparent);
+}
+.tu-pairs--load .tu-pairs-second {
+  fill: var(--trama-accent);
+}
+.tu-pairs--clips .tu-pairs-first {
+  fill: var(--trama-danger);
+}
+.tu-pairs--clips .tu-pairs-second {
+  fill: var(--trama-select);
+}
+.tu-pairs-label {
+  fill: var(--trama-text-muted);
+  font: 600 11px var(--trama-font-text);
+}
+.tu-pairs-label.is-warn {
+  fill: var(--trama-warning);
+}
 .tu-profile {
   margin: 0;
   min-width: 0;
@@ -1408,9 +1496,17 @@ svg[class~="lucide"],
   white-space: nowrap;
 }
 @media (max-width: 900px) {
-  .tu-drawer {
+  .tu-drawer,
+  .tu-sheet {
     width: 100%;
     border-left: 0;
+  }
+  .tu-sheet {
+    padding: 0 var(--trama-space-4) var(--trama-space-8);
+  }
+  .tu-sheet-head {
+    margin: 0 calc(-1 * var(--trama-space-4)) var(--trama-space-1);
+    padding: 12px var(--trama-space-4);
   }
 }
 /* Read-only details: a full-width band under a row (drawing beside the text), label above each text. */

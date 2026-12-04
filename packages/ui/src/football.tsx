@@ -147,6 +147,35 @@ export function PitchThumb({ doc, label }: { doc: BoardDoc; label: string }) {
   return <span className="tu-pitch" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
+/**
+ * The small drawing of an exercise or of one of its steps (SVG markup already drawn), in a row beside its name.
+ * With `onOpen` it is a button that opens it full screen; with no drawing it says so in `emptyText`.
+ */
+export function DrawingThumb({
+  svg,
+  emptyText,
+  openLabel,
+  onOpen,
+}: {
+  svg: string | null;
+  emptyText?: string;
+  openLabel?: string;
+  onOpen?: () => void;
+}) {
+  if (!svg) return <div className="tu-thumb is-empty">{emptyText}</div>;
+  if (onOpen)
+    return (
+      <button
+        type="button"
+        className="tu-thumb"
+        aria-label={openLabel}
+        onClick={onOpen}
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    );
+  return <div className="tu-thumb" dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+
 /** Shirt number in Barlow Condensed, with tabular figures; a dash when the player has none. */
 export function PlayerNumber({ number }: { number: number | null }) {
   return (
@@ -353,5 +382,85 @@ export function MatchHero({
         {action}
       </div>
     </div>
+  );
+}
+
+/** One slot of `PairBars`: two bars side by side and up to two short lines under them. */
+export interface BarPair {
+  key: string;
+  first: number;
+  second: number;
+  /** Tooltips of the two bars («Previsto: 420 UA»). */
+  firstTitle: string;
+  secondTitle: string;
+  /** Under the pair: the date, then a figure or the opponent. */
+  lines: readonly string[];
+  /** The lines to write in the warning colour (monotony over 2). */
+  warn?: readonly boolean[];
+}
+
+/**
+ * Two bars per week or per match: the week's load (planned as the outlined target, done as the solid bar in
+ * amber) or what a match showed of a principle (negative clips in red, positive in the selection green). With
+ * `slots` the drawing keeps that many places and the pairs fill them from the right (the last weeks).
+ */
+export function PairBars({
+  pairs,
+  label,
+  tone,
+  slots,
+  slot = 56,
+  height = 110,
+  fitWidth,
+}: {
+  pairs: readonly BarPair[];
+  label: string;
+  tone: "load" | "clips";
+  slots?: number;
+  /** Width of one place, in drawing units. */
+  slot?: number;
+  height?: number;
+  /** With few pairs the drawing does not grow to the width of the panel (at most 2.2 times its own size). */
+  fitWidth?: boolean;
+}) {
+  const places = Math.max(slots ?? pairs.length, 1);
+  const width = places * slot;
+  const max = Math.max(1, ...pairs.flatMap((p) => [p.first, p.second]));
+  const pad = (slot - 38) / 2;
+  return (
+    <svg
+      className={cx("tu-pairs", `tu-pairs--${tone}`)}
+      viewBox={`0 0 ${width} ${height + 32}`}
+      style={fitWidth ? { maxWidth: width * 2.2 } : undefined}
+      role="img"
+      aria-label={label}
+    >
+      {pairs.map((p, k) => {
+        const x = (places - pairs.length + k) * slot + pad;
+        const h1 = (Math.max(0, p.first) / max) * height;
+        const h2 = (Math.max(0, p.second) / max) * height;
+        return (
+          <g key={p.key}>
+            <rect className="tu-pairs-first" x={x} y={height - h1} width={18} height={h1} rx={2}>
+              <title>{p.firstTitle}</title>
+            </rect>
+            <rect className="tu-pairs-second" x={x + 20} y={height - h2} width={18} height={h2} rx={2}>
+              <title>{p.secondTitle}</title>
+            </rect>
+            {p.lines.slice(0, 2).map((line, i) => (
+              <text
+                key={i}
+                x={x + 19}
+                y={height + 13 + i * 14}
+                textAnchor="middle"
+                className={cx("tu-pairs-label", p.warn?.[i] && "is-warn")}
+              >
+                {line}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
   );
 }

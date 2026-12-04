@@ -1,5 +1,5 @@
 /** One exercise of the session, edited in a dialog: name, phase, minutes, players, text, drawing, AI. */
-import { AiButton, Select } from "@trama/ui";
+import { AiButton, DrawingThumb, Select } from "@trama/ui";
 import { type Drill } from "@trama/core-data";
 import { type Exercise } from "@trama/method";
 import { useState } from "react";
@@ -103,7 +103,7 @@ export function ExerciseDialog({
         )}
         <div className="exercise-edit">
           <div className="stack">
-            <Preview exercise={e} className="drawing" />
+            <Preview exercise={e} fill />
             <div className="row">
               <button type="button" onClick={() => setDrawing(true)}>
                 {exerciseBoard(e) ? s.editDrawing : s.newDrawing}
@@ -233,12 +233,7 @@ export function ExerciseDialog({
                     <div className="row tight">
                       {(() => {
                         const b = stepBoard(st, st.title || e.name);
-                        return b ? (
-                          <div
-                            className="thumb"
-                            dangerouslySetInnerHTML={{ __html: boardSvg(b, st.title || e.name) }}
-                          />
-                        ) : null;
+                        return b ? <DrawingThumb svg={boardSvg(b, st.title || e.name)} /> : null;
                       })()}
                       <button type="button" className="ghost" onClick={() => setDrawingStep(i)}>
                         {stepBoard(st, e.name) ? s.editStepDrawing(i + 1) : s.drawStep(i + 1)}
