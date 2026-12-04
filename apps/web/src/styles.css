@@ -987,29 +987,12 @@ ul.field-rpe {
   margin: 0;
   padding-left: 18px;
 }
-/* The assistant docks as a right column and the page makes room for it: nothing floats over the
-   content (23/11). It opens from the rail; on a phone it is a sheet that covers the page until closed. */
-:root {
-  --assistant-w: 400px;
-}
-.assistant {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 21;
-  width: var(--assistant-w);
-  display: flex;
-  flex-direction: column;
-  border-width: 0 0 0 1px;
-  border-radius: 0;
-  overflow: hidden;
-}
-body:has(.assistant) .home:has(> .tu-rail) {
+/* The assistant (@trama/ui, AssistantDock) docks as a right column and the page makes room for it (23/11). */
+body:has(.tu-assistant) .home:has(> .tu-rail) {
   margin-right: var(--assistant-w);
 }
 /* Pages without the rail (board editor, print) have no room for it. */
-body:not(:has(.tu-rail)) .assistant {
+body:not(:has(.tu-rail)) .tu-assistant {
   display: none;
 }
 .report-score {
@@ -1069,44 +1052,6 @@ body:not(:has(.tu-rail)) .assistant {
 .staff-done {
   color: var(--trama-product-train);
   font-weight: 600;
-}
-.chat-thread {
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
-}
-.chat-thread.on .chat-thread-open span {
-  font-weight: 600;
-}
-.chat-thread-open {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 0;
-  text-align: left;
-  white-space: normal;
-}
-.assistant-log {
-  flex: 1;
-  min-height: 120px;
-  overflow: auto;
-}
-.bubble {
-  padding: 8px 10px;
-  border-radius: 3px;
-  white-space: pre-wrap;
-  line-height: 1.4;
-}
-.bubble.from-user {
-  background: var(--raised);
-  align-self: flex-end;
-  max-width: 85%;
-}
-.bubble.from-assistant {
-  border: 1px solid var(--line);
-}
-.suggestion {
-  text-align: left;
 }
 
 /* Trama Board v0.2: shared link, presentation */
@@ -1401,10 +1346,6 @@ label.button.small {
 .week-bar .cycle-line {
   margin: 0;
 }
-body:has(.assistant) .tu-sheet,
-body:has(.assistant) .tu-drawer {
-  right: var(--assistant-w);
-}
 
 .load-lead {
   margin: 0;
@@ -1413,7 +1354,7 @@ body:has(.assistant) .tu-drawer {
 
 @media (max-width: 900px) {
   /* The sheet covers the screen: the assistant waits until it is closed. */
-  body:has(.week-page.sheet-open) .assistant {
+  body:has(.week-page.sheet-open) .tu-assistant {
     display: none;
   }
 }
@@ -1454,18 +1395,9 @@ th {
   color: var(--trama-warning);
 }
 @media (max-width: 900px) {
-  /* Phone and narrow tablet: the assistant is a sheet over the page, closed with its ✕. */
-  .assistant {
-    width: 100%;
-    border-left: 0;
-    padding-bottom: calc(16px + env(safe-area-inset-bottom));
-  }
-  body:has(.assistant) .home:has(> .tu-rail) {
+  /* Phone and narrow tablet: the assistant is a sheet over the page (@trama/ui), the page keeps its width. */
+  body:has(.tu-assistant) .home:has(> .tu-rail) {
     margin-right: 0;
-  }
-  body:has(.assistant) .tu-sheet,
-  body:has(.assistant) .tu-drawer {
-    right: 0;
   }
 }
 /* ── Phone (390 px): no page scrolls sideways (T1 of the 2.0 plan) ─────────────────────────────── */
