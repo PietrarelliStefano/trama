@@ -1,5 +1,7 @@
 # Trama: beta pubblica gratuita (versione semplice)
 
+> **Dal 04/12/2026 la beta è a invito** (`BETA_INVITO.md`): chi entra lo decide l'invito, il resto di questo documento resta valido.
+>
 > Stato: **approvato** il 3 dicembre 2026 (testo di Stefano, blocchi 1–5 qui sotto); **blocchi 1–5 fatti il 03/12/2026**. Corsia 7 di `ROADMAP.md` §0.
 > Riferimenti: `BETA_ADMIN.md` (tester, eventi, dashboard, email del lunedì), `PIANO_SITO.md` (sito `tramafootball.com`),
 > `STATO.md` 03/12 (sito online, accesso dal browser di Instagram, PR #215), `TRAINMIND_SCORPORO.md` §12 (diritti).

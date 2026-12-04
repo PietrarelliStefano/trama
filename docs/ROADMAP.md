@@ -1,6 +1,10 @@
 # Trama: roadmap della suite
 
-> Stato: **v3** (3 dicembre 2026). Decisione di Stefano del 03/12: la prova d'uso A1/A2 non blocca più nulla e si avviano **tutte** le
+> Stato: **v4** (4 dicembre 2026). Decisione di Stefano del 04/12: **beta chiusa a invito** (login con Google o email), social
+> popolati con materiale creato dall'app, **decisione sul seguito nel primo trimestre 2027** (§0bis, corsie 8 e 9). La v3 del 03/12
+> resta valida per le corsie 1–7.
+>
+> v3 (3 dicembre 2026). Decisione di Stefano del 03/12: la prova d'uso A1/A2 non blocca più nulla e si avviano **tutte** le
 > attività, comprese quelle «in attesa» della v2 (vendita, sito, account dei giocatori, Club), su corsie parallele (§0). La v2 (24/11)
 > metteva prima la prova e teneva in attesa vendita e giocatori; la v1 (20/11) è il riferimento delle fasi A–E (§2).
 > §5 Concorrenti e posizionamento aggiunta il 3 dicembre 2026. Sempre il 03/12 Stefano ha fermato la vendita (corsia 4): per ora solo
@@ -25,6 +29,31 @@ che tocca quella parte. Si lavora su **sei corsie parallele** (più la corsia 7,
 | **5 — Sito** | `trama` (`apps/site`) | `tramafootball.com`: home, piani, video dell'editor, lavagne condivise, **libreria pubblica** (§5.4), pagine per i motori di ricerca; finché la vendita è ferma niente prezzi né «Scegli Pro», solo accesso alla beta | `BOARDMIND_PROGETTAZIONE.md` §16.4, `ARCHITETTURA.md` | I2 della corsia 1 (token nuovi) |
 | **6 — Giocatori e società** | `trama` | bozza di informativa e consensi; account giocatore e genitore; F3 RPE e benessere dai giocatori con Web Push; convocazione con risposta (§5.4); clip nelle sedute; poi piano Club | `PIANO_GIOCATORI.md` (G0–G5), `INFORMATIVA_BOZZA.md`; `TRAIN_STAGIONE_E_GIOCATORI.md` §8 e §12, `SQUAD_BASE.md`, `MATCH_TRAIN_COLLEGAMENTO.md` §6 | revisione del consulente privacy **prima dell'apertura** a utenti veri (il codice si fa prima, dietro i diritti spenti) |
 | **7 — Beta pubblica** | `trama` (`apps/web`, `apps/site`, `supabase`) | beta gratuita come stato dell'app, senza pagina `/beta` né inviti: privacy e termini della beta con accettazione al primo accesso, accesso con link via email (prima scelta nei browser interni), provenienza `?da=` dal sito al tester, suite completa (Train, Squad base, Board) a ogni organizzazione nuova con diritti `beta`, sito con «Entra gratis» e senza prezzi | `PIANO_BETA_PUBBLICA.md` (blocchi 1–5), `BETA_ADMIN.md`, `PIANO_SITO.md` | rilettura dei testi legali da parte di Stefano prima di spingere sui social |
+| **8 — Beta a invito** | `trama` (`supabase`, `apps/web`, `apps/site`) | accesso solo agli invitati (email nella dashboard admin), lista d'attesa per chi arriva senza invito, interruttore `access_mode` invito/aperta, sito con «Chiedi l'invito»; termini, link via email, `?da=` e diritti `beta` della corsia 7 restano | `BETA_INVITO.md` (blocchi 1–3) | — |
+| **9 — Social dall'app** | `trama` (`trama-social`, Board) | reel e contenuti animati generati dalla grafica dell'app (formula «problema vero di campo → soluzione sulla lavagna → come si prepara in Trama»), U2 «Esporta per i social» in Board; invito all'azione «Chiedi l'invito» | `PIANO_SOCIAL.md` (documenti del progetto claude.ai «Sviluppo»), `PIANO_IDENTITA.md` U2 | corsia 8 blocco 3 (sito su invito) prima di pubblicare |
+
+## 0bis. Beta a invito e decisione del primo trimestre 2027 (v4, dal 04/12/2026)
+
+**Ondate.**
+1. **Ondata 1 (dicembre 2026 – gennaio 2027):** 10–15 allenatori e analisti dell'agonistica invitati da Stefano (coorte `ondata-1`).
+   Prima di invitarli: corsia 8 blocchi 1–2, prova del percorso d'accesso con il telefono, revisione del consulente sui testi legali.
+2. **Ondata 2 (febbraio – marzo 2027):** inviti dalla lista d'attesa (coorte `ondata-2`), scelti tra chi allena o analizza
+   nell'agonistica; social attivi (corsia 9). `access_mode` resta `invite` salvo decisione di Stefano.
+3. **Decisione entro il 31/03/2027:** commercializzare (società, prezzi: corsia 4 riparte da V6), proseguire gratis, o spegnere.
+   In caso di chiusura: preavviso di 30 giorni nell'app e per email, esportazione, poi cancellazione (termini della beta). La
+   scadenza tecnica dei diritti `beta` (`until`, oggi 30/06/2027) si allinea alla decisione.
+
+**Soglie da guardare a fine marzo** (proposta del 04/12, da confermare da Stefano; numeri dalla dashboard admin, `BETA_ADMIN.md`):
+
+| Domanda | Misura | Soglia |
+|---|---|---|
+| Chi entra inizia davvero? | ammessi che nei primi 7 giorni salvano una seduta o esportano una lavagna | ≥ 60% |
+| Torna? | ammessi attivi (almeno un evento d'uso a settimana) nella 4ª settimana dall'ingresso | ≥ 40% |
+| Lo usa per la squadra vera? | ammessi con almeno 4 settimane di Train programmate | ≥ 5 persone |
+| C'è domanda fuori dalla cerchia? | righe in lista d'attesa da social e sito (`?da=`) con ruolo o categoria dell'agonistica | ≥ 50 |
+| Pagherebbero? | risposte al sondaggio di marzo «quanto pagheresti all'anno» sopra il prezzo di Cutback (39 €) | ≥ 5 persone |
+
+Sotto soglia su «inizia» o «torna»: prima si corregge il prodotto (primo accesso, Train), non si allarga la beta.
 
 Regole tra le corsie:
 - **Proprietà dei file.** La corsia 1 possiede `packages/tokens`, `packages/ui`, `apps/web/src/styles.css` e l'aspetto delle pagine;
