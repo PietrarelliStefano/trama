@@ -157,18 +157,18 @@ function Product({ product }: { product: ProductKey }) {
     <section className={`product product-${product}`}>
       <p className="pill">
         <img src={iconOf(product)} alt="" width={28} height={28} />
-        {p.name}
+        {p.pill}
       </p>
       <h1>{p.payoff}</h1>
       <p className="lead">{p.description}</p>
-      {hasVideo(product) && <AppVideo product={product} />}
-      <Points points={p.points} />
       <p className="actions">
         <a className="button primary" href={APP_URL}>
           {it.cta.start}
         </a>
         <span className="muted">{it.cta.noCard}</span>
       </p>
+      {hasVideo(product) && <AppVideo product={product} />}
+      <Points points={p.points} />
     </section>
   );
 }
