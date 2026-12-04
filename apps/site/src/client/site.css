@@ -603,6 +603,14 @@ main {
   max-width: 860px;
 }
 
+/* Trama Match, outside the public beta: a quiet line, never a button. */
+.soon {
+  margin-top: var(--trama-space-4);
+  color: var(--trama-text-muted);
+  font-size: var(--trama-type-label-size);
+  font-weight: 600;
+}
+
 /* One product per page: the title smaller than the home's, so the picture shows sooner. */
 .product h1 {
   font-size: clamp(36px, 4.8vw, 60px);

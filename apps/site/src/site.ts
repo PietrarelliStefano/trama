@@ -9,6 +9,10 @@ export const appCopyUrl = (slug: string) => `${APP_URL}/#/esercizio/${slug}`;
 export type ProductKey = keyof typeof it.products;
 export const PRODUCT_KEYS = ["board", "train", "squad", "match"] as const satisfies readonly ProductKey[];
 
+/** The products of the free public beta (docs/PIANO_BETA_PUBBLICA.md): Trama Match is not part of it. */
+export const BETA_PRODUCTS = ["board", "train", "squad"] as const satisfies readonly ProductKey[];
+export const inBeta = (k: ProductKey) => (BETA_PRODUCTS as readonly string[]).includes(k);
+
 /**
  * The products with a short video of the app (S6, recorded by scripts/record-videos.mjs into `public/media/`):
  * Trama Match is a Mac app in another repository, so it has none here.
