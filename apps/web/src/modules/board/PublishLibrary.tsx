@@ -4,7 +4,7 @@
  * strips photos and names from the copy; the form only spares a round trip for the obvious mistakes.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Select, useConfirm } from "@trama/ui";
+import { DropMenu, Select, useConfirm } from "@trama/ui";
 import { useState } from "react";
 import { it } from "../../it";
 import {
@@ -70,9 +70,8 @@ export function PublishLibrary({
   };
 
   return (
-    <details className="share" name="board-menu">
-      <summary>{t.publish}</summary>
-      <div className="menu">
+    <>
+      <DropMenu className="share" name="board-menu" label={t.publish}>
         <p className="muted small">{t.publishNote}</p>
         <label className="field">
           <span>{t.title}</span>
@@ -127,8 +126,8 @@ export function PublishLibrary({
             {error}
           </p>
         )}
-      </div>
+      </DropMenu>
       {confirmDialog}
-    </details>
+    </>
   );
 }

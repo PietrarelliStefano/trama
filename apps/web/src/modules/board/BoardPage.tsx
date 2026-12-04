@@ -1,7 +1,7 @@
 import type { BoardDoc } from "@trama/board-core";
 import type { BoardEditorElement } from "@trama/board-editor";
 import { exportJson, exportPng, exportStrings, exportSvg, fileName, teamName } from "@trama/board-export";
-import { Button, SaveIndicator, Segmented } from "@trama/ui";
+import { Button, DropMenu, ProgressRow, SaveIndicator, Segmented, ToolBar, ToolBarTitle } from "@trama/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { goHome } from "../../App";
 import { ClubTheme } from "./ClubTheme";
@@ -145,7 +145,7 @@ export function BoardPage({ id }: { id: string }) {
 
   return (
     <div className="board-page">
-      <header className="bar">
+      <ToolBar>
         <button
           className="ghost"
           onClick={async () => {
@@ -155,8 +155,7 @@ export function BoardPage({ id }: { id: string }) {
         >
           ← {it.back}
         </button>
-        <input
-          className="title"
+        <ToolBarTitle
           aria-label={it.title}
           value={doc.title}
           onChange={(e) => editor.current?.controller.setTitle(e.target.value)}
@@ -184,104 +183,101 @@ export function BoardPage({ id }: { id: string }) {
         {admin && supabase && store.kind === "cloud" && (
           <PublishLibrary db={supabase} boardId={doc.id} title={doc.title} flush={flush} />
         )}
-        <details className="export" name="board-menu">
-          <summary>{it.export}</summary>
-          <div className="menu">
-            <button onClick={video} disabled={progress !== null}>
-              {it.exportVideo}
-            </button>
+        <DropMenu className="export" name="board-menu" label={it.export}>
+          <button onClick={video} disabled={progress !== null}>
+            {it.exportVideo}
+          </button>
+          <button
+            onClick={async () => {
+              download(
+                await exportPng(doc, phase, { title: !cards.banner, banner: cards.banner, ...photoOptions() }),
+                fileName(doc, "png", phase),
+              );
+              track("board.exported", { format: "png" });
+            }}
+          >
+            {it.exportPng}
+          </button>
+          {features.svg ? (
             <button
-              onClick={async () => {
-                download(
-                  await exportPng(doc, phase, { title: !cards.banner, banner: cards.banner, ...photoOptions() }),
-                  fileName(doc, "png", phase),
-                );
-                track("board.exported", { format: "png" });
+              onClick={() => {
+                download(exportSvg(doc, phase), fileName(doc, "svg", phase));
+                track("board.exported", { format: "svg" });
               }}
             >
-              {it.exportPng}
+              {it.exportSvg}
             </button>
-            {features.svg ? (
-              <button
-                onClick={() => {
-                  download(exportSvg(doc, phase), fileName(doc, "svg", phase));
-                  track("board.exported", { format: "svg" });
-                }}
-              >
-                {it.exportSvg}
-              </button>
-            ) : (
-              <a href="#/piani">{it.billing.proOnly(it.exportSvg)}</a>
-            )}
-            {(["page", "strip"] as const).map((layout) => (
-              <button
-                key={layout}
-                disabled={pdfBusy}
-                onClick={async () => {
-                  setPdfBusy(true);
-                  setMessage("");
-                  try {
-                    const { boardPdf } = await import("./boardPdf");
-                    const blob = await boardPdf(doc, {
-                      layout,
-                      paper,
-                      watermark: !boardRight.active || boardRight.tier === "free",
-                    });
-                    download(blob, fileName(doc, "pdf"));
-                    track("board.exported", { format: "pdf" });
-                  } catch (e) {
-                    setMessage((e as Error).message);
-                  } finally {
-                    setPdfBusy(false);
-                  }
-                }}
-              >
-                {pdfBusy ? it.pdfPreparing : layout === "page" ? it.exportPdfPage : it.exportPdfStrip}
-              </button>
-            ))}
+          ) : (
+            <a href="#/piani">{it.billing.proOnly(it.exportSvg)}</a>
+          )}
+          {(["page", "strip"] as const).map((layout) => (
+            <button
+              key={layout}
+              disabled={pdfBusy}
+              onClick={async () => {
+                setPdfBusy(true);
+                setMessage("");
+                try {
+                  const { boardPdf } = await import("./boardPdf");
+                  const blob = await boardPdf(doc, {
+                    layout,
+                    paper,
+                    watermark: !boardRight.active || boardRight.tier === "free",
+                  });
+                  download(blob, fileName(doc, "pdf"));
+                  track("board.exported", { format: "pdf" });
+                } catch (e) {
+                  setMessage((e as Error).message);
+                } finally {
+                  setPdfBusy(false);
+                }
+              }}
+            >
+              {pdfBusy ? it.pdfPreparing : layout === "page" ? it.exportPdfPage : it.exportPdfStrip}
+            </button>
+          ))}
+          <label className="row">
+            <input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} />
+            {it.pdfPaper}
+          </label>
+          <button onClick={() => download(exportJson(doc), fileName(doc, "json"))}>{it.exportJson}</button>
+          {features.maxHeight >= 2160 ? (
             <label className="row">
-              <input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} />
-              {it.pdfPaper}
+              <input type="checkbox" checked={hd4k} onChange={(e) => setHd4k(e.target.checked)} />
+              {it.billing.video4k}
             </label>
-            <button onClick={() => download(exportJson(doc), fileName(doc, "json"))}>{it.exportJson}</button>
-            {features.maxHeight >= 2160 ? (
-              <label className="row">
-                <input type="checkbox" checked={hd4k} onChange={(e) => setHd4k(e.target.checked)} />
-                {it.billing.video4k}
+          ) : (
+            features.upsell && <a href="#/piani">{it.billing.proOnly(it.billing.video4k)}</a>
+          )}
+          <fieldset className="cards">
+            <legend>{it.videoCards}</legend>
+            {(
+              [
+                ["intro", it.introCard],
+                ["lineupA", it.lineupCard(teamName(doc, "A") || it.teamA)],
+                ["lineupB", it.lineupCard(teamName(doc, "B") || it.teamB)],
+                ["banner", it.bannerCard],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="row">
+                <input
+                  type="checkbox"
+                  checked={cards[key]}
+                  onChange={(e) => setCards({ ...cards, [key]: e.target.checked })}
+                />
+                {label}
               </label>
-            ) : (
-              features.upsell && <a href="#/piani">{it.billing.proOnly(it.billing.video4k)}</a>
-            )}
-            <fieldset className="cards">
-              <legend>{it.videoCards}</legend>
-              {(
-                [
-                  ["intro", it.introCard],
-                  ["lineupA", it.lineupCard(teamName(doc, "A") || it.teamA)],
-                  ["lineupB", it.lineupCard(teamName(doc, "B") || it.teamB)],
-                  ["banner", it.bannerCard],
-                ] as const
-              ).map(([key, label]) => (
-                <label key={key} className="row">
-                  <input
-                    type="checkbox"
-                    checked={cards[key]}
-                    onChange={(e) => setCards({ ...cards, [key]: e.target.checked })}
-                  />
-                  {label}
-                </label>
-              ))}
-            </fieldset>
-            <ClubTheme doc={doc} onChange={(brand) => editor.current?.controller.setSettings({ brand })} />
-          </div>
-        </details>
-      </header>
+            ))}
+          </fieldset>
+          <ClubTheme doc={doc} onChange={(brand) => editor.current?.controller.setSettings({ brand })} />
+        </DropMenu>
+      </ToolBar>
       {progress !== null && (
-        <div className="progress" role="status">
-          <span>{it.exporting}</span>
-          <progress value={progress} max={1} />
-          <button onClick={() => abort.current?.abort()}>{it.cancel}</button>
-        </div>
+        <ProgressRow
+          label={it.exporting}
+          value={progress}
+          action={<button onClick={() => abort.current?.abort()}>{it.cancel}</button>}
+        />
       )}
       {message && (
         <p className="error pad" role="alert">
