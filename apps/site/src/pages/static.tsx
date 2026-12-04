@@ -62,7 +62,6 @@ function Home({ hero }: { hero: BoardView }) {
           <p className="beta-note">
             <strong>{h.beta.label}</strong> {h.beta.text}
           </p>
-          <p className="eyebrow">{h.eyebrow}</p>
           <h1>
             {h.heading.map((line, i) => (
               <span key={line} className={i === h.accentLine ? "accent" : undefined}>
@@ -96,11 +95,8 @@ function Home({ hero }: { hero: BoardView }) {
                 <h2>{p.payoff}</h2>
                 <p>{p.description}</p>
                 <p>
-                  <a href={p.path}>
-                    {it.cta.discover} {p.name}
-                  </a>
+                  <a href={p.path}>{p.more}</a>
                 </p>
-                {hasVideo(k) && <Points points={p.points} />}
               </div>
               {hasVideo(k) ? <AppVideo product={k} /> : <Points points={p.points} />}
             </article>

@@ -56,7 +56,7 @@ function SiteHeader() {
         <ul>
           {PRODUCT_KEYS.map((k) => (
             <li key={k} className="nav-product">
-              <a href={it.products[k].path}>{it.products[k].name}</a>
+              <a href={it.products[k].path}>{it.products[k].pill}</a>
             </li>
           ))}
           <li>
@@ -90,7 +90,7 @@ function SiteFooter({ year }: { year: number }) {
       <ul>
         {PRODUCT_KEYS.map((k) => (
           <li key={k}>
-            <a href={it.products[k].path}>{it.products[k].name}</a>
+            <a href={it.products[k].path}>{it.products[k].pill}</a>
           </li>
         ))}
         <li>
