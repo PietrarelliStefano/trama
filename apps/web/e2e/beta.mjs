@@ -4,7 +4,7 @@
  * `page.route` (nothing leaves the machine: every request to the project's host is answered here), the site and the app are
  * served from their builds under their real addresses, so the CSP and the links are the production ones. Runs with the real
  * user agents of Instagram on iOS (the email's link opened in another browser) and on Android (the 6-digit code typed in the
- * in-app browser), and once in a normal browser.
+ * in-app browser), and once in a normal browser. Then an address without an invitation: the waiting list (docs/BETA_INVITO.md).
  *   pnpm --filter trama-site build
  *   VITE_SUPABASE_URL=https://ixlkssjompsffngpelxg.supabase.co VITE_SUPABASE_KEY=sb_publishable_e2e \
  *     pnpm --filter trama-web exec vite build --outDir dist-beta
@@ -85,8 +85,11 @@ function file(dir, pathname, pages) {
  * rules of the real ones that the test checks (origin from the argument or from the user's metadata, saved once; the beta's
  * rights on the organisation created at the first sign-in).
  */
-function fakeSupabase() {
+function fakeSupabase({ invited = true } = {}) {
   const state = {
+    // The invite-only beta (docs/BETA_INVITO.md): an address among the invited enters, the others go to the waiting list.
+    invited,
+    waitlist: null,
     otp: null,
     user: null,
     terms: null,
@@ -123,6 +126,16 @@ function fakeSupabase() {
     return state.org;
   };
   const rpc = {
+    my_access: () => ({ admitted: state.invited, mode: "invite", player: false, waitlist: state.waitlist }),
+    join_waitlist: (args) => {
+      if (state.invited) throw new Error("già dentro");
+      state.waitlist = { since: state.waitlist?.since ?? new Date().toISOString(), status: "waiting", args };
+      return null;
+    },
+    leave_waitlist: () => {
+      state.waitlist = null;
+      return null;
+    },
     my_terms: () => state.terms,
     accept_terms: ({ p_version }) => {
       state.terms = { version: p_version, acceptedAt: new Date().toISOString() };
@@ -135,7 +148,11 @@ function fakeSupabase() {
     },
     my_beta: () => ({ admin: false, noticeSeen: false, optedOut: false, survey: false }),
     my_admin: () => false,
-    ensure_personal_org: () => ensureOrg().id,
+    ensure_personal_org: () => {
+      // The database refuses it to an account not admitted (private.require_admitted).
+      if (!state.invited) throw new Error("Trama è in beta su invito");
+      return ensureOrg().id;
+    },
     my_entitlements: () =>
       (state.org?.rights ?? []).map((r) => ({
         org_id: ORG,
@@ -193,7 +210,11 @@ function fakeSupabase() {
       const fn = /^\/rest\/v1\/rpc\/(\w+)$/.exec(url.pathname)?.[1];
       if (fn) {
         state.calls.push(`rpc ${fn} ${JSON.stringify(body)}`);
-        return json(rpc[fn] ? rpc[fn](body) : null);
+        try {
+          return json(rpc[fn] ? rpc[fn](body) : null);
+        } catch (e) {
+          return json({ code: "42501", message: e.message, details: null, hint: null }, 400);
+        }
       }
       const table = /^\/rest\/v1\/(\w+)$/.exec(url.pathname)?.[1];
       if (table) {
@@ -360,9 +381,64 @@ async function journey(name, ua, via) {
   return fake;
 }
 
+/**
+ * Without an invitation (docs/BETA_INVITO.md): the sign-in works, then the waiting list instead of the suite, with the origin;
+ * no personal space is created. Once the administrator invites the address, the next visit goes through the terms to the suite.
+ */
+async function waitlistJourney(name, ua) {
+  const fake = fakeSupabase({ invited: false });
+  const ctx = await context(fake, { userAgent: ua, viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("https://tramafootball.app/?da=ig-reel");
+  await page.getByLabel("La tua email").fill("vice@esempio.test");
+  await page.getByRole("button", { name: "Mandami il link" }).click();
+  await page.getByLabel("Codice dell'email").fill("123 456");
+  await page.getByRole("button", { name: "Entra", exact: true }).click();
+
+  await page.getByRole("heading", { name: "Trama è in beta su invito" }).waitFor();
+  check(!(await page.locator("#terms-title").count()), `${name}: senza invito niente termini né suite`);
+  const join = page.getByRole("button", { name: "Chiedimi l'invito" });
+  check(await join.isDisabled(), `${name}: senza l'informativa non si entra in lista`);
+  await shot(page, `${name}-1-lista`);
+  await page.locator("select").and(page.getByLabel("Il tuo ruolo")).selectOption("assistant");
+  await page.locator("select").and(page.getByLabel("La categoria che segui")).selectOption("youth");
+  await page.getByLabel("Cosa ti aspetti da Trama").fill("Preparare le sedute con il mister.");
+  await page.getByLabel("Ho letto l'informativa privacy").check();
+  await join.click();
+  await page.getByText(/^Sei in lista dal /).waitFor();
+  const args = fake.state.waitlist?.args ?? {};
+  check(
+    args.p_role === "assistant" && args.p_category === "youth" && args.p_privacy === true,
+    `${name}: ruolo, categoria e informativa salvati`,
+  );
+  check(args.p_origin === "ig-reel", `${name}: la provenienza va con la richiesta (${args.p_origin})`);
+  check(
+    !fake.state.calls.some((c) => c.startsWith("rpc ensure_personal_org")),
+    `${name}: nessuno spazio personale creato prima dell'invito`,
+  );
+  await shot(page, `${name}-2-in-lista`);
+
+  // The administrator invites the address (admin_waitlist_invite): at the next visit my_access admits it.
+  fake.state.invited = true;
+  fake.state.waitlist = { ...fake.state.waitlist, status: "invited" };
+  await page.reload();
+  await page.getByRole("heading", { name: "Prima di entrare" }).waitFor();
+  await page.getByLabel("Ho letto e accetto i termini della beta e l'informativa privacy").check();
+  await page.getByRole("button", { name: "Accetto ed entro" }).click();
+  await page.waitForFunction(() => !document.querySelector("#terms-title"));
+  await waitFor(() => fake.state.org);
+  check(!!fake.state.org, `${name}: dopo l'invito la suite e lo spazio personale`);
+  check(errors.length === 0, `${name}: nessun errore nella pagina${errors.length ? ` (${errors.join("; ")})` : ""}`);
+  await shot(page, `${name}-3-dentro`);
+  await ctx.close();
+}
+
 if (process.argv[2] !== "login") {
   await journey("instagram-ios", UA.instagramIos, "link");
   await journey("instagram-android", UA.instagramAndroid, "code");
+  await waitlistJourney("lista-instagram-android", UA.instagramAndroid);
   await browser.close();
   process.exit(failed ? 1 : 0);
 }

@@ -163,7 +163,17 @@ export async function adminAiSetCap(eur: number): Promise<void> {
 
 /** The public beta's settings (block 4); without Supabase, an example. */
 export async function adminBetaSettings(): Promise<BetaSettings> {
-  if (!supabase) return { open: true, until: "2027-06-30T21:59:59Z", aiCredits: 40, orgs: 12 };
+  if (!supabase)
+    return {
+      open: true,
+      until: "2027-06-30T21:59:59Z",
+      aiCredits: 40,
+      orgs: 12,
+      accessMode: "invite",
+      invites: 3,
+      invitesUsed: 1,
+      waiting: 2,
+    };
   return rpc<BetaSettings>(supabase, "admin_beta_settings");
 }
 
