@@ -1299,6 +1299,132 @@ svg[class~="lucide"],
   color: var(--trama-text-muted);
   font-size: 0.85rem;
 }
+/* Field mode (field.tsx): phone or iPad on the pitch, light theme, targets of 56 px at least. */
+.tu-onfield {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 16px 40px;
+  display: grid;
+  gap: 12px;
+  font-size: 1rem;
+}
+.tu-onfield button,
+.tu-onfield .tu-select-button,
+.tu-onfield select,
+.tu-onfield-head a[href] {
+  min-height: 56px;
+  min-width: 56px;
+}
+.tu-onfield button[aria-pressed="true"] {
+  background: var(--trama-accent);
+  color: var(--trama-accent-ink);
+  border-color: var(--trama-accent);
+}
+.tu-onfield-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  background: var(--trama-bg);
+  padding: 6px 0;
+  z-index: 1;
+}
+.tu-sync {
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 3px;
+}
+.tu-sync.is-ok {
+  color: var(--trama-select);
+}
+.tu-sync.is-waiting {
+  color: var(--trama-warning);
+}
+.tu-presence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.tu-presence {
+  display: grid;
+  gap: 4px;
+}
+.tu-presence-main,
+.tu-rpe-scale button {
+  font: inherit;
+  color: var(--trama-text);
+  background: var(--trama-panel);
+  border: 1px solid var(--trama-line);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.tu-onfield .tu-presence-main,
+.tu-presence-main {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  text-align: left;
+  gap: 2px 8px;
+  padding: 10px;
+  min-height: 72px;
+}
+.tu-presence-num {
+  grid-row: span 2;
+  font: 800 1.6rem/1 var(--trama-font-figures);
+  font-stretch: 62%;
+  align-self: center;
+}
+.tu-presence-status {
+  font-size: 0.85rem;
+  color: var(--trama-text-muted);
+}
+.tu-presence.is-present .tu-presence-main {
+  border-color: var(--trama-select);
+  box-shadow: inset 4px 0 0 var(--trama-select);
+}
+.tu-presence.is-late .tu-presence-main {
+  border-color: var(--trama-warning);
+  box-shadow: inset 4px 0 0 var(--trama-warning);
+}
+.tu-presence.is-absent .tu-presence-main {
+  opacity: 0.6;
+}
+.tu-onfield-card {
+  border: 1px solid var(--trama-line);
+  border-radius: 3px;
+  padding: 10px;
+  font-size: 1.125rem;
+}
+.tu-onfield-clock {
+  font: 800 4.5rem/1 var(--trama-font-figures);
+  font-stretch: 62%;
+  font-variant-numeric: tabular-nums;
+  min-width: 5ch;
+  flex: 1 1 auto;
+}
+.tu-rpe-scale {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+.tu-onfield .tu-rpe-scale button,
+.tu-rpe-scale button {
+  min-height: 56px;
+  min-width: 0;
+  padding: 0;
+}
+.tu-onfield .tu-rpe-scale button[aria-pressed="true"],
+.tu-rpe-scale button[aria-pressed="true"] {
+  background: var(--trama-accent);
+  color: var(--trama-accent-ink);
+  border-color: var(--trama-accent);
+}
+@media (max-width: 640px) {
+  .tu-rpe-scale {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 .tu-profile {
   margin: 0;
   min-width: 0;
