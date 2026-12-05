@@ -18,6 +18,13 @@ export type MyTerms = { version: string; acceptedAt: string } | null;
 /** True when the user has accepted the current version. */
 export const accepted = (mine: MyTerms, current = TERMS_VERSION): boolean => mine?.version === current;
 
+/**
+ * Whether the gate opens: the current version accepted, or the admin (the service's owner and data controller, who writes
+ * the terms and does not accept them as a tester).
+ */
+export const mayEnter = (mine: MyTerms, admin: boolean, current = TERMS_VERSION): boolean =>
+  admin || accepted(mine, current);
+
 export async function myTerms(db: SupabaseClient): Promise<MyTerms> {
   const { data, error } = await db.rpc("my_terms");
   if (error) throw new Error(error.message);

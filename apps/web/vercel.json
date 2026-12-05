@@ -1,4 +1,5 @@
 {
+  "ignoreCommand": "node ../../scripts/vercel-ignore.mjs web",
   "functions": {
     "api/ai.ts": {
       "maxDuration": 300

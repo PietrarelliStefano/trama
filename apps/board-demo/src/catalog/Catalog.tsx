@@ -107,6 +107,11 @@ import {
   useToast,
   type Column,
   type Status,
+  EntryCard,
+  EntryText,
+  GoogleButton,
+  Payoff,
+  Wordmark,
 } from "@trama/ui";
 import type { PresenceStatus } from "@trama/ui";
 import { MessagesSquare, Plus, Search, X } from "lucide-react";
@@ -114,6 +119,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { stillScene } from "@trama/board-core";
 import { renderSvg } from "@trama/board-render";
 import { demoBoard } from "../demoBoard";
+import googleG from "@trama/tokens/icons/google-g.svg";
 import { it } from "../it";
 
 const c = it.catalog;
@@ -642,6 +648,16 @@ export function Catalog() {
         </Block>
         <Block name="EventList · EventRow">
           <EventsDemo />
+        </Block>
+        <Block name="EntryCard · Wordmark · Payoff · EntryText · GoogleButton">
+          <EntryCard>
+            <Wordmark name={c.entryName} sub={c.entrySub} label={`${c.entryName} ${c.entrySub}`} />
+            <Payoff>{c.entryPayoff}</Payoff>
+            <EntryText>{c.entryText}</EntryText>
+            <GoogleButton icon={googleG} onClick={() => undefined}>
+              {c.entryGoogle}
+            </GoogleButton>
+          </EntryCard>
         </Block>
         <Block name="ChatLog · ChatBubble · ChatSuggestion · ChatThread">
           <div style={{ maxWidth: 400 }}>

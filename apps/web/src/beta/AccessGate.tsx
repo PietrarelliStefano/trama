@@ -4,7 +4,7 @@
  * to be accepted: through (accepting it admits the account, R5ter). Anyone else: the waiting list. Without accounts
  * (development, in-memory tests) there is nothing to check.
  */
-import { Button, Field, Notice, Select, TextArea } from "@trama/ui";
+import { Button, EntryCard, EntryPage, EntryText, Field, Notice, Payoff, Select, TextArea, Wordmark } from "@trama/ui";
 import { useEffect, useState, type ReactNode } from "react";
 import { it } from "../it";
 import { SITE_URL } from "../modules/board/library";
@@ -79,23 +79,20 @@ export function AccessGate({ children }: { children: ReactNode }) {
 function Card({ children }: { children: ReactNode }) {
   const { signOut } = useSession();
   return (
-    <main className="login">
-      <div className="login-card stack" aria-labelledby="access-title">
-        <p className="wordmark" aria-hidden="true">
-          <span className="wordmark-name">{it.suite}</span>
-          <span className="wordmark-sub">{it.suiteMark}</span>
-        </p>
-        <h1 className="payoff" id="access-title">
+    <EntryPage>
+      <EntryCard aria-labelledby="access-title">
+        <Wordmark as="p" name={it.suite} sub={it.suiteMark} />
+        <Payoff as="h1" id="access-title">
           {t.title}
-        </h1>
+        </Payoff>
         <div className="stack">
           {children}
           <Button variant="quiet" onClick={() => void signOut()}>
             {it.signOut}
           </Button>
         </div>
-      </div>
-    </main>
+      </EntryCard>
+    </EntryPage>
   );
 }
 
@@ -138,11 +135,11 @@ function Waitlist({ access, onChange }: { access: MyAccess; onChange: (a: MyAcce
   return (
     <Card>
       {wait?.status === "dismissed" ? (
-        <p className="muted">{t.dismissed(day(wait.since))}</p>
+        <EntryText>{t.dismissed(day(wait.since))}</EntryText>
       ) : wait ? (
         <Notice>{t.since(day(wait.since))}</Notice>
       ) : (
-        <p className="muted">{t.intro}</p>
+        <EntryText>{t.intro}</EntryText>
       )}
       {wait?.status !== "dismissed" && (
         <form
@@ -194,7 +191,7 @@ function Waitlist({ access, onChange }: { access: MyAccess; onChange: (a: MyAcce
           )}
         </form>
       )}
-      {email && <p className="muted">{t.otherEmail(email)}</p>}
+      {email && <EntryText>{t.otherEmail(email)}</EntryText>}
     </Card>
   );
 }
