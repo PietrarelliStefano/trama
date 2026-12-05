@@ -34,7 +34,9 @@ L'app resta su `tramafootball.app`: il sito non contiene niente dell'app (né ac
 | S-g | **Stringhe in `apps/site/src/it.ts`**, URL del sito in una costante (`SITE_URL`) | regole del repo (`CLAUDE.md`) | — |
 | S-h | **Progetto Vercel a parte** con Root Directory `apps/site`, dominio `tramafootball.com` | deploy indipendente dall'app; l'app non cambia | sito dentro il progetto dell'app (A4 di `ARCHITETTURA.md`) |
 
-Variabili d'ambiente del progetto del sito (Vercel): `SUPABASE_URL` e `SUPABASE_ANON_KEY` (le stesse dell'app, chiave pubblica).
+Variabili d'ambiente del progetto del sito (Vercel): `SUPABASE_URL` e `SUPABASE_ANON_KEY` (le stesse dell'app, chiave pubblica),
+`SITE_IP_PEPPER` (stringa casuale lunga, solo del sito: l'impronta dell'IP per i limiti di `/invito`, `BETA_INVITO.md` §10; senza,
+`/invito` risponde «riprova tra qualche minuto»).
 Senza variabili (CI, anteprime) le funzioni rispondono con libreria vuota e «lavagna non trovata»: la build non dipende dal database.
 
 ## 3. Rotte
@@ -51,6 +53,7 @@ Senza variabili (CI, anteprime) le funzioni rispondono con libreria vuota e «la
 | `/libreria` | elenco degli esercizi pubblicati, raggruppati per categoria | funzione, cache 5 min | sì |
 | `/libreria/<slug>` | un esercizio: titolo, descrizione, anteprima SVG, lettore animato, «Aprila in Trama Board» | funzione, cache 5 min | sì |
 | `/b/<slug>` | lavagna condivisa dall'app (sola lettura, play e presentazione) | funzione, cache 60 s | **no** (`noindex`, esclusa da `robots.txt`) |
+| `/invito` | richiesta d'invito senza account (`BETA_INVITO.md` §10): modulo HTML; il `POST` va alla funzione, che chiama `request_invite` | fissa (GET), funzione (POST, `no-store`) | sì (la risposta del POST no) |
 | `/contatti`, `/privacy`, `/termini` | contatti, informativa e termini **del sito** | fisse | sì |
 | `/sitemap.xml` | pagine fisse + esercizi pubblicati con `lastmod` | funzione, cache 5 min | — |
 | `/robots.txt` | tutto permesso tranne `/b/` e `/api/`, indirizzo della sitemap | file | — |

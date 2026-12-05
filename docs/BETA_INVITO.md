@@ -329,6 +329,15 @@ del sito, non una chiave di Supabase. Nel database non arriva mai l'IP in chiaro
 - **2** (app): fatto il 04/12 (§6), prima dell'1bis perché pronto. Restano, con l'1bis: «Invita» che manda l'email d'accesso,
   «Rimanda l'invito» e le richieste dal sito nella lista della dashboard.
 - **3** (sito e testi): come sopra, più la pagina `/invito` con il modulo e `POST /invito`; il modello «Magic Link» riscritto.
+  Scritto il 05/12, non pubblicato: `SITE_ACCESS = "invite"` in `apps/site/src/site.ts`; «Chiedi l'invito» (→ `/invito`) su
+  tutte le pagine con «Hai un invito? Entra» (→ app, con `?da=`), badge «Beta su invito», domanda «Come si entra?» in testa
+  alle FAQ; `/invito` è un modulo HTML senza JavaScript (va anche nei browser delle app), la provenienza nel campo nascosto
+  `da`, un campo trappola per i robot; il `POST` (`apps/site/src/server/invite.tsx`) controlla i campi, calcola
+  `sha256(IP + SITE_IP_PEPPER)` e chiama `request_invite`, poi risponde «Sei in lista», il modulo con l'errore (400), «riprova
+  tra un'ora» (429) o «riprova tra qualche minuto» (503, anche senza `SITE_IP_PEPPER`). Informativa: voci «Richiesta d'invito
+  dal sito» e «Lista d'attesa nell'app»; termini della beta: l'invito vale per l'indirizzo; `TERMS_VERSION` = `2026-12-05`.
+  Modelli email (`supabase/email/`): «Il tuo accesso a Trama» e «Il tuo invito a Trama», con il modo di cancellare la
+  richiesta; si applicano con `pnpm auth:email` quando il sito è pubblicato.
 
 Ordine: **1 → 1bis → 3 → 2** (il 2 è arrivato prima, vedi sopra; il resto resta in quest'ordine). Il sito con il modulo viene prima dell'app perché i social partono subito e il link in bio deve
 portare al modulo. **Attenzione (R5quater):** con il blocco 1 in produzione l'app di oggi fallisce per chi non è ammesso

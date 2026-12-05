@@ -13,11 +13,18 @@ import { renderNotFound, renderStaticPage } from "../pages/static";
 import { fileOf, STATIC_PAGES } from "../site";
 import { ogRenderer, OG_FONTS, ogSvg, type OgCard } from "../og";
 import { boardView } from "../board";
+import { INVITE_PATH } from "../invite";
 import { it } from "../it";
 import { showcaseBoard } from "../showcase";
 import { respond, type OgDraw } from "./respond";
+import { clientHash, clientIp, INVITE_BODY_MAX, inviteReply } from "./invite";
 
 export { respond } from "./respond";
+export { clientHash, inviteReply } from "./invite";
+
+/** The answer to the form's POST with the built client's files (the local preview and the e2e tests of the app). */
+export const inviteAnswer = (body: string, hash: string | null, source: SiteData) =>
+  inviteReply(body, hash, source, __SITE_ASSETS__);
 export { outputConfig, robotsTxt } from "./output";
 
 /** Files of the built client, put here by the build (`define`). */
@@ -68,10 +75,32 @@ function data(): SiteData {
   return env ? supabaseData(env) : emptyData;
 }
 
+/** The body of a POST, cut at `max` bytes. */
+async function readBody(req: IncomingMessage, max: number): Promise<string> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += (chunk as Buffer).length;
+    if (size > max) break;
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks).toString("utf8").slice(0, max);
+}
+
 export async function handle(req: IncomingMessage, res: ServerResponse, source: SiteData = data()): Promise<void> {
   // Vercel's route passes the asked path as `p` (`/b/<slug>` → `/render?p=/b/<slug>`); the local preview does not.
   const url = new URL(req.url ?? "/", "http://localhost");
-  const reply = await respond(url.searchParams.get("p") ?? url.pathname, source, __SITE_ASSETS__, og);
+  const path = url.searchParams.get("p") ?? url.pathname;
+  if (req.method === "POST" && path === INVITE_PATH) {
+    // The request for an invitation (docs/BETA_INVITO.md §10): the fingerprint needs the site's pepper.
+    const pepper = process.env.SITE_IP_PEPPER;
+    const hash = pepper ? clientHash(clientIp(req.headers, req.socket.remoteAddress), pepper) : null;
+    const reply = await inviteReply(await readBody(req, INVITE_BODY_MAX), hash, source, __SITE_ASSETS__);
+    res.writeHead(reply.status, reply.headers);
+    res.end(reply.body);
+    return;
+  }
+  const reply = await respond(path, source, __SITE_ASSETS__, og);
   res.writeHead(reply.status, reply.headers);
   res.end(req.method === "HEAD" ? undefined : reply.body);
 }

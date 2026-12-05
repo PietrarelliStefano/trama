@@ -34,6 +34,11 @@ createServer(async (req, res) => {
   for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
   const path = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
   if (/^\/accedi\/?$/.test(path)) return res.writeHead(302, { Location: "https://tramafootball.app" }).end();
+  // The form at /invito: in the preview the requests stay in memory (a fixed pepper when the variable is absent).
+  if (req.method === "POST") {
+    process.env.SITE_IP_PEPPER ??= "anteprima-locale";
+    return server.handle(req, res, source);
+  }
   const file = normalize(join(out, "static", path === "/" ? "index.html" : (byPath[path] ?? path)));
   if (file.startsWith(join(out, "static")) && existsSync(file) && statSync(file).isFile()) {
     const type = types[extname(file)] ?? "application/octet-stream";

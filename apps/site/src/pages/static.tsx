@@ -4,9 +4,10 @@ import { it } from "../it";
 import { renderDocument, type Assets } from "../html";
 import { showcaseBoard } from "../showcase";
 import { BoardFrame } from "./BoardFrame";
+import { Cta, ctaHref, ctaLabel, invitesOnly } from "./cta";
+import { InviteFormPage } from "./invite";
 import {
   absolute,
-  APP_URL,
   hasVideo,
   inBeta,
   PRODUCT_KEYS,
@@ -56,12 +57,14 @@ function Points({ points }: { points: readonly string[] }) {
 
 function Home({ hero }: { hero: BoardView }) {
   const h = it.home;
+  const beta = invitesOnly() ? h.betaInvite : h.beta;
+  const faq = invitesOnly() ? [h.faqInvite, ...h.faq] : h.faq;
   return (
     <>
       <section className="hero">
         <div className="hero-text">
           <p className="beta-note">
-            <strong>{h.beta.label}</strong> {h.beta.text}
+            <strong>{beta.label}</strong> {beta.text}
           </p>
           <h1>
             {h.heading.map((line, i) => (
@@ -71,12 +74,7 @@ function Home({ hero }: { hero: BoardView }) {
             ))}
           </h1>
           <p className="lead">{h.lead}</p>
-          <p className="actions">
-            <a className="button primary" href={APP_URL}>
-              {it.cta.start}
-            </a>
-            <span className="muted">{it.cta.noCard}</span>
-          </p>
+          <Cta />
         </div>
         <div className="hero-board">
           <BoardFrame view={hero} id="hero-doc" loop label={h.where} />
@@ -122,7 +120,7 @@ function Home({ hero }: { hero: BoardView }) {
 
       <section className="faq" aria-labelledby="domande">
         <h2 id="domande">{h.faqHeading}</h2>
-        {h.faq.map((item) => (
+        {faq.map((item) => (
           <details key={item.q}>
             <summary>{item.q}</summary>
             <p>{item.a}</p>
@@ -133,7 +131,7 @@ function Home({ hero }: { hero: BoardView }) {
       <section className="closing" aria-labelledby="gratis">
         <div>
           <h2 id="gratis">{h.freeHeading}</h2>
-          <p>{h.freeText}</p>
+          <p>{invitesOnly() ? h.freeTextInvite : h.freeText}</p>
         </div>
         <div>
           <h2>{h.libraryHeading}</h2>
@@ -145,8 +143,8 @@ function Home({ hero }: { hero: BoardView }) {
       </section>
       <section className="final">
         <p>{h.closing}</p>
-        <a className="button primary" href={APP_URL}>
-          {it.cta.start}
+        <a className="button primary" href={ctaHref()}>
+          {ctaLabel()}
         </a>
       </section>
     </>
@@ -163,16 +161,7 @@ function Product({ product }: { product: ProductKey }) {
       </p>
       <h1>{p.payoff}</h1>
       <p className="lead">{p.description}</p>
-      {inBeta(product) ? (
-        <p className="actions">
-          <a className="button primary" href={APP_URL}>
-            {it.cta.start}
-          </a>
-          <span className="muted">{it.cta.noCard}</span>
-        </p>
-      ) : (
-        <p className="soon">{it.notInBeta}</p>
-      )}
+      {inBeta(product) ? <Cta /> : <p className="soon">{it.notInBeta}</p>}
       {hasVideo(product) && <AppVideo product={product} />}
       <Points points={p.points} />
     </section>
@@ -267,6 +256,13 @@ export function renderStaticPage(page: StaticPage, assets: Assets, year?: number
         hasVideo(page.product) ? { ...opts, scripts: [assets.video] } : opts,
       );
     }
+    case "invite":
+      return renderDocument(
+        { title: it.invite.title, description: it.invite.description, path: page.path },
+        <InviteFormPage />,
+        assets,
+        opts,
+      );
     case "contacts":
       return renderDocument(
         { title: it.contacts.title, description: it.contacts.description, path: page.path },

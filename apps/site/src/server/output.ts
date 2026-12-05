@@ -26,6 +26,8 @@ export function outputConfig(pages: readonly string[]) {
       { src: "/(.*)", headers: SECURITY_HEADERS, continue: true },
       { src: "/assets/(.*)", headers: { "Cache-Control": "public, max-age=31536000, immutable" }, continue: true },
       { src: "/accedi/?", status: 302, headers: { Location: APP_URL } },
+      // The request for an invitation (docs/BETA_INVITO.md §10): the form's POST goes to the function, the GET is the page.
+      { src: "/invito", methods: ["POST"], dest: "/render?p=/invito" },
       // No prices while the beta is free (docs/PIANO_BETA_PUBBLICA.md, block 5): the old plans page goes to the home.
       { src: "/piani/?", status: 308, headers: { Location: "/" } },
       // One address per page: no trailing slash, no `.html`.

@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { it } from "./it";
 import { OG_HEIGHT, OG_WIDTH } from "./og";
-import { absolute, APP_URL, PRODUCT_KEYS } from "./site";
+import { ctaHref, ctaLabel } from "./pages/cta";
+import { absolute, PRODUCT_KEYS } from "./site";
 
 /** The built files a page links to (Vite manifest): one stylesheet, the board player when a page shows a board. */
 export interface Assets {
@@ -74,8 +75,8 @@ function SiteHeader() {
             </button>
           </li>
           <li>
-            <a className="primary" href={APP_URL}>
-              {it.cta.start}
+            <a className="primary" href={ctaHref()}>
+              {ctaLabel()}
             </a>
           </li>
         </ul>
