@@ -5,7 +5,8 @@
 > `PIANO_BETA_PUBBLICA.md`: termini, accesso con link via email, provenienza `?da=`, diritti `beta` e sito senza prezzi restano;
 > cambia **chi entra**. Corsia 8 di `ROADMAP.md` §0.
 > Blocco 1 (database) fatto il 04/12: migrazione `20261204150000_beta_invite.sql`, test `zz_beta_invite.sql`; scelte in R5bis–R5quater e §4–5.
-> In produzione dal 04/12 in modalità `invite`. Blocco 2 (app) fatto il 04/12: §6.
+> In produzione dal 04/12 (tornato in modalità `open` finché il blocco 2 non è pubblicato). Blocco 2 (app) fatto il 04/12: §6.
+> Blocco 1bis (richieste dal sito) scritto il 05/12, non ancora in produzione: §10, «Come è stato fatto».
 > Riferimenti: `BETA_ADMIN.md` (tester, coorti, dashboard), `PIANO_SITO.md`, `STATO.md` del 04/12.
 
 ---
@@ -308,10 +309,23 @@ del sito, non una chiave di Supabase. Nel database non arriva mai l'IP in chiaro
 4. Nessun IP in chiaro nel database; le impronte spariscono dopo 24 ore.
 5. Informativa con «Richiesta d'invito»; `TERMS_VERSION` alzata.
 
+### Come è stato fatto (blocco 1bis, 05/12)
+- `request_invite` non solleva errori per i limiti: risponde `{ ok: false, limited: true }` (il server del sito mostra «Riprova
+  più tardi»); con un indirizzo già invitato risponde `{ ok: true }` senza creare righe. Errori solo per dati non validi
+  (informativa mancante, email, impronta che non è un esadecimale di 64 caratteri, ruolo o categoria fuori elenco).
+- L'impronta conta solo per le richieste accettate (una riga in `invite_request_hits`); `private.beta_refresh`, ogni ora,
+  cancella quelle di più di 24 ore.
+- `admin_waitlist` restituisce `kind` (`account` o `site`) e `fromSite`; una richiesta dal sito con la stessa email di una riga
+  dell'app compare una volta sola, come riga dell'account. `admin_invite`, `admin_waitlist_invite` e `admin_request_invite`
+  segnano «invitato» sia la riga dell'account sia la richiesta dal sito (`private.mark_invited`).
+- In più rispetto alla tabella: `admin_request_delete(email)` (cancellazione chiesta dall'interessato, R22) e
+  `admin_request_cap(n)` (il limite orario dalla dashboard); `admin_beta_settings` dà anche `requestCap` e conta in `waiting`
+  ogni indirizzo una volta.
+
 ### Blocchi aggiornati
 - **1** (database): fatto, in produzione dal 04/12.
 - **1bis** (database, dopo l'1): `invite_requests`, limiti, `request_invite`, unione nella lista dell'admin, `my_access` che vede le
-  richieste dal sito.
+  richieste dal sito. Scritto (migrazione `20261205090000_invite_requests.sql`, test `zz_beta_requests.sql`), da applicare.
 - **2** (app): fatto il 04/12 (§6), prima dell'1bis perché pronto. Restano, con l'1bis: «Invita» che manda l'email d'accesso,
   «Rimanda l'invito» e le richieste dal sito nella lista della dashboard.
 - **3** (sito e testi): come sopra, più la pagina `/invito` con il modulo e `POST /invito`; il modello «Magic Link» riscritto.
