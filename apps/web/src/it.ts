@@ -142,6 +142,9 @@ export const it = {
   suiteMark: "Football",
   payoff: "La settimana, la lavagna, la partita. Una trama sola.",
   loginIntro: "Accedi per ritrovare settimana, partite e lavagne della squadra su ogni dispositivo.",
+  /** While the beta is on invitation (docs/BETA_INVITO.md); with `access_mode = 'open'` this line goes. */
+  loginInvite: "Trama è in beta su invito: entra con l'email a cui è arrivato l'invito. Non ce l'hai?",
+  loginInviteLink: "Chiedi l'invito",
   /** Navigation of the suite: one app, a section per module. */
   nav: {
     label: "Prodotti della suite",
@@ -2181,8 +2184,16 @@ export const it = {
     inviteCohortInvalid: "Coorte non valida: minuscole, cifre e trattini, fino a 30 caratteri.",
     inviteNote: "Nota",
     inviteAdd: "Aggiungi agli invitati",
-    inviteAdded: (added: number, existing: number) =>
-      `${added === 1 ? "1 invito aggiunto" : `${added} inviti aggiunti`}${existing ? `, ${existing} c'erano già` : ""}.`,
+    inviteAdded: (added: number, existing: number, sent = false) =>
+      `${added === 1 ? "1 invito aggiunto" : `${added} inviti aggiunti`}${sent ? " e mandato per email" : ""}${existing ? `, ${existing} c'erano già` : ""}.`,
+    inviteSendNow: "Manda subito l'email d'accesso",
+    inviteSent: (email: string) => `Email d'accesso mandata a ${email}.`,
+    inviteSendError: (msg: string) =>
+      `Invito salvato, ma l'email non è partita: ${msg}. Riprova con «Rimanda l'invito».`,
+    inviteSendFailed: (list: string) => `Inviti salvati; l'email non è partita per: ${list}. Usa «Rimanda l'invito».`,
+    inviteResend: "Rimanda l'invito",
+    inviteCopyLink: "Copia il link",
+    inviteLinkCopied: "Link copiato: tramafootball.app/?da=invito.",
     inviteInvalid: (list: string) => `Indirizzi non validi: ${list}.`,
     inviteNone: "Nessun invitato.",
     inviteRemove: "Togli",
@@ -2200,7 +2211,18 @@ export const it = {
     waitAllCategories: "Tutte le categorie",
     waitCohort: "Coorte per gli inviti dalla lista",
     waitInvite: "Invita",
-    waitInvited: (email: string) => `${email} invitato: entra al prossimo accesso.`,
+    waitInvited: (email: string) => `${email} invitato: email d'accesso mandata.`,
+    waitFromSite: "dal sito",
+    waitFromApp: "dall'app",
+    waitFromBoth: "dall'app e dal sito",
+    waitDelete: "Cancella",
+    waitDeleteConfirm: (email: string) =>
+      `Cancellare la richiesta di ${email}? Usalo quando la persona chiede di togliere i suoi dati.`,
+    waitDeleted: "Richiesta cancellata.",
+    requestCap: "Richieste dal sito all'ora, in tutto",
+    requestCapHint: "Oltre il limite il modulo chiede di riprovare tra un'ora. Si salva uscendo dal campo.",
+    requestCapInvalid: "Scrivi un numero tra 0 e 10.000.",
+    requestCapSaved: "Limite salvato.",
     waitDismiss: "Scarta",
     waitDismissed: "Richiesta scartata.",
     waitStates: { waiting: "in attesa", invited: "invitato", dismissed: "scartato" },

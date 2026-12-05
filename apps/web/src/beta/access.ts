@@ -39,7 +39,12 @@ export interface Invite {
 }
 
 export interface WaitRow {
-  userId: string;
+  /** `account`: asked from the app (has a user); `site`: asked from the site without an account (docs/BETA_INVITO.md §10). */
+  kind: "account" | "site";
+  /** Null for a request from the site. */
+  userId: string | null;
+  /** An account row whose address also asked from the site. */
+  fromSite: boolean;
   email: string;
   role: WaitRole | null;
   category: WaitCategory | null;
@@ -63,6 +68,9 @@ export function parseEmails(text: string): { valid: string[]; invalid: string[] 
   }
   return { valid, invalid };
 }
+
+/** The link to send with an invitation: the app with the origin `invito` (what counts is the address, not the link). */
+export const INVITE_LINK = "https://tramafootball.app/?da=invito";
 
 /** A cohort name as the database accepts it (`ondata-1`). */
 export const validCohort = (c: string): boolean => /^[a-z0-9][a-z0-9-]{0,29}$/.test(c);

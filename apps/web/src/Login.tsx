@@ -9,6 +9,7 @@ import { lazy, Suspense, useState } from "react";
 import { it } from "./it";
 import { chromeIntent, inAppBrowser } from "./login/inAppBrowser";
 import { EmailSignIn } from "./login/EmailSignIn";
+import { SITE_URL } from "./modules/board/library";
 import { useSession } from "./session";
 
 /** The pitch and its action load after the page: the button is there before the board engine. */
@@ -58,6 +59,13 @@ export function Login() {
           <Wordmark name={it.suite} sub={it.suiteMark} label={`${it.suite} ${it.suiteMark}`} />
           <Payoff>{it.payoff}</Payoff>
           <EntryText>{it.loginIntro}</EntryText>
+          {/* The beta is on invitation (docs/BETA_INVITO.md): who has none asks on the site, without an account. */}
+          <EntryText>
+            {it.loginInvite}{" "}
+            <a href={`${SITE_URL || "https://tramafootball.com"}/invito`} target="_blank" rel="noreferrer">
+              {it.loginInviteLink}
+            </a>
+          </EntryText>
           {reason && <Notice tone="error">{it.signInError(reason)}</Notice>}
           {inApp ? (
             <div className="stack">

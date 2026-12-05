@@ -172,7 +172,8 @@ export async function adminBetaSettings(): Promise<BetaSettings> {
       accessMode: "invite",
       invites: 3,
       invitesUsed: 1,
-      waiting: 2,
+      waiting: 3,
+      requestCap: 30,
     };
   return rpc<BetaSettings>(supabase, "admin_beta_settings");
 }
