@@ -89,7 +89,7 @@ const CONDENSED_OK = [
   ".tu-week-day-today",
   // The mark.
   ".tu-rail-mark",
-  ".wordmark",
+  ".tu-wordmark",
   // Numbers and labels drawn on the pitch (SVG of the board and its thumbnails).
   "svg text",
   // In the player: phase number and clock.
