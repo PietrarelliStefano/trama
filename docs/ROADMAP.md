@@ -37,6 +37,7 @@ che tocca quella parte. Si lavora su **sei corsie parallele** (più la corsia 7,
 **Ondate.**
 1. **Ondata 1 (dicembre 2026 – gennaio 2027):** 10–15 allenatori e analisti dell'agonistica invitati da Stefano (coorte `ondata-1`).
    Prima di invitarli: corsia 8 blocchi 1–2, prova del percorso d'accesso con il telefono, revisione del consulente sui testi legali.
+   (07/12: Stefano invita senza la prova dal telefono e senza la revisione del consulente, che resta da fare prima dell'ondata 2; `STATO.md`.)
 2. **Ondata 2 (febbraio – marzo 2027):** inviti dalla lista d'attesa (coorte `ondata-2`), scelti tra chi allena o analizza
    nell'agonistica; social attivi (corsia 9). `access_mode` resta `invite` salvo decisione di Stefano.
 3. **Decisione entro il 31/03/2027:** commercializzare (società, prezzi: corsia 4 riparte da V6), proseguire gratis, o spegnere.
