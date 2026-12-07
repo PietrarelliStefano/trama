@@ -26,6 +26,7 @@ const read = (file) => readFileSync(join(dir, file), "utf8");
 
 const wanted = {
   mailer_otp_length: 6,
+  mailer_otp_exp: 86400, // 24 hours: invitations are often opened the next day
   mailer_subjects_magic_link: "Il tuo accesso a Trama",
   mailer_templates_magic_link_content: read("accesso.html"),
   mailer_subjects_confirmation: "Il tuo invito a Trama: conferma la tua email ed entra",
