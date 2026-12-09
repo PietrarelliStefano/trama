@@ -46,11 +46,11 @@ x.save(); x.font = "800 118px 'Barlow Condensed Italic'";
 let px = 60; for (const w of ['PERCHÉ', 'LA', 'LAZIO']) {
   const ww = x.measureText(w).width;
   if (w === 'LAZIO' && variant === 'celeste') { // white word on a navy band, so it reads on the light background
-    x.fillStyle = NAVY; x.beginPath(); x.moveTo(px - 14, 990); x.lineTo(px + ww + 34, 990); x.lineTo(px + ww + 14, 1114); x.lineTo(px - 34, 1114); x.fill();
+    x.fillStyle = NAVY; x.beginPath(); x.moveTo(px - 14, 984); x.lineTo(px + ww + 30, 984); x.lineTo(px + ww + 12, 1102); x.lineTo(px - 32, 1102); x.fill();
   }
   x.fillStyle = w === 'LAZIO' ? P.hi : P.title; x.fillText(w, px, 1090); px += x.measureText(w + ' ').width;
 }
-x.fillStyle = P.title; x.fillText('NON PERDE MAI?', 60, 1200);
+x.fillStyle = P.title; x.fillText('NON PERDE MAI?', 60, 1222);
 x.restore();
 
 // i tre motivi del reel, come icone
