@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { createCanvas } from '@napi-rs/canvas';
 import { W, H, C, Segment, board, docLen, startOf, drawBoard, mark, fadeIn, render } from './lib.ts';
+import { frameAll } from './fit.ts';
 
 type Pos = Record<string, { x: number; y: number }>;
 type Sub = [number, number, string, string]; // start, end, text, highlighted words
@@ -249,16 +250,30 @@ async function go(name: string, segs: Segment[], peeks: number[], voice: string)
 if (which === 'all' || which === 'lazio') await go('lazio', lazio, [1.5, 4.4, 8.5, 12.5, 16, 20.5, 23, 26.5, 31], 'voci/lazio.mp3');
 if (which === 'all' || which === 'manifesto') await go('manifesto', manifesto, [1.0, 4.3, 7.5, 11.5, 16.5, 21, 26], 'voci/manifesto.mp3');
 
-// covers 9:16 for the reels: same look as the grid covers
-function reelCover(file: string, series: string, words: string, hi: string, doc: any, t: number) {
+// covers 9:16 for the reels: title on its own band, the board below framed so nothing is cut;
+// everything that matters sits inside the 3:4 crop of the grid (y 240–1680)
+function reelCover(file: string, series: string, words: string, hi: string, src: any, drop: string[] = []) {
+  const doc = JSON.parse(JSON.stringify(src));
+  // cover: only the core of the action, no written labels on the pitch
+  doc.entities = doc.entities.filter((e: any) => !drop.includes(e.id));
+  doc.phases.forEach((p: any) => { drop.forEach((d) => delete p.positions[d]); p.annotations = (p.annotations ?? []).filter((a: any) => a.type !== 'text'); });
+  const box = { x: 0, y: 820, w: W, h: 820 };
+  frameAll(doc, box, 8);
   const c = createCanvas(W, H); const x: any = c.getContext('2d'); x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
-  drawBoard(x, doc, t, { x: 0, y: 0, w: W, h: H });
-  const g = x.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, 'rgba(10,12,13,0.92)'); g.addColorStop(0.65, 'rgba(10,12,13,0.5)'); g.addColorStop(1, 'rgba(10,12,13,0)');
-  x.fillStyle = g; x.fillRect(0, 0, W, 900);
-  chip(x, series, C.amber, 60, 300);
-  bigTitle(x, words, hi, 520, 150);
-  mark(x, 60, H - 330, 38);
+  drawBoard(x, doc, docLen(doc), box);
+  chip(x, series, C.amber, 60, 290);
+  mark(x, W - 230, 292, 36);
+  bigTitle(x, words, hi, 480, 140);
   fs.writeFileSync(`out/${file}`, c.toBuffer('image/png'));
 }
-reelCover('copertina-reel-lazio.png', 'Come gioca', 'Perché la Lazio non perde mai?', 'Lazio', lz1, docLen(lz1) - 0.2);
-reelCover('copertina-reel-manifesto.png', 'Match analyst FIGC', 'Cosa guarda un match analyst?', 'match analyst', mf1, docLen(mf1) - 0.2);
+// Lazio: dedicated scene with clear spacing (tight marking, but no discs touching)
+const lzCover = prep(board([...B(['4', '5', '6', '8']), ...A(['9', '8', '10', '6']), { id: 'ball' }], [
+  { hold: 1, pos: { b4: { x: 93, y: 23 }, b5: { x: 93, y: 45 }, b6: { x: 87, y: 29 }, b8: { x: 85, y: 47 }, a9: { x: 90, y: 17 }, a8: { x: 82, y: 33.5 }, a10: { x: 80, y: 44 }, a6: { x: 73, y: 35 }, ball: { x: 82.7, y: 33.5 } },
+    ball: { type: 'carry', owner: 'a8' },
+    ann: [
+      { id: 'rec', type: 'zone', shape: 'ellipse', points: [{ x: 77, y: 28 }, { x: 87, y: 39 }], fill: C.amber, opacity: 0.28, border: C.amber },
+      { id: 'go', type: 'arrow', style: 'dribble', from: { x: 83.5, y: 33.5 }, to: { x: 96, y: 35 } },
+    ] },
+]), null, LAZIO);
+reelCover('copertina-reel-lazio.png', 'Come gioca', 'Perché la Lazio non perde mai?', 'Lazio', lzCover);
+reelCover('copertina-reel-manifesto.png', 'Match analyst FIGC', 'Cosa guarda un match analyst?', 'match analyst', mf1, ['a7', 'a11']);

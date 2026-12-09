@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { createCanvas } from '@napi-rs/canvas';
 import { W, C, board, drawBoard, text, mark } from './lib.ts';
+import { frameAll } from './fit.ts';
 
 const HS = 1350;
 const FRO = { a: ['#F2D23C', '#0B2239'] as [string, string], b: ['#3F7FE0', '#FFFFFF'] as [string, string] }; // Frosinone giallo, avversario azzurro
@@ -31,49 +32,45 @@ function title(ctx: any, words: string, hi: string, y: number, size: number) {
 function slide(n: number, words: string, hi: string, body: string, doc?: any, boardY = 640, extra?: (ctx: any) => void) {
   const c = createCanvas(W, HS); const x: any = c.getContext('2d'); x.fillStyle = C.bg; x.fillRect(0, 0, W, HS);
   if (doc) {
-    drawBoard(x, doc, 99, { x: 0, y: boardY, w: W, h: HS - boardY });
-    const g = x.createLinearGradient(0, boardY - 2, 0, boardY + 120); g.addColorStop(0, 'rgba(17,18,19,1)'); g.addColorStop(1, 'rgba(17,18,19,0)');
-    x.fillStyle = g; x.fillRect(0, boardY - 2, W, 122);
+    const box = { x: 0, y: boardY, w: W, h: HS - 110 - boardY };
+    const d = JSON.parse(JSON.stringify(doc)); frameAll(d, box, 8);
+    drawBoard(x, d, 99, box);
   }
   chip(x, 'Il segreto del Frosinone', C.amber, 60, 64);
   x.save(); x.font = "800 36px 'Barlow Condensed'"; x.fillStyle = C.muted; x.fillText(`${n}/8`, W - 120, 102); x.restore();
   const yEnd = title(x, words, hi, 230, 104);
   if (body) text(x, body, 60, yEnd + 90, "500 40px Inter", C.soft, 960, 1.35);
   extra?.(x);
-  mark(x, W - 200, HS - 84, 30);
+  mark(x, 60, HS - 80, 30);
   fs.writeFileSync(`out/frosinone-${n}.png`, c.toBuffer('image/png'));
 }
 
 const camHigh = { x: 56, y: 6, w: 50, h: 56 };
 // riaggressione: palla persa, in quattro sul portatore
 const re = prep(board([...A(['6', '8', '9', '10', '7', '11']), ...B(['6', '8', '2', '3']), { id: 'ball' }], [
-  { hold: 1, pos: { b6: { x: 82, y: 34 }, a8: { x: 86.5, y: 29 }, a10: { x: 86, y: 40 }, a6: { x: 77, y: 31 }, a9: { x: 79, y: 39.5 }, a7: { x: 92, y: 14 }, a11: { x: 92, y: 54 },
-    b8: { x: 74, y: 48 }, b2: { x: 76, y: 16 }, b3: { x: 72, y: 56 }, ball: { x: 82.6, y: 34 } }, ball: { type: 'carry', owner: 'b6' },
+  { hold: 1, pos: { b6: { x: 82, y: 34 }, a8: { x: 88, y: 28 }, a10: { x: 87.5, y: 41 }, a6: { x: 75.5, y: 30 }, a9: { x: 77.5, y: 41 }, a7: { x: 92, y: 14 }, a11: { x: 92, y: 54 },
+    b8: { x: 74, y: 48 }, b2: { x: 76, y: 16 }, b3: { x: 72, y: 56 }, ball: { x: 80.6, y: 34 } }, ball: { type: 'carry', owner: 'b6' },
     ann: [
-      { id: 'z', type: 'zone', shape: 'ellipse', points: [{ x: 75, y: 27 }, { x: 89, y: 42 }], fill: C.amber, opacity: 0.25, border: C.amber },
-      { id: 'q1', type: 'arrow', style: 'press', from: { x: 86.5, y: 29 }, to: { x: 83.6, y: 32.4 } },
-      { id: 'q2', type: 'arrow', style: 'press', from: { x: 86, y: 40 }, to: { x: 83.5, y: 36 } },
-      { id: 'q3', type: 'arrow', style: 'press', from: { x: 77, y: 31 }, to: { x: 80.6, y: 33 } },
-      { id: 'q4', type: 'arrow', style: 'press', from: { x: 79, y: 39.5 }, to: { x: 81, y: 36.2 } },
+      { id: 'z', type: 'zone', shape: 'ellipse', points: [{ x: 73, y: 25 }, { x: 91, y: 44 }], fill: C.amber, opacity: 0.25, border: C.amber },
+      { id: 'q1', type: 'arrow', style: 'press', from: { x: 86.6, y: 29.6 }, to: { x: 85.4, y: 31.2 } },
+      { id: 'q2', type: 'arrow', style: 'press', from: { x: 86.2, y: 39.6 }, to: { x: 85.2, y: 37.4 } },
+      { id: 'q3', type: 'arrow', style: 'press', from: { x: 77.2, y: 31 }, to: { x: 79.4, y: 32.4 } },
+      { id: 'q4', type: 'arrow', style: 'press', from: { x: 78.6, y: 39.4 }, to: { x: 80.2, y: 36.6 } },
       { id: 'c1', type: 'line', points: [{ x: 92, y: 14 }, { x: 78, y: 18 }], style: 'dashed', color: '#FFFFFF', width: 0.3 },
       { id: 'c2', type: 'line', points: [{ x: 92, y: 54 }, { x: 76, y: 50 }], style: 'dashed', color: '#FFFFFF', width: 0.3 },
     ] },
 ]), camHigh);
 
-// 1 · copertina (stessa grafica delle copertine della griglia, in 4:5)
+// 1 · copertina: titolo sulla sua fascia, lavagna sotto inquadrata su tutto, piè di pagina con marchio e «scorri»
 {
   const c = createCanvas(W, HS); const x: any = c.getContext('2d'); x.fillStyle = C.bg; x.fillRect(0, 0, W, HS);
-  // same scene moved 18 m back, so the action sits below the title
-  const shift = (o: any): any => Array.isArray(o) ? o.map(shift) : o && typeof o === 'object'
-    ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, k === 'x' && typeof v === 'number' ? v - 18 : shift(v)])) : o;
-  const rc = JSON.parse(JSON.stringify(re)); rc.phases = rc.phases.map((p: any) => ({ ...shift(p), camera: { mode: 'frame', x: 38, y: 10, w: 58, h: 48 } }));
-  drawBoard(x, rc, 99, { x: 0, y: 0, w: W, h: HS });
-  const g = x.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, 'rgba(10,12,13,0.92)'); g.addColorStop(0.6, 'rgba(10,12,13,0.55)'); g.addColorStop(1, 'rgba(10,12,13,0)');
-  x.fillStyle = g; x.fillRect(0, 0, W, 760);
-  chip(x, 'Il segreto', C.amber, 56, 70);
-  title(x, "4 gol all'Inter: il segreto del Frosinone", 'Frosinone', 280, 140);
-  x.save(); x.font = "800 34px 'Barlow Condensed'"; x.fillStyle = '#FFFFFF'; x.fillText('SCORRI', W - 160, HS - 70); x.restore();
-  mark(x, 56, HS - 96, 38);
+  const box = { x: 0, y: 560, w: W, h: 680 };
+  const d = JSON.parse(JSON.stringify(re)); frameAll(d, box, 8);
+  drawBoard(x, d, 99, box);
+  chip(x, 'Il segreto', C.amber, 60, 60);
+  title(x, "4 gol all'Inter: il segreto del Frosinone", 'Frosinone', 220, 118);
+  mark(x, 60, HS - 82, 34);
+  x.save(); x.font = "800 34px 'Barlow Condensed'"; x.fillStyle = '#FFFFFF'; x.fillText('SCORRI', W - 160, HS - 50); x.restore();
   fs.writeFileSync('out/frosinone-1.png', c.toBuffer('image/png'));
 }
 
@@ -92,12 +89,12 @@ slide(3, 'Sulla carta un 4-2-3-1.', '4-2-3-1', 'Ma Alvini avverte: «Si costruis
 
 // 4 · PPDA: pressing sulla costruzione avversaria
 const ppda = prep(board([...A(['9', '10', '7', '11', '6', '8']), ...B(['1', '4', '5', '2', '3', '6']), { id: 'ball' }], [
-  { hold: 1, pos: { b1: { x: 101, y: 34 }, b4: { x: 94, y: 25 }, b5: { x: 94, y: 43 }, b2: { x: 89, y: 9 }, b3: { x: 89, y: 59 }, b6: { x: 85, y: 34 },
-    a9: { x: 96.5, y: 29 }, a10: { x: 87.5, y: 34.5 }, a7: { x: 91, y: 12 }, a11: { x: 91, y: 56 }, a6: { x: 80, y: 28 }, a8: { x: 80, y: 41 }, ball: { x: 94.6, y: 25 } }, ball: { type: 'carry', owner: 'b4' },
+  { hold: 1, pos: { b1: { x: 101, y: 34 }, b4: { x: 94, y: 24 }, b5: { x: 94, y: 44 }, b2: { x: 87, y: 7 }, b3: { x: 87, y: 61 }, b6: { x: 84, y: 34 },
+    a9: { x: 98, y: 29 }, a10: { x: 89, y: 37 }, a7: { x: 93, y: 15 }, a11: { x: 93, y: 53 }, a6: { x: 78, y: 27 }, a8: { x: 78, y: 42 }, ball: { x: 94.7, y: 24 } }, ball: { type: 'carry', owner: 'b4' },
     ann: [
-      { id: 'p1', type: 'arrow', style: 'press', from: { x: 99, y: 31 }, to: { x: 95.6, y: 26.4 } },
-      { id: 'x1', type: 'line', points: [{ x: 94, y: 25 }, { x: 89, y: 9 }], style: 'dashed', color: '#F2615C', width: 0.3 },
-      { id: 'x2', type: 'line', points: [{ x: 94, y: 25 }, { x: 85, y: 34 }], style: 'dashed', color: '#F2615C', width: 0.3 },
+      { id: 'p1', type: 'arrow', style: 'press', from: { x: 98, y: 29 }, to: { x: 95.5, y: 25.6 } },
+      { id: 'x1', type: 'line', points: [{ x: 94, y: 24 }, { x: 87, y: 7 }], style: 'dashed', color: '#F2615C', width: 0.3 },
+      { id: 'x2', type: 'line', points: [{ x: 94, y: 24 }, { x: 84, y: 34 }], style: 'dashed', color: '#F2615C', width: 0.3 },
     ] },
 ]), camHigh);
 slide(4, 'Primo in Serie A per PPDA.', 'PPDA', 'Il PPDA conta quanti passaggi lasci fare all’avversario prima di intervenire. Più è basso, più pressi. A novembre nessuno in Serie A ne concedeva meno.', ppda, 700);
@@ -129,7 +126,6 @@ slide(7, 'Il prezzo: da 4-1 a 4-4.', 'prezzo', 'Contro l’Inter era avanti di t
 // 8 · chiusura
 slide(8, 'E tu? Pressing alto o blocco medio?', 'tu?', 'Scrivilo nei commenti e salva il carosello: ti serve quando prepari la settimana.', undefined, 0, (x) => {
   chip(x, 'Salvalo', C.amber, 60, 1000);
-  text(x, 'Lavagne fatte con Trama Board', 60, 1220, "500 34px Inter", C.muted);
-  mark(x, 60, 1240, 40);
+  text(x, 'Lavagne fatte con Trama Board', 60, 1200, "500 34px Inter", C.muted);
 });
 console.log('ok');
