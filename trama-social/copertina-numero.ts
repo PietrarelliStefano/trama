@@ -22,8 +22,13 @@ function drawIcon(ctx: any, nodes: [string, any][], x: number, y: number, size: 
 }
 
 const CELESTE = '#8FD3F4', NAVY = '#0B2239';
+const variant = process.argv[2] ?? 'celeste';
+const P = variant === 'celeste'
+  ? { bg: CELESTE, num: NAVY, word: NAVY, sub: '#1E4E7A', title: NAVY, hi: '#FFFFFF', ring: NAVY, icon: NAVY, label: NAVY, chipText: '#0F1215' }
+  : { bg: '#2E7D3E', num: CELESTE, word: '#FFFFFF', sub: CELESTE, title: '#FFFFFF', hi: CELESTE, ring: CELESTE, icon: '#FFFFFF', label: '#FFFFFF', chipText: '#0F1215' };
 const c = createCanvas(W, H); const x: any = c.getContext('2d');
-x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+x.fillStyle = P.bg; x.fillRect(0, 0, W, H);
+if (variant === 'prato') { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)'; x.fillRect(0, i * 160, W, 160); } }
 
 // chip + marchio (dentro il ritaglio 3:4 della griglia, y 240–1680)
 x.save(); x.font = "800 40px 'Barlow Condensed'"; const s = 'COME GIOCA'; const cw = x.measureText(s).width + 38;
@@ -32,25 +37,31 @@ x.fillStyle = '#0F1215'; x.fillText(s, 77, 331); x.restore();
 mark(x, W - 230, 292, 36);
 
 // il numero
-x.save(); x.font = "800 620px 'Barlow Condensed Italic'"; x.fillStyle = CELESTE; x.fillText('0', 40, 930); x.restore();
-x.save(); x.font = "800 150px 'Barlow Condensed Italic'"; x.fillStyle = '#FFFFFF'; x.fillText('SCONFITTE', 360, 700); x.restore();
-x.save(); x.font = "700 56px Inter"; x.fillStyle = CELESTE; x.fillText('in 14 giornate', 366, 790); x.restore();
+x.save(); x.font = "800 620px 'Barlow Condensed Italic'"; x.fillStyle = P.num; x.fillText('0', 40, 930); x.restore();
+x.save(); x.font = "800 150px 'Barlow Condensed Italic'"; x.fillStyle = P.word; x.fillText('SCONFITTE', 360, 700); x.restore();
+x.save(); x.font = "700 56px Inter"; x.fillStyle = P.sub; x.fillText('in 14 giornate', 366, 790); x.restore();
 
 // titolo
 x.save(); x.font = "800 118px 'Barlow Condensed Italic'";
-let px = 60; for (const w of ['PERCHÉ', 'LA', 'LAZIO']) { x.fillStyle = w === 'LAZIO' ? CELESTE : '#FFFFFF'; x.fillText(w, px, 1090); px += x.measureText(w + ' ').width; }
-x.fillStyle = '#FFFFFF'; x.fillText('NON PERDE MAI?', 60, 1200);
+let px = 60; for (const w of ['PERCHÉ', 'LA', 'LAZIO']) {
+  const ww = x.measureText(w).width;
+  if (w === 'LAZIO' && variant === 'celeste') { // white word on a navy band, so it reads on the light background
+    x.fillStyle = NAVY; x.beginPath(); x.moveTo(px - 14, 990); x.lineTo(px + ww + 34, 990); x.lineTo(px + ww + 14, 1114); x.lineTo(px - 34, 1114); x.fill();
+  }
+  x.fillStyle = w === 'LAZIO' ? P.hi : P.title; x.fillText(w, px, 1090); px += x.measureText(w + ' ').width;
+}
+x.fillStyle = P.title; x.fillText('NON PERDE MAI?', 60, 1200);
 x.restore();
 
 // i tre motivi del reel, come icone
 const items: [string, string[]][] = [['zap', ['NON', 'ASPETTA']], ['shuffle', ['NESSUN', 'POSTO FISSO']], ['users', ['SEGNANO', 'IN TANTI']]];
 for (let i = 0; i < 3; i++) {
   const cx = 60 + i * 340, top = 1310;
-  x.save(); x.strokeStyle = CELESTE; x.lineWidth = 5; x.beginPath(); x.arc(cx + 80, top + 80, 74, 0, Math.PI * 2); x.stroke(); x.restore();
-  drawIcon(x, await icon(items[i]![0]), cx + 80 - 44, top + 80 - 44, 88, '#FFFFFF');
-  x.save(); x.font = "800 50px 'Barlow Condensed'"; x.fillStyle = '#FFFFFF';
+  x.save(); x.strokeStyle = P.ring; x.lineWidth = 5; x.beginPath(); x.arc(cx + 80, top + 80, 74, 0, Math.PI * 2); x.stroke(); x.restore();
+  drawIcon(x, await icon(items[i]![0]), cx + 80 - 44, top + 80 - 44, 88, P.icon);
+  x.save(); x.font = "800 50px 'Barlow Condensed'"; x.fillStyle = P.label;
   x.textAlign = 'center'; items[i]![1].forEach((l, k) => x.fillText(l, cx + 80, top + 222 + k * 50)); x.restore();
 }
 
-fs.writeFileSync('out/copertina-reel-lazio-numero.png', c.toBuffer('image/png'));
+fs.writeFileSync(`out/copertina-reel-lazio-${variant}.png`, c.toBuffer('image/png'));
 console.log('ok');
