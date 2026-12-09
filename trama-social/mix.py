@@ -24,11 +24,15 @@ if vo:
     graph.append(f"{''.join(vo)}amix=inputs={len(vo)}:normalize=0,apad,atrim=0:{T},asplit=3[voice][key1][key2]")
 else:  # no voice (R2, R5): silent voice bus, so effects and music are not ducked
     graph.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{T},asplit=3[voice][key1][key2]")
-graph.append(f"{''.join(fx)}amix=inputs={len(fx)}:normalize=0,apad,atrim=0:{T}[fxraw]")
+if fx:
+    graph.append(f"{''.join(fx)}amix=inputs={len(fx)}:normalize=0,apad,atrim=0:{T}[fxraw]")
+else:  # no effects (reels with voice and music only)
+    graph.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{T}[fxraw]")
 graph.append("[fxraw][key1]sidechaincompress=threshold=0.03:ratio=4:attack=5:release=250[fx]")
 if music:
     m = len(ev['ev']) + 1
-    inputs += ['-i', music]
+    import os
+    inputs += ['-ss', os.environ.get('MUSIC_SS', '0'), '-i', music]
     graph.append(f"[{m}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{T},volume=0.3,afade=t=out:st={T-1.5}:d=1.5[mraw]")
     graph.append("[mraw][key2]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[mu]")
     graph.append("[voice][fx][mu]amix=inputs=3:normalize=0[pre]")
