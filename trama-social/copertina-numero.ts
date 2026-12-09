@@ -1,7 +1,25 @@
 // Copertina «numero + colori della squadra»: il dato enorme come gancio, i colori del club al posto dello stemma.
 import fs from 'node:fs';
 import { createCanvas } from '@napi-rs/canvas';
-import { W, H, C, board, drawBoard, mark } from './lib.ts';
+import { W, H, C, mark } from './lib.ts';
+import { Path2D } from '@napi-rs/canvas';
+const LUCIDE = '/home/claude/tw/node_modules/.pnpm/lucide-react@1.66.0_@types+react@18.3.31_react@18.3.1/node_modules/lucide-react/dist/esm/icons';
+async function icon(name: string) { return (await import(`${LUCIDE}/${name}.mjs`)).__iconData.node as [string, any][]; }
+// draws a lucide icon (24×24 stroke icon) at x,y with the given size and colour
+function drawIcon(ctx: any, nodes: [string, any][], x: number, y: number, size: number, color: string) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(size / 24, size / 24);
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.fillStyle = 'transparent';
+  for (const [tag, a] of nodes) {
+    ctx.beginPath();
+    if (tag === 'path') { ctx.stroke(new Path2D(a.d)); continue; }
+    if (tag === 'circle') ctx.arc(+a.cx, +a.cy, +a.r, 0, Math.PI * 2);
+    if (tag === 'line') { ctx.moveTo(+a.x1, +a.y1); ctx.lineTo(+a.x2, +a.y2); }
+    if (tag === 'rect') ctx.rect(+a.x, +a.y, +a.width, +a.height);
+    if (tag === 'polyline' || tag === 'polygon') { const pts = a.points.trim().split(/[\s,]+/).map(Number); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); if (tag === 'polygon') ctx.closePath(); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
 const CELESTE = '#8FD3F4', NAVY = '#0B2239';
 const c = createCanvas(W, H); const x: any = c.getContext('2d');
@@ -24,19 +42,15 @@ let px = 60; for (const w of ['PERCHÉ', 'LA', 'LAZIO']) { x.fillStyle = w === '
 x.fillStyle = '#FFFFFF'; x.fillText('NON PERDE MAI?', 60, 1200);
 x.restore();
 
-// striscia di campo: in due sul portatore, nei colori biancocelesti
-const box = { x: 0, y: 1290, w: W, h: 380 };
-const doc: any = board([{ id: 'b6', team: 'B', label: '6' }, { id: 'a8', team: 'A', label: '8' }, { id: 'a9', team: 'A', label: '9' }], [{ hold: 1, pos: { b6: { x: 72, y: 34 }, a8: { x: 72, y: 22 }, a9: { x: 72, y: 46 } },
-  ann: [
-    { id: 'r', type: 'zone', shape: 'ellipse', points: [{ x: 68.6, y: 30.6 }, { x: 75.4, y: 37.4 }], fill: C.amber, opacity: 0.28, border: C.amber },
-    { id: 'p1', type: 'arrow', style: 'press', from: { x: 72, y: 24.2 }, to: { x: 72, y: 29.6 } },
-    { id: 'p2', type: 'arrow', style: 'press', from: { x: 72, y: 43.8 }, to: { x: 72, y: 38.4 } },
-  ] }]);
-doc.pitch.surface = 'stripes'; doc.pitch.marks = 'none'; doc.settings.playerSize = 'l';
-doc.teams = [{ id: 'A', name: 'A', primary: CELESTE, secondary: CELESTE, text: NAVY }, { id: 'B', name: 'B', primary: '#E04A3F', secondary: '#E04A3F', text: '#FFFFFF' }];
-const hh = 40, ww = hh * (box.h / box.w);
-doc.phases[0].camera = { mode: 'frame', x: 72 - ww / 2, y: 34 - hh / 2, w: ww, h: hh };
-drawBoard(x, doc, 99, box);
+// i tre motivi del reel, come icone
+const items: [string, string[]][] = [['zap', ['NON', 'ASPETTA']], ['shuffle', ['NESSUN', 'POSTO FISSO']], ['users', ['SEGNANO', 'IN TANTI']]];
+for (let i = 0; i < 3; i++) {
+  const cx = 60 + i * 340, top = 1310;
+  x.save(); x.strokeStyle = CELESTE; x.lineWidth = 5; x.beginPath(); x.arc(cx + 80, top + 80, 74, 0, Math.PI * 2); x.stroke(); x.restore();
+  drawIcon(x, await icon(items[i]![0]), cx + 80 - 44, top + 80 - 44, 88, '#FFFFFF');
+  x.save(); x.font = "800 50px 'Barlow Condensed'"; x.fillStyle = '#FFFFFF';
+  x.textAlign = 'center'; items[i]![1].forEach((l, k) => x.fillText(l, cx + 80, top + 222 + k * 50)); x.restore();
+}
 
 fs.writeFileSync('out/copertina-reel-lazio-numero.png', c.toBuffer('image/png'));
 console.log('ok');
