@@ -65,10 +65,10 @@ export function board(entities: { id: string; team?: 'A' | 'B' | 'N'; label?: st
 }
 export const docLen = (doc: any) => totalDuration(doc);
 export const startOf = (doc: any, i: number) => phaseStart(doc, i);
-export function drawBoard(ctx: Ctx, doc: any, t: number, box = BOARD) {
+export function drawBoard(ctx: Ctx, doc: any, t: number, box = BOARD, rotate = true) {
   const layout = { width: W, height: H, board: box, caption: null, title: null, banner: null, unit: W / 100 };
   ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
-  drawFrame(ctx, doc, sceneAt(doc, Math.max(0, Math.min(t, totalDuration(doc)))), layout as any, { rotate: true });
+  drawFrame(ctx, doc, sceneAt(doc, Math.max(0, Math.min(t, totalDuration(doc)))), layout as any, { rotate });
   ctx.restore();
 }
 

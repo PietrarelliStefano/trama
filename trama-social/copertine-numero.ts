@@ -74,4 +74,22 @@ await cover({ file: 'cover-manifesto.png', w: W, h: H, top: 290, series: 'Match 
   title: [['COSA GUARDA UN', ''], ['MATCH ANALYST?', 'MATCH ANALYST']], icons: [['ruler', ['DISTANZE TRA', 'I REPARTI']], ['eye', ['CHI RICEVE', 'TRA LE LINEE']], ['target', ['DOVE', 'RECUPERA']]], p: prato });
 await cover({ file: 'cover-frosinone.png', w: W, h: 1350, top: 70, compact: true, series: 'Il segreto', num: '4', word: 'GOL', sub: "all'Inter (finita 4-4)",
   title: [['IL SEGRETO DEL', ''], ['FROSINONE', 'FROSINONE']], icons: [['crosshair', ['PRESSING', 'ALTO']], ['refresh-cw', ['RIAGGRESSIONE', 'IMMEDIATA']], ['arrow-up-to-line', ['SQUADRA', 'CORTA']]], p: frosinone, scroll: true });
+if (process.argv[2] === 'brand') {
+  const accent = (num: string, hi: string): Palette => ({ bg: '#2E7D3E', stripes: true, num, word: '#FFFFFF', sub: num, title: '#FFFFFF', hi, ring: '#FFFFFF', icon: '#FFFFFF', label: '#FFFFFF' });
+  await cover({ file: 'b-cover-lazio.png', w: W, h: H, top: 290, series: 'Come gioca', num: '0', word: 'SCONFITTE', sub: 'in 14 giornate',
+    title: [['PERCHÉ LA LAZIO', 'LAZIO'], ['NON PERDE MAI?', '']], icons: [['zap', ['NON', 'ASPETTA']], ['shuffle', ['NESSUN', 'POSTO FISSO']], ['users', ['SEGNANO', 'IN TANTI']]], p: accent(CELESTE, CELESTE) });
+  await cover({ file: 'b-cover-frosinone.png', w: W, h: 1350, top: 70, compact: true, series: 'Il segreto', num: '4', word: 'GOL', sub: "all'Inter (finita 4-4)",
+    title: [['IL SEGRETO DEL', ''], ['FROSINONE', 'FROSINONE']], icons: [['crosshair', ['PRESSING', 'ALTO']], ['refresh-cw', ['RIAGGRESSIONE', 'IMMEDIATA']], ['arrow-up-to-line', ['SQUADRA', 'CORTA']]], p: accent('#F2D23C', '#F2D23C'), scroll: true });
+}
+if (process.argv[2] === 'chiaro') {
+  // variant C: light editorial background, dark text, team colour on the number and the name, brand amber on the chip
+  const INK = '#15171A';
+  const light = (num: string): Palette => ({ bg: '#F3F1EA', num, word: INK, sub: '#5B5F66', title: INK, hi: num, ring: INK, icon: INK, label: INK });
+  await cover({ file: 'c-cover-lazio.png', w: W, h: H, top: 290, series: 'Come gioca', num: '0', word: 'SCONFITTE', sub: 'in 14 giornate',
+    title: [['PERCHÉ LA LAZIO', 'LAZIO'], ['NON PERDE MAI?', '']], icons: [['zap', ['NON', 'ASPETTA']], ['shuffle', ['NESSUN', 'POSTO FISSO']], ['users', ['SEGNANO', 'IN TANTI']]], p: light('#3BA7DC') });
+  await cover({ file: 'c-cover-frosinone.png', w: W, h: 1350, top: 70, compact: true, series: 'Il segreto', num: '4', word: 'GOL', sub: "all'Inter (finita 4-4)",
+    title: [['IL SEGRETO DEL', ''], ['FROSINONE', 'FROSINONE']], icons: [['crosshair', ['PRESSING', 'ALTO']], ['refresh-cw', ['RIAGGRESSIONE', 'IMMEDIATA']], ['arrow-up-to-line', ['SQUADRA', 'CORTA']]], p: light('#E0B400'), scroll: true });
+  await cover({ file: 'c-cover-manifesto.png', w: W, h: H, top: 290, series: 'Match analyst FIGC', num: '3', word: 'COSE', sub: 'che in partita non vedi',
+    title: [['COSA GUARDA UN', ''], ['MATCH ANALYST?', 'MATCH ANALYST']], icons: [['ruler', ['DISTANZE TRA', 'I REPARTI']], ['eye', ['CHI RICEVE', 'TRA LE LINEE']], ['target', ['DOVE', 'RECUPERA']]], p: light('#2E8B57') });
+}
 console.log('ok');
