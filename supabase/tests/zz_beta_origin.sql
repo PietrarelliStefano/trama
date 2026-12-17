@@ -23,6 +23,8 @@ select tests.ok('i valori dell''elenco restano come sono',
 select tests.ok('maiuscole e spazi non contano', (private.beta_origin_of('  IG-Bio ')).origin = 'ig-bio');
 select tests.ok('invito-<id> diventa invito con l''id',
   (private.beta_origin_of('invito-mario7')).origin = 'invito' and (private.beta_origin_of('invito-mario7')).detail = 'mario7');
+select tests.ok('invito da solo (email della dashboard) diventa invito senza id',
+  (private.beta_origin_of('invito')).origin = 'invito' and (private.beta_origin_of(' Invito ')).detail is null);
 select tests.ok('fuori elenco: altro con il testo ripulito e troncato a 40',
   (private.beta_origin_of('Newsletter di Dicembre!! <script>' || repeat('x', 80))).origin = 'altro'
   and (private.beta_origin_of('Newsletter di Dicembre!! <script>' || repeat('x', 80))).detail
