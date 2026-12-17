@@ -53,8 +53,14 @@ if (mode === "migrations") {
   for (const [table, rows] of Object.entries(payload.tables)) {
     if (!rows.length) continue;
     const t = `public."${table.replaceAll('"', '""')}"`;
-    out.push(`insert into ${t} select * from json_populate_recordset(null::${t}, ${lit(JSON.stringify(rows))});`);
+    // Identity columns (usage_events, client_errors, push_outbox): keep the copy's ids, then move the sequence past them.
+    out.push(
+      `insert into ${t} overriding system value select * from json_populate_recordset(null::${t}, ${lit(JSON.stringify(rows))});`,
+    );
   }
+  out.push(
+    "do $$ declare c record; begin for c in select table_name, column_name from information_schema.columns where table_schema = 'public' and is_identity = 'YES' loop execute format('select setval(pg_get_serial_sequence(%L, %L), coalesce(max(%I), 0) + 1, false) from public.%I', 'public.' || quote_ident(c.table_name), c.column_name, c.column_name, c.table_name); end loop; end $$;",
+  );
   out.push("set session_replication_role = origin;");
   for (const [table, rows] of Object.entries(payload.tables)) {
     const t = `public."${table.replaceAll('"', '""')}"`;
